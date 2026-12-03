@@ -1,14 +1,10 @@
 /* Modul: Dinozaurii — mărimi, meteoritul, fosilele */
 (function () {
   const A = window.Art, TAU = Math.PI * 2, clamp = A.clamp, lerp = A.lerp;
-  const DINO = [
-    { k: 'trex', o: { v: 'trex' }, n: 'Tyrannosaurus rex', e: '🦖', h: 4, L: 12, w: '8 tone (cât 5 mașini)', f: '🥩 carnivor', p: 'acum 68–66 milioane de ani', t: 'Regele dinozaurilor carnivori! Avea dinți cât o banană și o mușcătură de 10 ori mai puternică decât a unui leu. Lăbuțele din față erau mici, dar foarte puternice.' },
-    { k: 'sauropod', o: {}, n: 'Brachiosaurus', e: '🦕', h: 12, L: 22, w: '40 de tone (cât 6 elefanți)', f: '🌿 ierbivor', p: 'acum 154–150 milioane de ani', t: 'Unul dintre cele mai mari animale care au trăit pe uscat. Cu gâtul lung ajungea la frunzele din vârful copacilor, la înălțimea unei clădiri cu 4 etaje.' },
-    { k: 'stego', o: {}, n: 'Stegosaurus', e: '🦕', h: 4, L: 9, w: '5 tone', f: '🌿 ierbivor', p: 'acum 155–150 milioane de ani', t: 'Avea plăci mari pe spate și 4 țepi la coadă, cu care se apăra de carnivore. Creierul lui era mic, cât o nucă!' },
-    { k: 'trike', o: {}, n: 'Triceratops', e: '🦏', h: 3, L: 9, w: '9 tone', f: '🌿 ierbivor', p: 'acum 68–66 milioane de ani', t: 'Avea 3 coarne și un „guler” mare de os pe ceafă. Era vecin cu T-rex și se apăra cu coarnele.' },
-    { k: 'trex', o: { v: 'small' }, n: 'Velociraptor', e: '🦖', h: 0.6, L: 2, w: '15 kg (cât un câine)', f: '🥩 carnivor', p: 'acum 75–71 milioane de ani', t: 'Mic și rapid, cât un curcan mare. Avea <b>pene</b> și o gheară curbată la picioare. Vâna probabil în grup.' },
-    { k: 'ptero', o: {}, n: 'Pteranodon', e: '🦅', h: 1.8, L: 6, w: '25 kg', f: '🐟 pește', p: 'acum 86–84 milioane de ani', t: 'Nu era chiar dinozaur, ci o „reptilă zburătoare”, rudă cu ei. Aripile lui întinse măsurau 6 metri, cât o mașină și jumătate!' }
-  ];
+  /* speciile vin din biblioteca Dino (js/core/dinos.js), desenate la scară */
+  const CATS = { world: ['trex', 'spinosaurus', 'allosaurus', 'carnotaurus', 'dilophosaurus', 'velociraptor', 'bambiraptor', 'oviraptor', 'brachiosaurus', 'stegosaurus', 'triceratops', 'ankylosaurus', 'pteranodon'], sea: ['ichthyosaurus', 'plesiosaurus', 'mosasaurus', 'megalodon'], ro: ['magyarosaurus', 'paludititan', 'telmatosaurus', 'zalmoxes', 'transylvanosaurus', 'struthiosaurus', 'balaur', 'elopteryx', 'hatzegopteryx', 'albadraco', 'iguanodon_ro'] };
+  const DIET = { c: '🥩 carnivor', h: '🌿 ierbivor', o: '🥚 omnivor', p: '🐟 pește' };
+  const DINO = [].concat(CATS.world, CATS.sea, CATS.ro).map((k) => { const s = window.Dino.SPECIES[k]; return { k: k, s: s, n: s.n, e: s.plan === 'marine' ? '🌊' : s.plan === 'ptero' ? '🪽' : s.ro ? '📍' : '🦖', h: s.plan === 'ptero' && s.kind === 'fly' ? s.top : s.top, L: s.plan === 'ptero' ? s.span : s.L, w: s.w, f: DIET[s.diet], p: s.p, where: s.where, t: s.t, cat: s.ro ? 'ro' : s.plan === 'marine' ? 'sea' : 'world' }; });
 
   const BONE = '#f2ead6', ROCK = '#6a4a2e', STONE = '#d8c8a4';
   const leg = (ctx, x, y, a, l1, l2, w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); const kx = x + Math.sin(a) * l1, ky = y + Math.cos(a) * l1; ctx.lineTo(kx, ky); ctx.lineTo(kx - Math.sin(a) * l2 * 0.4, ky + l2); ctx.lineTo(kx - Math.sin(a) * l2 * 0.4 + 22, ky + l2 + 4); ctx.stroke(); };
@@ -134,11 +130,15 @@
       const rm = api.row(''), bs = {};
       [['gallery', '🦖 Dinozaurii'], ['meteor', '☄️ Meteoritul'], ['dig', '⛏️ Caută fosile']].forEach(([k, s]) => { bs[k] = api.button(rm, s, () => setMode(k)); });
       const rg = api.row(''), rmt = api.row(''), rdg = api.row('');
-      const db = DINO.map((d, i) => api.button(rg, d.e + ' ' + d.n.split(' ')[0], () => pick(i)));
+      const rc = api.row(''); let cat = 'world'; const cb = {};
+      const CATN = { world: '🦖 Pe uscat', sea: '🌊 În mare', ro: '🇷🇴 Găsiți în România' };
+      for (const k in CATN) cb[k] = api.button(rc, CATN[k], () => setCat(k, true));
+      const db = DINO.map((d, i) => api.button(rg, d.n.split(' ')[0].replace('Iguanodontul', 'Iguanodon (Cornet)'), () => pick(i)));
+      function setCat(k, say) { cat = k; for (const q in cb) cb[q].classList.toggle('on', q === k); db.forEach((b, j) => { b.style.display = DINO[j].cat === k ? '' : 'none'; }); if (DINO[sel].cat !== k) pick(DINO.findIndex((d) => d.cat === k)); if (say && k === 'ro') api.say('<b>🇷🇴 Dinozaurii din România.</b> Acum 70 de milioane de ani, <b>Țara Hațegului</b> era o <b>insulă</b> în mijlocul unei mări calde. Pe ea trăiau dinozauri <b>pitici</b>, mult mai mici decât rudele lor de pe continente. I-a descoperit baronul <b>Franz Nopcsa</b>, acum peste 100 de ani. Azi acolo e <b>Geoparcul Țara Hațegului</b>. Mai vechi, la <b>Cornet (Bihor)</b>, s-au găsit mii de oase de iguanodonți.'); else if (say && k === 'sea') api.say('<b>🌊 Monștrii mărilor.</b> Pe vremea dinozaurilor, în mări trăiau reptile uriașe: ihtiozauri, plesiozauri și mozazauri. Ele <b>nu erau dinozauri</b>, dar erau rudele lor. Megalodonul, cel mai mare rechin, a trăit mult mai târziu.'); }
       api.button(rmt, '▶ Pornește povestea', () => { st = 0; });
       api.button(rdg, '🔄 Groapă nouă', () => resetSand());
-      function pick(i) { sel = i; st = 0; db.forEach((b, j) => b.classList.toggle('on', j === i)); const d = DINO[i]; api.say('<b>' + d.e + ' ' + d.n + '.</b> ' + d.t); }
-      function setMode(m) { mode = m; st = 0; for (const k in bs) bs[k].classList.toggle('on', k === m); rg.style.display = m === 'gallery' ? '' : 'none'; rmt.style.display = m === 'meteor' ? '' : 'none'; rdg.style.display = m === 'dig' ? '' : 'none'; if (m === 'gallery') pick(sel); else if (m === 'meteor') api.say('Acum <b>66 de milioane de ani</b>, un <b>asteroid</b> mare cât un oraș a lovit Pământul. Praful a acoperit Soarele mulți ani, s-a făcut frig, plantele s-au uscat și dinozaurii mari au dispărut. Dar unii au supraviețuit: <b>păsările</b> de azi sunt urmașii dinozaurilor! 🐦'); else { resetSand(); api.say('Dinozaurii au lăsat <b>fosile</b>: oase care, în milioane de ani, s-au transformat în piatră. <b>Paleontologii</b> le scot din pământ cu grijă, cu pensule. Freacă cu degetul ca să dai nisipul la o parte!'); } api.layout(); }
+      function pick(i) { sel = i; st = 0; db.forEach((b, j) => b.classList.toggle('on', j === i)); const d = DINO[i]; api.say('<b>' + d.n + '.</b> ' + d.t + (d.where ? ' <i>(' + d.where + ')</i>' : '')); }
+      function setMode(m) { mode = m; st = 0; for (const k in bs) bs[k].classList.toggle('on', k === m); rg.style.display = rc.style.display = m === 'gallery' ? '' : 'none'; rmt.style.display = m === 'meteor' ? '' : 'none'; rdg.style.display = m === 'dig' ? '' : 'none'; if (m === 'gallery') { setCat(DINO[sel].cat, false); pick(sel); } else if (m === 'meteor') api.say('Acum <b>66 de milioane de ani</b>, un <b>asteroid</b> mare cât un oraș a lovit Pământul. Praful a acoperit Soarele mulți ani, s-a făcut frig, plantele s-au uscat și dinozaurii mari au dispărut. Dar unii au supraviețuit: <b>păsările</b> de azi sunt urmașii dinozaurilor! 🐦'); else { resetSand(); api.say('Dinozaurii au lăsat <b>fosile</b>: oase care, în milioane de ani, s-au transformat în piatră. <b>Paleontologii</b> le scot din pământ cu grijă, cu pensule. Freacă cu degetul ca să dai nisipul la o parte!'); } api.layout(); }
       const GW = 40, GH = 22; let fos = 0, first = true; function resetSand() { sand = new Float32Array(GW * GH).fill(1); found = 0; if (first) { first = false; fos = Math.floor(Math.random() * FOS.length); } else { let n; do { n = Math.floor(Math.random() * FOS.length); } while (n === fos); fos = n; } }
       let V = null;
       /* pensula urmărește degetul (doar desen; săpatul rămâne ca înainte) */
@@ -198,21 +198,32 @@
           const fsz = (px) => Math.max(px, 12 / V.k), F = fsz(14), LB = A.LABEL_BG, narrow = V.k < 0.6;
           X0 = -V.ox / V.k - 20; X1 = (api.W - V.ox) / V.k + 20;
           if (mode === 'gallery') {
-            land(t, 0); flora(t, false, 1);
-            const d = DINO[sel], gy = 490, maxH = Math.max(d.h * (d.k === 'sauropod' ? 1 : 1.05), 1.15), ppm = 330 / maxH;
-            const kh = 1.15 * ppm, dh = d.h * ppm, walk = Math.sin(st * 0.4) * 30;
-            const bob = d.k === 'ptero' ? -120 + Math.sin(t * 2) * 10 : 0;
-            A.groundShadow(ctx, 520 + walk, gy + 4, Math.min(260, dh * 1.1) * (bob ? 0.7 : 1), 12, bob ? 0.2 : 0.35);
-            window.CreatureH(d.k, ctx, 520 + walk, gy + bob, dh, t, Object.assign({ face: -1, walk: d.k !== 'ptero' ? 0.6 : 0 }, d.o));
-            /* copilul de comparație */
-            window.People.draw(ctx, 230, gy, kh, t, { age: 'child', pose: 'wave', shadow: true, seed: 3, hair: '#5a3824', hairStyle: 'short', shirt: '#ee5a5a', pants: '#3a5fb0', shorts: true, shoes: '#f0f0f4', look: [0.7, -0.5], mouth: 'open' });
-            flora(t, true, 1);
-            A.label(ctx, 'tu (1,15 m)', 230, gy + 10 + F * 1.1, { size: F, bg: LB });
-            ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(130, gy - dh); ctx.lineTo(900, gy - dh); ctx.stroke(); ctx.setLineDash([]);
-            A.label(ctx, (d.k === 'ptero' ? 'aripi: ' + d.L : 'înalt: ' + d.h.toLocaleString('ro-RO')) + ' m', narrow ? 10 : 140, gy - dh - F * 1.15, { size: fsz(15), align: 'left', bg: LB });
+            const d = DINO[sel], S = d.s, sea = S.plan === 'marine', fly = S.plan === 'ptero' && S.kind === 'fly', gy = sea ? 470 : 490;
+            const ext = window.Dino.extent(d.k), len = ext[1] - ext[0], maxH = Math.max(fly ? S.flyH + 1.2 : S.top, 1.3), ppm = Math.min(330 / maxH, 640 / len);
+            const kh = 1.15 * ppm, dh = (sea ? S.L * S.D * 1.3 : fly ? S.flyH : d.h) * ppm, walk = Math.sin(st * 0.4) * 24;
+            const DX = 590 + walk - (ext[0] + ext[1]) / 2 * ppm * -1;
+            if (sea) {
+              const wg = ctx.createLinearGradient(0, -200, 0, 620); wg.addColorStop(0, '#2f8fd0'); wg.addColorStop(0.5, '#1a5a96'); wg.addColorStop(1, '#0b2a50'); ctx.fillStyle = wg; ctx.fillRect(X0, -1400, X1 - X0, 2800);
+              for (let i = 0; i < 8; i++) { const x = X0 + ((i * 197 + t * 8) % (X1 - X0)); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.moveTo(x, -200); ctx.lineTo(x + 60, -200); ctx.lineTo(x - 80, 620); ctx.lineTo(x - 130, 620); ctx.fill(); }
+              ctx.fillStyle = '#c8a86a'; ctx.beginPath(); ctx.moveTo(X0, 700); for (let x = X0; x <= X1; x += 40) ctx.lineTo(x, 560 + Math.sin(x * 0.02) * 10); ctx.lineTo(X1, 700); ctx.fill();
+              for (let i = 0; i < 14; i++) { const u = ((t * 0.15 + i / 14) % 1); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X0 + ((i * 131) % (X1 - X0)), 560 - u * 700, 3 + i % 3, 0, TAU); ctx.stroke(); }
+              window.Dino.draw(ctx, d.k, DX, gy, ppm, t, { face: -1 });
+              window.People.draw(ctx, 200, gy - 40 + Math.sin(t) * 4, kh, t, { age: 'child', pose: 'float', seed: 3, hair: '#5a3824', hairStyle: 'short', shirt: '#ee5a5a', pants: '#3a5fb0', shorts: true, look: [0.7, 0] });
+              A.label(ctx, 'tu (1,15 m)', 200, gy + 20 + F * 1.1, { size: F, bg: LB });
+              A.label(ctx, 'lung: ' + S.L.toLocaleString('ro-RO') + ' m', narrow ? 10 : 140, 70, { size: fsz(15), align: 'left', bg: LB });
+            } else {
+              land(t, 0); flora(t, false, 1);
+              if (!fly) A.groundShadow(ctx, DX - (ext[0] + ext[1]) / 2 * ppm, gy + 4, Math.min(340, len * ppm * 0.45), 12, 0.35); else A.groundShadow(ctx, DX, gy + 4, S.span * ppm * 0.2, 8, 0.15);
+              window.Dino.draw(ctx, d.k, DX, gy, ppm, t, { face: -1, walk: 0.6 });
+              window.People.draw(ctx, 200, gy, kh, t, { age: 'child', pose: 'wave', shadow: true, seed: 3, hair: '#5a3824', hairStyle: 'short', shirt: '#ee5a5a', pants: '#3a5fb0', shorts: true, shoes: '#f0f0f4', look: [0.7, -0.5], mouth: 'open' });
+              flora(t, true, 1);
+              A.label(ctx, 'tu (1,15 m)', 200, gy + 10 + F * 1.1, { size: F, bg: LB });
+              if (!fly) { ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(110, gy - dh); ctx.lineTo(920, gy - dh); ctx.stroke(); ctx.setLineDash([]); }
+              A.label(ctx, (S.plan === 'ptero' ? 'aripi: ' + S.span.toLocaleString('ro-RO') + ' m' + (fly ? '' : ' · înalt: ' + d.h.toLocaleString('ro-RO') + ' m') : 'înalt: ' + d.h.toLocaleString('ro-RO') + ' m'), narrow ? 10 : 120, fly ? 70 : gy - dh - F * 1.15, { size: fsz(15), align: 'left', bg: LB });
+            }
             /* fișa cu date */
-            const rows = [['Lungime', d.L + ' m', '#ffd166'], ['Greutate', d.w, '#9ad0ff'], ['Mânca', d.f.replace(/^[^a-zăâîșț]+/i, ''), /carnivor/.test(d.f) ? '#ff8a7a' : /pește/.test(d.f) ? '#7ad0e8' : '#8ee08a'], ['A trăit', d.p, '#d4b8ff']];
-            const cf = fsz(13), lh = cf * 1.75, cw = Math.max(300, cf * 22.5), ch = cf * 2.9 + lh * 4 + cf * 0.5, cx0 = narrow ? (1000 - cw) / 2 : 980 - cw, cy0 = narrow ? gy + 26 + F * 2.2 : 30;
+            const rows = [[d.s.plan === 'ptero' ? 'Aripi' : 'Lungime', d.L.toLocaleString('ro-RO') + ' m', '#ffd166'], ['Greutate', d.w, '#9ad0ff'], ['Mânca', d.f.replace(/^[^a-zăâîșț]+/i, ''), /carnivor/.test(d.f) ? '#ff8a7a' : /pește/.test(d.f) ? '#7ad0e8' : '#8ee08a'], ['A trăit', d.p, '#d4b8ff'], ['Unde', d.where, '#ffb0d0']];
+            const cf = fsz(13), lh = cf * 1.75, cw = Math.max(300, cf * 22.5), ch = cf * 2.9 + lh * 5 + cf * 0.5, cx0 = narrow ? (1000 - cw) / 2 : 980 - cw, cy0 = narrow ? gy + 26 + F * 2.2 : 30;
             A.panel(ctx, cx0, cy0, cw, ch, { r: 14, bg: 'rgba(10,15,35,0.84)' });
             A.text(ctx, d.n, cx0 + cw / 2, cy0 + cf * 1.5, { size: cf * 1.35, color: '#ffe08a', halo: false });
             ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx0 + cf, cy0 + cf * 2.6); ctx.lineTo(cx0 + cw - cf, cy0 + cf * 2.6); ctx.stroke();
