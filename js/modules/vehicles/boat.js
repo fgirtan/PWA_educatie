@@ -1,7 +1,6 @@
 /* Modul: Vaporul și submarinul — de ce plutesc lucrurile */
 (function () {
   const A = window.Art, TAU = Math.PI * 2, clamp = A.clamp, lerp = A.lerp;
-  const emoji = (ctx, e, x, y, s) => { ctx.save(); ctx.font = s + 'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); ctx.restore(); };
   /* obiecte: densitate față de apă (<1 plutește) */
   const OBJ = [
     { k: 'rock', n: '🪨 Piatră', d: 2.6, w: 70, h: 50, t: 'Piatra e <b>mai grea decât apa</b> pe care o împinge la o parte, așa că se scufundă.' },
@@ -10,6 +9,138 @@
     { k: 'ship', n: '🚢 Vapor de fier', d: 0.45, w: 220, h: 70, t: '…dar dacă faci <b>din același fier</b> un vapor gol pe dinăuntru, plutește! Vaporul e mare și dă la o parte <b>multă apă</b>, iar apa îl împinge în sus cu o forță cât greutatea acelei ape. Asta a descoperit <b>Arhimede</b>, acum peste 2000 de ani.' },
     { k: 'duck', n: '🦆 Rățușcă de cauciuc', d: 0.15, w: 70, h: 60, t: 'Rățușca e plină de aer: plutește aproape toată deasupra apei.' }
   ];
+  const outline = (ctx, col, w) => { ctx.strokeStyle = A.ink(col); ctx.lineWidth = w || 1.4; ctx.stroke(); };
+
+  /* ---------- obiectele (desenate în jurul originii, la mărimea din OBJ) ---------- */
+  const DRAW = {
+    rock: function (ctx) {
+      const P = [[-36, 4], [-30, -14], [-12, -24], [10, -25], [30, -14], [36, 2], [28, 18], [6, 25], [-18, 23]];
+      ctx.beginPath(); A.smoothPath(ctx, P, true, 0.55);
+      const g = ctx.createLinearGradient(-22, -26, 22, 26); g.addColorStop(0, '#b3b0a6'); g.addColorStop(0.5, '#85837d'); g.addColorStop(1, '#4e4e52'); ctx.fillStyle = g; ctx.fill();
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = 'rgba(255,255,255,0.13)'; ctx.beginPath(); ctx.moveTo(-14, -26); ctx.lineTo(12, -27); ctx.lineTo(15, -8); ctx.lineTo(-5, -4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.14)'; ctx.beginPath(); ctx.moveTo(15, -8); ctx.lineTo(40, -4); ctx.lineTo(30, 22); ctx.lineTo(8, 26); ctx.lineTo(14, 6); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(40,40,46,0.4)'; ctx.lineWidth = 1.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-30, -13); ctx.lineTo(-5, -4); ctx.lineTo(15, -8); ctx.lineTo(30, -14); ctx.moveTo(-5, -4); ctx.lineTo(-10, 24); ctx.moveTo(15, -8); ctx.lineTo(14, 6); ctx.lineTo(8, 26); ctx.stroke();
+      ctx.fillStyle = 'rgba(30,30,34,0.35)'; for (let i = 0; i < 16; i++) { ctx.beginPath(); ctx.arc(-30 + (i * 23.7) % 62, -20 + (i * 13.3) % 42, 0.9 + (i % 3) * 0.4, 0, TAU); ctx.fill(); }
+      ctx.restore(); ctx.beginPath(); A.smoothPath(ctx, P, true, 0.55); outline(ctx, '#85837d');
+    },
+    wood: function (ctx) {
+      A.roundRectPath(ctx, -60, -20, 114, 40, 13);
+      const g = ctx.createLinearGradient(0, -20, 0, 20); g.addColorStop(0, '#8e5e34'); g.addColorStop(0.28, '#b07a44'); g.addColorStop(0.6, '#8a5a30'); g.addColorStop(1, '#4e321a'); ctx.fillStyle = g; ctx.fill();
+      ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(52,30,12,0.5)'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+      for (let j = 0; j < 7; j++) { const y = -16 + j * 5.4; ctx.beginPath(); for (let x = -58 + (j * 17) % 20; x < 46; x += 26) { ctx.moveTo(x, y + Math.sin(x * 0.2 + j) * 1.2); ctx.quadraticCurveTo(x + 8, y + 1.6, x + 17, y + Math.sin(x * 0.2 + j + 1) * 1.2); } ctx.stroke(); }
+      ctx.fillStyle = 'rgba(52,30,12,0.55)'; ctx.beginPath(); ctx.ellipse(-22, 2, 5, 3.4, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(52,30,12,0.4)'; ctx.beginPath(); ctx.ellipse(-22, 2, 8.5, 6, 0, 0, TAU); ctx.stroke();
+      ctx.restore(); A.roundRectPath(ctx, -60, -20, 114, 40, 13); outline(ctx, '#8a5a30');
+      /* capătul tăiat, cu inele */
+      ctx.beginPath(); ctx.ellipse(52, 0, 8.5, 20, 0, 0, TAU); const e = ctx.createLinearGradient(44, -18, 60, 18); e.addColorStop(0, '#ecc893'); e.addColorStop(1, '#c79a5e'); ctx.fillStyle = e; ctx.fill(); outline(ctx, '#b07a44');
+      ctx.strokeStyle = 'rgba(150,100,50,0.7)'; ctx.lineWidth = 1; for (const k of [0.72, 0.46, 0.2]) { ctx.beginPath(); ctx.ellipse(52, 0, 8.5 * k, 20 * k, 0, 0, TAU); ctx.stroke(); }
+    },
+    ball: function (ctx) {
+      A.sphere(ctx, 0, 0, 23, '#626a78', { rim: false });
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(-8.5, -10, 4.2, 2.6, -0.7, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(160,180,210,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 20, 0.5, 1.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 23, 0, TAU); outline(ctx, '#626a78');
+    },
+    ship: function (ctx) {
+      const steel = '#55627a';
+      /* coș, suprastructură */
+      ctx.save(); ctx.translate(18, -62); ctx.rotate(-0.05); A.cylinder(ctx, -9, -24, 19, 30, '#3a3f4a', true); ctx.fillStyle = '#c8402e'; ctx.fillRect(-9, -18, 19, 7); ctx.fillStyle = '#16181d'; ctx.beginPath(); ctx.ellipse(0.5, -24, 9.5, 2.6, 0, 0, TAU); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = '#8a93a8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-34, -64); ctx.lineTo(-34, -92); ctx.moveTo(-42, -84); ctx.lineTo(-26, -84); ctx.stroke();
+      A.roundRectPath(ctx, -44, -66, 54, 18, 3); A.volumeFill(ctx, 0, -66, 0, -48, '#eef0f4', { hi: 0.1, lo: 0.2 }); outline(ctx, '#b8bfcc', 1.1);
+      ctx.fillStyle = '#2f4a6e'; for (let i = 0; i < 5; i++) ctx.fillRect(-40 + i * 10, -61, 7, 6);
+      A.roundRectPath(ctx, -62, -50, 102, 31, 3); A.volumeFill(ctx, 0, -50, 0, -19, '#e4e7ee', { hi: 0.12, lo: 0.22 }); outline(ctx, '#b8bfcc', 1.1);
+      ctx.fillStyle = '#2f4a6e'; for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.arc(-52 + i * 12, -36, 3.2, 0, TAU); ctx.fill(); }
+      /* macara/încărcătură la prova */
+      ctx.fillStyle = '#c98a3a'; ctx.fillRect(52, -31, 20, 12); ctx.fillStyle = '#4a7a9a'; ctx.fillRect(74, -31, 18, 12); ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1; ctx.strokeRect(52, -31, 20, 12); ctx.strokeRect(74, -31, 18, 12);
+      /* coca */
+      const hull = () => { ctx.beginPath(); ctx.moveTo(-110, -22); ctx.lineTo(112, -22); ctx.quadraticCurveTo(104, 10, 84, 35); ctx.lineTo(-90, 35); ctx.quadraticCurveTo(-108, 30, -110, -22); ctx.closePath(); };
+      hull(); const g = ctx.createLinearGradient(0, -22, 0, 35); g.addColorStop(0, A.shade(steel, 0.22)); g.addColorStop(0.5, steel); g.addColorStop(1, A.shade(steel, -0.4)); ctx.fillStyle = g; ctx.fill();
+      ctx.save(); hull(); ctx.clip();
+      ctx.fillStyle = '#b8382c'; ctx.fillRect(-112, 17, 226, 20); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(-112, 28, 226, 9);
+      ctx.fillStyle = '#eef0f4'; ctx.fillRect(-112, 14.5, 226, 2.8);
+      ctx.strokeStyle = 'rgba(20,26,40,0.22)'; ctx.lineWidth = 1; for (let x = -84; x < 100; x += 28) { ctx.beginPath(); ctx.moveTo(x, -22); ctx.lineTo(x, 15); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(-112, -20, 226, 4);
+      ctx.restore();
+      ctx.fillStyle = '#1e2a40'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(-88 + i * 20, -5, 2.6, 0, TAU); ctx.fill(); }
+      hull(); outline(ctx, steel, 1.5);
+      ctx.strokeStyle = '#c9d2e2'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-108, -29); ctx.lineTo(-64, -29); ctx.moveTo(42, -29); ctx.lineTo(110, -29); for (const x of [-108, -94, -80, -66, 44, 96, 110]) { ctx.moveTo(x, -29); ctx.lineTo(x, -22); } ctx.stroke();
+    },
+    duck: function (ctx) {
+      const y = '#ffd43a';
+      /* coada + corp */
+      ctx.beginPath(); A.smoothPath(ctx, [[-33, -6], [-27, -1], [-12, -6], [6, -5], [22, 2], [30, 12], [22, 26], [0, 30], [-20, 27], [-31, 15]], true, 0.55);
+      const g = ctx.createLinearGradient(-10, -10, 8, 30); g.addColorStop(0, '#ffe778'); g.addColorStop(0.5, y); g.addColorStop(1, '#e09a14'); ctx.fillStyle = g; ctx.fill(); outline(ctx, '#e0a020', 1.3);
+      /* aripa */
+      ctx.beginPath(); ctx.moveTo(-18, 8); ctx.quadraticCurveTo(-4, -2, 10, 9); ctx.quadraticCurveTo(0, 22, -18, 8); ctx.fillStyle = '#f6bd22'; ctx.fill(); outline(ctx, '#e0a020', 1);
+      /* capul */
+      ctx.beginPath(); ctx.arc(13, -14, 16, 0, TAU); const h = ctx.createRadialGradient(8, -20, 2, 13, -14, 17); h.addColorStop(0, '#fff09a'); h.addColorStop(0.55, y); h.addColorStop(1, '#e6a61c'); ctx.fillStyle = h; ctx.fill(); outline(ctx, '#e0a020', 1.3);
+      /* ciocul */
+      ctx.beginPath(); ctx.moveTo(25, -15); ctx.quadraticCurveTo(36, -17, 39, -11); ctx.quadraticCurveTo(34, -6, 25, -8); ctx.closePath(); A.volumeFill(ctx, 0, -17, 0, -6, '#f08a2a', { hi: 0.25, lo: 0.25 }); outline(ctx, '#f08a2a', 1);
+      ctx.strokeStyle = A.ink('#f08a2a'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(26, -11.4); ctx.quadraticCurveTo(33, -10.6, 38.4, -11.2); ctx.stroke();
+      /* ochiul */
+      ctx.fillStyle = '#1c1a20'; ctx.beginPath(); ctx.arc(18.5, -18, 3, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(17.5, -19, 1, 0, TAU); ctx.fill();
+      /* luciu de cauciuc */
+      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(6, -24, 5, 2.4, -0.5, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(-12, 1, 9, 2.6, -0.2, 0, TAU); ctx.fill();
+    }
+  };
+
+  /* ---------- submarinul, în secțiune (centrul în origine, prova spre stânga) ---------- */
+  const HULL = [[-170, 0], [-161, -24], [-122, -38], [-40, -40], [60, -38], [130, -23], [167, -7], [167, 7], [130, 23], [60, 38], [-40, 40], [-122, 38], [-161, 24]];
+  const TANKS = [-116, 78];
+  function submarine(ctx, t, ballast) {
+    const hc = '#5d6878';
+    /* elicea */
+    ctx.save(); ctx.translate(176, 0);
+    for (let i = 0; i < 3; i++) { const a = t * 8 + i * TAU / 3, c = Math.cos(a); ctx.fillStyle = c > 0 ? '#d1a552' : '#9a7430'; ctx.beginPath(); ctx.ellipse(0, Math.sin(a) * 15, 4.5, Math.abs(c) * 15 + 2.5, 0, 0, TAU); ctx.fill(); }
+    A.cylinder(ctx, -10, -5, 14, 10, '#b08a44'); ctx.restore();
+    /* cârme */
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(112, s * 26); ctx.lineTo(146, s * 54); ctx.lineTo(160, s * 52); ctx.lineTo(158, s * 10); ctx.closePath(); A.volumeFill(ctx, 0, -54, 0, 54, '#4a5464', { hi: 0.2, lo: 0.3 }); outline(ctx, '#4a5464'); }
+    /* periscop, antenă, turn */
+    A.cylinder(ctx, -3, -116, 6, 36, '#8a93a8', true); A.roundRectPath(ctx, -3, -119, 17, 8, 3); ctx.fillStyle = '#8a93a8'; ctx.fill(); outline(ctx, '#8a93a8', 1); ctx.fillStyle = '#bfe6ff'; ctx.fillRect(10, -117.5, 3, 5);
+    ctx.strokeStyle = '#8a93a8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, -84); ctx.lineTo(18, -106); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-40, -34); ctx.lineTo(-36, -74); ctx.quadraticCurveTo(-34, -85, -22, -85); ctx.lineTo(24, -85); ctx.quadraticCurveTo(36, -84, 38, -72); ctx.lineTo(44, -34); ctx.closePath();
+    A.volumeFill(ctx, 0, -86, 0, -30, hc, { hi: 0.32, lo: 0.25 }); outline(ctx, hc);
+    A.roundRectPath(ctx, -62, -66, 24, 5, 2.5); ctx.fillStyle = '#4a5464'; ctx.fill();
+    for (const px of [-12, 10]) { ctx.fillStyle = '#2a3442'; ctx.beginPath(); ctx.arc(px, -64, 6.5, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(px, -64, 4.6, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(px - 1.5, -65.5, 1.4, 0, TAU); ctx.fill(); }
+    /* coca */
+    const hull = () => { ctx.beginPath(); A.smoothPath(ctx, HULL, true, 0.5); };
+    hull(); const g = ctx.createLinearGradient(0, -40, 0, 40); g.addColorStop(0, '#93a0b2'); g.addColorStop(0.45, hc); g.addColorStop(1, '#283040'); ctx.fillStyle = g; ctx.fill();
+    /* interiorul (peretele e „tăiat”, ca să vedem înăuntru) */
+    ctx.save(); hull(); ctx.clip();
+    A.roundRectPath(ctx, -150, -30, 268, 60, 24); ctx.fillStyle = '#161d29'; ctx.fill();
+    /* camera echipajului */
+    A.roundRectPath(ctx, -80, -25, 122, 50, 6); const rg = ctx.createLinearGradient(0, -25, 0, 25); rg.addColorStop(0, '#f3ead4'); rg.addColorStop(1, '#cfc2a2'); ctx.fillStyle = rg; ctx.fill();
+    ctx.fillStyle = '#7d7868'; ctx.fillRect(-80, 11, 122, 14); ctx.fillStyle = '#5a5648'; for (let i = 0; i < 7; i++) ctx.fillRect(-76 + i * 17, 14, 13, 9);
+    ctx.fillStyle = '#8a8676'; ctx.fillRect(-80, 9, 122, 3);
+    /* periscopul coboară în camera de comandă; scară, pupitru, paturi */
+    A.cylinder(ctx, -2.5, -40, 5, 38, '#9aa3b6', true); ctx.strokeStyle = '#5b6577'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-7, -3); ctx.lineTo(7, -3); ctx.stroke();
+    ctx.strokeStyle = '#8a7a58'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-22, 9); ctx.lineTo(-22, -34); ctx.moveTo(-14, 9); ctx.lineTo(-14, -34); for (let y = 4; y > -30; y -= 6) { ctx.moveTo(-22, y); ctx.lineTo(-14, y); } ctx.stroke();
+    ctx.fillStyle = '#4a5464'; ctx.beginPath(); ctx.moveTo(14, 9); ctx.lineTo(16, -8); ctx.lineTo(34, -12); ctx.lineTo(36, 9); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#6fe0a0'; ctx.fillRect(19, -7, 7, 5); ctx.fillStyle = '#ffd166'; ctx.fillRect(28, -8, 4, 3); ctx.fillStyle = '#ff7a6a'; ctx.fillRect(28, -3, 4, 3);
+    for (const by of [-12, 2]) { ctx.fillStyle = '#6a7fa8'; A.roundRectPath(ctx, -76, by, 36, 5, 2); ctx.fill(); ctx.fillStyle = '#f4f4f0'; A.roundRectPath(ctx, -75, by - 3, 9, 4, 2); ctx.fill(); }
+    /* buteliile de aer comprimat */
+    for (const [bx, dir] of [[-76, -1], [16, 1]]) { A.cylinder(ctx, bx, -23, 24, 7, '#e2b23c'); ctx.strokeStyle = '#b8c2d2'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(dir < 0 ? bx : bx + 24, -19.5); ctx.lineTo(dir < 0 ? -86 : 48, -19.5); ctx.stroke(); }
+    /* motorul electric + axul elicei */
+    A.cylinder(ctx, 144, -2.5, 30, 5, '#9aa3b6'); A.cylinder(ctx, 114, -11, 32, 22, '#7a8498'); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; for (let x = 120; x < 144; x += 5) { ctx.beginPath(); ctx.moveTo(x, -9); ctx.lineTo(x, 9); ctx.stroke(); }
+    /* rezervoarele de balast: aer sus, apă jos */
+    for (const tx of TANKS) {
+      const tw = 62, th = 50, x0 = tx - tw / 2, y0 = -th / 2, wl = y0 + th * (1 - ballast);
+      ctx.fillStyle = '#0c2440'; ctx.fillRect(tx - 6, th / 2 - 1, 12, 20);                              /* gura de jos */
+      A.roundRectPath(ctx, x0, y0, tw, th, 9); ctx.fillStyle = '#e6eef6'; ctx.fill();
+      ctx.save(); A.roundRectPath(ctx, x0, y0, tw, th, 9); ctx.clip();
+      const wg = ctx.createLinearGradient(0, wl, 0, y0 + th); wg.addColorStop(0, '#4aa2ea'); wg.addColorStop(1, '#1c5cae'); ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.moveTo(x0, y0 + th); ctx.lineTo(x0, wl); for (let x = x0; x <= x0 + tw; x += 6) ctx.lineTo(x, wl + Math.sin(x * 0.3 + t * 2.5) * 0.9); ctx.lineTo(x0 + tw, y0 + th); ctx.closePath(); ctx.fill();
+      if (ballast > 0.03) { ctx.strokeStyle = 'rgba(220,242,255,0.9)'; ctx.lineWidth = 1.4; ctx.beginPath(); for (let x = x0; x <= x0 + tw; x += 6) ctx.lineTo(x, wl + Math.sin(x * 0.3 + t * 2.5) * 0.9); ctx.stroke(); }
+      ctx.restore();
+      A.roundRectPath(ctx, x0, y0, tw, th, 9); ctx.strokeStyle = '#8f9bb0'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = '#8f9bb0'; ctx.fillRect(tx - 4, y0 - 12, 8, 12);                                   /* supapa de aer, sus */
+    }
+    ctx.restore();
+    A.roundRectPath(ctx, -150, -30, 268, 60, 24); ctx.save(); hull(); ctx.clip(); ctx.strokeStyle = 'rgba(230,238,250,0.35)'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+    /* luciu pe cocă + contur */
+    ctx.save(); hull(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.ellipse(-20, -39, 130, 5, 0, 0, TAU); ctx.fill(); ctx.restore();
+    hull(); outline(ctx, hc, 1.8);
+  }
+
   defineModule({
     id: 'boat', title: 'Vaporul și submarinul', sub: 'De ce plutește un vapor de fier și cum se scufundă un submarin',
     start: function (api) {
@@ -24,56 +155,109 @@
       api.button(rs, '⚖️ Pe jumătate', () => { ballT = 0.5; api.say('Cu rezervoarele pe jumătate pline, submarinul cântărește <b>exact</b> cât apa pe care o dă la o parte: <b>plutește în mijlocul apei</b>, ca un pește.'); });
       function setMode(m) { mode = m; for (const k in bs) bs[k].classList.toggle('on', k === m); rf.style.display = m === 'float' ? '' : 'none'; rs.style.display = m === 'sub' ? '' : 'none'; api.say(m === 'float' ? 'De ce unele lucruri plutesc și altele se scufundă? Nu contează doar cât de grele sunt, ci și <b>cât loc ocupă</b>. Aruncă obiecte în apă și urmărește <b>nivelul apei</b>!' : 'Submarinul poate să plutească la suprafață sau să meargă pe sub apă. Secretul: <b>rezervoarele</b> lui, pe care le umple cu apă sau cu aer.'); api.layout(); }
       setMode('float');
+      const LB = (s, x, y, LS, o) => A.label(ctx, s, x, y, Object.assign({ size: LS, bg: A.LABEL_BG }, o || {}));
+
+      /* ---------- bazinul de sticlă ---------- */
+      function drawFloat(dt, t, LS) {
+        const x0 = 150, x1 = 850, y1 = 560, base = 330, top = 120, big = LS > 20;
+        let disp = 0; for (const it of items) { const sub = clamp((it.y + it.o.h / 2 - lastLevel) / it.o.h, 0, 1); disp += sub * it.o.w * it.o.h; }
+        const level = lastLevel = A.damp(lastLevel, base - disp / 700 * 3, 6, dt);
+        const wave = (x) => level + Math.sin(x * 0.05 + t * 3) * 2;
+        /* masa */
+        { const g = ctx.createLinearGradient(0, 568, 0, 584); g.addColorStop(0, '#b98a58'); g.addColorStop(1, '#9a6e40'); ctx.fillStyle = g; ctx.fillRect(-900, 568, 2800, 16);
+          const f = ctx.createLinearGradient(0, 584, 0, 640); f.addColorStop(0, '#6e4a28'); f.addColorStop(1, '#4a3018'); ctx.fillStyle = f; ctx.fillRect(-900, 584, 2800, 56);
+          const sh = ctx.createLinearGradient(0, 640, 0, 720); sh.addColorStop(0, 'rgba(0,0,0,0.35)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sh; ctx.fillRect(-900, 640, 2800, 80);
+          ctx.strokeStyle = 'rgba(70,44,20,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = -880; x < 1900; x += 190) { ctx.moveTo(x, 584); ctx.lineTo(x, 640); } ctx.stroke();
+          ctx.fillStyle = 'rgba(255,230,190,0.25)'; ctx.fillRect(-900, 568, 2800, 2); A.groundShadow(ctx, 500, 577, 400, 9, 0.35); }
+        /* peretele din spate + apa */
+        ctx.fillStyle = 'rgba(170,205,240,0.05)'; ctx.fillRect(x0, top, x1 - x0, y1 - top);
+        const wg = ctx.createLinearGradient(0, level, 0, y1); wg.addColorStop(0, 'rgba(104,192,240,0.52)'); wg.addColorStop(1, 'rgba(16,82,160,0.80)'); ctx.fillStyle = wg;
+        ctx.beginPath(); ctx.moveTo(x0, y1); for (let x = x0; x <= x1; x += 10) ctx.lineTo(x, wave(x)); ctx.lineTo(x1, y1); ctx.closePath(); ctx.fill();
+        /* lumina care joacă pe fund */
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, level, x1 - x0, y1 - level); ctx.clip(); ctx.lineCap = 'round';
+        for (let j = 0; j < 4; j++) { ctx.strokeStyle = 'rgba(190,236,255,' + (0.13 - j * 0.025) + ')'; ctx.lineWidth = 3.5; ctx.beginPath(); for (let x = x0; x <= x1; x += 18) ctx.lineTo(x, y1 - 7 - j * 8 + Math.sin(x * 0.035 + t * 0.9 + j * 2.1) * 3.2 + Math.sin(x * 0.011 - t * 0.5) * 2); ctx.stroke(); }
+        for (let j = 0; j < 5; j++) { const sx = x0 + 60 + j * 150 + Math.sin(t * 0.3 + j) * 14, g = ctx.createLinearGradient(0, level, 0, y1); g.addColorStop(0, 'rgba(210,240,255,0.10)'); g.addColorStop(1, 'rgba(210,240,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(sx, level); ctx.lineTo(sx + 46, level); ctx.lineTo(sx - 30, y1); ctx.lineTo(sx - 96, y1); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        /* obiectele */
+        const arrows = [];
+        for (const it of items) {
+          const o = it.o, sub = clamp((it.y + o.h / 2 - level) / o.h, 0, 1), buoy = sub / o.d, net = 1 - buoy;
+          it.vy += net * 500 * dt; it.vy *= Math.exp(-(sub > 0 ? 3 : 0.2) * dt); it.y += it.vy * dt; if (it.y + o.h / 2 > y1 - 4) { it.y = y1 - 4 - o.h / 2; it.vy = 0; }
+          it.a = sub > 0 && sub < 1 ? Math.sin(t * 2 + it.x) * 0.05 : 0;
+          if (it.y + o.h / 2 >= y1 - 5) A.groundShadow(ctx, it.x, y1 - 3, o.w * 0.5, 4, 0.3);
+          ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.a); ctx.lineJoin = 'round'; DRAW[o.k](ctx); ctx.restore();
+          if (sub > 0.05 && sub < 0.99 || (sub >= 0.99 && it.y + o.h / 2 < y1 - 6)) arrows.push([it.x + o.w / 2 + 14, it.y + 30, buoy]);
+        }
+        /* apa din fața obiectelor: partea scufundată se vede albăstruie */
+        ctx.fillStyle = 'rgba(40,128,210,0.20)'; ctx.beginPath(); ctx.moveTo(x0, y1); for (let x = x0; x <= x1; x += 10) ctx.lineTo(x, wave(x)); ctx.lineTo(x1, y1); ctx.closePath(); ctx.fill();
+        { const g = ctx.createLinearGradient(0, level, 0, level + 12); g.addColorStop(0, 'rgba(214,242,255,0.5)'); g.addColorStop(1, 'rgba(214,242,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, level + 12); for (let x = x0; x <= x1; x += 10) ctx.lineTo(x, wave(x)); ctx.lineTo(x1, level + 12); ctx.closePath(); ctx.fill(); }
+        ctx.strokeStyle = 'rgba(238,250,255,0.92)'; ctx.lineWidth = 2.4; ctx.beginPath(); for (let x = x0; x <= x1; x += 10) ctx.lineTo(x, wave(x)); ctx.stroke();
+        /* sticla: pereți groși, fund, reflexe, gradații */
+        for (const gx of [x0 - 9, x1]) { const g = ctx.createLinearGradient(gx, 0, gx + 9, 0); g.addColorStop(0, 'rgba(214,240,246,0.60)'); g.addColorStop(0.5, 'rgba(140,196,214,0.28)'); g.addColorStop(1, 'rgba(226,246,250,0.55)'); ctx.fillStyle = g; ctx.fillRect(gx, top - 8, 9, y1 - top + 17); }
+        { const g = ctx.createLinearGradient(0, y1, 0, y1 + 9); g.addColorStop(0, 'rgba(226,246,250,0.55)'); g.addColorStop(1, 'rgba(130,186,206,0.35)'); ctx.fillStyle = g; ctx.fillRect(x0, y1, x1 - x0, 9); }
+        ctx.strokeStyle = 'rgba(222,242,255,0.6)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x0 - 9, top - 8); ctx.lineTo(x0 - 9, y1 + 9); ctx.lineTo(x1 + 9, y1 + 9); ctx.lineTo(x1 + 9, top - 8); ctx.moveTo(x0, top - 8); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, top - 8); ctx.stroke();
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, top - 8, x1 - x0, y1 - top + 8); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.055)';
+        for (const [rx, rw] of [[x0 + 70, 70], [x0 + 160, 22], [x1 - 150, 40]]) { ctx.beginPath(); ctx.moveTo(rx + 110, top - 8); ctx.lineTo(rx + 110 + rw, top - 8); ctx.lineTo(rx + rw - 40, y1); ctx.lineTo(rx - 40, y1); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.4; ctx.beginPath(); for (let y = y1 - 20, i = 1; y > top + 6; y -= 20, i++) { ctx.moveTo(x1 - (i % 5 ? 9 : 16), y); ctx.lineTo(x1 - 1, y); } ctx.stroke();
+        /* nivelul de la început + nivelul de acum */
+        ctx.strokeStyle = '#ffe36a'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x1 - 46, base); ctx.lineTo(x1 + 30, base); ctx.stroke(); ctx.setLineDash([]);
+        if (big) { LB('la început', 994, base + LS * 1.1, LS, { color: '#ffe36a', align: 'right' }); LB('nivelul apei', 994, level - LS * 1.2, LS, { align: 'right' }); }
+        else { LB('la început', x1 + 36, base + (level < base - LS * 1.9 ? 0 : LS * 1.1), LS, { color: '#ffe36a', align: 'left' }); LB('nivelul apei', x1 + 36, Math.min(level, base) - LS * 1.4, LS, { align: 'left', tx: x1 + 4, ty: level }); }
+        for (const a of arrows) A.arrow(ctx, a[0], a[1], a[0], a[1] - Math.min(a[2] * 50, 95), { color: '#7dffb0', width: 4 });
+        LB('săgeata verde = apa împinge în sus', 500, top - 40 - LS * 0.4, LS, { color: '#b0ffcc' });
+        if (!items.length) LB('Alege un obiect de jos ca să-l arunci în apă', 500, 235, LS);
+      }
+
+      /* ---------- marea și submarinul ---------- */
+      function drawSub(dt, t, LS) {
+        ballast = A.damp(ballast, ballT, 0.8, dt);
+        const dens = lerp(0.9, 1.1, ballast); dv += (dens - 1) * 120 * dt; dv *= Math.exp(-1.2 * dt); depth = clamp(depth + dv * dt, 0, 1); if (depth <= 0 && dv < 0) dv = 0; if (depth >= 1 && dv > 0) dv = 0;
+        const sea = 180, wave = (x) => sea + Math.sin(x * 0.03 + t * 2) * 4 + Math.sin(x * 0.011 - t * 1.1) * 2.5;
+        const floorY = (x) => 578 + Math.sin(x * 0.02) * 9 + Math.sin(x * 0.0073 + 2) * 7;
+        A.cloud(ctx, 210, 70, 46, 0.85); A.cloud(ctx, 760, 46, 60, 0.8); A.cloud(ctx, -260, 40, 54, 0.8); A.cloud(ctx, 1290, 80, 50, 0.8);
+        /* apa: lumina scade cu adâncimea */
+        const sg = ctx.createLinearGradient(0, sea, 0, 640); sg.addColorStop(0, '#3ea4e0'); sg.addColorStop(0.35, '#1b6cb2'); sg.addColorStop(0.75, '#0c3c7a'); sg.addColorStop(1, '#06224e'); ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.moveTo(-900, 2800); for (let x = -900; x <= 1900; x += 14) ctx.lineTo(x, wave(x)); ctx.lineTo(1900, 2800); ctx.closePath(); ctx.fill();
+        for (let i = 0; i < 9; i++) { const x = -700 + i * 300 + Math.sin(t * 0.25 + i * 1.7) * 26, w = 60 + (i % 3) * 30, g = ctx.createLinearGradient(0, sea, 0, 500); g.addColorStop(0, 'rgba(200,240,255,0.16)'); g.addColorStop(1, 'rgba(200,240,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, sea + 4); ctx.lineTo(x + w, sea + 4); ctx.lineTo(x + w - 150, 500); ctx.lineTo(x - 210, 500); ctx.closePath(); ctx.fill(); }
+        /* peștii */
+        for (let i = 0; i < 6; i++) window.Creatures.draw('fish', ctx, ((i * 320 + t * 30 * (i % 2 ? 1 : -1)) % 2200 + 2200) % 2200 - 600, 300 + (i * 47) % 250, 40, t, { face: i % 2 ? 1 : -1, seed: i, color: ['#ffb43d', '#ff6a8a', '#7ad0ff'][i % 3] });
+        /* fundul mării: nisip, pietre, plante */
+        { ctx.beginPath(); ctx.moveTo(-900, 2800); for (let x = -900; x <= 1900; x += 40) ctx.lineTo(x, floorY(x)); ctx.lineTo(1900, 2800); ctx.closePath(); const g = ctx.createLinearGradient(0, 566, 0, 760); g.addColorStop(0, '#93987c'); g.addColorStop(1, '#465659'); ctx.fillStyle = g; ctx.fill();
+          ctx.strokeStyle = 'rgba(70,66,48,0.35)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 60; i++) { const x = -860 + i * 46.3, y = floorY(x) + 10 + (i * 37) % 110 * (1 + (i % 4) * 0.6); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 14, y - 4, x + 30, y); } ctx.stroke();
+          for (const [rx, rr, sd] of [[60, 20, 1], [92, 12, 4], [640, 16, 2], [905, 24, 3], [-380, 22, 5], [1330, 20, 6]]) { const ry = floorY(rx) + 2; A.blob(ctx, rx, ry - rr * 0.45, rr, 0, { seed: sd, amp: 0.2, sx: 1.25, sy: 0.75 }); A.volumeFill(ctx, rx - rr, ry - rr, rx + rr, ry + rr * 0.4, '#6f7c84', { hi: 0.25, lo: 0.4 }); outline(ctx, '#6f7c84', 1.2); }
+          const H = window.CreatureH;
+          for (const [px, ph, nm, o] of [[18, 82, 'algae', { seed: 1 }], [262, 56, 'coral', { seed: 2 }], [836, 96, 'algae', { seed: 3 }], [960, 60, 'coral', { seed: 4, color: '#e88a6a' }], [-250, 90, 'algae', { seed: 5 }], [1210, 84, 'algae', { seed: 6 }], [-520, 58, 'coral', { seed: 7 }], [1480, 60, 'coral', { seed: 8 }]]) H(nm, ctx, px, floorY(px) + 3, ph, t, o); }
+        /* submarinul */
+        const sx = 500, sy = lerp(sea - 5, 510, depth), SC = 1.2;
+        A.groundShadow(ctx, sx, floorY(sx) + 6, 150 + depth * 40, 8, 0.1 + depth * 0.25);
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(clamp(dv * 0.25, -0.05, 0.05)); ctx.scale(SC, SC); ctx.lineJoin = 'round'; submarine(ctx, t, ballast); ctx.restore();
+        /* schimbul de apă și aer */
+        if (Math.abs(ballast - ballT) > 0.02) {
+          const blow = ballT < ballast;
+          for (const tx of TANKS) {
+            const px = sx + tx * SC;
+            if (blow) { A.arrow(ctx, px, sy + 54, px, sy + 80, { color: 'rgba(170,220,255,0.95)', width: 3.5 }); for (let i = 0; i < 5; i++) { const u = (t * 1.3 + i / 5) % 1; ctx.fillStyle = 'rgba(170,220,255,' + (1 - u) * 0.8 + ')'; ctx.beginPath(); ctx.arc(px + Math.sin(i * 2.4) * (4 + u * 16), sy + 52 + u * 46, 3 + (i % 2), 0, TAU); ctx.fill(); } }
+            else { A.arrow(ctx, px, sy + 82, px, sy + 56, { color: 'rgba(170,220,255,0.95)', width: 3.5 }); for (let i = 0; i < 6; i++) { const u = (t * 0.9 + i / 6) % 1, by = sy - 52 - u * 130, r = 3 + (i % 3) + u * 2; if (by < wave(px) + 4) continue; ctx.fillStyle = 'rgba(255,255,255,' + (1 - u) * 0.3 + ')'; ctx.strokeStyle = 'rgba(255,255,255,' + (1 - u) * 0.85 + ')'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(px + Math.sin(i * 1.9 + t * 3) * (3 + u * 9), by, r, 0, TAU); ctx.fill(); ctx.stroke(); } }
+          }
+        }
+        /* apa din față (linia de plutire) + valurile */
+        { const g = ctx.createLinearGradient(0, sea, 0, sea + 80); g.addColorStop(0, 'rgba(60,160,225,0.34)'); g.addColorStop(1, 'rgba(60,160,225,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-900, sea + 80); for (let x = -900; x <= 1900; x += 14) ctx.lineTo(x, wave(x)); ctx.lineTo(1900, sea + 80); ctx.closePath(); ctx.fill(); }
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); for (let x = -900; x <= 1900; x += 14) ctx.lineTo(x, wave(x)); ctx.stroke();
+        ctx.strokeStyle = 'rgba(220,244,255,0.25)'; ctx.lineWidth = 6; ctx.beginPath(); for (let x = -900; x <= 1900; x += 14) ctx.lineTo(x, wave(x) + 6); ctx.stroke();
+        /* forțe + etichete */
+        A.arrow(ctx, sx + 240, sy, sx + 240, sy - 50, { color: '#7dffb0', width: 4.5 }); A.arrow(ctx, sx + 270, sy, sx + 270, sy + 50 * dens, { color: '#ff5a6a', width: 4.5 });
+        A.text(ctx, 'apa împinge în sus', Math.min(sx + 240, 990 - LS * 4.6), sy - 62 - LS * 0.5, { size: LS, color: '#b0ffcc' }); A.text(ctx, 'greutatea', Math.min(sx + 280, 990 - LS * 2.4), sy + 56 * dens + LS * 0.8, { size: LS, color: '#ffb0b8' });
+        LB('rezervoare: ' + Math.round(ballast * 100) + '% apă', sx - 20, sy + 56 + LS * 1.3, LS);
+        LB('Adâncime: ' + Math.round(depth * 300) + ' m', 14, sea + 26 + LS, LS * 1.05, { align: 'left' });
+      }
+
       return {
         frame: function (dt, t) {
           A.scene(ctx, api.W, api.H, mode === 'sub' ? 'day' : 'lab');
           const v = window.Fit(api, 1000, 600); ctx.save(); v.apply(ctx);
-          if (mode === 'float') {
-            const x0 = 150, x1 = 850, y1 = 560, base = 330;
-            let disp = 0; for (const it of items) { const sub = clamp((it.y + it.o.h / 2 - lastLevel) / it.o.h, 0, 1); disp += sub * it.o.w * it.o.h; }
-            const level = lastLevel = A.damp(lastLevel, base - disp / 700 * 3, 6, dt);
-            /* acvariul */
-            const wg = ctx.createLinearGradient(0, level, 0, y1); wg.addColorStop(0, 'rgba(90,180,240,0.55)'); wg.addColorStop(1, 'rgba(20,90,170,0.75)'); ctx.fillStyle = wg; ctx.fillRect(x0, level, x1 - x0, y1 - level);
-            ctx.strokeStyle = 'rgba(200,230,255,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); for (let x = x0; x <= x1; x += 10) ctx.lineTo(x, level + Math.sin(x * 0.05 + t * 3) * 2); ctx.stroke();
-            ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, 120); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, 120); ctx.stroke();
-            ctx.strokeStyle = '#ffe36a'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, base); ctx.lineTo(x1 + 40, base); ctx.stroke(); ctx.setLineDash([]); A.text(ctx, 'la început', x1 + 80, base, { size: 13, color: '#ffe36a' }); A.label(ctx, 'nivelul apei', x1 + 80, level - 22, { size: 14, tx: x1 + 2, ty: level });
-            for (const it of items) {
-              const o = it.o, sub = clamp((it.y + o.h / 2 - level) / o.h, 0, 1), buoy = sub / o.d, net = 1 - buoy;
-              it.vy += net * 500 * dt; it.vy *= Math.exp(-(sub > 0 ? 3 : 0.2) * dt); it.y += it.vy * dt; if (it.y + o.h / 2 > y1 - 4) { it.y = y1 - 4 - o.h / 2; it.vy = 0; }
-              it.a = sub > 0 && sub < 1 ? Math.sin(t * 2 + it.x) * 0.05 : 0;
-              ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.a);
-              if (o.k === 'rock') { ctx.fillStyle = '#7a7f88'; A.blob(ctx, 0, 0, 30, 0, { amp: 0.2, sx: 1.2, sy: 0.85 }); ctx.fill(); }
-              else if (o.k === 'wood') { A.cylinder(ctx, -60, -20, 120, 40, '#a8743e', false); ctx.fillStyle = '#d8a86a'; ctx.beginPath(); ctx.ellipse(60, 0, 8, 20, 0, 0, TAU); ctx.fill(); }
-              else if (o.k === 'ball') A.sphere(ctx, 0, 0, 23, '#4a4f5a');
-              else if (o.k === 'ship') { ctx.fillStyle = '#5a6577'; ctx.beginPath(); ctx.moveTo(-110, -20); ctx.lineTo(110, -20); ctx.lineTo(85, 35); ctx.lineTo(-85, 35); ctx.fill(); ctx.fillStyle = '#c0392b'; ctx.fillRect(-85, 20, 170, 15); ctx.fillStyle = '#eee'; ctx.fillRect(-50, -50, 90, 30); ctx.fillStyle = '#333'; ctx.fillRect(10, -78, 18, 28); }
-              else emoji(ctx, '🦆', 0, 0, 64);
-              ctx.restore();
-              if (sub > 0.05 && sub < 0.99 || (sub >= 0.99 && it.y + o.h / 2 < y1 - 6)) A.arrow(ctx, it.x + o.w / 2 + 14, it.y + 30, it.x + o.w / 2 + 14, it.y + 30 - buoy * 50, { color: '#7dffb0', width: 4 });
-            }
-            A.text(ctx, '⬆️ verde = apa împinge în sus', 500, 80, { size: 16, color: '#b0ffcc' });
-            if (!items.length) A.text(ctx, 'Alege un obiect de jos ca să-l arunci în apă', 500, 250, { size: 18 });
-          } else {
-            ballast = A.damp(ballast, ballT, 0.8, dt);
-            const dens = lerp(0.9, 1.1, ballast); dv += (dens - 1) * 120 * dt; dv *= Math.exp(-1.2 * dt); depth = clamp(depth + dv * dt, 0, 1); if (depth <= 0 && dv < 0) dv = 0; if (depth >= 1 && dv > 0) dv = 0;
-            const sea = 180; const sg = ctx.createLinearGradient(0, sea, 0, 600); sg.addColorStop(0, '#2a8fd8'); sg.addColorStop(1, '#06204a'); ctx.fillStyle = sg; ctx.fillRect(-300, sea, 1600, 500);
-            ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3; ctx.beginPath(); for (let x = -300; x <= 1300; x += 12) ctx.lineTo(x, sea + Math.sin(x * 0.03 + t * 2) * 4); ctx.stroke();
-            for (let i = 0; i < 6; i++) window.Creatures.draw('fish', ctx, ((i * 220 + t * 30 * (i % 2 ? 1 : -1)) % 1300 + 1300) % 1300 - 150, 300 + (i * 47) % 250, 40, t, { face: i % 2 ? 1 : -1, seed: i, color: ['#ffb43d', '#ff6a8a', '#7ad0ff'][i % 3] });
-            ctx.fillStyle = '#c8a86a'; ctx.beginPath(); ctx.moveTo(-300, 600); for (let x = -300; x <= 1300; x += 40) ctx.lineTo(x, 575 + Math.sin(x * 0.02) * 10); ctx.lineTo(1300, 600); ctx.fill();
-            const sx = 500, sy = lerp(sea - 5, 510, depth), L = 340, H = 80;
-            ctx.save(); ctx.translate(sx, sy);
-            const hg = ctx.createLinearGradient(0, -H / 2, 0, H / 2); hg.addColorStop(0, '#7a8494'); hg.addColorStop(1, '#2a3040'); ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(0, 0, L / 2, H / 2, 0, 0, TAU); ctx.fill();
-            ctx.fillStyle = '#4a5262'; A.roundRectPath(ctx, -40, -H / 2 - 50, 80, 56, 12); ctx.fill(); ctx.fillRect(-4, -H / 2 - 80, 8, 32); ctx.fillRect(-4, -H / 2 - 80, 22, 6);
-            ctx.fillStyle = '#ffe36a'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.arc(i * 40, -6, 7, 0, TAU); ctx.fill(); }
-            /* rezervoarele (văzute prin perete) */
-            for (const s of [-1, 1]) { const tx = s * 115, tw = 70, th = 50; ctx.fillStyle = 'rgba(255,255,255,0.85)'; A.roundRectPath(ctx, tx - tw / 2, -th / 2, tw, th, 10); ctx.fill(); ctx.save(); A.roundRectPath(ctx, tx - tw / 2, -th / 2, tw, th, 10); ctx.clip(); ctx.fillStyle = '#2a7ad0'; ctx.fillRect(tx - tw / 2, th / 2 - th * ballast, tw, th * ballast); ctx.restore(); }
-            ctx.fillStyle = '#333'; for (let i = 0; i < 3; i++) { const a = t * 8 + i * TAU / 3; ctx.beginPath(); ctx.ellipse(L / 2 + 8, Math.sin(a) * 14, 4, Math.abs(Math.cos(a)) * 14 + 2, 0, 0, TAU); ctx.fill(); }
-            ctx.restore();
-            if (Math.abs(ballast - ballT) > 0.02) for (let i = 0; i < 8; i++) { const u = ((t * 1.5 + i / 8) % 1), up = ballT < ballast; ctx.fillStyle = up ? 'rgba(255,255,255,0.7)' : 'rgba(150,210,255,0.8)'; ctx.beginPath(); ctx.arc(sx + (i % 2 ? 115 : -115) + Math.sin(i + t * 3) * 10, sy + (up ? -30 - u * 120 : 40 + u * 20), 4 + (i % 3), 0, TAU); ctx.fill(); }
-            A.label(ctx, 'rezervoare: ' + Math.round(ballast * 100) + '% apă', sx, sy + 70, { size: 15 });
-            A.label(ctx, 'Adâncime: ' + Math.round(depth * 300) + ' m', 140, 230, { size: 16 });
-            A.arrow(ctx, sx + 200, sy, sx + 200, sy - 50, { color: '#7dffb0', width: 4 }); A.arrow(ctx, sx + 230, sy, sx + 230, sy + 50 * dens, { color: '#ff5a6a', width: 4 });
-            A.text(ctx, 'apa împinge în sus', sx + 200, sy - 70, { size: 13, color: '#b0ffcc' }); A.text(ctx, 'greutatea', sx + 240, sy + 70 * dens, { size: 13, color: '#ffb0b8' });
-          }
+          const LS = Math.max(15, 13 / v.k);
+          if (mode === 'float') drawFloat(dt, t, LS); else drawSub(dt, t, LS);
           ctx.restore();
         }
       };

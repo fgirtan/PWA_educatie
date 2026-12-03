@@ -5,31 +5,56 @@
   const HT = [[0, 50], [1, 75], [2, 87], [3, 96], [4, 103], [5, 110], [6, 116], [7, 122], [8, 128], [10, 138], [12, 150], [14, 162], [16, 170], [18, 174], [30, 175], [60, 173], [80, 168]];
   const ht = (a) => { for (let i = 1; i < HT.length; i++) if (a <= HT[i][0]) { const k = (a - HT[i - 1][0]) / (HT[i][0] - HT[i - 1][0]); return lerp(HT[i - 1][1], HT[i][1], k); } return 168; };
   const MS = [[0, '👶 Bebeluș', 'Un bebeluș are capul mare față de corp (un sfert din toată înălțimea!) și are aproape <b>300 de oase</b>. Doarme mult și bea lapte.'], [1, '🚶 Primii pași', 'Pe la <b>1 an</b>, copiii fac primii pași și spun primele cuvinte. Au crescut deja cu 25 cm!'], [3, '🧒 Copil mic', 'La <b>3 ani</b> au toți cei 20 de dinți de lapte. Aleargă, sar și pun o mulțime de întrebări: „De ce?”'], [6, '🎒 Școlar', 'Pe la <b>6 ani</b> încep să cadă dinții de lapte și să crească cei definitivi. Începe școala!'], [12, '🧑 Adolescent', 'În adolescență corpul crește foarte repede, uneori 10 cm într-un an! Vocea se schimbă și corpul se transformă.'], [18, '🧑‍🦱 Adult', 'Pe la <b>18–20 de ani</b> oasele se opresc din crescut. Unele oase s-au unit între ele: un adult are <b>206 oase</b>.'], [40, '🧔 Adult', 'Corpul nu mai crește, dar se reface mereu: pielea se schimbă complet cam o dată pe lună!'], [65, '👴 Bunic', 'La bătrânețe părul albește, pielea face riduri, iar omul poate să se micșoreze cu câțiva centimetri, pentru că se tasează discurile dintre vertebre.']];
+  const plain = (s) => s.replace(/^[^A-Za-zĂÂÎȘȚăâîșț]+/, '');           // titlul fără emoji (pe canvas nu desenăm emoji)
+
+  /* omul, îmbrăcat după vârstă */
   function person(ctx, x, gy, age, hpx, t) {
-    const head = lerp(0.25, 0.13, clamp(age / 18, 0, 1)), H = hpx, hr = H * head / 2;
-    const old = clamp((age - 55) / 25, 0, 1), stoop = old * 0.12, baby = age < 1;
-    const skin = '#f2c09a', hair = A.mix(age < 1 ? '#c89a6a' : '#5a3a1a', '#e8e8ec', old), shirt = age < 3 ? '#7ad0ff' : age < 13 ? '#ff6a5a' : age < 30 ? '#4a7ad0' : age < 60 ? '#3a8a6a' : '#9a7ad0';
-    const legL = H * lerp(0.32, 0.47, clamp(age / 18, 0, 1)), body = H - legL - hr * 2;
-    ctx.save(); ctx.translate(x, gy);
-    if (baby) { ctx.fillStyle = '#ffffff'; A.roundRectPath(ctx, -H * 0.18, -legL * 0.9, H * 0.36, legL * 0.9, H * 0.1); ctx.fill(); }
-    ctx.lineCap = 'round'; ctx.strokeStyle = age < 3 ? '#ffffff' : '#3a4a6a'; ctx.lineWidth = H * 0.09;
-    ctx.beginPath(); ctx.moveTo(-H * 0.06, -legL); ctx.lineTo(-H * 0.07 + (baby ? -H * 0.04 : 0), -H * 0.02); ctx.moveTo(H * 0.06, -legL); ctx.lineTo(H * 0.07, -H * 0.02); ctx.stroke();
-    ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.ellipse(-H * 0.08, 0, H * 0.06, H * 0.025, 0, 0, TAU); ctx.ellipse(H * 0.08, 0, H * 0.06, H * 0.025, 0, 0, TAU); ctx.fill();
-    ctx.save(); ctx.translate(0, -legL); ctx.rotate(stoop);
-    ctx.fillStyle = shirt; A.roundRectPath(ctx, -H * 0.12, -body, H * 0.24, body + H * 0.02, H * 0.06); ctx.fill();
-    ctx.strokeStyle = shirt; ctx.lineWidth = H * 0.065; ctx.beginPath(); ctx.moveTo(-H * 0.12, -body * 0.85); ctx.lineTo(-H * 0.17, -body * 0.15); ctx.moveTo(H * 0.12, -body * 0.85); ctx.lineTo(H * 0.17 + (old > 0.3 ? H * 0.08 : 0), -body * 0.15 + (old > 0.3 ? H * 0.05 : 0)); ctx.stroke();
-    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(-H * 0.17, -body * 0.12, H * 0.035, 0, TAU); ctx.arc(H * 0.17 + (old > 0.3 ? H * 0.08 : 0), -body * 0.12 + (old > 0.3 ? H * 0.05 : 0), H * 0.035, 0, TAU); ctx.fill();
-    /* capul */
-    const hy = -body - hr * 0.95; ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, hy, hr, 0, TAU); ctx.fill();
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(0, hy - hr * 0.1, hr * 1.02, Math.PI * 1.05, Math.PI * 1.95); ctx.fill(); if (age > 3 && age < 60) { ctx.beginPath(); ctx.arc(-hr * 0.8, hy - hr * 0.1, hr * 0.32, 0, TAU); ctx.arc(hr * 0.8, hy - hr * 0.1, hr * 0.32, 0, TAU); ctx.fill(); }
-    if (age > 30 && age < 75 && Math.floor(age) % 2 === 0) { ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(0, hy + hr * 0.55, hr * 0.5, 0.2, Math.PI - 0.2); ctx.fill(); }
-    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(-hr * 0.35, hy, hr * 0.1, 0, TAU); ctx.arc(hr * 0.35, hy, hr * 0.1, 0, TAU); ctx.fill();
-    if (old > 0.2) { ctx.strokeStyle = '#555'; ctx.lineWidth = Math.max(1, hr * 0.06); ctx.beginPath(); ctx.arc(-hr * 0.35, hy, hr * 0.22, 0, TAU); ctx.arc(hr * 0.35, hy, hr * 0.22, 0, TAU); ctx.moveTo(-hr * 0.13, hy); ctx.lineTo(hr * 0.13, hy); ctx.stroke(); }
-    ctx.strokeStyle = '#b04a3a'; ctx.lineWidth = Math.max(1, hr * 0.08); ctx.beginPath(); ctx.arc(0, hy + hr * 0.3, hr * 0.3, 0.3, Math.PI - 0.3); ctx.stroke();
-    if (baby) { ctx.fillStyle = '#ff9ab0'; ctx.beginPath(); ctx.arc(0, hy + hr * 0.45, hr * 0.12, 0, TAU); ctx.fill(); }
+    const old = clamp((age - 55) / 25, 0, 1), K = window.Creatures;
+    const shirt = age < 1.6 ? '#8fd0f0' : age < 3 ? '#6fc3ee' : age < 13 ? '#ee6a58' : age < 30 ? '#4a7ad0' : age < 60 ? '#3a8a6a' : '#8f78c4';
+    return window.People.draw(ctx, x, gy, hpx, t, {
+      age: age, shadow: true, seed: 2, shirt: shirt, pants: age < 13 ? '#3f5f9a' : age < 60 ? '#34415e' : '#5b5348', shoes: age < 13 ? '#f1eee8' : '#5a4636',
+      hair: age < 1.5 ? '#b98c5e' : K.mix('#5a3a1a', '#e8e8ec', old), shorts: age >= 1.6 && age < 12, sleeve: age < 1.6 || age >= 60 ? 'long' : 'short',
+      beard: clamp((age - 27) / 5, 0, 1) * 0.9, glasses: old > 0.2, cane: old > 0.45, look: [Math.sin(t * 0.4) * 0.35, 0.05],
+      armR: old > 0.45 ? 0.32 : undefined, elbowR: old > 0.45 ? -0.15 : undefined
+    });
+  }
+  /* pictograme mici, desenate (în locul emoji-urilor) */
+  const ICON = [
+    function (c, s) { c.rotate(-0.5); c.fillStyle = '#f0c95a'; A.roundRectPath(c, -s, -s * 0.3, s * 2, s * 0.6, s * 0.1); c.fill(); c.strokeStyle = '#7a5a1a'; c.lineWidth = s * 0.1; c.beginPath(); for (let i = -3; i <= 3; i++) { c.moveTo(i * s * 0.26, -s * 0.3); c.lineTo(i * s * 0.26, i % 2 ? -s * 0.08 : 0.02 * s); } c.stroke(); },
+    function (c, s) { c.rotate(-0.6); c.fillStyle = '#efe6d2'; c.fillRect(-s * 0.7, -s * 0.16, s * 1.4, s * 0.32); for (const sx of [-1, 1]) for (const sy of [-1, 1]) { c.beginPath(); c.arc(sx * s * 0.75, sy * s * 0.2, s * 0.26, 0, TAU); c.fill(); } },
+    function (c, s) { c.fillStyle = '#f7f4ee'; c.beginPath(); c.moveTo(-s * 0.7, -s * 0.5); c.bezierCurveTo(-s * 0.7, -s, -s * 0.1, -s * 0.8, 0, -s * 0.62); c.bezierCurveTo(s * 0.1, -s * 0.8, s * 0.7, -s, s * 0.7, -s * 0.5); c.bezierCurveTo(s * 0.7, 0, s * 0.5, s * 0.9, s * 0.3, s * 0.9); c.quadraticCurveTo(s * 0.1, s * 0.3, 0, s * 0.2); c.quadraticCurveTo(-s * 0.1, s * 0.3, -s * 0.3, s * 0.9); c.bezierCurveTo(-s * 0.5, s * 0.9, -s * 0.7, 0, -s * 0.7, -s * 0.5); c.fill(); },
+    function (c, s) { c.fillStyle = '#aab4c4'; c.beginPath(); c.moveTo(-s * 0.55, -s * 0.35); c.lineTo(s * 0.55, -s * 0.35); c.lineTo(s * 0.9, s * 0.8); c.lineTo(-s * 0.9, s * 0.8); c.closePath(); c.fill(); c.strokeStyle = '#aab4c4'; c.lineWidth = s * 0.2; c.beginPath(); c.arc(0, -s * 0.55, s * 0.3, 0, TAU); c.stroke(); },
+    function (c, s) { c.fillStyle = '#e8394f'; c.beginPath(); c.moveTo(0, s * 0.85); c.bezierCurveTo(-s * 1.5, -s * 0.2, -s * 0.6, -s * 1.1, 0, -s * 0.4); c.bezierCurveTo(s * 0.6, -s * 1.1, s * 1.5, -s * 0.2, 0, s * 0.85); c.fill(); }
+  ];
+  /* camera: perete, plintă și podea de lemn — desenate o singură dată */
+  function room(ctx, x0, y0, x1, y1, gy) {
+    const wg = ctx.createLinearGradient(0, y0, 0, gy); wg.addColorStop(0, '#aebfd2'); wg.addColorStop(1, '#c3d0de'); ctx.fillStyle = wg; ctx.fillRect(x0, y0, x1 - x0, gy - y0);
+    const lg = ctx.createRadialGradient(x0 + (x1 - x0) * 0.3, y0, 20, x0 + (x1 - x0) * 0.3, y0, (x1 - x0) * 0.7); lg.addColorStop(0, 'rgba(255,250,235,0.28)'); lg.addColorStop(1, 'rgba(255,250,235,0)'); ctx.fillStyle = lg; ctx.fillRect(x0, y0, x1 - x0, gy - y0);
+    /* lambriu discret în partea de jos a peretelui */
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x0, gy - 150, x1 - x0, 150); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(x0, gy - 154, x1 - x0, 5); ctx.fillStyle = 'rgba(60,80,110,0.18)'; ctx.fillRect(x0, gy - 149, x1 - x0, 2);
+    /* podeaua */
+    const fg = ctx.createLinearGradient(0, gy, 0, y1); fg.addColorStop(0, '#a47748'); fg.addColorStop(1, '#c99c68'); ctx.fillStyle = fg; ctx.fillRect(x0, gy, x1 - x0, y1 - gy);
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, gy, x1 - x0, y1 - gy); ctx.clip();
+    ctx.strokeStyle = 'rgba(80,48,22,0.35)'; ctx.lineWidth = 1.4; const vx = 500, vy = gy - 260;
+    ctx.beginPath(); for (let i = -30; i <= 30; i++) { const bx = vx + i * 95; ctx.moveTo(vx + (bx - vx) * (gy - vy) / 600, gy); ctx.lineTo(vx + (bx - vx) * (gy + 400 - vy) / 600, gy + 400); } ctx.stroke();
+    ctx.strokeStyle = 'rgba(80,48,22,0.22)'; ctx.beginPath(); for (let i = -30; i <= 30; i++) { const yy = gy + 14 + ((i * 37 + 900) % 5) * 22, bx = vx + (i + 0.5) * 95, k0 = (yy - vy) / 600; ctx.moveTo(vx + (bx - 47 - vx) * k0, yy); ctx.lineTo(vx + (bx + 47 - vx) * k0, yy); } ctx.stroke();
     ctx.restore();
-    if (old > 0.45) { ctx.strokeStyle = '#7a4a2a'; ctx.lineWidth = H * 0.025; ctx.beginPath(); ctx.moveTo(H * 0.32, 0); ctx.lineTo(H * 0.3, -H * 0.5); ctx.quadraticCurveTo(H * 0.3, -H * 0.56, H * 0.24, -H * 0.55); ctx.stroke(); }
-    ctx.restore();
+    /* plinta */
+    const pg = ctx.createLinearGradient(0, gy - 22, 0, gy); pg.addColorStop(0, '#f6f4ee'); pg.addColorStop(1, '#d6d2c6'); ctx.fillStyle = pg; ctx.fillRect(x0, gy - 22, x1 - x0, 22);
+    ctx.fillStyle = 'rgba(40,28,14,0.3)'; ctx.fillRect(x0, gy - 1, x1 - x0, 3);
+    const sg = ctx.createLinearGradient(0, gy, 0, gy + 26); sg.addColorStop(0, 'rgba(40,24,10,0.28)'); sg.addColorStop(1, 'rgba(40,24,10,0)'); ctx.fillStyle = sg; ctx.fillRect(x0, gy + 2, x1 - x0, 26);
+  }
+  /* metrul de lemn prins pe perete */
+  function ruler(ctx, x, gy, ppc, fsz) {
+    const w = 46, H = 200 * ppc;
+    ctx.fillStyle = 'rgba(30,40,60,0.2)'; ctx.fillRect(x + 5, gy - H + 4, w, H - 4);
+    const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#f4d792'); g.addColorStop(0.5, '#e9c577'); g.addColorStop(1, '#cfa554'); ctx.fillStyle = g; A.roundRectPath(ctx, x, gy - H - 8, w, H + 8, 5); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,105,40,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i < 5; i++) { const xx = x + 6 + i * 8.5; ctx.moveTo(xx, gy - H - 4); ctx.bezierCurveTo(xx + 3, gy - H * 0.7, xx - 3, gy - H * 0.3, xx + 1, gy - 2); } ctx.stroke();
+    ctx.strokeStyle = A.ink('#d8b060'); ctx.lineWidth = 1.5; A.roundRectPath(ctx, x, gy - H - 8, w, H + 8, 5); ctx.stroke();
+    ctx.fillStyle = '#4a3814';
+    for (let c = 0; c <= 200; c += 5) { const y = gy - c * ppc, big = c % 50 === 0, mid = c % 10 === 0; ctx.fillRect(x, y - (big ? 1.5 : 0.8), big ? 30 : mid ? 18 : 10, big ? 3 : 1.6); }
+    for (let c = 50; c <= 200; c += 50) A.text(ctx, c + ' cm', x + w + 10, gy - c * ppc, { size: fsz(15), color: '#2c3a52', align: 'left', halo: false });
+    ctx.fillStyle = '#8f96a3'; for (const yy of [gy - H + 6, gy - H * 0.5, gy - 14]) { ctx.beginPath(); ctx.arc(x + w - 8, yy, 2.6, 0, TAU); ctx.fill(); }
   }
   defineModule({
     id: 'growth', title: 'Cum creștem', sub: 'De la bebeluș la bunic', ownZoom: false,
@@ -44,25 +69,38 @@
           if (play) { age += dt * (age < 20 ? 2 : 6); if (age >= 80) { age = 80; play = false; pb.classList.remove('on'); } sl.set(age); }
           const ms = MS.filter((m) => age >= m[0]).pop(); if (ms[0] !== lastMs) { lastMs = ms[0]; api.say('<b>' + ms[1] + '.</b> ' + ms[2]); }
           A.scene(ctx, api.W, api.H, 'body');
-          const v = window.Fit(api, 1000, 600); ctx.save(); v.apply(ctx);
-          const gy = 560, ppc = 480 / 200;             // pixeli pe cm (200 cm = 480 px)
-          /* peretele cu riglă */
-          ctx.fillStyle = '#2a2440'; ctx.fillRect(380, 60, 520, gy - 60); ctx.fillStyle = '#3a3256'; ctx.fillRect(380, gy, 520, 30);
-          ctx.fillStyle = '#ffe08a'; ctx.fillRect(400, gy - 200 * ppc, 34, 200 * ppc);
-          for (let c = 0; c <= 200; c += 10) { const y = gy - c * ppc; ctx.fillStyle = '#5a4a20'; ctx.fillRect(400, y - 1, c % 50 === 0 ? 34 : 16, 2); if (c % 50 === 0) A.text(ctx, c + ' cm', 470, y, { size: 15, color: '#ffe08a' }); }
-          /* liniuțe trase pe perete la fiecare an (ca acasă) */
-          for (const a of [1, 3, 6, 10, 14, 18]) if (age >= a) { const y = gy - ht(a) * ppc; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(520, y); ctx.lineTo(560, y); ctx.stroke(); A.text(ctx, a + (a === 1 ? ' an' : ' ani'), 590, y, { size: 13, color: 'rgba(255,255,255,0.55)' }); }
+          /* pe ecran lat: fișa în stânga, metrul și omul în dreapta; pe ecran îngust: fișa sus, scena dedesubt */
+          const tall = api.freeW < 640, DW = tall ? 600 : 1000, DH = tall ? 900 : 600;
+          const v = window.Fit(api, DW, DH), fsz = (px) => Math.max(px, 12 / v.k);
+          ctx.save(); v.apply(ctx);
+          const gy = tall ? 850 : 560, ppc = tall ? 560 / 200 : 480 / 200;             // pixeli pe cm
+          const RX = tall ? 60 : 400, PX = tall ? 370 : 720, LX = tall ? 520 : 880;
+          const b0 = v.inv(0, 0), b1 = v.inv(api.W, api.H);
+          room(ctx, b0[0] - 600, b0[1] - 400, b1[0] + 600, b1[1] + 400, gy);
+          ruler(ctx, RX, gy, ppc, fsz);
+          /* liniuțe trase cu creionul pe perete la fiecare an (ca acasă) */
+          for (const a of [1, 3, 6, 10, 14, 18]) if (age >= a) { const y = gy - ht(a) * ppc, mx = RX + (tall ? 120 : 130); ctx.strokeStyle = 'rgba(52,62,84,0.6)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx, y + 1); ctx.quadraticCurveTo(mx + 20, y - 1.5, mx + 42, y); ctx.stroke(); A.text(ctx, a + (a === 1 ? ' an' : ' ani'), mx + 50, y, { size: fsz(13), color: 'rgba(44,54,76,0.8)', align: 'left', halo: false, weight: 600 }); }
           const h = ht(age), hp = h * ppc;
-          person(ctx, 720, gy, age, hp, t);
-          ctx.strokeStyle = '#7dffb0'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(430, gy - hp); ctx.lineTo(800, gy - hp); ctx.stroke(); ctx.setLineDash([]);
-          A.label(ctx, Math.round(h) + ' cm', 850, gy - hp, { size: 18, color: '#b0ffcc' });
-          /* fișa din stânga */
-          A.panel(ctx, 30, 80, 320, 300, { r: 16 });
-          A.text(ctx, ms[1], 190, 115, { size: 22, color: '#ffe08a' });
+          person(ctx, PX, gy, age, hp, t);
+          /* cursorul metrului se sprijină pe creștet */
+          ctx.strokeStyle = 'rgba(31,138,84,0.9)'; ctx.lineWidth = 2; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(RX + 46, gy - hp); ctx.lineTo(LX - 52, gy - hp); ctx.stroke(); ctx.setLineDash([]);
+          const cg = ctx.createLinearGradient(0, gy - hp - 9, 0, gy - hp); cg.addColorStop(0, '#f7dfa2'); cg.addColorStop(1, '#c99e4e'); ctx.fillStyle = cg; A.roundRectPath(ctx, RX - 6, gy - hp - 9, 58, 9, 3); ctx.fill(); ctx.strokeStyle = A.ink('#d8b060'); ctx.lineWidth = 1.3; ctx.stroke();
+          A.label(ctx, Math.round(h) + ' cm', LX, gy - hp, { size: fsz(18), color: '#b0ffcc', bg: A.LABEL_BG });
+          /* fișa */
+          const cx0 = tall ? 20 : 30, cy0 = tall ? 8 : 80, cw = tall ? 560 : 320, rh = tall ? Math.max(34, fsz(17) * 1.5) : 42, f1 = fsz(17);
+          const ch = (tall ? 62 : 70) + 5 * rh + (tall ? 0 : 20);
+          A.panel(ctx, cx0, cy0, cw, ch, { r: 16 });
+          A.text(ctx, plain(ms[1]), cx0 + cw / 2, cy0 + (tall ? 30 : 35), { size: fsz(22), color: '#ffe08a' });
           const bones = age < 1 ? 300 : age < 18 ? Math.round(lerp(300, 206, clamp(age / 18, 0, 1))) : 206;
           const teeth = age < 0.5 ? 0 : age < 3 ? Math.round(lerp(1, 20, (age - 0.5) / 2.5)) : age < 6 ? 20 : age < 13 ? '20 → 28 (se schimbă)' : age < 21 ? 28 : 32;
-          [['📏 Înălțime', Math.round(h) + ' cm'], ['🦴 Oase', '~' + bones], ['🦷 Dinți', String(teeth)], ['⚖️ Greutate', '~' + Math.round(age < 1 ? 3.5 + age * 6 : age < 18 ? 9 + age * 3.4 : age < 60 ? 70 : 68) + ' kg'], ['❤️ Bătăi ale inimii', (age < 1 ? 130 : age < 6 ? 105 : age < 12 ? 90 : 72) + ' pe minut']].forEach(([a, b], i) => { A.text(ctx, a, 50, 165 + i * 42, { size: 17, align: 'left' }); A.text(ctx, b, 330, 165 + i * 42, { size: 17, align: 'right', color: '#b0ffcc' }); });
-          A.text(ctx, 'Capul unui bebeluș e 1/4 din corp; la adult e doar 1/8!', 190, 420, { size: 14, color: 'rgba(255,255,255,0.7)' });
+          [['Înălțime', Math.round(h) + ' cm'], ['Oase', '~' + bones], ['Dinți', String(teeth)], ['Greutate', '~' + Math.round(age < 1 ? 3.5 + age * 6 : age < 18 ? 9 + age * 3.4 : age < 60 ? 70 : 68) + ' kg'], ['Bătăi ale inimii', (age < 1 ? 130 : age < 6 ? 105 : age < 12 ? 90 : 72) + ' pe minut']].forEach(([a, b], i) => {
+            const yy = cy0 + (tall ? 72 : 85) + i * rh, is = f1 * 0.52;
+            ctx.save(); ctx.translate(cx0 + 20 + is, yy); if (i === 4) { const bpm = age < 1 ? 130 : age < 6 ? 105 : age < 12 ? 90 : 72, k = 1 + 0.12 * Math.pow(Math.max(0, Math.sin(t * bpm / 60 * TAU)), 6); ctx.scale(k, k); } ICON[i](ctx, is); ctx.restore();
+            A.text(ctx, a, cx0 + 28 + is * 2.4, yy, { size: f1, align: 'left' }); A.text(ctx, b, cx0 + cw - 20, yy, { size: f1, align: 'right', color: '#b0ffcc' });
+          });
+          const note = 'Capul unui bebeluș e 1/4 din corp; la adult e doar 1/8!';
+          if (tall) { A.label(ctx, 'Capul unui bebeluș e 1/4 din corp;', 300, gy + 22, { size: fsz(13), bg: A.LABEL_BG }); A.label(ctx, 'la adult e doar 1/8!', 300, gy + 22 + fsz(13) * 1.9, { size: fsz(13), bg: A.LABEL_BG }); }
+          else A.label(ctx, note, cx0 + cw / 2, cy0 + ch + 34, { size: fsz(13), bg: A.LABEL_BG });
           ctx.restore();
         }
       };
