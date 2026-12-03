@@ -25,7 +25,7 @@
   function texCache(key, w, h, draw) {
     if (_tc.has(key)) { const c = _tc.get(key); _tc.delete(key); _tc.set(key, c); return c; }
     const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); draw(c.getContext('2d'), c.width, c.height);
-    _tc.set(key, c); if (_tc.size > 9) _tc.delete(_tc.keys().next().value); return c;
+    _tc.set(key, c); if (_tc.size > 24) _tc.delete(_tc.keys().next().value); return c;
   }
   /* textura roții (pre-randată o dată pentru n, rază, culoare) */
   function gearTexture(n, rad, m, col, dpr) {
@@ -77,8 +77,20 @@
       let mode = 'gears', nA = 12, nB = 24, nC = 8, rpm = 0.6, thA = 0, mL = 4, mR = 2, fulc = 0.5, tilt = 0, vT = 0, dash = 0, bal = 0;
       const bs = {};
       const rm = api.row('');
-      [['gears', '⚙️ Roți dințate'], ['lever', '⚖️ Pârghie']].forEach(([k, t]) => { bs[k] = api.button(rm, t, () => setMode(k)); });
-      const rg = api.row(''), rl = api.row('');
+      [['gears', '⚙️ Roți dințate'], ['real', '🔧 Exemple reale'], ['lever', '⚖️ Pârghie']].forEach(([k, t]) => { bs[k] = api.button(rm, t, () => setMode(k)); });
+      const rg = api.row(''), rl = api.row(''), rr = api.row(''), rr2 = api.row('');
+      let ex = 'mixer', crank = 0.6, exA = 0, clockSp = 60, clockT = 0, winchSwap = false, load = 0;
+      const exB = {};
+      const EXM = {
+        mixer: '<b>🥚 Telul de bătut ouă.</b> Învârți manivela legată de o <b>roată mare</b> (48 de dinți). Ea învârte o <b>roată mică</b> (12 dinți), legată de tel. 48 ÷ 12 = 4: <b>la o tură de manivelă, telul face 4 ture!</b> Mâna se mișcă încet, telul bate repede.',
+        clock: '<b>⏰ Ceasul.</b> Secundarul face o tură pe minut, minutarul una pe oră, iar orarul una la 12 ore. Cine le încetinește? <b>Roțile dințate!</b> O roată mică (8 dinți) învârte una de 48 (de 6 ori mai încet), apoi încă o pereche de 8 cu 80 (de 10 ori mai încet): 6 × 10 = <b>60</b>. Așa face secundarul 60 de ture cât minutarul una.',
+        winch: '<b>🏗️ Troliul macaralei.</b> Motorul e rapid, dar slab. Roata lui <b>mică</b> (8 dinți) învârte o <b>roată mare</b> (40 de dinți) legată de tamburul cu cablu. Tamburul se învârte de 5 ori mai încet, dar cu o forță de <b>5 ori mai mare</b>: macaraua ridică încet o greutate mare. Apasă <b>Inversează roțile</b> și vezi ce se întâmplă!'
+      };
+      [['mixer', '🥚 Telul de bătut ouă'], ['clock', '⏰ Ceasul'], ['winch', '🏗️ Troliul macaralei']].forEach(([k, s2]) => { exB[k] = api.button(rr, s2, () => setEx(k)); });
+      const slC = api.slider(rr2, { label: 'Cât de repede învârți manivela', min: 0, max: 1.5, step: 0.05, value: crank, fmt: (v) => fmt(v, 2) + ' ture/s', onInput: (v) => { crank = v; } });
+      const slK = api.slider(rr2, { label: 'Viteza timpului', min: 1, max: 3600, step: 1, value: clockSp, fmt: (v) => '×' + v, onInput: (v) => { clockSp = v; } });
+      const bSw = api.button(rr2, '🔄 Inversează roțile', () => { winchSwap = !winchSwap; bSw.classList.toggle('on', winchSwap); api.say(winchSwap ? 'Acum motorul are roata <b>mare</b>, iar tamburul pe cea <b>mică</b>. Tamburul ar merge de 5 ori mai repede, dar forța e de 5 ori mai <b>mică</b>: motorul nu mai poate ridica greutatea! 😓 De aceea macaralele folosesc o roată mică la motor și una mare la tambur.' : EXM.winch); });
+      function setEx(k) { ex = k; for (const q in exB) exB[q].classList.toggle('on', q === k); slC.input.parentNode.style.display = k === 'clock' ? 'none' : ''; slK.input.parentNode.style.display = k === 'clock' ? '' : 'none'; bSw.style.display = k === 'winch' ? '' : 'none'; if (k === 'winch') { load = 0; } api.say(EXM[k]); api.layout(); }
       api.slider(rg, { label: 'Viteza roții din stânga', min: -2, max: 2, step: 0.05, value: rpm, fmt: (v) => fmt(v) + ' ture/s', onInput: (v) => { rpm = v; } });
       api.slider(rg, { label: 'Dinți roata 2', min: 6, max: 36, step: 1, value: nB, fmt: (v) => v + ' dinți', onInput: (v) => { nB = v; } });
       api.slider(rg, { label: 'Dinți roata 3', min: 6, max: 36, step: 1, value: nC, fmt: (v) => v + ' dinți', onInput: (v) => { nC = v; } });
@@ -87,7 +99,7 @@
       api.slider(rl, { label: 'Poziția reazemului', min: 0.15, max: 0.85, step: 0.01, value: fulc, fmt: (v) => v < 0.45 ? 'spre stânga' : v > 0.55 ? 'spre dreapta' : 'la mijloc', onInput: (v) => { fulc = v; } });
       const info = document.createElement('div'); info.className = 'mod-readout'; rl.appendChild(info);
       const MSG = { gears: 'Roțile dințate își transmit mișcarea. <b>Două roți care se ating se rotesc în sensuri opuse.</b> O roată mică învârte una mare încet, dar cu mai multă forță (ca la bicicletă, la viteze). Schimbă numărul de dinți!', lever: 'Pârghia echilibrează greutăți: contează <b>greutatea × distanța</b> până la reazem. O greutate mică, departe de reazem, poate ridica una mare, aproape de reazem. Încearcă să o echilibrezi!' };
-      function setMode(m) { mode = m; for (const k in bs) bs[k].classList.toggle('on', k === m); rg.style.display = m === 'gears' ? '' : 'none'; rl.style.display = m === 'lever' ? '' : 'none'; api.say(MSG[m], 14000); api.layout(); }
+      function setMode(m) { mode = m; for (const k in bs) bs[k].classList.toggle('on', k === m); rg.style.display = m === 'gears' ? '' : 'none'; rl.style.display = m === 'lever' ? '' : 'none'; rr.style.display = rr2.style.display = m === 'real' ? '' : 'none'; if (m === 'real') { setEx(ex); return; } api.say(MSG[m], 14000); api.layout(); }
 
       const COLS = ['#d9a441', '#5f95cf', '#6fb878'];
       function gearShadow(x, y, rOut, U) { const ox = U * 0.025, oy = U * 0.045; const g = ctx.createRadialGradient(x + ox, y + oy, rOut * 0.6, x + ox, y + oy, rOut * 1.12); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x + ox, y + oy, rOut * 1.12, 0, TAU); ctx.fill(); }
@@ -150,6 +162,94 @@
         nl.forEach((s, i) => Art.text(ctx, s, pnX + 12, pnY + 9 + lh * (3.5 + i), { size: Math.max(12, F * 0.92), weight: 600, align: 'left', color: 'rgba(226,234,255,0.82)', halo: false }));
       }
 
+
+      /* ---------- exemple reale ---------- */
+      const mesh = (thA, nA, nB, phi) => phi + Math.PI + Math.PI / nB - (thA - phi) * nA / nB;     // unghiul roții B angrenate cu A, la direcția phi
+      const T = (s2, x, y, o) => Art.text(ctx, s2, x, y, Object.assign({ size: 17 }, o || {}));
+      const LBL = (s2, x, y, o) => Art.label(ctx, s2, x, y, Object.assign({ size: 16, bg: Art.LABEL_BG }, o || {}));
+      function drawReal(dt, t) {
+        const v = window.Fit(api, 1000, 600); ctx.save(); v.apply(ctx);
+        if (ex === 'mixer') {
+          exA += crank * TAU * dt;
+          const m = 5, nA = 48, nB = 12, ax = 300, ay = 250, phi = 0, bx = ax + (nA + nB) * m / 2, by = ay;
+          const thB = mesh(exA, nA, nB, phi);
+          /* mânerul vertical și castronul */
+          ctx.fillStyle = '#c0392b'; Art.roundRectPath(ctx, bx - 14, 30, 28, 120, 12); ctx.fill(); T('mâner', bx, 20, { size: 14 });
+          ctx.fillStyle = '#9aa3b4'; ctx.fillRect(ax - 4, 120, bx - ax + 8, 10);
+          gear(ax, ay, nA, nA * m / 2, m, exA, COLS[0]);
+          gear(bx, by, nB, nB * m / 2, m, thB, COLS[1]);
+          /* manivela */
+          const cr = 95, hx = ax + Math.cos(exA) * cr, hy = ay + Math.sin(exA) * cr;
+          ctx.strokeStyle = '#5b6577'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke(); ctx.fillStyle = '#e8b04a'; ctx.beginPath(); ctx.arc(hx, hy, 16, 0, TAU); ctx.fill();
+          window.Emoji(ctx, '✋', hx, hy, 40);
+          /* axul telului și telul */
+          ctx.strokeStyle = '#aab4c4'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, 420); ctx.stroke();
+          const wa = thB;
+          for (let k = 0; k < 4; k++) { const a = wa + k * Math.PI / 4, sx = Math.cos(a) * 46; ctx.strokeStyle = Math.sin(a) > 0 ? 'rgba(220,226,236,0.95)' : 'rgba(160,168,182,0.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(bx, 400); ctx.bezierCurveTo(bx + sx * 1.1, 420, bx + sx, 520, bx, 530); ctx.bezierCurveTo(bx - sx * 0.05, 520, bx, 420, bx, 400); ctx.stroke(); }
+          /* castronul cu ouă */
+          ctx.fillStyle = 'rgba(200,225,245,0.35)'; ctx.beginPath(); ctx.moveTo(bx - 170, 450); ctx.quadraticCurveTo(bx, 640, bx + 170, 450); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(220,240,255,0.7)'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.save(); ctx.beginPath(); ctx.moveTo(bx - 150, 480); ctx.quadraticCurveTo(bx, 620, bx + 150, 480); ctx.closePath(); ctx.clip(); ctx.fillStyle = '#ffd34a'; ctx.fillRect(bx - 170, 480, 340, 120); ctx.strokeStyle = 'rgba(255,250,220,0.8)'; ctx.lineWidth = 3; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(bx, 520, 30 + k * 28, 10 + k * 6, 0, wa * 0.5 + k, wa * 0.5 + k + 2); ctx.stroke(); } ctx.restore();
+          turnArrow(ax, ay, nA * m / 2 + 22, crank, Art.shade(COLS[0], 0.35), 220); turnArrow(bx, by, nB * m / 2 + 18, -crank * 4, Art.shade(COLS[1], 0.35), 220);
+          LBL('roata mare · 48 de dinți', ax, ay + nA * m / 2 + 40); LBL('roata mică · 12 dinți', bx + 140, by - 50, { tx: bx + 30, ty: by - 20 });
+          Art.panel(ctx, 640, 120, 330, 170, { r: 14 });
+          T('✋ manivela: ' + fmt(crank, 2) + ' ture/s', 805, 155, { color: '#ffe08a' }); T('🥚 telul: ' + fmt(crank * 4, 2) + ' ture/s', 805, 190, { color: '#9fd0ff' });
+          T('48 ÷ 12 = 4', 805, 232, { size: 24, color: '#b0ffcc' }); T('telul merge de 4 ori mai repede', 805, 264, { size: 15 });
+        } else if (ex === 'clock') {
+          clockT += dt * clockSp;
+          const m = 2.6, s0 = { n: 8, x: 140, y: 380 }, thS = clockT / 60 * TAU;              // roata secundelor: o tură pe minut
+          const nM1 = 48, nP1 = 8, nM2 = 80, phi1 = -0.35, phi2 = -1.25;
+          const m1 = { x: s0.x + Math.cos(phi1) * (s0.n + nM1) * m / 2, y: s0.y + Math.sin(phi1) * (s0.n + nM1) * m / 2 };
+          const th1 = mesh(thS, s0.n, nM1, phi1);
+          const m2 = { x: m1.x + Math.cos(phi2) * (nP1 + nM2) * m / 2, y: m1.y + Math.sin(phi2) * (nP1 + nM2) * m / 2 };
+          const th2 = mesh(th1, nP1, nM2, phi2);
+          gear(m2.x, m2.y, nM2, nM2 * m / 2, m, th2, COLS[2]);
+          gear(m1.x, m1.y, nM1, nM1 * m / 2, m, th1, COLS[1]);
+          gear(m1.x, m1.y, nP1, nP1 * m / 2, m, th1, '#c9a050');
+          gear(s0.x, s0.y, s0.n, s0.n * m / 2, m, thS, COLS[0]);
+          LBL('8 dinți · secundele', s0.x - 10, s0.y + 50); LBL('48 dinți (de 6× mai încet)', m1.x + 40, m1.y + 90); LBL('80 dinți · minutele (de 60× mai încet)', m2.x, m2.y - 128);
+          /* cadranul */
+          const cx = 760, cy = 320, R = 190;
+          ctx.fillStyle = '#f8f4e8'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill(); ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 12; ctx.stroke();
+          for (let i = 0; i < 60; i++) { const a = i / 60 * TAU, big = i % 5 === 0; ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = big ? 4 : 1.5; ctx.beginPath(); ctx.moveTo(cx + Math.sin(a) * (R - 10), cy - Math.cos(a) * (R - 10)); ctx.lineTo(cx + Math.sin(a) * (R - (big ? 28 : 18)), cy - Math.cos(a) * (R - (big ? 28 : 18))); ctx.stroke(); }
+          for (let h = 1; h <= 12; h++) { const a = h / 12 * TAU; T(String(h), cx + Math.sin(a) * (R - 50), cy - Math.cos(a) * (R - 50), { size: 24, color: '#2a2a30', halo: false }); }
+          const hand = (a, L, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - Math.sin(a) * L * 0.15, cy + Math.cos(a) * L * 0.15); ctx.lineTo(cx + Math.sin(a) * L, cy - Math.cos(a) * L); ctx.stroke(); };
+          const sec = clockT % 60, mn = clockT / 60, hr = clockT / 3600;
+          hand((hr + 10) / 12 * TAU, R * 0.5, 12, '#2a2a30'); hand(mn / 60 * TAU + (10 / 12) * 0, R * 0.75, 8, '#2a2a30'); hand(sec / 60 * TAU, R * 0.85, 3, '#e8394f');
+          ctx.fillStyle = '#2a2a30'; ctx.beginPath(); ctx.arc(cx, cy, 10, 0, TAU); ctx.fill();
+          const totS = Math.floor(clockT); T('timp trecut: ' + Math.floor(totS / 3600) + ' h ' + Math.floor(totS / 60) % 60 + ' min ' + totS % 60 + ' s', cx, cy + R + 36, { size: 17 });
+          T('🔴 secundarul · ⚫ minutarul · ⚫ orarul (alte 2 perechi de roți: ×12)', 500, 584, { size: 14, color: 'rgba(255,255,255,0.8)' });
+        } else {
+          /* troliul: motorul are roata mică (8), tamburul roata mare (40) */
+          const m = 4.5, nM = winchSwap ? 40 : 8, nD = winchSwap ? 8 : 40, need = 1, force = nD / nM / 5;   // forță relativă: 1 = suficient
+          const can = force >= need * 0.99, motorRps = 1.2;
+          if (can) load = Math.min(1, load + dt * motorRps * nM / nD * 0.6); else load = Math.max(0, load - dt * 0.02);
+          exA += (can ? motorRps : motorRps * 0.15 * Math.sin(t * 9)) * TAU * dt * (can ? 1 : 0.2);
+          const mx = 240, my = 470, dx = mx + (nM + nD) * m / 2, dy = my, thD = mesh(exA, nM, nD, 0);
+          /* macaraua */
+          ctx.fillStyle = '#e8b030'; ctx.fillRect(dx - 12, 120, 24, my - 120); ctx.beginPath(); ctx.moveTo(dx - 20, 120); ctx.lineTo(880, 100); ctx.lineTo(880, 116); ctx.lineTo(dx, 136); ctx.fill();
+          for (let i = 0; i < 10; i++) { ctx.strokeStyle = '#b8801a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(dx - 12, 140 + i * 34); ctx.lineTo(dx + 12, 156 + i * 34); ctx.stroke(); }
+          const hookY = lerp(520, 200, load);
+          ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dx, dy - nD * m / 2 * 0.3); ctx.lineTo(dx + 5, 112); ctx.lineTo(850, 112); ctx.lineTo(850, hookY); ctx.stroke();
+          ctx.fillStyle = '#8a5a2a'; Art.roundRectPath(ctx, 790, hookY + 10, 120, 80, 8); ctx.fill(); ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 3; ctx.strokeRect(790, hookY + 10, 120, 80); ctx.beginPath(); ctx.moveTo(790, hookY + 10); ctx.lineTo(910, hookY + 90); ctx.moveTo(910, hookY + 10); ctx.lineTo(790, hookY + 90); ctx.stroke();
+          T('🧱 1 tonă', 850, hookY + 50, { size: 16 });
+          ctx.fillStyle = '#5b6577'; ctx.fillRect(-300, 560, 1600, 60);
+          /* motorul */
+          ctx.fillStyle = '#3a6ad0'; Art.roundRectPath(ctx, mx - 80, my - 40, 70, 80, 10); ctx.fill(); T('motor', mx - 45, my + 60, { size: 14 });
+          gear(dx, dy, nD, nD * m / 2, m, thD, COLS[1]);
+          ctx.fillStyle = '#6a4a2a'; ctx.beginPath(); ctx.arc(dx, dy, nD * m / 2 * 0.3, 0, TAU); ctx.fill();
+          gear(mx, my, nM, nM * m / 2, m, exA, can ? COLS[0] : '#e05a4a');
+          LBL('motor: roata ' + (nM === 8 ? 'mică' : 'mare') + ' · ' + nM + ' dinți', mx - 40, my - nM * m / 2 - 34);
+          LBL('tambur: roata ' + (nD === 40 ? 'mare' : 'mică') + ' · ' + nD + ' dinți', dx + 150, dy + nD * m / 2 + 16);
+          Art.panel(ctx, 30, 40, 360, 160, { r: 14 });
+          T('raport: ' + nD + ' ÷ ' + nM + ' = ' + fmt(nD / nM, 1), 210, 72, { color: '#ffe08a' });
+          T('tamburul: de ' + (nD > nM ? (nD / nM) + ' ori mai încet' : (nM / nD) + ' ori mai repede'), 210, 104, { size: 15 });
+          T('forța la cablu: ×' + fmt(nD / nM, 1), 210, 134, { color: can ? '#b0ffcc' : '#ffb0b8' });
+          Art.meter(ctx, 60, 156, 300, 14, Math.min(1, force), can ? '#4ade80' : '#ff5a6a');
+          T(can ? (load >= 1 ? '✅ Am ridicat lada!' : '💪 Ridică încet, dar sigur') : '😓 Prea slab: lada nu se mișcă!', 500, 40, { size: 20, color: can ? '#b0ffcc' : '#ffb0b8' });
+        }
+        ctx.restore();
+      }
+
       function weight(x, baseY, mass, col, U) {
         const s = U * (0.13 + mass * 0.024), w = s * 0.95, h = s;
         const top = baseY - h;
@@ -210,7 +310,7 @@
       function frame(dt, t) {
         const cx = api.cx, cy = api.cy, U = api.unit;
         Art.scene(ctx, api.W, api.H, 'lab');
-        if (mode === 'gears') drawGears(dt, t); else drawLever(dt, t);
+        if (mode === 'gears') drawGears(dt, t); else if (mode === 'real') drawReal(dt, t); else drawLever(dt, t);
       }
       setMode('gears');
       return { frame: frame };

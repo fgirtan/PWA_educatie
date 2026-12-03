@@ -45,13 +45,14 @@
     start: function (api) {
       const ctx = api.ctx;
       let mode = 'loc', thr = 0.35, brake = false, v = 0, dist = 0, wheelAng = 0, flow = 0, energy = 0;
-      let off = 0, offV = 0, curve = false, dragging = false, wt = 0;
+      let off = 0, offV = 0, curve = false, dragging = false, wt = 0, panto = 1, pantoT = 1;
       const bs = {};
       const rm = api.row('');
       [['loc', '🚆 Locomotiva'], ['wheel', '🛞 Roțile pe șină']].forEach(([k, t]) => { bs[k] = api.button(rm, t, () => setMode(k)); });
       const rl = api.row(''), rw = api.row('');
       api.slider(rl, { label: 'Accelerație', min: 0, max: 1, step: 0.01, value: thr, fmt: (x) => Math.round(x * 100) + '%', onInput: (x) => { thr = x; } });
       const bB = api.button(rl, '🛑 Frână', () => { brake = !brake; bB.classList.toggle('on', brake); bB.innerHTML = brake ? '🛑 Frână: ACTIVĂ' : '🛑 Frână'; if (brake) api.say('<b>Frâna electrică (recuperare):</b> motoarele devin generatoare și trimit curent înapoi în rețea! Trenul încetinește și produce energie.', 9000); });
+      const bP = api.button(rl, '⬇️ Coboară pantograful', () => { pantoT = pantoT ? 0 : 1; bP.classList.toggle('on', !pantoT); bP.innerHTML = pantoT ? '⬇️ Coboară pantograful' : '⬆️ Ridică pantograful'; api.say(pantoT ? 'Pantograful se ridică și atinge din nou <b>firul de contact</b>: curentul ajunge la motoare și trenul poate accelera.' : 'Pantograful s-a <b>coborât</b> și nu mai atinge firul: <b>nu mai vine curent</b>! Motoarele se opresc, iar trenul merge doar din inerție și încetinește. Mecanicul coboară pantograful când trenul stă la depou sau când trece pe o porțiune fără fir.', 12000); });
       const info = document.createElement('div'); info.className = 'mod-readout'; rl.appendChild(info);
       const bCu = api.button(rw, '↪️ Intră în curbă', () => { curve = !curve; bCu.classList.toggle('on', curve); bCu.innerHTML = curve ? '↪️ În curbă (apasă ca să ieși)' : '↪️ Intră în curbă'; if (curve) api.say('În curbă, roata din exterior trebuie să parcurgă un drum mai lung. Roțile sunt <b>conice</b>: cea din exterior se sprijină pe un diametru mai mare și merge mai repede — trenul se ia singur după curbă!', 12000); });
       const MSG = {
@@ -76,8 +77,8 @@
         ctx.beginPath(); Art.roundRectPath(ctx, 60, -104, 70, 10, 3); Art.volumeFill(ctx, 0, -104, 0, -94, '#8d96a3');
         for (const ix of [18, 70, 112]) { ctx.fillStyle = '#c47a3a'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(ix, -97 - k * 3, 4, 1.6, 0, 0, TAU); ctx.fill(); } }
         /* pantograful (un singur braț articulat), atinge firul */
-        const baseX = 30, baseY = -100, topY = WIRE + 3, h = baseY - topY;
-        const lower = h * 0.55, kneeX = baseX + 34, kneeY = baseY - lower;
+        const baseX = 30, baseY = -100, topY = lerp(baseY - 9, WIRE + 3, panto), h = baseY - topY, Lk = (baseY - WIRE - 3) * 0.56;
+        const kneeY = baseY - h / 2, kneeX = baseX + Math.sqrt(Math.max(0, Lk * Lk - (h / 2) * (h / 2)));
         ctx.lineCap = 'round'; ctx.strokeStyle = '#3a3f47'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.lineTo(kneeX, kneeY); ctx.lineTo(baseX + 6, topY + 4); ctx.stroke();
         ctx.strokeStyle = '#6d747f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(baseX + 8, baseY); ctx.lineTo(kneeX - 4, kneeY + 6); ctx.stroke();
@@ -114,11 +115,12 @@
         const U = api.unit, F = Art.labelSize(U), LB = Art.LABEL_BG;
         if (mode === 'loc') {
           /* fizică simplă (neschimbată) */
-          const acc = brake ? -9 : thr * 5.5;
+          panto = Art.damp(panto, pantoT, 3, dt); const live = panto > 0.97, thrE = live ? thr : 0;
+          const acc = brake ? -9 : thrE * 5.5;
           v = clamp(v + (acc - v * 0.012 * (1 + v * 0.01)) * dt * 6, 0, 180);
           if (brake && v < 0.3) v = 0;
           dist += v * dt * 2.2; wheelAng += v * dt * 0.09;
-          const pw = brake ? -v * 12 : thr * 5200 * (1 - v / 220);
+          const pw = brake ? (live ? -v * 12 : 0) : thrE * 5200 * (1 - v / 220);
           energy = clamp(energy + pw * dt / 3600, -1e9, 1e9);
           const W = api.W, H = api.H, gy = api.cy + U * 0.55;
           const FW = api.freeW, sc = clamp(Math.min(FW / 600, U / 215), 0.5, 1.7), tx = FW * 0.62;
@@ -143,21 +145,21 @@
           ctx.strokeStyle = '#1f2328'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, wy); ctx.lineTo(W, wy); ctx.stroke();
           /* tren */
           Art.groundShadow(ctx, tx - 70 * sc, gy + 2 * sc, 270 * sc, 6 * sc, 0.3);
-          const powered = thr > 0.05 && !brake && v > 1;
+          const powered = live && thr > 0.05 && !brake && v > 1;
           drawLoco(tx, gy - 1 * sc, sc, powered, t);
           /* diagrama fluxului de energie (sus-stânga) */
           const dx0 = 12, dy0 = api.cy - U + 6, bw = Math.min(api.freeW - 24, Math.max(320, U * 1.6)), bh = F * (bw < 470 ? 4.4 : 3.9);
           Art.panel(ctx, dx0, dy0, bw, bh, { r: 12 });
           const small = bw < 470;
           const names = ['Fir de contact', 'Pantograf', 'Transformator', 'Motoare', 'Roți'], nodes = names.map((n, i) => dx0 + F * 3.4 + (bw - F * 6.8) * i / 4);
-          flow += dt * (brake ? -1 : 1) * Math.min(1, (thr * (brake ? 0 : 1) + (brake ? Math.min(1, v / 60) : 0)) * 1.2) * 1.2;
+          flow += dt * (brake ? -1 : 1) * Math.min(1, (thrE * (brake ? 0 : 1) + (brake ? Math.min(1, v / 60) : 0)) * 1.2) * 1.2;
           const ly = dy0 + bh * 0.36;
           ctx.strokeStyle = '#4a5a88'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(nodes[0], ly); ctx.lineTo(nodes[4], ly); ctx.stroke();
-          const active = brake ? v > 1 : thr > 0.02;
+          const active = live && (brake ? v > 1 : thr > 0.02);
           if (active) for (let i = 0; i < 14; i++) { const u = (((i / 14 + flow * 0.35) % 1) + 1) % 1; ctx.fillStyle = brake ? '#7dffb0' : '#ffd166'; ctx.beginPath(); ctx.arc(lerp(nodes[0], nodes[4], u), ly, 3.4, 0, TAU); ctx.fill(); }
           names.forEach((n, i) => { ctx.fillStyle = '#c9d6ff'; ctx.beginPath(); ctx.arc(nodes[i], ly, 6.5, 0, TAU); ctx.fill(); ctx.fillStyle = '#2a3460'; ctx.beginPath(); ctx.arc(nodes[i], ly, 3, 0, TAU); ctx.fill(); Art.text(ctx, n, nodes[i], ly + F * (small && i % 2 ? 2.05 : 1.15), { size: Math.max(12, F * 0.8), halo: false }); });
           Art.text(ctx, Math.round(v) + ' km/h', dx0 + 4, dy0 + bh + F * 1.7, { size: F * 2, weight: 800, align: 'left' });
-          info.innerHTML = '<b>Putere:</b> ' + (brake ? 'recuperează ' + fmt(Math.max(0, v * 12), 0) + ' kW (înapoi în rețea)' : fmt(Math.max(0, pw), 0) + ' kW (din rețea)') + ' · <b>Distanță:</b> ' + fmt(dist / 1000 * 3, 1) + ' km';
+          info.innerHTML = !live ? '<b>⚠️ Pantograful e coborât:</b> nu vine curent · ' + (brake ? 'frânează cu saboții (fără recuperare)' : 'trenul merge din inerție') + ' · <b>Distanță:</b> ' + fmt(dist / 1000 * 3, 1) + ' km' : '<b>Putere:</b> ' + (brake ? 'recuperează ' + fmt(Math.max(0, v * 12), 0) + ' kW (înapoi în rețea)' : fmt(Math.max(0, pw), 0) + ' kW (din rețea)') + ' · <b>Distanță:</b> ' + fmt(dist / 1000 * 3, 1) + ' km';
         } else {
           Art.scene(ctx, api.W, api.H, 'lab');
           const cx = api.cx, cy = api.cy, R0 = U * 0.28, lam = 0.45;
