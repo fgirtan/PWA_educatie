@@ -144,18 +144,19 @@
   defineModule({
     id: 'boat', title: 'Vaporul și submarinul', sub: 'De ce plutește un vapor de fier și cum se scufundă un submarin',
     start: function (api) {
-      const ctx = api.ctx; let mode = 'float', lastLevel = 330, items = [], ballast = 0.3, ballT = 0.3, depth = 0, dv = 0;
+      const ctx = api.ctx; let mode = 'float', hoverT = -1, lastLevel = 330, items = [], ballast = 0.3, ballT = 0.3, depth = 0, dv = 0;
       const rm = api.row(''), bs = {};
       [['float', '🛁 Ce plutește?'], ['sub', '🌊 Submarinul']].forEach(([k, s]) => { bs[k] = api.button(rm, s, () => setMode(k)); });
       const rf = api.row(''), rs = api.row('');
       OBJ.forEach((o) => api.button(rf, o.n, () => { items.push({ o: o, x: 260 + (items.length % 4) * 140, y: null, vy: 0, a: 0 }); if (items.length > 5) items.shift(); api.say(o.t); }));
       api.button(rf, '🧹 Golește', () => { items = []; });
       const SUBT = (v) => v > 0.55 ? 'Submarinul e <b>mai greu</b> decât apa pe care o dă la o parte: <b>se scufundă</b>.' : v < 0.45 ? 'Submarinul e <b>mai ușor</b> decât apa pe care o dă la o parte: <b>urcă</b> spre suprafață.' : 'Greutatea e <b>cât împingerea apei</b>: submarinul <b>stă pe loc</b> în mijlocul apei, ca un pește.';
-      const bsl = api.slider(rs, { label: 'Apă în rezervoare', min: 0, max: 100, step: 1, value: ballT * 100, fmt: (v) => v + '%' + (v > 55 ? ' ⬇️ coboară' : v < 45 ? ' ⬆️ urcă' : ' ⏸️ stă pe loc'), onInput: (v) => { ballT = v / 100; api.say('Tu controlezi rezervoarele! ' + SUBT(ballT)); } });
-      const setB = (v, msg) => { ballT = v; bsl.set(v * 100); api.say(msg + ' ' + SUBT(v)); };
+      const bsl = api.slider(rs, { label: 'Apă în rezervoare', min: 0, max: 100, step: 1, value: ballT * 100, fmt: (v) => v + '%' + (v > 55 ? ' ⬇️ coboară' : v < 45 ? ' ⬆️ urcă' : ' ⏸️ stă pe loc'), onInput: (v) => { hoverT = -1; ballT = v / 100; api.say('Tu controlezi rezervoarele! ' + SUBT(ballT)); } });
+      const setB = (v, msg) => { hoverT = -1; ballT = v; bsl.set(v * 100); api.say(msg + ' ' + SUBT(v)); };
       api.button(rs, '💧 Umple cu apă', () => setB(1, 'Pompele bagă <b>apă de mare</b> în rezervoare.'));
       api.button(rs, '💨 Suflă aer', () => setB(0, 'Aerul comprimat împinge apa afară din rezervoare.'));
-      api.button(rs, '⚖️ Pe jumătate', () => setB(0.5, 'Rezervoarele sunt pe jumătate pline.'));
+      api.button(rs, '⚖️ Pe jumătate', () => { hoverT = -1; setB(0.5, 'Rezervoarele sunt pe jumătate pline.'); });
+      api.button(rs, '🫧 Stai sub apă', () => { hoverT = Math.max(depth, 0.45); api.say('Submarinul coboară puțin (bagă apă în rezervoare), apoi pompează exact cât trebuie ca să fie <b>la fel de greu ca apa</b> pe care o dă la o parte. Acum <b>stă pe loc sub apă</b>, ca un pește care plutește. Marinarii îi spun „flotabilitate neutră”.'); });
       function setMode(m) { mode = m; for (const k in bs) bs[k].classList.toggle('on', k === m); rf.style.display = m === 'float' ? '' : 'none'; rs.style.display = m === 'sub' ? '' : 'none'; api.say(m === 'float' ? 'De ce unele lucruri plutesc și altele se scufundă? Nu contează doar cât de grele sunt, ci și <b>cât loc ocupă</b>. Aruncă obiecte în apă și urmărește <b>nivelul apei</b>!' : 'Submarinul poate să plutească la suprafață sau să meargă pe sub apă. Secretul: <b>rezervoarele</b> lui, pe care le umple cu apă sau cu aer.'); api.layout(); }
       setMode('float');
       const LB = (s, x, y, LS, o) => A.label(ctx, s, x, y, Object.assign({ size: LS, bg: A.LABEL_BG }, o || {}));
@@ -227,7 +228,11 @@
       /* ---------- marea și submarinul ---------- */
       function drawSub(dt, t, LS) {
         ballast = A.damp(ballast, ballT, 0.8, dt);
-        const dens = lerp(0.9, 1.1, ballast); dv += (dens - 1) * 120 * dt; dv *= Math.exp(-1.2 * dt); depth = clamp(depth + dv * dt, 0, 1); if (depth <= 0 && dv < 0) dv = 0; if (depth >= 1 && dv > 0) dv = 0;
+        /* pilot automat pentru „Stai sub apă”: coboară până la adâncimea aleasă, apoi echilibrează rezervoarele */
+        if (hoverT >= 0) { const err = hoverT - depth; ballT = clamp(0.5 + err * 2.5 - dv * 1.5, 0.15, 0.85); bsl.set(Math.round(ballT * 100)); }
+        /* zonă neutră 45–55%: greutatea = împingerea apei, submarinul rămâne pe loc (la orice adâncime) */
+        const neutral = ballast >= 0.445 && ballast <= 0.555;
+        const dens = neutral ? 1 : lerp(0.9, 1.1, ballast); dv += (dens - 1) * 120 * dt; dv *= Math.exp(-(neutral ? 3 : 1.2) * dt); depth = clamp(depth + dv * dt, 0, 1); if (depth <= 0 && dv < 0) dv = 0; if (depth >= 1 && dv > 0) dv = 0;
         const sea = 180, wave = (x) => sea + Math.sin(x * 0.03 + t * 2) * 4 + Math.sin(x * 0.011 - t * 1.1) * 2.5;
         const floorY = (x) => 578 + Math.sin(x * 0.02) * 9 + Math.sin(x * 0.0073 + 2) * 7;
         A.cloud(ctx, 210, 70, 46, 0.85); A.cloud(ctx, 760, 46, 60, 0.8); A.cloud(ctx, -260, 40, 54, 0.8); A.cloud(ctx, 1290, 80, 50, 0.8);
@@ -244,7 +249,7 @@
           const H = window.CreatureH;
           for (const [px, ph, nm, o] of [[18, 82, 'algae', { seed: 1 }], [262, 56, 'coral', { seed: 2 }], [836, 96, 'algae', { seed: 3 }], [960, 60, 'coral', { seed: 4, color: '#e88a6a' }], [-250, 90, 'algae', { seed: 5 }], [1210, 84, 'algae', { seed: 6 }], [-520, 58, 'coral', { seed: 7 }], [1480, 60, 'coral', { seed: 8 }]]) H(nm, ctx, px, floorY(px) + 3, ph, t, o); }
         /* submarinul */
-        const sx = 500, sy = lerp(sea - 5, 510, depth), SC = 1.2;
+        const sx = 500, sy = lerp(sea - 5, 510, depth) + (depth > 0.05 ? Math.sin(t * 1.3) * 2.5 : 0), SC = 1.2;
         A.groundShadow(ctx, sx, floorY(sx) + 6, 150 + depth * 40, 8, 0.1 + depth * 0.25);
         ctx.save(); ctx.translate(sx, sy); ctx.rotate(clamp(dv * 0.25, -0.05, 0.05)); ctx.scale(SC, SC); ctx.lineJoin = 'round'; submarine(ctx, t, ballast); ctx.restore();
         /* schimbul de apă și aer */
@@ -264,6 +269,7 @@
         A.arrow(ctx, sx + 240, sy, sx + 240, sy - 50, { color: '#7dffb0', width: 4.5 }); A.arrow(ctx, sx + 270, sy, sx + 270, sy + 50 * dens, { color: '#ff5a6a', width: 4.5 });
         A.text(ctx, 'apa împinge: 100', Math.min(sx + 240, 990 - LS * 4.6), sy - 62 - LS * 0.5, { size: LS, color: '#b0ffcc' }); A.text(ctx, 'greutatea: ' + Math.round(dens * 100), Math.min(sx + 280, 990 - LS * 3), sy + 56 * dens + LS * 0.8, { size: LS, color: '#ffb0b8' });
         LB('rezervoare: ' + Math.round(ballast * 100) + '% apă', sx - 20, sy + 56 + LS * 1.3, LS);
+        if (neutral && depth > 0.05 && Math.abs(dv) < 0.02) LB('🫧 stă pe loc sub apă', sx - 20, sy - 90 - LS, LS * 1.05, { color: '#b0ffcc' });
         LB('Adâncime: ' + Math.round(depth * 300) + ' m', 14, sea + 26 + LS, LS * 1.05, { align: 'left' });
       }
 
