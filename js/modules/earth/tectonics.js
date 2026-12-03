@@ -7,27 +7,27 @@
      și mutat astfel încât punctul a (de azi) să ajungă în punctul to. „like” = se mișcă împreună cu alt continent. */
   const PANG = {
     africa: { r: 0, a: [0, 0], to: [2, -6] },
-    samerica: { r: 0.66, a: [-35, -7], to: [12.5, -3] },
-    namerica: { r: 0.4, a: [-81, 27], to: [-16.5, 6.5] },
+    samerica: { r: 0.6, a: [-35, -7], to: [7.5, -5] },
+    namerica: { r: 0.36, a: [-81, 27], to: [-21, 8] },
     greenland: { r: 0.4, a: [-52, 64], from: 'namerica', at: [-61, 62] },
     europe: { r: -0.1, a: [-6, 36], to: [-4, 30.5] },
     asia: { like: 'europe' },
     australia: { r: -0.95, a: [124, -33], to: [79, -42] }
   };
-  const TF = {};
+  /* transformarea se face în coordonatele hărții (pixeli de desen), ca rotația să nu deformeze continentul */
+  const TF = {}, PP = (q) => WM.P(q[0], q[1]);
   function tfOf(key) {
     if (TF[key]) return TF[key]; const d = PANG[key]; if (d.like) return (TF[key] = tfOf(d.like));
-    const c = WM.CEN[key], cs = Math.cos(d.r), sn = Math.sin(d.r), dx = d.a[0] - c[0], dy = d.a[1] - c[1];
-    let to = d.to; if (d.from) to = move(tfOf(d.from), d.at[0], d.at[1], 1);
-    return (TF[key] = { c: c, r: d.r, d: [to[0] - (c[0] + dx * cs - dy * sn), to[1] - (c[1] + dx * sn + dy * cs)] });
+    const c = PP(WM.CEN[key]), a = PP(d.a), th = -d.r, cs = Math.cos(th), sn = Math.sin(th), dx = a[0] - c[0], dy = a[1] - c[1];
+    const to = d.from ? move(tfOf(d.from), PP(d.at), 1) : PP(d.to);
+    return (TF[key] = { c: c, th: th, d: [to[0] - (c[0] + dx * cs - dy * sn), to[1] - (c[1] + dx * sn + dy * cs)] });
   }
-  function move(T, lon, lat, f) { const r = T.r * f, cs = Math.cos(r), sn = Math.sin(r), dx = lon - T.c[0], dy = lat - T.c[1]; return [T.c[0] + T.d[0] * f + dx * cs - dy * sn, T.c[1] + T.d[1] * f + dx * sn + dy * cs]; }
+  function move(T, p, f) { const th = T.th * f, cs = Math.cos(th), sn = Math.sin(th), dx = p[0] - T.c[0], dy = p[1] - T.c[1]; return [T.c[0] + T.d[0] * f + dx * cs - dy * sn, T.c[1] + T.d[1] * f + dx * sn + dy * cs]; }
   /* Antarctica: azi e o fâșie pe marginea de jos a hărții; în Pangeea era un bloc compact (aceleași puncte, strânse spre pol) */
-  const ANT_C = [44, -58];
+  const ANT_C = [44, -60];
   function antPt(q, f) {
-    const lon = clamp(q[0], -180, 180), rho = Math.max(0, 90 + Math.max(q[1], -78)) * 0.95, a = (lon + 150) * Math.PI / 180;
-    const m = [q[0] < -180 ? -330 : q[0] > 180 ? 330 : q[0], q[1]];
-    return [lerp(m[0], ANT_C[0] + Math.sin(a) * rho * 1.25, f), lerp(m[1], ANT_C[1] + Math.cos(a) * rho, f)];
+    const lon = clamp(q[0], -180, 180), rho = Math.max(0, 90 + Math.max(q[1], -78)) * 0.8, a = (lon + 150) * Math.PI / 180;
+    return WM.P(lerp(q[0], ANT_C[0] + Math.sin(a) * rho * 1.55, f), lerp(q[1], ANT_C[1] + Math.cos(a) * rho, f));
   }
 
   /* ---------- texturi pentru secțiune ---------- */
@@ -63,34 +63,34 @@
         A.scene(ctx, api.W, api.H, 'lab');
         const v = window.Fit(api, 1000, WM.H), k = v.k, px = (n) => n / k, LS = A.labelSize(api.unit), MH = WM.H;
         ctx.save(); v.apply(ctx);
-        const xa = -v.ox / k, xb = (api.W - v.ox) / k, s = Math.min(2.4, k * api.DPR * 1.3), oc = WM.ocean(s, true);
-        ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(xa, -px(3), xb - xa, MH + px(6));
-        for (let o = Math.floor(xa / 1000) * 1000; o < xb; o += 1000) ctx.drawImage(oc, o, 0, 1000, MH);
-        ctx.save(); ctx.beginPath(); ctx.rect(xa, 0, xb - xa, MH); ctx.clip();
+        const s = Math.min(2.4, k * api.DPR * 1.3), oc = WM.ocean(s, true);
+        A.roundRectPath(ctx, -px(2), -px(2), 1000 + px(4), MH + px(4), px(14)); ctx.fillStyle = 'rgba(160,190,230,0.35)'; ctx.fill();
+        ctx.save(); A.roundRectPath(ctx, 0, 0, 1000, MH, px(12)); ctx.clip(); ctx.drawImage(oc, 0, 0, 1000, MH);
         fS = A.damp(fS, age / 250, 10, dt); const f = A.ease.inOut(clamp(fS, 0, 1));
         const keys = Object.keys(PANG);
         /* apa mică de lângă țărmuri */
         ctx.lineJoin = 'round';
         for (const [lw, a] of [[15, 0.1], [6, 0.16]]) {
           ctx.strokeStyle = 'rgba(120,200,235,' + a + ')'; ctx.lineWidth = lw; ctx.beginPath();
-          for (const key of keys) { const T = tfOf(key); for (const q of WM.GROUPS[key]) { WM.trace(ctx, WORLD[q].p, (lo, la) => { const m = move(T, q === 'chukotka' ? lo + 360 : lo, la, f); return WM.P(m[0], m[1]); }); } }
-          WM.trace(ctx, WORLD.antarctica.p, (lo, la) => { const m = antPt([lo, la], f); return WM.P(m[0], m[1]); }); ctx.stroke();
+          for (const key of keys) { const T = tfOf(key); for (const q of WM.GROUPS[key]) { WM.trace(ctx, WORLD[q].p, (lo, la) => move(T, WM.P(q === 'chukotka' ? lo + 360 : lo, la), f)); } }
+          WM.trace(ctx, WORLD.antarctica.p, (lo, la) => antPt([lo, la], f)); ctx.stroke();
         }
         /* Antarctica */
-        ctx.beginPath(); WM.trace(ctx, WORLD.antarctica.p, (lo, la) => { const m = antPt([lo, la], f); return WM.P(m[0], m[1]); });
+        ctx.beginPath(); WM.trace(ctx, WORLD.antarctica.p, (lo, la) => antPt([lo, la], f));
         ctx.fillStyle = A.mix('#f2f6fa', '#b3ab7e', f * 0.85); ctx.fill(); ctx.strokeStyle = 'rgba(52,72,58,0.85)'; ctx.lineWidth = 0.75; ctx.stroke();
         /* continentele: același desen ca pe hartă, mutat și rotit */
         for (const key of keys) {
-          const T = tfOf(key), c0 = WM.P(T.c[0], T.c[1]), c1 = WM.P(T.c[0] + T.d[0] * f, T.c[1] + T.d[1] * f);
-          ctx.save(); ctx.translate(c1[0], c1[1]); ctx.rotate(-T.r * f); ctx.translate(-c0[0], -c0[1]);
+          const T = tfOf(key);
+          ctx.save(); ctx.translate(T.c[0] + T.d[0] * f, T.c[1] + T.d[1] * f); ctx.rotate(T.th * f); ctx.translate(-T.c[0], -T.c[1]);
           const sp = WM.sprite(key, s, false); ctx.drawImage(sp.img, sp.x, sp.y, sp.w, sp.h);
+          if (key === 'asia' && f < 0.3) { ctx.globalAlpha = 1 - f / 0.3; ctx.drawImage(sp.img, sp.x - 1000, sp.y, sp.w, sp.h); ctx.globalAlpha = 1; }   // capătul Asiei de dincolo de marginea hărții
           if (f > 0.01) { const so = WM.sprite(key, s, true); ctx.globalAlpha = f; ctx.drawImage(so.img, so.x, so.y, so.w, so.h); }
           ctx.restore();
         }
         ctx.restore();
         const big = px(LS * 1.25);
         A.label(ctx, age < 1 ? 'Azi' : age > 200 ? 'Pangeea, acum ' + Math.round(age) + ' milioane de ani' : 'acum ' + Math.round(age) + ' milioane de ani', 500, px(LS * 1.25 + 8), { size: big, bg: A.LABEL_BG, color: '#ffe08a' });
-        if (age > 180) { const a = clamp((age - 180) / 30, 0, 1); ctx.save(); ctx.globalAlpha = a; A.label(ctx, 'un singur continent uriaș, înconjurat de un singur ocean', 500, MH - px(LS * 1.2 + 6), { size: px(LS), bg: A.LABEL_BG }); ctx.restore(); }
+        if (age > 150) { const a = clamp((age - 150) / 15, 0, 1); ctx.save(); ctx.globalAlpha = a; A.label(ctx, 'un singur continent uriaș, înconjurat de un singur ocean', 500, MH - px(LS * 1.2 + 6), { size: px(LS), bg: A.LABEL_BG }); ctx.restore(); }
         ctx.restore();
       }
 
@@ -202,9 +202,9 @@
           if (push <= 0.5) smoke.length = 0;
           /* cutremur: unde din locul în care plăcile se freacă */
           const qp = (t % 3.4) / 1.3;
-          if (qp < 1) { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - qp)) + ')'; ctx.lineWidth = px(2.2); for (let i = 0; i < 3; i++) { const rr = 10 + qp * 46 + i * 15; ctx.beginPath(); ctx.arc(586, sy + 104, rr, 0, TAU); ctx.stroke(); } ctx.restore(); lab('cutremur!', 500, sy + 168, { color: '#ffe08a', tx: 580, ty: sy + 110 }); }
+          if (qp < 1) { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - qp)) + ')'; ctx.lineWidth = px(2.2); for (let i = 0; i < 3; i++) { const rr = 10 + qp * 46 + i * 15; ctx.beginPath(); ctx.arc(586, sy + 104, rr, 0, TAU); ctx.stroke(); } ctx.restore(); lab('cutremur!', 455, sy + 180, { color: '#ffe08a', tx: 580, ty: sy + 110 }); }
           bigArrow(120, sy + 62, 250);
-          lab('placa oceanului', 250, sy + 118, { tx: 250, ty: sy + 76 }); lab('placa continentului', Math.min(930, xb - 110), sy + 70);
+          lab('placa oceanului', 250, sy + 118, { tx: 250, ty: sy + 76 }); lab('placa continentului', api.W < 700 ? 790 : 900, sy + 92);
           if (push > 0.3) lab('magmă', 668, sy + 150, { tx: 716, ty: sy + 158, color: '#ffd9a0' });
           title = push > 0.5 ? 'Vulcan!' : 'Placa grea intră pe dedesubt';
         } else {

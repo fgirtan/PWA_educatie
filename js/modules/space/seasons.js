@@ -99,8 +99,8 @@
         sunDisk(ctx, padL() - R * 0.2, gy, R * 0.45, t);
         for (let i = 0; i < 6; i++) { const yy = gy + (i - 2.5) * R * 0.32, ph = (t * 0.6 + i * 0.17) % 1; A.arrow(ctx, padL() + R * 0.35, yy, padL() + R * 0.35 + (gx - R - padL() - R * 0.45) * (0.4 + ph * 0.6), yy, { color: 'rgba(255,220,120,' + (0.25 + 0.3 * (1 - ph)) + ')', width: 2 }); }
         globe(ctx, gx, gy, R, rot, [-1, 0], 0, { lights: true, marker: true });
-        A.text(ctx, '☀️ ZI', gx - R * 0.55, gy - R - 18, { size: A.fs(U, 0.05, 13), color: '#ffe08a' });
-        A.text(ctx, '🌙 NOAPTE', gx + R * 0.55, gy - R - 18, { size: A.fs(U, 0.05, 13), color: '#a9c4ff' });
+        A.text(ctx, 'ZI', gx - R * 0.55, gy - R - 18, { size: A.fs(U, 0.05, 13), color: '#ffe08a' });
+        A.text(ctx, 'NOAPTE', gx + R * 0.55, gy - R - 18, { size: A.fs(U, 0.05, 13), color: '#a9c4ff' });
         A.arrow(ctx, gx - R * 0.5, gy + R + 16, gx + R * 0.5, gy + R + 16, { color: 'rgba(255,255,255,0.6)', width: 2.5, bend: -0.12 });
         A.text(ctx, 'se învârte așa', gx, gy + R + 34, { size: A.fs(U, 0.035, 11), color: 'rgba(255,255,255,0.75)' });
         /* ora în România */
@@ -110,7 +110,7 @@
         const tw = clamp((hour < 12 ? hour - 5 : 19 - hour) / 2, 0, 1);
         homeScene(ctx, bx, by, bw, bh, { skyTop: [A.mix('#0b1433', '#3f8fe0', tw), A.mix('#1c2650', hour < 12 ? '#ffc58a' : '#ffb07a', tw * (1 - tw) * 3.5 > 1 ? 1 : tw)], ground: A.mix('#1d3a1d', '#5aa84a', tw), sunAlt: day ? alt : -20, sunX: clamp((hour - 6) / 12, 0, 1) * 0.8 + 0.1, stars: 1 - tw, night: tw < 0.5, tree: 'summer', moon: tw < 0.3, t: t });
         const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60 / 10) * 10;
-        A.label(ctx, '📍 În România e ora ' + hh + ':' + String(mm).padStart(2, '0') + (day ? '  ☀️ zi' : '  🌙 noapte'), bx + bw / 2, by - 18, { size: A.labelSize(U) });
+        A.label(ctx, 'În România e ora ' + hh + ':' + String(mm).padStart(2, '0') + (day ? ' · zi' : ' · noapte'), bx + bw / 2, by - 18, { size: A.labelSize(U) });
       }
 
       function drawYear(dt, t) {
@@ -137,7 +137,7 @@
         const bw = wide ? Math.min(250, W * 0.27) : Math.min(260, W * 0.62), bh = bw * 0.68, bx = wide ? W - bw - 16 : W / 2 - bw / 2, by = wide ? api.cy - bh / 2 : oy + ry + U * 0.32;
         homeScene(ctx, bx, by, bw, bh, { skyTop: ['#3f8fe0', se === 'winter' ? '#dfe9f2' : '#cfe9ff'], ground: { winter: '#f2f6fa', spring: '#7cc56a', summer: '#5aa84a', autumn: '#b7a04a' }[se], sunAlt: noon, tree: { winter: 'bare', spring: 'spring', summer: 'summer', autumn: 'autumn' }[se], snow: se === 'winter', t: t });
         ctx.strokeStyle = 'rgba(255,230,140,0.7)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(bx + bw * 0.5, by + bh * 0.78); ctx.lineTo(bx + bw * 0.5, by + bh * 0.78 - noon / 90 * bh * 0.95); ctx.stroke(); ctx.setLineDash([]);
-        A.label(ctx, '📍 La noi: ' + NAME[se], bx + bw / 2, by - 18, { size: A.labelSize(U) });
+        A.label(ctx, 'La noi: ' + NAME[se], bx + bw / 2, by - 18, { size: A.labelSize(U) });
         A.text(ctx, 'Soarele la prânz: ' + Math.round(noon) + '° · ziua: ' + Math.round(dayLen) + ' ore', bx + bw / 2, by + bh + 16, { size: A.fs(U, 0.034, 11), color: '#ffe9a8' });
       }
       setMode('day');

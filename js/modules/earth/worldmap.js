@@ -203,7 +203,7 @@
       const MH = WM.H, GAP = 14;
       function layout() {
         const L = api.W >= 700 ? 80 : 6, ph = api.panel ? api.panel.offsetHeight : 0, fh = Math.max(120, 2 * (api.H - ph - api.cy) - 8), fw = Math.max(120, api.freeW - L - 8);
-        stripH = clamp(fh / (fw / 1000) - MH - GAP, 150, 440); V = window.Fit(api, 1000, MH + GAP + stripH);
+        stripH = clamp(fh / (fw / 1000) - MH - GAP, 170, 440); V = window.Fit(api, 1000, MH + (GAP + stripH) * selK);
       }
       api.pointer({ down: (x, y) => { if (!V) return; const p = V.inv(x, y), yy = p[1] - mapY; if (yy < 0 || yy > MH) return; const ll = WM.inv(p[0], yy), k = WM.hit(ll[0], ll[1]); if (k === 'greenland') pick('greenland'); else if (k) pick(k); } });
 
@@ -252,11 +252,11 @@
           A.scene(ctx, api.W, api.H, 'lab');
           const k = V.k, px = (n) => n / k, LS = A.labelSize(api.unit), narrow = api.W < 700;
           const s = Math.min(2.4, k * api.DPR * 1.3), oc = WM.ocean(s), ld = WM.land(s);
-          mapY = (1 - selK) * (stripH + GAP) / 2;
+          mapY = 0;
           ctx.save(); V.apply(ctx);
-          const xa = -V.ox / k, xb = (api.W - V.ox) / k, o0 = Math.floor(xa / 1000) * 1000;
+          const xa = 0, xb = 1000, o0 = 0;
           ctx.save(); ctx.translate(0, mapY);
-          ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(xa, -px(3), xb - xa, MH + px(6));
+          A.roundRectPath(ctx, -px(2), -px(2), 1000 + px(4), MH + px(4), px(14)); ctx.fillStyle = 'rgba(160,190,230,0.35)'; ctx.fill(); A.roundRectPath(ctx, 0, 0, 1000, MH, px(12)); ctx.clip();
           for (let o = o0; o < xb; o += 1000) ctx.drawImage(oc, o, 0, 1000, MH);
           /* Ecuatorul */
           const eq = WM.P(0, 0)[1]; ctx.strokeStyle = 'rgba(255,224,130,0.55)'; ctx.lineWidth = px(1.3); ctx.setLineDash([px(7), px(6)]); ctx.beginPath(); ctx.moveTo(xa, eq); ctx.lineTo(xb, eq); ctx.stroke(); ctx.setLineDash([]);
@@ -314,7 +314,7 @@
             }
             if (roK > 0.02) {
               ctx.save(); ctx.globalAlpha *= roK;
-              let h = stripH + GAP + MH * 0.42, w = h * RAS; if (w > 1000) { w = 1000; h = w / RAS; } const x0 = (1000 - w) / 2, iy = sy + stripH - h, tf = (lo, la) => [x0 + (lo - RB[0]) / (RB[1] - RB[0]) * w, iy + (RB[3] - la) / (RB[3] - RB[2]) * h];
+              let h = stripH + GAP + MH * 0.36, w = h * RAS; if (w > 1000) { w = 1000; h = w / RAS; } const x0 = (1000 - w) / 2, iy = sy + stripH - h, tf = (lo, la) => [x0 + (lo - RB[0]) / (RB[1] - RB[0]) * w, iy + (RB[3] - la) / (RB[3] - RB[2]) * h];
               /* de la ac la lupă */
               ctx.strokeStyle = 'rgba(255,220,225,0.7)'; ctx.lineWidth = px(1.5); ctx.setLineDash([px(5), px(5)]); const rq = WM.P(25, 45.9); ctx.beginPath(); ctx.moveTo(rq[0], rq[1] + mapY); ctx.lineTo(tf(25, 46)[0], iy); ctx.stroke(); ctx.setLineDash([]);
               ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = px(18); A.roundRectPath(ctx, x0, iy, w, h, px(14)); ctx.fillStyle = '#2a6fb0'; ctx.fill(); ctx.restore();

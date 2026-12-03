@@ -112,7 +112,9 @@
     const lit = (x0, x1) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, A.shade(SKIN, -0.1)); g.addColorStop(0.32, A.shade(SKIN, 0.12)); g.addColorStop(0.7, SKIN); g.addColorStop(1, A.shade(SKIN, -0.24)); return g; };
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     /* încheietura și antebrațul */
-    { const a = P(-52, 110), b = P(52, 110), c = P(60, 330), d = P(-60, 330); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fillStyle = lit(cx - 60, cx + 60); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(d[0], d[1]); ctx.moveTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
+    { const a = P(-52, 110), b = P(52, 110), c = P(58, 200), d = P(-58, 200); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fillStyle = lit(cx - 60, cx + 60); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(d[0], d[1]); ctx.moveTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
+    /* manșeta mânecii */
+    { const SL = '#4f7fc0', pts = [[-66, 172], [0, 166], [66, 172], [72, 226], [0, 232], [-72, 226]].map((q2) => P(q2[0], q2[1])); ctx.beginPath(); A.smoothPath(ctx, pts, true, 0.3); const g = ctx.createLinearGradient(cx - 72, 0, cx + 72, 0); g.addColorStop(0, A.shade(SL, 0.05)); g.addColorStop(0.3, A.shade(SL, 0.25)); g.addColorStop(1, A.shade(SL, -0.35)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = A.ink(SL); ctx.lineWidth = LW; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.5; const e0 = P(-60, 184), e1 = P(0, 178), e2 = P(60, 184); ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.quadraticCurveTo(e1[0], e1[1], e2[0], e2[1]); ctx.stroke(); }
     /* degetele: bază, vârf, grosime */
     const F = [[-58, -34, -86, -126, 28], [-24, -50, -36, -176, 30], [12, -54, 12, -196, 31], [46, -48, 60, -174, 30], [66, 44, 132, -44, 35]];
     for (const f of F) {
@@ -168,12 +170,12 @@
       return {
         frame: function (dt, t) {
           st += dt; A.scene(ctx, api.W, api.H, 'body');
-          const v = mode === 'hands' ? mkView(api, [0, 0, 1000, 600], [245, 40, 510, 600]) : mode === 'fight' ? mkView(api, [0, 0, 1000, 600], [0, -170, 1000, 880]) : mkView(api, [0, 0, 1000, 600], [60, 30, 900, 540]);
+          const v = mode === 'hands' ? mkView(api, [0, 0, 1000, 600], [240, 30, 520, 660]) : mode === 'fight' ? mkView(api, [0, 0, 1000, 600], [0, -104, 1000, 716]) : mkView(api, [0, 0, 1000, 600], [60, 30, 900, 540]);
           const N = v.N, ls = v.ls, lab = (s2, x, y, o) => A.label(ctx, s2, x, y, Object.assign({ size: ls, bg: A.LABEL_BG }, o || {}));
           ctx.save(); v.apply(ctx);
           if (mode === 'hands') {
             /* două mâini, cu palmele spre noi */
-            hand(ctx, 380, 330, -1); hand(ctx, 620, 330, 1);
+            hand(ctx, 380, 296, -1); hand(ctx, 620, 296, 1);
             if (washing > 0) {
               washing += dt / 6;
               /* clăbucii de săpun */
@@ -181,12 +183,12 @@
               /* apa care clătește */
               if (washing > 0.5) for (let i = 0; i < 30; i++) { const u = ((t * 0.9 + i / 30 + (i * 0.37) % 1) % 1), x = 300 + (i * 37) % 400; drop(ctx, x, 40 + u * 540, 4 + (i % 3), 'rgba(130,196,255,' + 0.6 * Math.sin(u * Math.PI) + ')'); }
               for (const g of hg) { if (washing > 0.3) { g.a = Math.max(0, g.a - dt * 0.3); g.vy += dt * 60; g.y += g.vy * dt * (washing > 0.5 ? 1 : 0.2); } }
-              const secs = Math.min(20, Math.floor(washing * 20)); { const b = lab('     ' + secs + ' secunde', 500, N ? 70 : 84, { size: ls * 1.15 }), ix = b.x + ls * 1.05, iy = b.y + b.h / 2, ir = ls * 0.5; ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = ls * 0.16; ctx.beginPath(); ctx.arc(ix, iy, ir, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#7ad0ff'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ix, iy, ir, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, washing)); ctx.stroke(); }
+              const secs = Math.min(20, Math.floor(washing * 20)); { const b = lab('     ' + secs + ' secunde', 500, N ? 56 : 44, { size: ls * 1.15 }), ix = b.x + ls * 1.05, iy = b.y + b.h / 2, ir = ls * 0.5; ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = ls * 0.16; ctx.beginPath(); ctx.arc(ix, iy, ir, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#7ad0ff'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ix, iy, ir, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, washing)); ctx.stroke(); }
               if (washing >= 1) { washing = 0; api.say('<b>Gata, mâinile sunt curate!</b> ✨ Spală-te pe mâini <b>înainte să mănânci</b>, după ce mergi la toaletă și când vii de afară.'); }
             }
             for (const g of hg) if (g.a > 0.02 && g.y < 640) germ(ctx, g.x, g.y, g.r, t * 2 + g.x, g.c, true, g.a);
-            const left = hg.filter((g) => g.a > 0.3).length; A.text(ctx, left ? 'microbi pe mâini: ' + left : 'mâini curate!', 500, N ? 580 : 556, { size: ls * 1.2, color: left ? '#ffb0b8' : '#7dffb0' });
-            if (N) { A.text(ctx, '(în realitate microbii sunt invizibili;', 500, 580 + ls * 1.4, { size: ls * 0.8, color: 'rgba(255,255,255,0.65)' }); A.text(ctx, 'aici sunt măriți)', 500, 580 + ls * 2.4, { size: ls * 0.8, color: 'rgba(255,255,255,0.65)' }); } else A.text(ctx, '(în realitate microbii sunt invizibili; aici sunt măriți)', 500, 556 + ls * 1.5, { size: ls * 0.82, color: 'rgba(255,255,255,0.65)' });
+            const left = hg.filter((g) => g.a > 0.3).length; lab(left ? 'microbi pe mâini: ' + left : 'mâini curate!', 500, N ? 566 : 556, { size: ls * 1.1, color: left ? '#ffb0b8' : '#7dffb0' });
+            if (N) { lab('(în realitate microbii sunt invizibili;', 500, 566 + ls * 2.1, { size: ls * 0.78, color: 'rgba(255,255,255,0.75)' }); lab('aici sunt măriți)', 500, 566 + ls * 3.7, { size: ls * 0.78, color: 'rgba(255,255,255,0.75)' }); } else lab('(în realitate microbii sunt invizibili; aici sunt măriți)', 500, 556 + ls * 2.1, { size: ls * 0.82, color: 'rgba(255,255,255,0.75)' });
           } else if (mode === 'fight') {
             /* interiorul unui vas de sânge, pe tot ecranul; în fundal trec globule roșii */
             { const p0 = v.inv(0, 0), p1 = v.inv(api.W, api.H), XL = Math.min(0, p0[0]) - 10, XR = Math.max(1000, p1[0]) + 10, YT = Math.min(0, p0[1]) - 10, YB = Math.max(600, p1[1]) + 10;
@@ -249,10 +251,10 @@
             /* numărătoarea și starea luptei */
             const status = sick && !(med > 0) ? 'Corpul are nevoie de ajutor!' : med > 0 && nG ? 'Medicamentul lucrează…' : nG ? (nG > 20 ? 'Microbii se înmulțesc!' : 'Globulele albe luptă') : 'Corpul a câștigat!', scol = sick ? '#ff8a9a' : nG ? '#ffe08a' : '#7dffb0';
             if (N) {
-              A.text(ctx, status, 500, -128, { size: ls * 1.25, color: scol });
-              germ(ctx, 150, -62, ls * 0.42, 0, '#5ac85a', false); A.text(ctx, 'microbi: ' + nG, 150 + ls * 0.9, -62, { size: ls, color: '#b0ffb0', align: 'left' });
-              wbc(ctx, 560, -62, ls * 0.5, 0); A.text(ctx, 'globule albe: ' + nW, 560 + ls * 0.9, -62, { size: ls, align: 'left' }); if (vax) shieldIcon(ctx, 960, -62, ls * 0.5);
-              lab('Y = anticorpi', 500, 650, { color: '#ffe08a' });
+              A.text(ctx, status, 500, -74, { size: ls * 1.15, color: scol });
+              germ(ctx, 150, -26, ls * 0.42, 0, '#5ac85a', false); A.text(ctx, 'microbi: ' + nG, 150 + ls * 0.9, -26, { size: ls, color: '#b0ffb0', align: 'left' });
+              wbc(ctx, 540, -26, ls * 0.5, 0); A.text(ctx, 'globule albe: ' + nW, 540 + ls * 0.9, -26, { size: ls, align: 'left' }); if (vax) shieldIcon(ctx, 965, -26, ls * 0.5);
+              lab('Y = anticorpi', 840, 570, { color: '#ffe08a', size: ls * 0.85 });
             } else {
               A.panel(ctx, 30, 20, 250, 76, { r: 12 }); germ(ctx, 62, 44, 8, 0, '#5ac85a', false); A.text(ctx, 'microbi: ' + nG, 84, 44, { size: 17, color: '#b0ffb0', align: 'left' }); wbc(ctx, 62, 72, 10, 0); A.text(ctx, 'globule albe: ' + nW, 84, 72, { size: 17, align: 'left' }); if (vax) shieldIcon(ctx, 256, 72, 10);
               lab('Y = anticorpi', 860, 560, { color: '#ffe08a' });

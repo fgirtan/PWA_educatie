@@ -78,11 +78,12 @@
           mpath(); ctx.strokeStyle = 'rgba(60,66,80,0.5)'; ctx.lineWidth = LWu; ctx.lineJoin = 'round'; ctx.stroke();
 
           /* uscatul din față: pajiște (iarna, zăpadă) */
-          const land = () => { ctx.beginPath(); ctx.moveTo(430, yb); for (let x = 430; x <= xb + 10; x += 10) ctx.lineTo(x, ground(x)); ctx.lineTo(xb + 10, yb); ctx.closePath(); };
+          const yB = Math.max(yb, 800), SH = [[468, 445], [452, 462], [432, 492], [408, 540], [380, 600], [346, 680], [300, yB + 20]];
+          const land = () => { ctx.beginPath(); ctx.moveTo(SH[6][0], SH[6][1]); for (let i = 5; i >= 0; i--) ctx.lineTo(SH[i][0], SH[i][1]); for (let x = 470; x <= xb + 10; x += 10) ctx.lineTo(x, ground(x)); ctx.lineTo(xb + 10, yB + 20); ctx.closePath(); };
           land(); const lg = ctx.createLinearGradient(0, 376, 0, Math.max(620, yb)); lg.addColorStop(0, cm('#7fb65c', '#f4f8fc')); lg.addColorStop(0.4, cm('#5c9a48', '#dfe8f2')); lg.addColorStop(1, cm('#3f7438', '#b9c8da')); ctx.fillStyle = lg; ctx.fill();
           ctx.save(); ctx.clip();
           /* plaja */
-          const bg = ctx.createLinearGradient(430, 0, 540, 0); bg.addColorStop(0, cm('#e6d3a0', '#eef0f0')); bg.addColorStop(0.6, cm('#e6d3a0', '#eef0f0')); bg.addColorStop(1, 'rgba(230,211,160,0)'); ctx.fillStyle = bg; ctx.fillRect(430, 420, 110, yb - 420);
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [lw, a] of [[120, 0.35], [84, 0.6], [52, 1]]) { ctx.strokeStyle = cm('#e8d6a4', '#f0f2f2'); ctx.globalAlpha = a; ctx.lineWidth = lw; ctx.beginPath(); A.smoothPath(ctx, SH, false); ctx.stroke(); } ctx.globalAlpha = 1;
           /* fire de iarbă / pete de teren */
           ctx.strokeStyle = cm('#34682e', '#b0c0d4'); ctx.globalAlpha = 0.5; ctx.lineWidth = LWu; ctx.beginPath();
           for (let i = 0; i < 90; i++) { const x = 545 + ((i * 97.3) % (Math.max(xb, 1000) - 545)), y = ground(x) + 8 + ((i * 53.7) % 190); ctx.moveTo(x - 4, y); ctx.quadraticCurveTo(x, y - 6, x + 5, y - 1); } ctx.stroke(); ctx.globalAlpha = 1;
@@ -100,14 +101,14 @@
 
           /* marea */
           const wave = (x) => 440 + Math.sin(x * 0.05 + t * 1.8) * 2.6 + Math.sin(x * 0.021 - t * 1.1) * 2;
-          ctx.beginPath(); ctx.moveTo(xa, wave(xa)); for (let x = xa; x <= 470; x += 8) ctx.lineTo(x, wave(x)); ctx.lineTo(466, 446); ctx.lineTo(432, 458); ctx.lineTo(432, yb); ctx.lineTo(xa, yb); ctx.closePath();
+          ctx.beginPath(); ctx.moveTo(xa, wave(xa)); for (let x = xa; x <= 466; x += 8) ctx.lineTo(x, wave(x)); for (const q of SH) ctx.lineTo(q[0], q[1]); ctx.lineTo(xa, yB + 20); ctx.closePath();
           const seag = ctx.createLinearGradient(0, 438, 0, Math.max(640, yb)); seag.addColorStop(0, cm('#3fa0e0', '#5f96bc')); seag.addColorStop(0.3, cm('#2378c0', '#3f74a0')); seag.addColorStop(1, cm('#0c3f7c', '#1f4a74')); ctx.fillStyle = seag; ctx.fill();
           ctx.save(); ctx.clip(); ctx.lineCap = 'round';
           for (let j = 0; j < 5; j++) { const y0 = 458 + j * 26, a = 0.3 - j * 0.045; ctx.strokeStyle = 'rgba(190,230,255,' + a + ')'; ctx.lineWidth = px(1.6); ctx.beginPath(); for (let x = xa; x <= 470; x += 10) { const y = y0 + Math.sin(x * 0.045 + t * (1.2 - j * 0.15) + j * 1.7) * (3 + j); x === xa ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.setLineDash([px(34 + j * 8), px(22 + j * 6)]); ctx.lineDashOffset = -t * 14 + j * 30; ctx.stroke(); }
           ctx.setLineDash([]); ctx.restore();
           ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = px(1.8); ctx.beginPath(); for (let x = xa; x <= 468; x += 8) { const y = wave(x); x === xa ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
           /* spuma de la țărm */
-          ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = px(2.2); ctx.lineCap = 'round'; ctx.beginPath(); const fo = Math.sin(t * 1.3) * 3; ctx.moveTo(470 + fo, 444.5); ctx.quadraticCurveTo(455 + fo, 449, 438 + fo * 0.6, 455); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = px(2.2); ctx.lineCap = 'round'; const fo = Math.sin(t * 1.3) * 3; for (const [dx, a] of [[fo + 1, 0.85], [fo - 9, 0.35]]) { ctx.strokeStyle = 'rgba(255,255,255,' + a + ')'; ctx.beginPath(); A.smoothPath(ctx, SH.map((q, i) => [q[0] + dx * (0.4 + i * 0.25), q[1]]), false); ctx.stroke(); }
 
           /* copaci */
           for (const [tx, th, sd] of [[556, 44, 0], [596, 52, 1], [700, 60, 2], [742, 50, 3], [884, 64, 4], [948, 54, 5]]) window.CreatureH(cold ? 'conifer' : (sd % 2 ? 'conifer' : 'tree'), ctx, tx, ground(tx) + 3, th, t, { seed: sd });
@@ -139,10 +140,11 @@
           if (drops.length > 420) drops.splice(0, drops.length - 420);
 
           /* săgețile circuitului */
+          const arrow2 = (x0, y0, x1, y1, col, w) => { const mx = (x0 + x1) / 2 - (y1 - y0) * 0.15, my = (y0 + y1) / 2 + (x1 - x0) * 0.15, a = Math.atan2(y1 - my, x1 - mx), h = w * 3.2, bx = x1 - Math.cos(a) * h * 0.8, by = y1 - Math.sin(a) * h * 0.8; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [c, e] of [['rgba(20,44,84,0.75)', 3], [col, 0]]) { ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = w + e; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke(); ctx.lineWidth = e; ctx.beginPath(); ctx.moveTo(x1 + Math.cos(a) * h * 0.4, y1 + Math.sin(a) * h * 0.4); ctx.lineTo(x1 - Math.cos(a - 0.5) * h, y1 - Math.sin(a - 0.5) * h); ctx.lineTo(x1 - Math.cos(a + 0.5) * h, y1 - Math.sin(a + 0.5) * h); ctx.closePath(); ctx.fill(); if (e) ctx.stroke(); } ctx.restore(); };
           const ar = (x0, y0, x1, y1, i, lab, lx, ly) => {
             const on = step === i || step < 0, hot = step === i, col = hot ? '#ffe08a' : '#ffffff';
             ctx.save(); ctx.globalAlpha = on ? 1 : 0.4;
-            A.arrow(ctx, x0, y0, x1, y1, { color: 'rgba(20,40,80,0.55)', width: (hot ? 6.5 : 5.5) + 3.5, bend: 0.15 }); A.arrow(ctx, x0, y0, x1, y1, { color: col, width: hot ? 6.5 : 5.5, bend: 0.15 });
+            arrow2(x0, y0, x1, y1, col, hot ? 6.5 : 5.5);
             A.label(ctx, lab, lx, ly, { size: px(hot ? LS * 1.1 : LS), bg: A.LABEL_BG, color: hot ? '#ffe08a' : '#fff' }); ctx.restore();
           };
           ar(250, 402, 250, 214, 0, 'Evaporare', 150, 306); ar(322, 112, 512, 86, 1, 'Condensare', 424, 38); ar(700, 176, 700, 300, 2, cold ? 'Ninsoare' : 'Ploaie', 792, 326); ar(628, 468, 500, 506, 3, 'Râul duce apa în mare', 590, 548);

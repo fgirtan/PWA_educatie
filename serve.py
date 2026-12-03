@@ -10,6 +10,7 @@ class NoCache(http.server.SimpleHTTPRequestHandler):
 H = functools.partial(NoCache, directory=D)
 socketserver.ThreadingTCPServer.allow_reuse_address = True
 socketserver.ThreadingTCPServer.daemon_threads = True
+socketserver.ThreadingTCPServer.request_queue_size = 256   # pagina cere ~80 de fișiere deodată; coada implicită (5) respingea conexiuni
 # mai multe cereri în paralel: altfel, cu mai multe taburi deschise, unele scripturi ajung trunchiate
 with socketserver.ThreadingTCPServer(('127.0.0.1', port), H) as s:
     print('Universul Nostru → http://localhost:%d  (director: %s)' % (port, D))

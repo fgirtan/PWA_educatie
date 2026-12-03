@@ -528,7 +528,7 @@
     /* coada */
     const tail = [];
     if (sea) for (let i = 0; i <= 6; i++) tail.push([-24 - i * 6, Math.sin(t * 3 + s0 - i * 0.5) * i * 0.8]);
-    else { const cu = Math.sin(t * 1.6 + s0) * 0.12; for (let i = 0; i <= 6; i++) { const a = PI * (0.98 - i * (0.17 + cu)); tail.push([-22 + Math.cos(a) * 20 + 2, by - 2 - Math.sin(a) * 26 + (i ? 0 : 0)]); } }
+    else { const cu = Math.sin(t * 1.6 + s0) * 0.12; for (let i = 0; i <= 9; i++) { const a = PI / 2 + i * (PI * 0.135 + cu * 0.3); tail.push([-27 + Math.cos(a) * 13, by - 17 + Math.sin(a) * 15]); } }   /* pornește de la capătul corpului, urcă prin spate și se arcuiește înainte */
     for (let i = tail.length - 1; i >= 1; i--) { const [sx, sy] = tail[i]; ctx.beginPath(); ctx.ellipse(sx, sy, 5.2 - i * 0.25, 4.6 - i * 0.25, 0, 0, TAU); paint(ctx, col, sy - 5, sy + 5, { sheen: [sx - 1, sy - 2, 3, 2, 0.4], lw: 0.8 }); }
     const tp = tail[tail.length - 1];
     if (sea) shape(ctx, [[tp[0], tp[1] - 3], [tp[0] - 14, tp[1]], [tp[0], tp[1] + 3]], sh(col, 0.15), { lw: 0.8 });

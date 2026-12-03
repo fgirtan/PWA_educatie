@@ -81,9 +81,10 @@
   /* România (pentru marcaj și pentru lupa de pe hartă) */
   const ROMANIA = [[20.26, 46.12], [21.1, 46.3], [21.6, 47], [22.1, 47.6], [22.9, 48], [24.6, 47.95], [26.2, 48.2], [26.7, 48.25], [27.3, 47.6], [28.1, 46.9], [28.2, 45.5], [28.7, 45.25], [29.65, 45.3], [29.6, 44.85], [28.7, 44.3], [28.55, 43.75], [27.9, 44], [27.2, 44.1], [26.1, 43.97], [25.4, 43.65], [24.2, 43.7], [22.9, 43.85], [22.5, 44.5], [21.5, 44.8], [21.4, 45.2], [20.7, 45.6]];
 
-  const K = 1000 / 360, LAT0 = 85, MW = 1000, MH = 170 * K;
-  const P = (lon, lat) => [(lon + 180) * K, (LAT0 - lat) * K];
-  const inv = (x, y) => [x / K - 180, LAT0 - y / K];
+  /* proiecție echirectangulară, întinsă pe verticală (formele de la latitudini mijlocii ies cu proporții firești) */
+  const K = 1000 / 360, SY = 1.3, LAT0 = 85, MW = 1000, MH = 170 * K * SY;
+  const P = (lon, lat) => [(lon + 180) * K, (LAT0 - lat) * K * SY];
+  const inv = (x, y) => [x / K - 180, LAT0 - y / (K * SY)];
   const parent = (k) => WORLD[k].part || k;
   const GROUPS = {}; for (const k in WORLD) (GROUPS[parent(k)] = GROUPS[parent(k)] || []).push(k);
   const CEN = {}; for (const k in GROUPS) { const p = WORLD[k].p; let x = 0, y = 0; p.forEach((q) => { x += q[0]; y += q[1]; }); CEN[k] = [x / p.length, y / p.length]; }
@@ -194,5 +195,5 @@
   }
 
   window.WORLD = WORLD;
-  window.WorldMap = { W: MW, H: MH, K: K, P: P, inv: inv, GROUPS: GROUPS, CEN: CEN, ALL: ALL, LAKES: LAKES, ROMANIA: ROMANIA, RANGES: RANGES, RIVERS: RIVERS, trace: trace, pathKeys: pathKeys, hit: hit, land: land, ocean: ocean, sprite: sprite, parent: parent };
+  window.WorldMap = { W: MW, H: MH, K: K, SY: SY, P: P, inv: inv, GROUPS: GROUPS, CEN: CEN, ALL: ALL, LAKES: LAKES, ROMANIA: ROMANIA, RANGES: RANGES, RIVERS: RIVERS, trace: trace, pathKeys: pathKeys, hit: hit, land: land, ocean: ocean, sprite: sprite, parent: parent };
 })();

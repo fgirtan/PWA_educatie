@@ -12,7 +12,7 @@
     { id: 'calf', n: 'Gamba', p: [[-30, 150], [30, 150]], r: 18, t: 'Gamba te ridică pe vârfuri și te împinge înainte când mergi. E legată de călcâi printr-un tendon foarte puternic.' },
     { id: 'glute', n: 'Fesierii', p: [[0, -20]], r: 26, t: 'Cel mai mare mușchi din corp e <b>fesierul mare</b>, cel pe care stai! Te ajută să urci și să te ridici.' }
   ];
-  const SKIN = '#59454a', SKIN_LINE = 'rgba(255,208,190,0.55)', MUSC = '#b8404a', TENDON = '#f0e8d4';
+  const SKIN = '#6a5157', SKIN_LINE = 'rgba(255,216,200,0.9)', MUSC = '#b8404a', TENDON = '#f0e8d4';
 
   function mkView(api, wide, narrow) {
     const N = api.W < 700, r = N ? narrow : wide, f = window.Fit(api, r[2], r[3]);
@@ -123,12 +123,16 @@
         const d = [Math.sin(a), Math.cos(a)], p = [Math.cos(a), -Math.sin(a)];
         const wx = elbow[0] + d[0] * fl, wy = elbow[1] + d[1] * fl, at = (u, v) => [elbow[0] + d[0] * u + p[0] * v, elbow[1] + d[1] * u + p[1] * v];
         const load = 1 + wt * 0.5, bOn = clamp(ang * load * 0.8, 0, 1), tOn = clamp((1 - ang) * 0.9, 0, 1);
+        /* brațul e desenat mărit și puțin aplecat în față, ca să încapă și întins, și îndoit */
+        const SC = 1.16, ROT = -0.4, SO = [375, 72], cR = Math.cos(ROT), sR = Math.sin(ROT);
+        const T = (q) => { const x = (q[0] - sh[0]) * SC, y = (q[1] - sh[1]) * SC; return [SO[0] + x * cR - y * sR, SO[1] + x * sR + y * cR]; };
+        ctx.save(); ctx.translate(SO[0], SO[1]); ctx.rotate(ROT); ctx.scale(SC, SC); ctx.translate(-sh[0], -sh[1]);
         /* pielea: conturul brațului, ca să se vadă ce e înăuntru */
         const bb = bOn * 7, tb = tOn * 4;
         const upper = [[62, -26], [70, 20], [68 + bb, 80], [60 + bb, 140], [49, 196], [47, 226], [-46, 226], [-52, 180], [-64 - tb, 110], [-70 - tb, 40], [-76, -8], [-62, -48], [-22, -70], [30, -60]].map((q) => [sh[0] + q[0], sh[1] + q[1]]);
         const fore = [[-12, 46], [40, 50], [90, 41], [140, 30], [fl + 2, 24], [fl + 2, -24], [140, -28], [90, -36], [40, -43], [-12, -44], [-40, -18], [-36, 26]].map((q) => at(q[0], q[1]));
         const parts = [() => A.smoothPath(ctx, upper, true, 0.42), () => A.smoothPath(ctx, fore, true, 0.42), () => ctx.arc(elbow[0], elbow[1], 46, 0, TAU)];
-        ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = SKIN_LINE; ctx.lineWidth = 5; for (const f of parts) { ctx.beginPath(); f(); ctx.stroke(); } ctx.fillStyle = SKIN; for (const f of parts) { ctx.beginPath(); f(); ctx.fill(); } ctx.restore();
+        ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = SKIN_LINE; ctx.lineWidth = 6; for (const f of parts) { ctx.beginPath(); f(); ctx.stroke(); } ctx.fillStyle = SKIN; for (const f of parts) { ctx.beginPath(); f(); ctx.fill(); } ctx.restore();
         /* omoplatul (în spate) */
         ctx.save(); ctx.beginPath(); A.smoothPath(ctx, [[-60, -34], [-22, -46], [8, -32], [10, -6], [-8, 14], [-32, 44], [-56, 30]].map((q) => [sh[0] + q[0], sh[1] + q[1]]), true, 0.4);
         ctx.fillStyle = boneGrad(sh[0] - 60, sh[1] - 50, sh[0] + 10, sh[1] + 50); ctx.globalAlpha = 0.6; ctx.fill(); ctx.strokeStyle = A.ink(C.boneShade); ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
@@ -148,13 +152,14 @@
         hand(wx, wy, d, p, grip);
         if (wt === 1) { const ac = [wx + d[0] * 50 + p[0] * 26, wy + d[1] * 50 + p[1] * 26]; apple(ctx, ac[0], ac[1], 22); }
         if (wt === 2) plate(ctx, hc[0] + ex * 30, hc[1] + ey * 30, 36, pa, false);
+        ctx.restore();
         /* etichete */
-        const hot = '#ffb0b8';
-        lab('Bicepsul ' + (bOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 610 : 760, N ? -12 : 110, { tx: bi.mid[0] + 8, ty: bi.mid[1], color: bOn > 0.5 ? hot : '#fff' });
-        lab('Tricepsul ' + (tOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 270 : 150, N ? -12 : 250, { tx: tri.mid[0] - 8, ty: tri.mid[1], color: tOn > 0.5 ? hot : '#fff' });
-        lab('Osul brațului', N ? 210 : 150, N ? 52 : 130, { tx: sh[0] - 6, ty: sh[1] });
-        lab('Cotul (încheietura)', N ? 250 : 160, N ? 440 : 400, { tx: elbow[0] - 12, ty: elbow[1] + 4 });
-        { const tp = [lerp(bIns[0], bi.mid[0], 0.25), lerp(bIns[1], bi.mid[1], 0.25)]; lab('Tendonul', N ? 200 : 170, N ? 505 : 480, { tx: tp[0], ty: tp[1] }); }
+        const hot = '#ffb0b8', bm = T(bi.mid), tm = T(tri.mid), shT = T(sh), elT = T(elbow);
+        lab('Bicepsul ' + (bOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 610 : 760, N ? -12 : 110, { tx: bm[0] + 6, ty: bm[1], color: bOn > 0.5 ? hot : '#fff' });
+        lab('Tricepsul ' + (tOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 270 : 150, N ? -12 : 250, { tx: tm[0] - 6, ty: tm[1], color: tOn > 0.5 ? hot : '#fff' });
+        lab('Osul brațului', N ? 210 : 150, N ? 52 : 130, { tx: shT[0] - 6, ty: shT[1] });
+        lab('Cotul (încheietura)', N ? 250 : 160, N ? 440 : 400, { tx: elT[0] - 10, ty: elT[1] + 6 });
+        { const tp = T([lerp(bIns[0], bi.mid[0], 0.25), lerp(bIns[1], bi.mid[1], 0.25)]); lab('Tendonul', N ? 200 : 170, N ? 505 : 480, { tx: tp[0], ty: tp[1] }); }
         /* indicator de efort */
         const mx0 = N ? 500 : 720, my0 = N ? 620 : 420;
         A.text(ctx, 'Efortul bicepsului', mx0 + 100, my0 - ls * 1.1, { size: ls * 0.94 }); A.meter(ctx, mx0, my0, 200, 16, bOn, '#ff4a5a');

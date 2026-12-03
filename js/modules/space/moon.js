@@ -64,7 +64,7 @@
         A.glow(ctx, fx, fy, fr * 1.6, '#e8e4ff', 0.18);
         moonFace(ctx, fx, fy, fr, day / 29.53 * 360);
         const nm = NAMES.find((n) => day < n[0]) || NAMES[0];
-        A.label(ctx, '👀 Așa o vezi tu de pe Pământ', fx, fy - fr - 22, { size: A.labelSize(U) });
+        A.label(ctx, 'Așa o vezi tu de pe Pământ', fx, fy - fr - 22, { size: A.labelSize(U) });
         A.text(ctx, nm[1], fx, fy + fr + 22, { size: A.fs(U, 0.06, 15), color: '#fff' });
         A.text(ctx, nm[2], fx, fy + fr + 44, { size: A.fs(U, 0.036, 11), color: 'rgba(255,255,255,0.7)' });
       }
@@ -113,7 +113,7 @@
           ctx.fillStyle = '#0c140c'; ctx.beginPath(); ctx.moveTo(vx, vy + vh); for (let i = 0; i <= 12; i++) ctx.lineTo(vx + vw * i / 12, vy + vh * (0.84 + 0.05 * Math.sin(i * 1.3))); ctx.lineTo(vx + vw, vy + vh); ctx.fill();
         }
         ctx.restore(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; A.roundRectPath(ctx, vx, vy, vw, vh, 14); ctx.stroke();
-        A.label(ctx, '👀 Ce vezi de pe Pământ', vx + vw / 2, vy - 4, { size: A.labelSize(U) });
+        A.label(ctx, 'Ce vezi de pe Pământ', vx + vw / 2, vy - 4, { size: A.labelSize(U) });
       }
       setMode('phase');
       return { frame: function (dt, t) { if (mode === 'phase') drawPhase(dt, t); else drawEcl(dt, t); } };

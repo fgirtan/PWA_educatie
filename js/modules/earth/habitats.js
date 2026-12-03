@@ -835,7 +835,7 @@
           const ls = Math.max(15, A.labelSize(api.unit) / V.k);
           if (sel) { const a = sel, px = a.cx === undefined ? a.x : a.cx, py = a.cy === undefined ? a.y : a.cy, al = 0.55 + 0.2 * Math.sin(selT * 2.2); ctx.strokeStyle = 'rgba(255,236,150,' + al + ')'; ctx.lineWidth = Math.max(2.5, 2 / V.k); ctx.setLineDash([10, 9]); ctx.beginPath(); ctx.arc(px, py, a.r * 1.04, 0, TAU); ctx.stroke(); ctx.setLineDash([]); A.label(ctx, a.n, clamp(px, 90, 910), Math.max(ls, py - a.r - ls * 1.1), { size: ls, bg: A.LABEL_BG, color: '#ffe08a' }); }
           /* fișa habitatului */
-          const fs = Math.max(15, 13 / V.k), pw = fs * 11.2, phh = fs * 3.9, px = 14, py = 12;
+          const fs = Math.max(15, 13 / V.k), pw = fs * 12.8, phh = fs * 3.9, px = 14, py = 12;
           A.panel(ctx, px, py, pw, phh, { r: fs * 0.7 });
           thermo(ctx, px + fs * 1.05, py + fs * 1.05, fs * 1.25); A.text(ctx, h.temp, px + fs * 2, py + fs * 1.1, { size: fs, align: 'left', halo: false });
           drop(ctx, px + fs * 1.05, py + fs * 2.8, fs * 1.05); A.text(ctx, 'Ploaie: ' + h.rain, px + fs * 2, py + fs * 2.85, { size: fs * 0.95, align: 'left', halo: false });
