@@ -289,7 +289,7 @@
       c.save(); c.translate(cx + 120 * k, gy + 26 * k); c.scale(16 * k, 16 * k); ICON.pot(c); c.restore();
       person(c, cx - 175 * k, gy + 22 * k, 26 * k, '#9a6a3a', '#b88a62', t, 0); person(c, cx + 80 * k, gy + 24 * k, 24 * k, '#7a8a5a', '#a87a58', t, 2);
     } },
-    { from: -3600, name: 'Sumer: zigurat, roată și scriere', draw(c, W, H, k, t, gy, cx) {
+    { from: -3600, name: 'Sumer: zigurat și scriere', draw(c, W, H, k, t, gy, cx) {
       sky(c, W, H, 'day'); ground(c, W, H, gy, '#d8b878', '#a88850');
       c.fillStyle = '#5a9ad0'; c.beginPath(); c.moveTo(0, gy + 30 * k); c.quadraticCurveTo(W * 0.5, gy + 20 * k, W, gy + 34 * k); c.lineTo(W, H); c.lineTo(0, H); c.fill();
       const L = [[150, 26], [112, 22], [76, 20]]; let y = gy;
@@ -427,22 +427,211 @@
       /* legături de date între clădiri (internetul) */
       const N = B.map(([dx, w, h]) => [cx + dx * k, gy - h * 0.45 * k]); c.strokeStyle = 'rgba(94,231,255,0.35)'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < N.length - 1; i++) { const m = (N[i][0] + N[i + 1][0]) / 2; c.moveTo(N[i][0], N[i][1]); c.quadraticCurveTo(m, Math.min(N[i][1], N[i + 1][1]) - 30 * k, N[i + 1][0], N[i + 1][1]); } c.stroke();
       c.fillStyle = '#5ee7ff'; for (let i = 0; i < N.length - 1; i++) { const u = (t * 0.25 + i * 0.37) % 1, m = (N[i][0] + N[i + 1][0]) / 2, my = Math.min(N[i][1], N[i + 1][1]) - 30 * k, x = (1 - u) * (1 - u) * N[i][0] + 2 * u * (1 - u) * m + u * u * N[i + 1][0], y = (1 - u) * (1 - u) * N[i][1] + 2 * u * (1 - u) * my + u * u * N[i + 1][1]; c.beginPath(); c.arc(x, y, 1.6 * k, 0, 7); c.fill(); }
-    } }
+    } },
+    { name: 'Picturile din peșteri', draw(c, W, H, k, t, gy, cx) {
+      /* în adâncul peșterii, la lumina unei torțe */
+      const rg = c.createLinearGradient(0, 0, 0, H); rg.addColorStop(0, '#3a2818'); rg.addColorStop(0.7, '#6a4a30'); rg.addColorStop(1, '#2a1a10'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
+      c.fillStyle = 'rgba(25,14,8,0.35)'; for (let i = 0; i < 22; i++) { c.beginPath(); c.ellipse((i * 131) % W, (i * 71) % (gy - 5 * k), 26 * k, 10 * k, 0.3 + (i % 3) * 0.2, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(255,220,170,0.08)'; for (let i = 0; i < 16; i++) { c.beginPath(); c.ellipse((i * 89 + 40) % W, (i * 47 + 20) % (gy - 5 * k), 20 * k, 6 * k, -0.2, 0, 7); c.fill(); }
+      /* animalele pictate: bour, cai, cerb, mamut */
+      const beast = (x, y, s, col, kind, f) => { c.save(); c.translate(x, y); c.scale(s * k * (f || 1), s * k); c.fillStyle = col; c.strokeStyle = 'rgba(30,15,8,0.85)'; c.lineWidth = 1.6 / s; c.beginPath();
+        if (kind === 'bull') { c.moveTo(-30, -2); c.quadraticCurveTo(-20, -18, 4, -16); c.quadraticCurveTo(20, -24, 28, -12); c.lineTo(36, -6); c.quadraticCurveTo(34, 2, 26, 0); c.lineTo(22, 4); c.lineTo(24, 20); c.lineTo(19, 20); c.lineTo(14, 6); c.lineTo(-16, 6); c.lineTo(-20, 20); c.lineTo(-25, 20); c.lineTo(-26, 4); c.quadraticCurveTo(-34, 2, -30, -2); }
+        else if (kind === 'horse') { c.moveTo(-26, -2); c.quadraticCurveTo(-18, -14, 6, -12); c.quadraticCurveTo(14, -14, 20, -24); c.lineTo(30, -20); c.lineTo(26, -14); c.quadraticCurveTo(20, -6, 18, 2); c.lineTo(20, 18); c.lineTo(15, 18); c.lineTo(10, 4); c.lineTo(-14, 4); c.lineTo(-18, 18); c.lineTo(-23, 18); c.lineTo(-24, 2); c.lineTo(-32, 8); }
+        else if (kind === 'deer') { c.moveTo(-22, -2); c.quadraticCurveTo(-14, -12, 8, -10); c.lineTo(16, -20); c.lineTo(24, -18); c.lineTo(18, -8); c.lineTo(16, 2); c.lineTo(17, 18); c.lineTo(13, 18); c.lineTo(9, 4); c.lineTo(-12, 4); c.lineTo(-15, 18); c.lineTo(-19, 18); c.lineTo(-20, 2); }
+        else { c.moveTo(-30, 4); c.quadraticCurveTo(-30, -24, 0, -26); c.quadraticCurveTo(26, -28, 30, -6); c.quadraticCurveTo(38, 8, 34, 22); c.lineTo(30, 22); c.lineTo(28, 6); c.lineTo(24, 22); c.lineTo(18, 22); c.lineTo(16, 6); c.lineTo(-14, 6); c.lineTo(-16, 22); c.lineTo(-22, 22); c.lineTo(-24, 6); }
+        c.closePath(); c.fill(); c.stroke();
+        if (kind === 'bull') { c.beginPath(); c.moveTo(28, -14); c.quadraticCurveTo(36, -26, 30, -30); c.moveTo(24, -15); c.quadraticCurveTo(26, -28, 20, -30); c.stroke(); c.fillStyle = 'rgba(30,15,8,0.7)'; c.beginPath(); c.ellipse(-6, -6, 10, 6, 0, 0, 7); c.fill(); }
+        if (kind === 'deer') { c.beginPath(); c.moveTo(20, -19); c.lineTo(16, -34); c.lineTo(10, -40); c.moveTo(16, -34); c.lineTo(22, -40); c.moveTo(22, -18); c.lineTo(28, -32); c.lineTo(34, -36); c.stroke(); }
+        if (kind === 'horse') { c.beginPath(); c.moveTo(4, -12); c.quadraticCurveTo(12, -20, 18, -24); c.stroke(); }
+        c.restore(); };
+      beast(cx - 120 * k, gy - 92 * k, 1.5, 'rgba(170,50,25,0.88)', 'bull');
+      beast(cx - 10 * k, gy - 110 * k, 1.1, 'rgba(60,35,20,0.85)', 'horse'); beast(cx + 40 * k, gy - 96 * k, 1.0, 'rgba(190,110,40,0.85)', 'horse');
+      beast(cx + 125 * k, gy - 104 * k, 1.1, 'rgba(150,40,20,0.8)', 'deer'); beast(cx + 60 * k, gy - 50 * k, 1.0, 'rgba(70,40,25,0.8)', 'mammoth', -1);
+      for (const [hx, hy] of [[-185, -60], [-60, -40], [170, -40]]) { const a = [cx + hx * k, gy + hy * k]; c.fillStyle = 'rgba(160,60,30,0.5)'; c.beginPath(); c.ellipse(a[0], a[1], 9 * k, 11 * k, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(70,45,28,0.95)'; c.beginPath(); c.ellipse(a[0], a[1] + 3 * k, 3.5 * k, 4.5 * k, 0, 0, 7); c.fill(); for (let f = 0; f < 5; f++) { c.save(); c.translate(a[0], a[1]); c.rotate(-1.1 + f * 0.5); c.fillRect(-1.2 * k, -9 * k, 2.4 * k, 7 * k); c.restore(); } }
+      /* podeaua, vasele cu ocru și torța */
+      c.fillStyle = '#2e1e12'; c.beginPath(); c.moveTo(0, gy); c.quadraticCurveTo(W * 0.5, gy - 6 * k, W, gy + 2 * k); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+      for (const [dx, col] of [[-30, '#b0402a'], [-16, '#d8a040'], [-2, '#222']]) { c.fillStyle = '#e8dcc0'; c.beginPath(); c.ellipse(cx + dx * k, gy + 12 * k, 6 * k, 3 * k, 0, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.ellipse(cx + dx * k, gy + 11 * k, 4 * k, 1.6 * k, 0, 0, 7); c.fill(); }
+      const fx = cx - 175 * k, fy = gy - 40 * k, fl = 1 + Math.sin(t * 8) * 0.08 + Math.sin(t * 13) * 0.05;
+      c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(fx, fy, 4 * k, fx, fy, 220 * k * fl); lg.addColorStop(0, 'rgba(255,170,70,0.5)'); lg.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = lg; c.fillRect(0, 0, W, H); c.restore();
+      c.strokeStyle = '#5a3a20'; c.lineWidth = 4 * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(fx + 8 * k, fy + 40 * k); c.lineTo(fx, fy + 4 * k); c.stroke(); flame(c, fx, fy + 4 * k, 6 * k * fl, t);
+      /* pictorul, cu mâna ridicată spre perete */
+      person(c, cx - 70 * k, gy + 22 * k, 34 * k, '#8a6a44', '#a87a58', t, 1); person(c, cx + 150 * k, gy + 20 * k, 26 * k, '#7a5a3a', '#9a6a48', t, 4);
+    } },
+    { name: 'Roata', draw(c, W, H, k, t, gy, cx) {
+      sky(c, W, H, 'day'); hills(c, W, gy - 20 * k, 10 * k, '#c8b07a', 2); ground(c, W, H, gy, '#d8b878', '#a88850');
+      tree(c, cx + 185 * k, gy + 2 * k, 52 * k, '#4a8a3a', 'palm'); tree(c, cx - 205 * k, gy + 2 * k, 46 * k, '#4a8a3a', 'palm');
+      c.fillStyle = 'rgba(120,90,50,0.35)'; c.fillRect(0, gy + 18 * k, W, 6 * k);
+      /* carul cu roți pline tras de un cal: roțile se învârt cât merge */
+      const span = W + 160 * k, wx = ((t * 16 * k) % span) - 80 * k, wy = gy + 22 * k, rot = (wx / (13 * k));
+      if (window.Creatures) window.Creatures.draw('horse', c, wx + 54 * k, wy, 30 * k, t * 1.4, { face: 1, speed: 1 });
+      c.strokeStyle = '#6a4a28'; c.lineWidth = 2.4 * k; c.beginPath(); c.moveTo(wx + 14 * k, wy - 20 * k); c.lineTo(wx + 40 * k, wy - 24 * k); c.stroke();
+      c.beginPath(); c.rect(wx - 30 * k, wy - 34 * k, 46 * k, 16 * k); fillV(c, '#8a6038', 0, wy - 34 * k, 0, wy - 18 * k); edge(c);
+      c.strokeStyle = 'rgba(60,40,20,0.6)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 4; i++) { c.moveTo(wx - 30 * k + i * 11.5 * k, wy - 34 * k); c.lineTo(wx - 30 * k + i * 11.5 * k, wy - 18 * k); } c.stroke();
+      for (const dx of [-18, 6]) { c.save(); c.translate(wx + dx * k, wy - 12 * k); c.rotate(rot); c.scale(13 * k, 13 * k); ICON.wheel(c); c.restore(); }
+      person(c, wx - 8 * k, wy - 28 * k, 26 * k, '#e8e0c8', '#a87a58', t, 2);
+      /* olarul la roata olarului (prima folosire a roții) */
+      const px = cx - 95 * k, py = gy + 8 * k; c.fillStyle = '#7a5a3a'; c.fillRect(px - 3 * k, py - 14 * k, 6 * k, 16 * k);
+      c.beginPath(); c.ellipse(px, py - 15 * k, 20 * k, 5 * k, 0, 0, 7); fillV(c, '#9a7048', 0, py - 20 * k, 0, py - 10 * k); edge(c);
+      c.strokeStyle = 'rgba(60,40,20,0.7)'; c.lineWidth = 1.2; const ra = t * 4; c.beginPath(); c.moveTo(px + Math.cos(ra) * 18 * k, py - 15 * k + Math.sin(ra) * 4 * k); c.lineTo(px - Math.cos(ra) * 18 * k, py - 15 * k - Math.sin(ra) * 4 * k); c.stroke();
+      c.beginPath(); c.moveTo(px - 8 * k, py - 17 * k); c.quadraticCurveTo(px - 12 * k, py - 28 * k, px - 5 * k, py - 36 * k); c.lineTo(px + 5 * k, py - 36 * k); c.quadraticCurveTo(px + 12 * k, py - 28 * k, px + 8 * k, py - 17 * k); c.closePath(); fillV(c, '#c87a4a', px - 10 * k, 0, px + 10 * k, 0, 0.2, 0.3); edge(c);
+      person(c, px - 34 * k, gy + 28 * k, 40 * k, '#d8c8a0', '#a87a58', t, 1);
+      for (const [dx, s] of [[40, 1], [56, 0.8], [70, 1.1]]) { const x = px + dx * k, y = gy + 10 * k, h = 18 * k * s; c.beginPath(); c.moveTo(x - 5 * k * s, y); c.quadraticCurveTo(x - 9 * k * s, y - h * 0.6, x - 3 * k * s, y - h); c.lineTo(x + 3 * k * s, y - h); c.quadraticCurveTo(x + 9 * k * s, y - h * 0.6, x + 5 * k * s, y); c.closePath(); fillV(c, '#b8683a', x - 8 * k, 0, x + 8 * k, 0, 0.2, 0.3); edge(c); }
+    } },
+    { name: 'Atelierul de tipar', draw(c, W, H, k, t, gy, cx) {
+      /* pereți de lemn, fereastră, rafturi cu cărți */
+      const wg = c.createLinearGradient(0, 0, 0, gy); wg.addColorStop(0, '#6a4a30'); wg.addColorStop(1, '#8a6040'); c.fillStyle = wg; c.fillRect(0, 0, W, gy);
+      c.strokeStyle = 'rgba(40,25,15,0.35)'; c.lineWidth = 1; for (let x = 0; x < W; x += 22 * k) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, gy); c.stroke(); }
+      ground(c, W, H, gy, '#5a3e28', '#3a2818');
+      const wx = cx + 70 * k, wy = gy - 120 * k; c.fillStyle = '#bfe0f4'; c.fillRect(wx, wy, 56 * k, 60 * k); c.strokeStyle = '#4a3020'; c.lineWidth = 4 * k; c.strokeRect(wx, wy, 56 * k, 60 * k); c.lineWidth = 2 * k; c.beginPath(); c.moveTo(wx + 28 * k, wy); c.lineTo(wx + 28 * k, wy + 60 * k); c.moveTo(wx, wy + 30 * k); c.lineTo(wx + 56 * k, wy + 30 * k); c.stroke();
+      c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,240,200,0.08)'; poly(c, [[wx, wy], [wx + 56 * k, wy], [wx - 20 * k, gy + 30 * k], [wx - 100 * k, gy + 30 * k]]); c.fill(); c.restore();
+      const sx = cx + 150 * k; for (let r = 0; r < 3; r++) { const y = gy - 30 * k - r * 34 * k; c.fillStyle = '#4a3020'; c.fillRect(sx - 4 * k, y, 70 * k, 4 * k); const cols = ['#a83a2a', '#2a5a8a', '#3a7a3a', '#c89a3a', '#6a3a7a']; for (let i = 0; i < 9; i++) { c.fillStyle = cols[(i + r) % 5]; c.fillRect(sx + i * 7 * k, y - 22 * k + ((i * 3 + r) % 4) * k, 6 * k, 22 * k - ((i * 3 + r) % 4) * k); } }
+      /* presa de tipar: cadru, șurub, placa care coboară peste hârtie */
+      const pxc = cx - 70 * k, top = gy - 128 * k, press = (Math.sin(t * 1.3) + 1) / 2;
+      c.fillStyle = '#5a3a20'; c.fillRect(pxc - 46 * k, top, 12 * k, 128 * k + 6 * k); c.fillRect(pxc + 34 * k, top, 12 * k, 128 * k + 6 * k); c.fillRect(pxc - 52 * k, top - 8 * k, 104 * k, 14 * k); c.fillRect(pxc - 52 * k, gy - 50 * k, 104 * k, 10 * k);
+      c.fillStyle = '#9a9a9a'; c.fillRect(pxc - 4 * k, top + 6 * k, 8 * k, 30 * k + press * 14 * k); c.strokeStyle = '#6a6a6a'; c.lineWidth = 1; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(pxc - 4 * k, top + 10 * k + i * 5 * k); c.lineTo(pxc + 4 * k, top + 13 * k + i * 5 * k); c.stroke(); }
+      c.fillStyle = '#7a5030'; c.fillRect(pxc - 30 * k, top + 36 * k + press * 14 * k, 60 * k, 9 * k);
+      c.strokeStyle = '#5a3a20'; c.lineWidth = 4 * k; c.lineCap = 'round'; const la = -0.6 + press * 1.2; c.beginPath(); c.moveTo(pxc, top + 26 * k); c.lineTo(pxc + Math.cos(la) * 48 * k, top + 26 * k + Math.sin(la) * 14 * k); c.stroke();
+      c.fillStyle = '#f4ecd6'; c.fillRect(pxc - 28 * k, gy - 56 * k, 56 * k, 6 * k);
+      /* foile tipărite, puse la uscat */
+      c.strokeStyle = 'rgba(60,40,20,0.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(cx - 200 * k, gy - 110 * k); c.lineTo(cx + 40 * k, gy - 116 * k); c.stroke();
+      for (let i = 0; i < 6; i++) { const x = cx - 190 * k + i * 26 * k, y = gy - 112 * k - i * 0.6 * k, sw = Math.sin(t * 1.1 + i) * 0.05; c.save(); c.translate(x, y); c.rotate(sw); c.fillStyle = '#f4ecd6'; c.fillRect(-9 * k, 0, 18 * k, 24 * k); c.fillStyle = 'rgba(40,30,20,0.6)'; for (let l = 0; l < 6; l++) c.fillRect(-7 * k, 3 * k + l * 3.4 * k, (l === 0 ? 10 : 14) * k, 1.4 * k); c.restore(); }
+      /* teancul de cărți și tipograful */
+      for (let i = 0; i < 5; i++) { c.fillStyle = ['#8a2a1a', '#2a4a7a', '#6a4a20', '#3a6a3a', '#8a6a2a'][i]; c.fillRect(cx + 10 * k + (i % 2) * 2 * k, gy + 10 * k - i * 6 * k, 34 * k, 6 * k); }
+      person(c, pxc + 66 * k, gy + 30 * k, 54 * k, '#3a3a5a', '#c89a72', t, 1, '#2a2a3a');
+    } },
+    { name: 'Becul electric', draw(c, W, H, k, t, gy, cx) {
+      sky(c, W, H, 'night'); ground(c, W, H, gy, '#3a3a48', '#24242e');
+      c.fillStyle = 'rgba(255,255,255,0.7)'; let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 30; i++) { c.beginPath(); c.arc(rnd() * W, rnd() * (gy - 70 * k), 0.9, 0, 7); c.fill(); }
+      /* casele, ferestrele se aprind una câte una */
+      const HS = [[-190, 50, 70, '#8a6a5a'], [-130, 56, 90, '#6a5a6a'], [-60, 48, 76, '#7a6a52'], [100, 52, 84, '#6a5a50'], [165, 48, 72, '#7a6a6a']];
+      HS.forEach(([dx, w, h, col], j) => { const x = cx + dx * k, y = gy - h * k; c.beginPath(); c.rect(x - w * k / 2, y, w * k, h * k + 2 * k); fillV(c, col, x - w * k / 2, 0, x + w * k / 2, 0, 0.1, 0.25); edge(c, 'rgba(20,20,30,0.5)'); poly(c, [[x - w * k / 2 - 4 * k, y], [x, y - 20 * k], [x + w * k / 2 + 4 * k, y]]); c.fillStyle = S(col, -0.25); c.fill();
+        for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) { const on = ((t * 0.5 + j * 0.37 + r * 0.5 + q * 0.23) % 4) > 0.7; c.fillStyle = on ? '#ffd970' : '#2a2a40'; c.fillRect(x - w * k * 0.32 + q * w * k * 0.38, y + 12 * k + r * 26 * k, 12 * k, 14 * k); } });
+      /* felinarele cu bec ale străzii */
+      for (const dx of [-95, 20, 135]) { const x = cx + dx * k, top = gy - 90 * k; c.strokeStyle = '#2a2a32'; c.lineWidth = 3 * k; c.beginPath(); c.moveTo(x, gy + 6 * k); c.lineTo(x, top); c.quadraticCurveTo(x, top - 8 * k, x + 12 * k, top - 8 * k); c.stroke();
+        c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x + 12 * k, top, 2 * k, x + 12 * k, top, 70 * k); g.addColorStop(0, 'rgba(255,220,120,0.55)'); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(x + 12 * k, top, 70 * k, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,220,130,0.12)'; poly(c, [[x + 6 * k, top], [x + 18 * k, top], [x + 50 * k, gy + 20 * k], [x - 26 * k, gy + 20 * k]]); c.fill(); c.restore();
+        c.fillStyle = '#fff6c8'; c.beginPath(); c.arc(x + 12 * k, top + 2 * k, 4 * k, 0, 7); c.fill(); }
+      /* becul mare din mijloc, cu filamentul lui */
+      const bx = cx + 40 * k, by = gy - 100 * k, s = 24 * k, fl = 1 + Math.sin(t * 2) * 0.03;
+      c.save(); c.globalCompositeOperation = 'lighter'; const g2 = c.createRadialGradient(bx, by, 2 * k, bx, by, 80 * k * fl); g2.addColorStop(0, 'rgba(255,230,140,0.6)'); g2.addColorStop(1, 'rgba(255,210,100,0)'); c.fillStyle = g2; c.fillRect(0, 0, W, H); c.restore();
+      c.save(); c.translate(bx, by); c.scale(s, s); ICON.bulb(c); c.restore();
+      c.strokeStyle = '#a06a10'; c.lineWidth = 1.5 * k; c.beginPath(); c.moveTo(bx - 6 * k, by - 2 * k); for (let i = 0; i <= 6; i++) c.lineTo(bx - 6 * k + i * 2 * k, by - 6 * k + (i % 2) * 4 * k); c.stroke();
+      person(c, cx - 30 * k, gy + 24 * k, 28 * k, '#3a3a50', '#c89a72', t, 0, '#2a2a30'); person(c, cx + 72 * k, gy + 24 * k, 20 * k, '#a04a4a', '#c89a72', t, 3);
+    } },
+    { name: 'Primul avion', draw(c, W, H, k, t, gy, cx) {
+      sky(c, W, H, 'day'); Art.cloud && Art.cloud(c, cx - 120 * k + ((t * 4 * k) % (60 * k)), gy - 120 * k, 18 * k); Art.cloud && Art.cloud(c, cx + 140 * k, gy - 130 * k, 14 * k);
+      c.fillStyle = '#4a8ac0'; c.fillRect(0, gy - 16 * k, W, 12 * k);
+      hills(c, W, gy - 4 * k, 8 * k, '#e8d8a8', 5); ground(c, W, H, gy, '#e8d4a0', '#c8b080');
+      c.fillStyle = 'rgba(120,140,80,0.6)'; for (let i = 0; i < 18; i++) { const x = (i * 67) % W, y = gy + 10 * k + (i * 13) % (30 * k); c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3 * k, y - 8 * k); c.moveTo(x, y); c.lineTo(x + 3 * k, y - 8 * k); c.strokeStyle = c.fillStyle; c.lineWidth = 1; c.stroke(); }
+      /* șina de lansare din lemn */
+      c.fillStyle = '#7a5a36'; c.fillRect(cx - 200 * k, gy + 14 * k, 150 * k, 3 * k);
+      /* avionul fraților Wright: zboară jos, de la stânga la dreapta */
+      const span = W + 200 * k, u = ((t * 18 * k) % span) - 100 * k, ay = gy - 46 * k - Math.min(30 * k, Math.max(0, u - (cx - 200 * k)) * 0.15) + Math.sin(t * 2) * 3 * k;
+      c.fillStyle = 'rgba(0,0,0,0.15)'; c.beginPath(); c.ellipse(u, gy + 14 * k, 42 * k, 4 * k, 0, 0, 7); c.fill();
+      c.save(); c.translate(u, ay); c.rotate(Math.sin(t * 2) * 0.03);
+      const wg = (y) => { c.beginPath(); Art.roundRectPath(c, -48 * k, y - 2.5 * k, 96 * k, 5 * k, 2.5 * k); fillV(c, '#e8dcbc', 0, y - 3 * k, 0, y + 3 * k, 0.1, 0.2); edge(c, 'rgba(90,70,40,0.7)', 1); };
+      wg(-14 * k); wg(6 * k);
+      c.strokeStyle = '#6a5030'; c.lineWidth = 1.2; c.beginPath(); for (const x of [-44, -28, -12, 12, 28, 44]) { c.moveTo(x * k, -12 * k); c.lineTo(x * k, 4 * k); } c.moveTo(-48 * k, -4 * k); c.lineTo(-70 * k, -4 * k); c.moveTo(48 * k, -4 * k); c.lineTo(66 * k, -4 * k); c.stroke();
+      c.fillStyle = '#e8dcbc'; c.fillRect(56 * k, -10 * k, 4 * k, 14 * k); c.fillRect(-76 * k, -9 * k, 12 * k, 3 * k);
+      c.fillStyle = '#2a3a5a'; c.beginPath(); c.ellipse(4 * k, 2 * k, 10 * k, 3 * k, 0, 0, 7); c.fill(); c.fillStyle = '#c89a72'; c.beginPath(); c.arc(16 * k, 0, 3 * k, 0, 7); c.fill();
+      for (const x of [-20, 20]) { const ph = t * 30; c.fillStyle = 'rgba(80,60,40,0.5)'; c.beginPath(); c.ellipse(x * k - 50 * k * 0 - 0, -4 * k, 2 * k, 11 * k * Math.abs(Math.cos(ph)), 0, 0, 7); c.fill(); }
+      c.restore();
+      /* fratele care aleargă alături și omul cu aparatul de fotografiat */
+      person(c, Math.max(cx - 200 * k, u - 30 * k), gy + 26 * k, 28 * k, '#3a3a40', '#c89a72', t * 3, 1, '#2a2a2a');
+      c.fillStyle = '#3a2a1a'; c.fillRect(cx + 150 * k, gy - 6 * k, 14 * k, 10 * k); c.strokeStyle = '#3a2a1a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx + 152 * k, gy + 4 * k); c.lineTo(cx + 146 * k, gy + 22 * k); c.moveTo(cx + 157 * k, gy + 4 * k); c.lineTo(cx + 157 * k, gy + 22 * k); c.moveTo(cx + 162 * k, gy + 4 * k); c.lineTo(cx + 168 * k, gy + 22 * k); c.stroke();
+      person(c, cx + 180 * k, gy + 24 * k, 26 * k, '#5a4a3a', '#c89a72', t, 2, '#3a3a3a');
+    } },
+    { name: 'Penicilina', draw(c, W, H, k, t, gy, cx) {
+      const wg = c.createLinearGradient(0, 0, 0, gy); wg.addColorStop(0, '#c8d4d0'); wg.addColorStop(1, '#e8ece4'); c.fillStyle = wg; c.fillRect(0, 0, W, gy);
+      ground(c, W, H, gy, '#8a6a4a', '#5a4030');
+      c.fillStyle = '#7a5a3a'; c.fillRect(0, gy - 4 * k, W, 8 * k);
+      /* raftul cu sticle */
+      c.fillStyle = '#9a7a5a'; c.fillRect(cx - 210 * k, gy - 110 * k, 120 * k, 4 * k);
+      [['#5a9ad0', 14], ['#d0a03a', 18], ['#7ac07a', 12], ['#c05a5a', 16], ['#a0a0d0', 20]].forEach(([col, h], i) => { const x = cx - 200 * k + i * 22 * k; c.fillStyle = 'rgba(220,235,240,0.7)'; c.fillRect(x, gy - 110 * k - h * k, 12 * k, h * k); c.fillStyle = col; c.fillRect(x + 1 * k, gy - 110 * k - h * k * 0.55, 10 * k, h * k * 0.55); });
+      /* microscopul */
+      const mx = cx - 150 * k; c.fillStyle = '#2a2a32'; c.fillRect(mx - 16 * k, gy - 8 * k, 32 * k, 6 * k); c.save(); c.translate(mx, gy - 8 * k); c.rotate(-0.25); c.fillRect(-3 * k, -46 * k, 7 * k, 46 * k); c.fillRect(-6 * k, -58 * k, 12 * k, 14 * k); c.restore(); c.fillRect(mx - 12 * k, gy - 26 * k, 26 * k, 3 * k);
+      /* vasul Petri, mărit: mucegaiul albastru-verde și cercul curat din jurul lui */
+      const px = cx + 20 * k, py = gy - 62 * k, R = 54 * k;
+      c.fillStyle = 'rgba(0,0,0,0.15)'; c.beginPath(); c.ellipse(px + 4 * k, py + 6 * k, R, R * 0.96, 0, 0, 7); c.fill();
+      c.beginPath(); c.arc(px, py, R, 0, 7); c.fillStyle = '#f2e6b0'; c.fill(); c.lineWidth = 3 * k; c.strokeStyle = 'rgba(200,220,230,0.9)'; c.stroke();
+      const mxo = px - 14 * k, myo = py - 8 * k, clear = 26 * k + Math.sin(t * 0.6) * 2 * k;
+      c.save(); c.beginPath(); c.arc(px, py, R - 2 * k, 0, 7); c.clip();
+      let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 70; i++) { const bx = px + (rnd() * 2 - 1) * R, by = py + (rnd() * 2 - 1) * R, d = Math.hypot(bx - mxo, by - myo); if (d < clear) continue; c.fillStyle = 'rgba(200,150,60,0.85)'; c.beginPath(); c.arc(bx, by, 3 * k, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(255,255,240,0.6)'; c.beginPath(); c.arc(mxo, myo, clear, 0, 7); c.fill();
+      for (let i = 0; i < 9; i++) { const a = i * 0.7, r = (6 + (i % 3) * 3) * k; c.fillStyle = i % 2 ? '#3a8a6a' : '#5aa0a0'; c.beginPath(); c.arc(mxo + Math.cos(a) * r * 0.8, myo + Math.sin(a) * r * 0.8, 6 * k, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,0.7)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(mxo + Math.cos(i) * 5 * k, myo + Math.sin(i * 1.3) * 5 * k, 1.5 * k, 0, 7); c.fill(); }
+      c.restore();
+      c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.ellipse(px - R * 0.45, py - R * 0.55, R * 0.3, R * 0.1, -0.6, 0, 7); c.fill();
+      /* omul de știință, în halat alb */
+      person(c, cx + 125 * k, gy + 30 * k, 60 * k, '#f0f0ec', '#d8a882', t, 2);
+    } },
+    { name: 'Omul pe Lună', draw(c, W, H, k, t, gy, cx) {
+      c.fillStyle = '#05060c'; c.fillRect(0, 0, W, H);
+      c.fillStyle = 'rgba(255,255,255,0.8)'; let sd = 3; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 50; i++) { c.beginPath(); c.arc(rnd() * W, rnd() * gy, rnd() * 1.1 + 0.3, 0, 7); c.fill(); }
+      /* Pământul pe cer */
+      const ex = cx + 140 * k, ey = gy - 120 * k, er = 20 * k; c.beginPath(); c.arc(ex, ey, er, 0, 7); c.fillStyle = '#2a6ac0'; c.fill(); c.save(); c.clip(); c.fillStyle = '#5aa04a'; c.beginPath(); c.ellipse(ex - 6 * k, ey - 4 * k, 8 * k, 11 * k, 0.4, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.ellipse(ex + 6 * k, ey - 10 * k, 9 * k, 3 * k, 0.2, 0, 7); c.fill(); c.fillStyle = 'rgba(0,0,10,0.55)'; c.beginPath(); c.arc(ex - 10 * k, ey, er, 0, 7); c.fill(); c.restore();
+      /* solul Lunii, cu cratere */
+      c.beginPath(); c.moveTo(0, gy - 6 * k); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, gy - 6 * k - 6 * k * Art.noise1(x / W * 4 + 2)); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); const lg = c.createLinearGradient(0, gy - 12 * k, 0, H); lg.addColorStop(0, '#b8b8b4'); lg.addColorStop(1, '#6a6a68'); c.fillStyle = lg; c.fill();
+      for (const [dx, dy, r] of [[-170, 16, 16], [-60, 30, 10], [90, 22, 22], [190, 34, 12], [20, 8, 8]]) { c.fillStyle = 'rgba(60,60,60,0.35)'; c.beginPath(); c.ellipse(cx + dx * k, gy + dy * k, r * k, r * 0.3 * k, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(230,230,225,0.5)'; c.lineWidth = 1; c.beginPath(); c.ellipse(cx + dx * k, gy + dy * k + 1, r * k, r * 0.3 * k, 0, 0.2, Math.PI - 0.2); c.stroke(); }
+      /* modulul lunar */
+      const lx = cx - 110 * k, ly = gy + 4 * k; c.strokeStyle = '#c8c8c8'; c.lineWidth = 2 * k; c.beginPath(); c.moveTo(lx - 22 * k, ly - 20 * k); c.lineTo(lx - 34 * k, ly); c.moveTo(lx + 22 * k, ly - 20 * k); c.lineTo(lx + 34 * k, ly); c.stroke(); c.fillStyle = '#c8c8c8'; c.fillRect(lx - 40 * k, ly - 2 * k, 12 * k, 3 * k); c.fillRect(lx + 28 * k, ly - 2 * k, 12 * k, 3 * k);
+      c.beginPath(); c.rect(lx - 24 * k, ly - 34 * k, 48 * k, 18 * k); fillV(c, '#d8a830', lx - 24 * k, 0, lx + 24 * k, 0, 0.3, 0.3); edge(c, 'rgba(90,60,10,0.6)', 1);
+      poly(c, [[lx - 18 * k, ly - 34 * k], [lx - 22 * k, ly - 56 * k], [lx - 4 * k, ly - 66 * k], [lx + 18 * k, ly - 60 * k], [lx + 22 * k, ly - 34 * k]]); fillV(c, '#c8c8cc', lx - 20 * k, 0, lx + 20 * k, 0, 0.2, 0.3); edge(c, 'rgba(60,60,70,0.6)', 1);
+      c.fillStyle = '#2a2a40'; c.beginPath(); c.moveTo(lx - 12 * k, ly - 54 * k); c.lineTo(lx - 2 * k, ly - 58 * k); c.lineTo(lx - 4 * k, ly - 48 * k); c.closePath(); c.fill();
+      /* steagul */
+      const fx = cx + 20 * k; c.strokeStyle = '#d8d8d8'; c.lineWidth = 1.6 * k; c.beginPath(); c.moveTo(fx, gy + 10 * k); c.lineTo(fx, gy - 60 * k); c.lineTo(fx + 34 * k, gy - 60 * k); c.stroke();
+      for (let i = 0; i < 7; i++) { c.fillStyle = i % 2 ? '#f4f4f4' : '#c8302a'; c.fillRect(fx, gy - 60 * k + i * 3 * k, 34 * k, 3 * k); } c.fillStyle = '#2a3a8a'; c.fillRect(fx, gy - 60 * k, 14 * k, 12 * k);
+      /* astronautul: sare încet (gravitație mică) */
+      const hop = Math.abs(Math.sin(t * 1.1)) * 16 * k, ax = cx + 80 * k + Math.sin(t * 0.25) * 20 * k, ay = gy + 12 * k - hop;
+      c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(ax, gy + 13 * k, 10 * k * (1 - hop / (40 * k)), 2.5 * k, 0, 0, 7); c.fill();
+      c.save(); c.translate(ax, ay); const s = k * 1.15;
+      c.fillStyle = '#e8e8e4'; c.strokeStyle = 'rgba(80,80,90,0.7)'; c.lineWidth = 1;
+      for (const [x, a] of [[-5, 0.15], [5, -0.15]]) { c.save(); c.translate(x * s, -18 * s); c.rotate(a * Math.sin(t * 2.2)); c.beginPath(); Art.roundRectPath(c, -4 * s, 0, 8 * s, 18 * s, 3 * s); c.fill(); c.stroke(); c.restore(); }
+      c.fillStyle = '#c8c8c4'; c.fillRect(-14 * s, -42 * s, 8 * s, 18 * s);
+      c.fillStyle = '#e8e8e4'; c.beginPath(); Art.roundRectPath(c, -10 * s, -44 * s, 20 * s, 28 * s, 6 * s); c.fill(); c.stroke();
+      for (const sd2 of [-1, 1]) { c.save(); c.translate(sd2 * 10 * s, -40 * s); c.rotate(sd2 * (0.4 + 0.15 * Math.sin(t * 2.2))); c.beginPath(); Art.roundRectPath(c, -3.5 * s, 0, 7 * s, 18 * s, 3 * s); c.fill(); c.stroke(); c.restore(); }
+      c.beginPath(); c.arc(0, -52 * s, 10 * s, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.ellipse(2 * s, -52 * s, 7 * s, 5.5 * s, 0, 0, 7); const vg = c.createLinearGradient(0, -58 * s, 0, -46 * s); vg.addColorStop(0, '#f0c040'); vg.addColorStop(1, '#8a5a10'); c.fillStyle = vg; c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.ellipse(-1 * s, -55 * s, 2.5 * s, 1.2 * s, -0.4, 0, 7); c.fill();
+      c.restore();
+    } },
+    { name: 'Inteligența artificială', draw(c, W, H, k, t, gy, cx) {
+      const wg = c.createLinearGradient(0, 0, 0, gy); wg.addColorStop(0, '#2a3450'); wg.addColorStop(1, '#3a4668'); c.fillStyle = wg; c.fillRect(0, 0, W, gy);
+      ground(c, W, H, gy, '#6a5a50', '#4a3e38');
+      /* rețeaua neuronală, pe peretele din spate: semnale care trec prin straturi */
+      const L = [3, 5, 5, 2], nx = (i) => cx - 190 * k + i * 42 * k, ny = (i, j) => gy - 70 * k + (j - (L[i] - 1) / 2) * 20 * k;
+      c.strokeStyle = 'rgba(120,200,255,0.18)'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < L.length - 1; i++) for (let a = 0; a < L[i]; a++) for (let b = 0; b < L[i + 1]; b++) { c.moveTo(nx(i), ny(i, a)); c.lineTo(nx(i + 1), ny(i + 1, b)); } c.stroke();
+      const ph = (t * 0.7) % L.length; for (let i = 0; i < L.length; i++) for (let a = 0; a < L[i]; a++) { const on = Math.max(0, 1 - Math.abs(ph - i) * 1.4); c.fillStyle = on > 0.05 ? Art.rgba('#5ee7ff', 0.4 + on * 0.6) : '#3a5070'; c.beginPath(); c.arc(nx(i), ny(i, a), 5 * k, 0, 7); c.fill(); c.strokeStyle = 'rgba(160,220,255,0.6)'; c.stroke(); }
+      /* masa cu laptopul: pe ecran, o conversație */
+      c.fillStyle = '#8a6a4a'; c.fillRect(cx - 20 * k, gy - 20 * k, 170 * k, 6 * k); c.fillRect(cx - 10 * k, gy - 14 * k, 5 * k, 30 * k); c.fillRect(cx + 135 * k, gy - 14 * k, 5 * k, 30 * k);
+      const lx = cx + 40 * k, ly = gy - 20 * k; c.fillStyle = '#2a2c34'; poly(c, [[lx - 4 * k, ly], [lx + 64 * k, ly], [lx + 70 * k, ly - 3 * k], [lx - 10 * k, ly - 3 * k]]); c.fill();
+      c.beginPath(); Art.roundRectPath(c, lx - 4 * k, ly - 52 * k, 68 * k, 48 * k, 3 * k); c.fillStyle = '#2a2c34'; c.fill(); c.fillStyle = '#eef4fb'; c.fillRect(lx, ly - 48 * k, 60 * k, 40 * k);
+      const step = Math.floor(t * 0.6) % 5, bub = [[0, '#d8e4f4', 30], [1, '#5ab0f0', 36], [0, '#d8e4f4', 24], [1, '#5ab0f0', 40]];
+      for (let i = 0; i < Math.min(step, 4); i++) { const [rt, col, w] = bub[i]; c.fillStyle = col; c.beginPath(); Art.roundRectPath(c, rt ? lx + 56 * k - w * k : lx + 4 * k, ly - 45 * k + i * 9 * k, w * k, 7 * k, 3 * k); c.fill(); }
+      /* micul robot prietenos de pe masă */
+      const rx = cx + 120 * k, ry = gy - 20 * k + Math.sin(t * 2) * 1.5 * k; c.save(); c.translate(rx, ry - 14 * k); c.scale(14 * k, 14 * k); ICON.ai(c); c.restore();
+      /* plantă și fereastră cu orașul noaptea */
+      c.fillStyle = '#0e1630'; c.fillRect(cx + 150 * k, gy - 130 * k, 60 * k, 70 * k); c.fillStyle = '#ffd970'; for (let i = 0; i < 10; i++) c.fillRect(cx + 154 * k + (i * 13 % 52) * k, gy - 120 * k + (i * 17 % 56) * k, 3 * k, 4 * k); c.strokeStyle = '#8a7a6a'; c.lineWidth = 3 * k; c.strokeRect(cx + 150 * k, gy - 130 * k, 60 * k, 70 * k);
+      tree(c, cx - 200 * k, gy + 4 * k, 34 * k, '#4a8a4a');
+      person(c, cx + 14 * k, gy + 32 * k, 56 * k, '#4a7ac0', '#c89a72', t, 1); person(c, cx - 34 * k, gy + 32 * k, 40 * k, '#e05a5a', '#d8a882', t, 4);
+    } },
   ];
-  const sceneAt = (yr) => { let i = 0; for (let j = 0; j < SCENES.length; j++) if (yr >= SCENES[j].from) i = j; return i; };
+  const sceneAt = (yr) => { let i = 0; for (let j = 0; j < SCENES.length; j++) if (SCENES[j].from !== undefined && yr >= SCENES[j].from) i = j; return i; };
+  const sceneByName = (n) => SCENES.findIndex((q) => q.name === n);
+  const MSC = { fire: 'Oamenii cavernelor', cave: 'Picturile din peșteri', wheat: 'Sat de agricultori', wheel: 'Roata', tablet: 'Sumer: zigurat și scriere', pyramid: 'Egiptul Antic', temple: 'Grecia antică', aqueduct: 'Roma: apeduct și drum', castle: 'Evul Mediu: castel', book: 'Atelierul de tipar', ship: 'Port și corăbii', factory: 'Revoluția industrială', bulb: 'Becul electric', plane: 'Primul avion', pill: 'Penicilina', moon: 'Omul pe Lună', web: 'Lumea conectată', ai: 'Inteligența artificială' };
 
   defineModule({
     id: 'civ', title: 'Evoluția civilizației', sub: 'De la oamenii cavernelor la internet',
     start: function (api) {
       const ctx = api.ctx;
-      let x = 0.12, sel = -1, play = false;
+      let x = xOf(-40000), sel = -1, play = false, hold = 0; const NEAR = 0.018;
       const r1 = api.row('');
       const sl = api.slider(r1, { label: 'Anul', min: 0, max: 1, step: 0.001, value: x, fmt: () => yTxt(yearOf(x)), onInput: (v) => { x = v; play = false; bP.innerHTML = '▶ Derulează'; } });
-      const bP = api.button(r1, '▶ Derulează', () => { play = !play; if (play && x > 0.995) x = 0; bP.innerHTML = play ? '⏸ Pauză' : '▶ Derulează'; });
-      const r2 = api.row('Salt la');
-      [['🔥 Peșteri', -32000], ['🌾 Agricultura', -9000], ['✍️ Scrierea', -3200], ['🏛️ Roma', -27], ['📚 Tiparul', 1450], ['🏭 Industrial', 1769], ['🌐 Internetul', 1991]].forEach(([t, y]) => api.button(r2, t, () => { x = xOf(y); sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; }));
-      const info = document.createElement('div'); info.className = 'mod-readout'; r2.appendChild(info);
-      api.say('Trage de glisor sau atinge o imagine pe axă: urmărești cum s-a schimbat viața oamenilor în ultimii 40.000 de ani, de la <b>oamenii cavernelor</b> până la <b>internet</b>. Graficul arată câți oameni trăiau pe Pământ.', 15000);
+      const bP = api.button(r1, '▶ Derulează', () => { play = !play; hold = 0; if (play && x > 0.995) x = xOf(-40000) - 0.02; bP.innerHTML = play ? '⏸ Pauză' : '▶ Derulează'; });
+      const go = (d) => { const xs = M.map((m) => xOf(m.y)); let i = d > 0 ? xs.findIndex((v) => v > x + 1e-4) : xs.length - 1 - xs.slice().reverse().findIndex((v) => v < x - 1e-4); if (i < 0 || i >= xs.length) return; x = xs[i]; sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; };
+      api.button(r1, '‹ Anterior', () => go(-1)); api.button(r1, 'Următor ›', () => go(1));
+      const info = document.createElement('div'); info.className = 'mod-readout'; r1.appendChild(info);
+      api.say('Apasă <b>Derulează</b> (se oprește la fiecare moment) sau <b>Următor ›</b>, ori atinge o imagine pe axă: urmărești cum s-a schimbat viața oamenilor în ultimii 40.000 de ani, de la <b>oamenii cavernelor</b> până la <b>internet</b>. Graficul arată câți oameni trăiau pe Pământ.', 15000);
       let lay = null;
       function layout() {
         const ph = api.panel ? api.panel.offsetHeight : 0, halfH = Math.max(api.unit, api.H - ph - api.cy);
@@ -468,7 +657,7 @@
       function drawScene(c, i, w, h, t) { const k = Math.min(h / 165, w / 380), gy = h * 0.76; SCX = w / 2; LWC = Math.max(0.8, Art.lineW(api.unit) * 0.6); c.save(); SCENES[i].draw(c, w, h, k, t, gy, w / 2); c.restore(); }
       let lastInfo = '';
       function frame(dt, t) {
-        if (play) { x = Math.min(1, x + dt * 0.03); sl.set(x); if (x >= 1) { play = false; bP.innerHTML = '↺ De la început'; } }
+        if (play) { if (hold > 0) hold -= dt; else { const nx = M.map((m) => xOf(m.y)).find((v) => v > x + 1e-4), tg = nx === undefined ? 1 : nx; x = Math.min(tg, x + dt * 0.012); if (x >= tg - 1e-6) { x = tg; hold = 6; if (nx === undefined) { play = false; bP.innerHTML = '↺ De la început'; } } } sl.set(x); }
         layout(); const L = lay, dpr = api.DPR || 1;
         ctx.fillStyle = '#14121c'; ctx.fillRect(0, 0, api.W, api.H);
         const X = (y) => L.x0 + L.w * xOf(y), yr = yearOf(x);
@@ -489,7 +678,7 @@
         { const m = M[nr], r = L.medR * 1.35, img = medal(m.ic, r, true, dpr); ctx.drawImage(img, X(m.y) - r - 3, markY(nr) - r - 3, (r + 3) * 2, (r + 3) * 2); }
         /* diorama */
         const dw = L.wide ? Math.min(L.w * 0.63, L.dioH * 2.6) : Math.min(L.w, L.dioH * 2.8), dx0 = L.wide ? L.x0 : L.x0 + (L.w - dw) / 2, dy0 = L.dioY, dh = L.dioH, rr = 14;
-        const si = sceneAt(yr);
+        const nm = M[nearest()], si = Math.abs(xOf(nm.y) - x) < NEAR ? sceneByName(MSC[nm.ic]) : sceneAt(yr);
         if (si !== sceneA) { prevScene = sceneA; sceneA = si; fadeK = prevScene < 0 ? 1 : 0; }
         fadeK = Math.min(1, fadeK + dt / 0.6);
         ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.3)'; Art.roundRectPath(ctx, dx0 + 2, dy0 + 5, dw, dh, rr); ctx.fill(); ctx.restore();
@@ -507,7 +696,7 @@
         /* fișa cu explicații: reperul cel mai apropiat + perioada */
         { const m = M[nearest()], cx0 = L.wide ? dx0 + dw + 14 : L.x0, cy0 = L.cardY, cw = L.wide ? L.x0 + L.w - cx0 : L.w, ch = L.cardH, pad = 14, fz = Math.max(12.5, Math.min(16, L.fSm * 1.05));
           Art.roundRectPath(ctx, cx0, cy0, cw, ch, 14); ctx.fillStyle = '#1e1c2a'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
-          const near = Math.abs(xOf(m.y) - x) < 0.025, r = Math.min(30, ch * 0.16);
+          const near = Math.abs(xOf(m.y) - x) < NEAR, r = Math.min(30, ch * 0.16);
           let yy = cy0 + pad;
           if (near) { const img = medal(m.ic, r, true, dpr); ctx.drawImage(img, cx0 + pad - 3, yy - 3, (r + 3) * 2, (r + 3) * 2);
             Art.text(ctx, m.n, cx0 + pad + r * 2 + 10, yy + r * 0.6, { size: fz * 1.2, align: 'left', halo: false, weight: 800, color: '#ffe08a' });
