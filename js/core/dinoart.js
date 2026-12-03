@@ -126,15 +126,36 @@
   function fan(ctx, x, y, ang, len, n, spread, col, lw, C) { for (let i = 0; i < n; i++) { const a = ang + (i / (n - 1) - 0.5) * spread, ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len, nx = -Math.sin(a) * len * 0.12, ny = Math.cos(a) * len * 0.12, p = new Path2D(); p.moveTo(x, y); p.quadraticCurveTo((x + ex) / 2 + nx, (y + ey) / 2 + ny, ex, ey); p.quadraticCurveTo((x + ex) / 2 - nx, (y + ey) / 2 - ny, x, y); ctx.fillStyle = i % 2 ? col : dark(col, 0.15); ctx.fill(p); ctx.strokeStyle = C.ink; ctx.lineWidth = lw * 0.5; ctx.stroke(p); } }
   function feathersArm(ctx, A, col, lw, C) { const e = A[2]; for (let i = 0; i < 5; i++) fan(ctx, lerp(A[1][0], e[0], i / 4), lerp(A[1][1], e[1], i / 4), 1.9 + i * 0.08, 12 + i * 2, 1, 0, col, lw, C); }
 
+
+  /* picior organic pentru patrupede: coapsă/umăr musculos, genunchi sau cot, gleznă, labă cu unghii */
+  function leg4(ctx, pen, C, lw, hip, L, w, front, ph, far) {
+    const sw = Math.sin(ph) * 0.07, lift = Math.max(0, Math.cos(ph)) * 0.06 * L;
+    const H = front
+      ? [[-0.44 * w, -0.22 * w], [0.4 * w, -0.28 * w], [0.52 * w, 0.22 * L], [0.38 * w, 0.46 * L], [0.31 * w, 0.72 * L], [0.36 * w, 0.88 * L], [0.56 * w, L], [0.1 * w, L + 0.02 * w], [-0.46 * w, L], [-0.38 * w, 0.86 * L], [-0.34 * w, 0.66 * L], [-0.5 * w, 0.44 * L], [-0.52 * w, 0.2 * L]]
+      : [[-0.58 * w, -0.28 * w], [0.44 * w, -0.4 * w], [0.66 * w, 0.2 * L], [0.5 * w, 0.42 * L], [0.36 * w, 0.52 * L], [0.3 * w, 0.74 * L], [0.36 * w, 0.88 * L], [0.6 * w, L], [0.1 * w, L + 0.02 * w], [-0.46 * w, L], [-0.44 * w, 0.88 * L], [-0.32 * w, 0.72 * L], [-0.38 * w, 0.52 * L], [-0.6 * w, 0.32 * L], [-0.66 * w, 0.1 * L]];
+    const pts = H.map(([x, y]) => { const ly = y > 0.6 * L ? lift * (y - 0.6 * L) / (0.4 * L) : 0; const a = sw * Math.min(1, Math.max(0, y) / L); return [hip[0] + x * Math.cos(a) - y * Math.sin(a) * 0.4 + y * sw * 0.5, hip[1] + y - ly]; });
+    const p = smooth(pts, true), col = far ? C.shade : C.base;
+    pen.fill(p, col);
+    pen.shadeBelow(p, [[hip[0] - w, hip[1] + 0.5 * L], [hip[0] + w, hip[1] + 0.62 * L]], far ? 'rgba(0,0,0,0.14)' : C.shade);
+    if (!far) { pen.gloss(p, hip[0] - 0.05 * w, hip[1] + 0.12 * L, 0.32 * w, 0.18 * L, 0.2, 0.5); pen.dots(p, hip[0] - w, hip[1] - w * 0.4, hip[0] + w, hip[1] + L, Math.round(L * 0.7), Math.round(hip[0]), 'rgba(20,40,10,0.22)', 0.9); }
+    pen.ink(p);
+    const at = (fx, fy) => { const q = pts[0]; return [hip[0] + fx * w + fy * sw * 0.5, hip[1] + fy - (fy > 0.6 * L ? lift * (fy - 0.6 * L) / (0.4 * L) : 0)]; };
+    /* mușchiul coapsei / umărului și ridurile de la încheieturi */
+    pen.curve(at(-0.25, 0.08 * L), at(0.15, 0.4 * L), 0.12, 0.55);
+    for (let i = 0; i < 3; i++) pen.line([at(-0.22, (0.5 + i * 0.04) * L), at(0.18, (0.51 + i * 0.04) * L)], 0.45);
+    for (let i = 0; i < 2; i++) pen.line([at(-0.25, (0.86 + i * 0.035) * L), at(0.2, (0.87 + i * 0.035) * L)], 0.45);
+    /* unghiile de la labă */
+    const n = front ? 3 : 3; for (let i = 0; i < n; i++) { const q = at(0.08 + i * 0.17, L - 0.03 * w); ctx.beginPath(); ctx.ellipse(q[0], q[1], 0.11 * w, 0.075 * w, 0, Math.PI, TAU); ctx.closePath(); ctx.fillStyle = far ? dark(C.claw || '#f2e6b8', 0.2) : (C.claw || '#f2e6b8'); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = lw * 0.5; ctx.stroke(); }
+    return p;
+  }
+
   /* ============ 2) SAUROPODE (gât lung) ============ */
   function sauropod(ctx, P, t, o, lw, C) {
     const pen = Pen(ctx, lw, C), nk = P.neck || 1, sw = Math.sin(t * 1.0) * 6, nod = Math.sin(t * 0.7) * 3, step = Math.sin(t * 1.2) * 0.03;
     const N = (Q) => Q.map(([x, y]) => { if (x > 280) { const k = clamp((x - 280) / 30, 0, 1); y = 84 + (y - 84) * lerp(1, nk, k); x = x + (1 - nk) * (x - 280) * 0.25 * k; y += nod * k; } if (x < 150) y += sw * Math.pow((150 - x) / 140, 1.5); return [x, y]; });
     const BODY = N([[10, 150], [60, 130], [110, 112], [150, 98], [190, 90], [230, 88], [270, 84], [292, 72], [312, 48], [328, 26], [340, 14], [356, 8], [370, 10], [380, 18], [380, 26], [368, 30], [354, 30], [344, 40], [332, 66], [320, 96], [310, 118], [298, 140], [260, 158], [220, 162], [180, 154], [150, 140], [110, 136], [60, 146], [12, 154]]);
-    const legF = (dx, col, ph) => { const Q = rot([[282, 120], [306, 124], [306, 172], [308, 226], [290, 232], [278, 230], [280, 178], [276, 132]], 292, 124, ph); return limb(ctx, pen, shift(Q, dx, 0), col, 'rgba(0,0,0,0.12)', lw); };
-    const legH = (dx, col, ph) => { const Q = rot([[186, 100], [226, 104], [234, 146], [224, 180], [226, 226], [206, 232], [194, 230], [196, 186], [182, 150]], 206, 110, ph); return limb(ctx, pen, shift(Q, dx, 0), col, 'rgba(0,0,0,0.12)', lw); };
-    legH(-16, C.shade, -step); legF(-14, C.shade, step);
-    pen.nails([[172, 230], [180, 231]], 0.8); pen.nails([[270, 230], [278, 231]], 0.8);
+    const ph = t * 1.2, legH = (dx, far, o2) => leg4(ctx, pen, C, lw, [206 + dx, 124], 108, 46, false, ph + o2, far), legF = (dx, far, o2) => leg4(ctx, pen, C, lw, [292 + dx, 134], 98, 36, true, ph + o2, far);
+    legH(-16, true, Math.PI); legF(-14, true, Math.PI * 1.5);
     const body = smooth(BODY, true); pen.fill(body, C.base);
     pen.shadeBelow(body, [[0, 140], [150, 128], [250, 140], [320, 120]], C.shade);
     pen.gloss(body, 220, 96, 80, 8, -0.05, 0.5);
@@ -146,9 +167,7 @@
     const e = N([[364, 16]])[0]; pen.eye(e[0], e[1], 3.4, '#c08840'); pen.brow([e[0] - 5, e[1] - 4], [e[0] + 5, e[1] - 4], 2);
     const nn = N([[376, 17]])[0]; pen.nostril(nn[0], nn[1], 1.1); pen.curve(N([[366, 26]])[0], N([[378, 24]])[0], 0.05, 0.6, 'rgba(20,30,12,0.7)');
     if (P.nasal) { const ns = smooth(N([[352, 10], [358, 0], [368, 2], [372, 10]]), false); pen.ink(ns, 0.8); }
-    legH(0, C.base, step); legF(0, C.base, -step);
-    pen.nails([[190, 230], [198, 231], [206, 231]], 0.9); pen.nails([[286, 230], [294, 231], [302, 231]], 0.9);
-    for (let i = 0; i < 3; i++) { pen.line([[200, 190 + i * 5], [214, 191 + i * 5]], 0.5); pen.line([[284, 190 + i * 5], [298, 191 + i * 5]], 0.5); }
+    legH(0, false, 0); legF(0, false, Math.PI * 0.5);
   }
 
   /* ============ 3) STEGOZAUR ============ */
@@ -159,9 +178,8 @@
     const plate = (x, y, h, col) => { const p = smooth([[x - h * 0.45, y + 6], [x - h * 0.42, y - h * 0.5], [x, y - h], [x + h * 0.42, y - h * 0.5], [x + h * 0.45, y + 6]], true); pen.fill(p, col); ctx.save(); ctx.clip(p); ctx.strokeStyle = 'rgba(60,20,8,0.35)'; ctx.lineWidth = lw * 0.5; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(x + i * h * 0.12, y + 4); ctx.lineTo(x + i * h * 0.06, y - h * 0.8); ctx.stroke(); } ctx.restore(); pen.ink(p, 0.8); };
     const back = [[90, 136, 18], [120, 112, 26], [148, 96, 34], [178, 86, 40], [208, 88, 38], [236, 102, 32], [262, 124, 26], [286, 144, 18], [304, 156, 12]];
     T(back.map(([x, y]) => [x + 12, y])).forEach((q, i) => plate(q[0], q[1] + 4, back[i][2] * 0.85, P.plate2 || '#8a3a1a'));
-    const legH = (dx, col, ph) => limb(ctx, pen, shift(rot([[168, 118], [206, 122], [212, 168], [206, 226], [188, 232], [178, 229], [180, 176]], 190, 128, ph), dx, 0), col, 'rgba(0,0,0,0.12)', lw);
-    const legF = (dx, col, ph) => limb(ctx, pen, shift(rot([[262, 158], [286, 164], [288, 200], [287, 226], [271, 232], [260, 229], [262, 196]], 274, 166, ph), dx, 0), col, 'rgba(0,0,0,0.12)', lw);
-    legH(-14, C.shade, -step); legF(-12, C.shade, step);
+    const ph = t * 1.3, legH = (dx, far, o2) => leg4(ctx, pen, C, lw, [190 + dx, 142], 88, 44, false, ph + o2, far), legF = (dx, far, o2) => leg4(ctx, pen, C, lw, [274 + dx, 176], 56, 28, true, ph + o2, far);
+    legH(-14, true, Math.PI); legF(-12, true, Math.PI * 1.5);
     /* țepii de la coadă */
     const tp = T([[34, 164]])[0]; [[-22, -34], [-8, -38], [4, -36], [16, -30]].forEach(([dx, dy], i) => { const bx = tp[0] + i * 9, by = tp[1] - i * 3; const sp = smooth([[bx - 4, by + 2], [bx + dx, by + dy], [bx + 4, by + 1]], true); pen.fill(sp, i % 2 ? '#e8dcb8' : (C.claw || '#f2e6b8')); pen.ink(sp, 0.7); });
     const body = smooth(BODY, true); pen.fill(body, C.base);
@@ -173,17 +191,15 @@
     const e = T([[334, 174]])[0]; pen.eye(e[0], e[1], 2.8, '#c08840'); pen.brow([e[0] - 4, e[1] - 3], [e[0] + 4, e[1] - 3], 1.5);
     const bk = smooth(T([[346, 176], [355, 180], [352, 186], [343, 185]]), true); pen.fill(bk, '#4a3e30'); pen.ink(bk, 0.7);
     pen.curve(T([[322, 182]])[0], T([[344, 184]])[0], 0.02, 0.55, 'rgba(20,30,12,0.7)');
-    legH(0, C.base, step); legF(0, C.base, -step);
-    pen.nails([[190, 230], [198, 231]], 0.8); pen.nails([[273, 230], [281, 231]], 0.7);
+    legH(0, false, 0); legF(0, false, Math.PI * 0.5);
   }
 
   /* ============ 4) TRICERATOPS ============ */
   function cerato(ctx, P, t, o, lw, C) {
     const pen = Pen(ctx, lw, C), sw = Math.sin(t * 1.1) * 5, step = Math.sin(t * 1.3) * 0.035, nod = Math.sin(t * 0.8) * 2;
     const T = (Q) => Q.map(([x, y]) => [x, y + (x < 140 ? sw * Math.pow((140 - x) / 130, 1.5) : 0) + (x > 290 ? nod : 0)]);
-    const legH = (dx, col, ph) => limb(ctx, pen, shift(rot([[148, 128], [190, 132], [196, 174], [192, 226], [174, 232], [163, 229], [166, 178]], 172, 134, ph), dx, 0), col, 'rgba(0,0,0,0.12)', lw);
-    const legF = (dx, col, ph) => limb(ctx, pen, shift(rot([[252, 148], [280, 152], [283, 190], [282, 226], [266, 232], [254, 229], [256, 190]], 266, 152, ph), dx, 0), col, 'rgba(0,0,0,0.12)', lw);
-    legH(-14, C.shade, -step); legF(-12, C.shade, step);
+    const ph = t * 1.3, legH = (dx, far, o2) => leg4(ctx, pen, C, lw, [172 + dx, 146], 84, 44, false, ph + o2, far), legF = (dx, far, o2) => leg4(ctx, pen, C, lw, [266 + dx, 162], 68, 34, true, ph + o2, far);
+    legH(-14, true, Math.PI); legF(-12, true, Math.PI * 1.5);
     const BODY = T([[10, 165], [60, 150], [110, 130], [160, 112], [210, 108], [250, 116], [290, 132], [300, 160], [298, 178], [270, 186], [220, 190], [170, 184], [120, 170], [60, 172], [12, 170]]);
     const body = smooth(BODY, true); pen.fill(body, C.base); pen.shadeBelow(body, [[0, 160], [150, 150], [250, 158], [300, 170]], C.shade); pen.gloss(body, 200, 118, 60, 7, 0, 0.5);
     pen.band(body, T([[298, 178], [270, 186], [220, 190], [170, 184]]), T([[292, 170], [268, 176], [220, 180], [172, 174]]));
@@ -201,16 +217,15 @@
     horn([334, 142], [372, 92], [346, 146], '#f2e6c8'); horn([326, 144], [356, 98], [336, 148], '#e0d2ae'); horn([364, 152], [374, 134], [372, 156], '#f2e6c8');
     const e = T([[338, 152]])[0]; pen.eye(e[0], e[1], 3.4, '#c08840'); pen.brow([e[0] - 5, e[1] - 4], [e[0] + 5, e[1] - 5], 2);
     pen.curve(T([[340, 176]])[0], T([[384, 178]])[0], 0.02, 0.6, 'rgba(20,30,12,0.7)'); const nn = T([[374, 162]])[0]; pen.nostril(nn[0], nn[1], 1.2);
-    legH(0, C.base, step); legF(0, C.base, -step); pen.nails([[175, 230], [183, 231], [191, 231]], 0.9); pen.nails([[264, 230], [272, 231], [280, 231]], 0.85);
+    legH(0, false, 0); legF(0, false, Math.PI * 0.5);
   }
 
   /* ============ 5) ANCHILOZAURI ============ */
   function ankylo(ctx, P, t, o, lw, C) {
     const pen = Pen(ctx, lw, C), sw = Math.sin(t * 1.0) * 5, step = Math.sin(t * 1.4) * 0.04;
     const T = (Q) => Q.map(([x, y]) => [x, y + (x < 140 ? sw * Math.pow((140 - x) / 120, 1.5) : 0)]);
-    const legH = (dx, col, ph) => limb(ctx, pen, shift(rot([[150, 168], [190, 170], [194, 204], [190, 228], [172, 232], [162, 229], [164, 204]], 170, 172, ph), dx, 0), col, 'rgba(0,0,0,0.12)', lw);
-    const legF = (dx, col, ph) => limb(ctx, pen, shift(rot([[262, 176], [288, 178], [290, 208], [288, 228], [272, 232], [262, 229], [263, 206]], 275, 180, ph), dx, 0), col, 'rgba(0,0,0,0.12)', lw);
-    legH(-12, C.shade, -step); legF(-10, C.shade, step);
+    const ph = t * 1.4, legH = (dx, far, o2) => leg4(ctx, pen, C, lw, [172 + dx, 184], 48, 40, false, ph + o2, far), legF = (dx, far, o2) => leg4(ctx, pen, C, lw, [276 + dx, 190], 42, 30, true, ph + o2, far);
+    legH(-12, true, Math.PI); legF(-10, true, Math.PI * 1.5);
     if (P.club) { const c = T([[22, 186]])[0]; const cl = smooth([[c[0] - 20, c[1]], [c[0] - 12, c[1] - 12], [c[0] + 6, c[1] - 13], [c[0] + 16, c[1] - 2], [c[0] + 8, c[1] + 11], [c[0] - 12, c[1] + 10]], true); pen.fill(cl, '#d8c8a0'); pen.dots(cl, c[0] - 20, c[1] - 14, c[0] + 20, c[1] + 12, 20, 3, 'rgba(60,40,20,0.3)', 1.2); pen.ink(cl); }
     const BODY = T([[34, 188], [70, 182], [110, 170], [160, 152], [210, 146], [260, 150], [292, 160], [314, 168], [334, 170], [346, 180], [342, 192], [320, 196], [290, 198], [250, 204], [200, 206], [150, 200], [110, 194], [70, 196], [36, 196]]);
     const body = smooth(BODY, true); pen.fill(body, C.base); pen.shadeBelow(body, T([[20, 192], [150, 186], [260, 190], [340, 186]]), C.shade);
@@ -222,7 +237,7 @@
     const hh = smooth([[326, 172], [320, 162], [332, 166]], true); pen.fill(hh, C.claw || '#f2e6b8'); pen.ink(hh, 0.6);
     const e = [334, 178]; pen.eye(e[0], e[1], 2.6, '#c08840'); pen.brow([e[0] - 4, e[1] - 3], [e[0] + 4, e[1] - 3], 1.5);
     const bk = smooth([[340, 180], [348, 184], [344, 192], [336, 190]], true); pen.fill(bk, '#4a3e30'); pen.ink(bk, 0.6);
-    legH(0, C.base, step); legF(0, C.base, -step); pen.nails([[174, 230], [182, 231], [190, 231]], 0.8); pen.nails([[272, 230], [280, 231], [288, 231]], 0.75);
+    legH(0, false, 0); legF(0, false, Math.PI * 0.5);
   }
 
   /* ============ 6) PTEROZAURI ============ */
