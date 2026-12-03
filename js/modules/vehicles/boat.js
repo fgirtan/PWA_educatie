@@ -148,11 +148,14 @@
       const rm = api.row(''), bs = {};
       [['float', '🛁 Ce plutește?'], ['sub', '🌊 Submarinul']].forEach(([k, s]) => { bs[k] = api.button(rm, s, () => setMode(k)); });
       const rf = api.row(''), rs = api.row('');
-      OBJ.forEach((o) => api.button(rf, o.n, () => { items.push({ o: o, x: 260 + (items.length % 4) * 140, y: 80, vy: 0, a: 0 }); if (items.length > 5) items.shift(); api.say(o.t); }));
+      OBJ.forEach((o) => api.button(rf, o.n, () => { items.push({ o: o, x: 260 + (items.length % 4) * 140, y: null, vy: 0, a: 0 }); if (items.length > 5) items.shift(); api.say(o.t); }));
       api.button(rf, '🧹 Golește', () => { items = []; });
-      api.button(rs, '💧 Umple rezervoarele cu apă', () => { ballT = 1; api.say('Submarinul își umple <b>rezervoarele cu apă de mare</b>. Se face mai greu decât apa pe care o dă la o parte, așa că <b>se scufundă</b>.'); });
-      api.button(rs, '💨 Suflă aer în rezervoare', () => { ballT = 0; api.say('Aerul comprimat împinge apa afară din rezervoare. Submarinul se face mai ușor și <b>urcă</b> la suprafață.'); });
-      api.button(rs, '⚖️ Pe jumătate', () => { ballT = 0.5; api.say('Cu rezervoarele pe jumătate pline, submarinul cântărește <b>exact</b> cât apa pe care o dă la o parte: <b>plutește în mijlocul apei</b>, ca un pește.'); });
+      const SUBT = (v) => v > 0.55 ? 'Submarinul e <b>mai greu</b> decât apa pe care o dă la o parte: <b>se scufundă</b>.' : v < 0.45 ? 'Submarinul e <b>mai ușor</b> decât apa pe care o dă la o parte: <b>urcă</b> spre suprafață.' : 'Greutatea e <b>cât împingerea apei</b>: submarinul <b>stă pe loc</b> în mijlocul apei, ca un pește.';
+      const bsl = api.slider(rs, { label: 'Apă în rezervoare', min: 0, max: 100, step: 1, value: ballT * 100, fmt: (v) => v + '%' + (v > 55 ? ' ⬇️ coboară' : v < 45 ? ' ⬆️ urcă' : ' ⏸️ stă pe loc'), onInput: (v) => { ballT = v / 100; api.say('Tu controlezi rezervoarele! ' + SUBT(ballT)); } });
+      const setB = (v, msg) => { ballT = v; bsl.set(v * 100); api.say(msg + ' ' + SUBT(v)); };
+      api.button(rs, '💧 Umple cu apă', () => setB(1, 'Pompele bagă <b>apă de mare</b> în rezervoare.'));
+      api.button(rs, '💨 Suflă aer', () => setB(0, 'Aerul comprimat împinge apa afară din rezervoare.'));
+      api.button(rs, '⚖️ Pe jumătate', () => setB(0.5, 'Rezervoarele sunt pe jumătate pline.'));
       function setMode(m) { mode = m; for (const k in bs) bs[k].classList.toggle('on', k === m); rf.style.display = m === 'float' ? '' : 'none'; rs.style.display = m === 'sub' ? '' : 'none'; api.say(m === 'float' ? 'De ce unele lucruri plutesc și altele se scufundă? Nu contează doar cât de grele sunt, ci și <b>cât loc ocupă</b>. Aruncă obiecte în apă și urmărește <b>nivelul apei</b>!' : 'Submarinul poate să plutească la suprafață sau să meargă pe sub apă. Secretul: <b>rezervoarele</b> lui, pe care le umple cu apă sau cu aer.'); api.layout(); }
       setMode('float');
       const LB = (s, x, y, LS, o) => A.label(ctx, s, x, y, Object.assign({ size: LS, bg: A.LABEL_BG }, o || {}));
@@ -160,7 +163,7 @@
       /* ---------- bazinul de sticlă ---------- */
       function drawFloat(dt, t, LS) {
         const x0 = 150, x1 = 850, y1 = 560, base = 330, top = 120, big = LS > 20;
-        let disp = 0; for (const it of items) { const sub = clamp((it.y + it.o.h / 2 - lastLevel) / it.o.h, 0, 1); disp += sub * it.o.w * it.o.h; }
+        let disp = 0; for (const it of items) { const sub = it.o.d < 1 ? it.o.d * clamp(((it.y === null ? 0 : it.y + it.o.h / 2 - lastLevel) / it.o.h) / it.o.d, 0, 1) : clamp(((it.y === null ? lastLevel - it.o.h / 2 : it.y) + it.o.h / 2 - lastLevel) / it.o.h, 0, 1); disp += sub * it.o.w * it.o.h; }   // plutitorii dau la o parte cel mult cât cântăresc (fără buclă instabilă)
         const level = lastLevel = A.damp(lastLevel, base - disp / 700 * 3, 6, dt);
         const wave = (x) => level + Math.sin(x * 0.05 + t * 3) * 2;
         /* masa */
@@ -181,12 +184,16 @@
         /* obiectele */
         const arrows = [];
         for (const it of items) {
-          const o = it.o, sub = clamp((it.y + o.h / 2 - level) / o.h, 0, 1), buoy = sub / o.d, net = 1 - buoy;
-          it.vy += net * 500 * dt; it.vy *= Math.exp(-(sub > 0 ? 3 : 0.2) * dt); it.y += it.vy * dt; if (it.y + o.h / 2 > y1 - 4) { it.y = y1 - 4 - o.h / 2; it.vy = 0; }
-          it.a = sub > 0 && sub < 1 ? Math.sin(t * 2 + it.x) * 0.05 : 0;
+          const o = it.o;
+          if (it.y === null) it.y = level - o.h / 2;                      // pus ușor pe apă, fără să cadă de sus
+          /* fără sărituri: plutitorii coboară lin până la linia lor de plutire, cele grele se lasă încet la fund */
+          const floor = y1 - 4 - o.h / 2, eq = o.d < 1 ? level - o.h / 2 + o.h * o.d : floor;
+          if (o.d < 1) it.y = A.damp(it.y, eq, 1.6, dt); else it.y = Math.min(floor, it.y + dt * 70);
+          const sub = clamp((it.y + o.h / 2 - level) / o.h, 0, 1);
+          it.a = sub > 0 && sub < 1 ? Math.sin(t * 1.2 + it.x) * 0.02 : 0;
           if (it.y + o.h / 2 >= y1 - 5) A.groundShadow(ctx, it.x, y1 - 3, o.w * 0.5, 4, 0.3);
           ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.a); ctx.lineJoin = 'round'; DRAW[o.k](ctx); ctx.restore();
-          if (sub > 0.05 && sub < 0.99 || (sub >= 0.99 && it.y + o.h / 2 < y1 - 6)) arrows.push([it.x + o.w / 2 + 14, it.y + 30, buoy]);
+          { const V = o.w * o.h / 100, up = Math.round(sub * V), wt = Math.round(o.d * V); arrows.push({ x: it.x + o.w / 2 + 16, y: it.y, up: up, wt: wt, floats: o.d < 1, bottom: it.y >= floor - 1 }); }
         }
         /* apa din fața obiectelor: partea scufundată se vede albăstruie */
         ctx.fillStyle = 'rgba(40,128,210,0.20)'; ctx.beginPath(); ctx.moveTo(x0, y1); for (let x = x0; x <= x1; x += 10) ctx.lineTo(x, wave(x)); ctx.lineTo(x1, y1); ctx.closePath(); ctx.fill();
@@ -204,8 +211,16 @@
         ctx.strokeStyle = '#ffe36a'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x1 - 46, base); ctx.lineTo(x1 + 30, base); ctx.stroke(); ctx.setLineDash([]);
         if (big) { LB('la început', 994, base + LS * 1.1, LS, { color: '#ffe36a', align: 'right' }); LB('nivelul apei', 994, level - LS * 1.2, LS, { align: 'right' }); }
         else { LB('la început', x1 + 36, base + (level < base - LS * 1.9 ? 0 : LS * 1.1), LS, { color: '#ffe36a', align: 'left' }); LB('nivelul apei', x1 + 36, Math.min(level, base) - LS * 1.4, LS, { align: 'left', tx: x1 + 4, ty: level }); }
-        for (const a of arrows) A.arrow(ctx, a[0], a[1], a[0], a[1] - Math.min(a[2] * 50, 95), { color: '#7dffb0', width: 4 });
-        LB('săgeata verde = apa împinge în sus', 500, top - 40 - LS * 0.4, LS, { color: '#b0ffcc' });
+        const AL = (v) => Math.min(130, 12 + v * 1.1);
+        for (const a of arrows) {
+          if (a.up > 0) A.arrow(ctx, a.x, a.y, a.x, a.y - AL(a.up), { color: '#7dffb0', width: 5 });
+          A.arrow(ctx, a.x + 14, a.y, a.x + 14, a.y + AL(a.wt), { color: '#ff5a6a', width: 5 });
+          const lx = a.x + 24, eq = a.floats && Math.abs(a.up - a.wt) <= 1;
+          A.text(ctx, '⬆ ' + a.up, lx, a.y - 16, { size: LS * 0.95, color: '#b0ffcc', align: 'left' });
+          A.text(ctx, '⬇ ' + a.wt, lx, a.y + 14, { size: LS * 0.95, color: '#ffb0b8', align: 'left' });
+          A.text(ctx, eq ? '⚖️ egale: plutește' : a.up < a.wt ? (a.bottom ? 'mai grea: la fund' : 'mai grea: se scufundă') : 'apa împinge mai tare', lx, a.y + 38, { size: LS * 0.8, color: '#fff', align: 'left' });
+        }
+        LB('⬆ verde = cât împinge apa în sus  ·  ⬇ roșu = greutatea', 500, top - 40 - LS * 0.4, LS, { color: '#fff' });
         if (!items.length) LB('Alege un obiect de jos ca să-l arunci în apă', 500, 235, LS);
       }
 
@@ -247,7 +262,7 @@
         ctx.strokeStyle = 'rgba(220,244,255,0.25)'; ctx.lineWidth = 6; ctx.beginPath(); for (let x = -900; x <= 1900; x += 14) ctx.lineTo(x, wave(x) + 6); ctx.stroke();
         /* forțe + etichete */
         A.arrow(ctx, sx + 240, sy, sx + 240, sy - 50, { color: '#7dffb0', width: 4.5 }); A.arrow(ctx, sx + 270, sy, sx + 270, sy + 50 * dens, { color: '#ff5a6a', width: 4.5 });
-        A.text(ctx, 'apa împinge în sus', Math.min(sx + 240, 990 - LS * 4.6), sy - 62 - LS * 0.5, { size: LS, color: '#b0ffcc' }); A.text(ctx, 'greutatea', Math.min(sx + 280, 990 - LS * 2.4), sy + 56 * dens + LS * 0.8, { size: LS, color: '#ffb0b8' });
+        A.text(ctx, 'apa împinge: 100', Math.min(sx + 240, 990 - LS * 4.6), sy - 62 - LS * 0.5, { size: LS, color: '#b0ffcc' }); A.text(ctx, 'greutatea: ' + Math.round(dens * 100), Math.min(sx + 280, 990 - LS * 3), sy + 56 * dens + LS * 0.8, { size: LS, color: '#ffb0b8' });
         LB('rezervoare: ' + Math.round(ballast * 100) + '% apă', sx - 20, sy + 56 + LS * 1.3, LS);
         LB('Adâncime: ' + Math.round(depth * 300) + ' m', 14, sea + 26 + LS, LS * 1.05, { align: 'left' });
       }

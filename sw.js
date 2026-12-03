@@ -1,5 +1,5 @@
 /* Service worker — aplicația funcționează complet offline. */
-const CACHE = 'univers-v58';
+const CACHE = 'univers-v59';
 const ASSETS = [
   './',
   'index.html',
