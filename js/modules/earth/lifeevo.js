@@ -25,7 +25,10 @@
   };
   /* sea = în apă, land = pe uscat, air = în aer; sp = plante pe fundul mării, pl = plante pe uscat */
   const PER = [
-    { n: 'Precambrian', a: 4600, b: 541, era: 'Precambrian', sea: ['bacteria', 'jelly'], land: [], air: [], sp: ['stroma', 'charnia'], pl: [], top: '#4a4058', hz: '#d8a888', bot: '#7a5a42', f: 'Doar viețuitoare simple: bacterii și, spre final, creaturi moi, ca niște meduze (Ediacara).', fl: 'Alge și bacterii albastre-verzui în oceane. Ele produc oxigenul din aer. Uscatul e gol.' },
+    { n: 'Hadean', a: 4600, b: 4000, era: 'Precambrian', pre: 1, hot: true, volc: true, sea: [], land: [], air: [], sp: [], pl: [], top: '#2a1418', hz: '#c8643a', bot: '#4a2e28', f: 'Nicio viețuitoare. Pământul abia s-a născut: e o minge fierbinte, cu mări de lavă și vulcani peste tot, lovită mereu de meteoriți. Luna tocmai s-a format și se vede uriașă pe cer.', fl: 'Nicio plantă și niciun pic de oxigen de respirat. Spre final, planeta se răcește, aburul devine ploaie și plouă mii de ani: așa apar primele oceane.', ev: '☄️ Ploaie de meteoriți: Pământul și Luna sunt lovite fără oprire' },
+    { n: 'Arhaic', a: 4000, b: 2500, era: 'Precambrian', pre: 1, volc: true, sea: ['bacteria', 'bacteria'], land: [], air: [], sp: ['stroma'], pl: [], top: '#5a3a3a', hz: '#e0a070', bot: '#5a4238', f: 'Apare viața! Primele viețuitoare sunt bacterii, atât de mici încât nu se văd cu ochiul liber (aici sunt mărite). Trăiesc în ocean, lângă izvoare fierbinți.', fl: 'Bacteriile albastre-verzui clădesc „perne” de piatră numite stromatolite și încep să facă oxigen din lumina Soarelui. Cerul e portocaliu, nu albastru.' },
+    { n: 'Proterozoic', a: 2500, b: 635, era: 'Precambrian', pre: 1, sea: ['bacteria', 'bacteria'], land: [], air: [], sp: ['stroma', 'algae'], pl: [], top: '#4a5a78', hz: '#d8b8a0', bot: '#6a5244', f: 'Apar celule mai mari, cu nucleu, apoi primele ființe făcute din mai multe celule. De două ori aproape tot Pământul îngheață: „Pământul bulgăre de zăpadă”.', fl: 'Oxigenul făcut de bacterii umple aerul, iar cerul devine albastru. Apar primele alge adevărate.', ev: '❄️ Pământul „bulgăre de zăpadă” (720–635 mil. ani)' },
+    { n: 'Ediacaran', a: 635, b: 541, era: 'Precambrian', pre: 1, sea: ['jelly', 'jelly'], land: [], air: [], sp: ['charnia', 'stroma'], pl: [], top: '#4a4058', hz: '#d8a888', bot: '#7a5a42', f: 'Primele animale mari: creaturi moi, fără oase și fără cochilii, ca niște frunze, discuri și meduze (fauna de Ediacara).', fl: 'Alge și bacterii albastre-verzui în oceane. Uscatul e încă gol, doar piatră.' },
     { n: 'Cambrian', a: 541, b: 485, era: 'Paleozoic', sea: ['trilobite', 'anomalo', 'trilobite', 'shrimp'], land: [], air: [], sp: ['algae', 'coral'], pl: [], top: '#3a5a7a', hz: '#c8d4d8', bot: '#8a7458', f: 'Explozia cambriană: apar aproape toate marile grupe de animale, cu cochilii și schelete: trilobiți, crustacee, viermi, primele animale cu spinare.', fl: 'Alge marine. Uscatul rămâne fără plante.' },
     { n: 'Ordovician', a: 485, b: 444, era: 'Paleozoic', sea: ['ortho', 'trilobite', 'jawless', 'jelly'], land: [], air: [], sp: ['coral', 'algae'], pl: ['moss'], top: '#3a5a7a', hz: '#c8d4d8', bot: '#857258', f: 'Mări pline de viață: scoici, corali, cefalopode uriașe. Apar primii pești fără fălci. Se termină cu o extincție în masă.', fl: 'Primele plante mici, ca mușchii, ies pe uscat.', ev: '☠️ Extincție în masă (445 mil. ani): ~85% din specii' },
     { n: 'Silurian', a: 444, b: 419, era: 'Paleozoic', sea: ['fish', 'shark', 'ortho', 'eurypterid'], land: ['scorpion'], air: [], sp: ['coral', 'algae'], pl: ['cooksonia', 'moss'], top: '#41678a', hz: '#ccd8da', bot: '#7e7652', f: 'Apar peștii cu fălci. Primele animale (miriapode, scorpioni) ies pe uscat.', fl: 'Primele plante cu „vase” care duc apa: ferigile străbune.' },
@@ -49,7 +52,7 @@
     id: 'lifeevo', title: 'Fauna și flora în timp', sub: 'Cum s-au schimbat animalele și plantele pe Pământ',
     start: function (api) {
       const ctx = api.ctx;
-      let idx = 1, play = false, acc = 0, crits = [], plants = [], seaPlants = [], lastIdx = -1, fade = 1;
+      let idx = 4, play = false, acc = 0, crits = [], plants = [], seaPlants = [], lastIdx = -1, fade = 1;
       const r1 = api.row('');
       const sl = api.slider(r1, { label: 'Perioada', min: 0, max: PER.length - 1, step: 1, value: idx, fmt: (v) => PER[v].n, onInput: (v) => { idx = v; play = false; bP.innerHTML = '▶ Derulează'; } });
       const bP = api.button(r1, '▶ Derulează', () => { play = !play; if (play && idx >= PER.length - 1) idx = 0; bP.innerHTML = play ? '⏸ Pauză' : '▶ Derulează'; });
@@ -92,30 +95,41 @@
       }
       /* fundalul scenei */
       function scene(P, sx, sy, sw, sh, gy, seaW, t) {
-        const sk = ctx.createLinearGradient(0, sy, 0, gy); sk.addColorStop(0, Art.mix(Art.SCENE.day[0], P.top, 0.45)); sk.addColorStop(1, Art.mix(Art.SCENE.day[1], P.hz, 0.45)); ctx.fillStyle = sk; ctx.fillRect(sx, sy, sw, gy - sy + 2);
+        const sk = ctx.createLinearGradient(0, sy, 0, gy); sk.addColorStop(0, Art.mix(Art.SCENE.day[0], P.top, P.hot ? 0.95 : P.pre ? 0.7 : 0.45)); sk.addColorStop(1, Art.mix(Art.SCENE.day[1], P.hz, P.hot ? 0.95 : P.pre ? 0.7 : 0.45)); ctx.fillStyle = sk; ctx.fillRect(sx, sy, sw, gy - sy + 2);
         /* soare discret */
-        ctx.fillStyle = idx === 0 ? 'rgba(255,214,170,0.85)' : 'rgba(255,248,225,0.9)'; ctx.beginPath(); ctx.arc(sx + sw * 0.82, sy + sh * 0.16, sh * 0.05, 0, 7); ctx.fill();
+        ctx.fillStyle = P.pre ? 'rgba(255,214,170,0.85)' : 'rgba(255,248,225,0.9)'; ctx.beginPath(); ctx.arc(sx + sw * 0.82, sy + sh * 0.16, sh * 0.05, 0, 7); ctx.fill();
         /* dealuri / munți în depărtare */
-        const far = Creatures.mix(P.hz, P.snow ? '#b8c8d8' : idx === 0 ? '#5a4040' : '#5a7a8a', 0.45);
+        const far = Creatures.mix(P.hz, P.snow ? '#b8c8d8' : P.pre ? '#5a4040' : '#5a7a8a', 0.45);
         ctx.fillStyle = far; ctx.beginPath(); ctx.moveTo(sx, gy + 1);
-        for (let i = 0; i <= 24; i++) { const u = i / 24, x = lerp(sx, sx + sw, u); const h = (idx === 0 || P.snow ? 0.22 : 0.12) * sh * (0.45 + 0.55 * Math.abs(Art.noise1(u * 3.2 + idx * 1.3))); ctx.lineTo(x, gy - h); }
+        for (let i = 0; i <= 24; i++) { const u = i / 24, x = lerp(sx, sx + sw, u); const h = (P.pre || P.snow ? 0.22 : 0.12) * sh * (0.45 + 0.55 * Math.abs(Art.noise1(u * 3.2 + idx * 1.3))); ctx.lineTo(x, gy - h); }
         ctx.lineTo(sx + sw, gy + 1); ctx.closePath(); ctx.fill();
         if (P.snow) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.moveTo(sx, gy + 1); for (let i = 0; i <= 24; i++) { const u = i / 24, x = lerp(sx, sx + sw, u); const h = 0.22 * sh * (0.45 + 0.55 * Math.abs(Art.noise1(u * 3.2 + idx * 1.3))); ctx.lineTo(x, gy - h + (u * 37 % 1) * 2); } ctx.lineTo(sx + sw, gy - sh * 0.06); ctx.lineTo(sx, gy - sh * 0.05); ctx.closePath(); ctx.fill(); }
-        if (idx === 0) { /* vulcan precambrian */ const vx = sx + sw * 0.7, vb = gy + 1, vh = sh * 0.3; ctx.fillStyle = Creatures.mix(far, '#3a2a2a', 0.35); ctx.beginPath(); ctx.moveTo(vx - sh * 0.35, vb); ctx.quadraticCurveTo(vx - sh * 0.1, vb - vh * 0.6, vx - sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.05, vb - vh); ctx.quadraticCurveTo(vx + sh * 0.1, vb - vh * 0.6, vx + sh * 0.35, vb); ctx.fill(); ctx.fillStyle = '#e8743a'; ctx.beginPath(); ctx.moveTo(vx - sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.02, vb - vh + sh * 0.05); ctx.lineTo(vx - sh * 0.025, vb - vh + sh * 0.07); ctx.closePath(); ctx.fill(); }
+        if (P.hot) {
+          /* Luna abia formată, foarte aproape de Pământ */
+          const mx = sx + sw * 0.2, my = sy + sh * 0.2, mr = sh * 0.13;
+          const mg = ctx.createRadialGradient(mx - mr * 0.35, my - mr * 0.35, mr * 0.1, mx, my, mr); mg.addColorStop(0, '#e8d8c8'); mg.addColorStop(1, '#8a6a5e'); ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(90,60,54,0.35)'; for (const [dx, dy, r] of [[-0.3, 0.1, 0.2], [0.25, -0.3, 0.14], [0.2, 0.35, 0.17], [-0.1, -0.45, 0.09], [0.5, 0.05, 0.1]]) { ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, r * mr, 0, 7); ctx.fill(); }
+          /* meteoriți */
+          ctx.lineCap = 'round';
+          for (let i = 0; i < 3; i++) { const u = (t * 0.22 + i * 0.37) % 1, x0 = sx + sw * (0.34 + i * 0.2), y0 = sy - sh * 0.05, x = x0 + u * sw * 0.16, y = y0 + u * (gy - sy) * 0.95, a = Math.min(1, u * 5) * (1 - u * u);
+            const tg = ctx.createLinearGradient(x - sw * 0.05, y - (gy - sy) * 0.3, x, y); tg.addColorStop(0, 'rgba(255,190,110,0)'); tg.addColorStop(1, 'rgba(255,214,150,' + (0.85 * a).toFixed(2) + ')'); ctx.strokeStyle = tg; ctx.lineWidth = Math.max(2, sh * 0.008); ctx.beginPath(); ctx.moveTo(x - sw * 0.05, y - (gy - sy) * 0.3); ctx.lineTo(x, y); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,240,210,' + a.toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x, y, Math.max(2, sh * 0.009), 0, 7); ctx.fill(); }
+        }
+        if (P.volc) { /* vulcan precambrian */ const vx = sx + sw * 0.7, vb = gy + 1, vh = sh * 0.3; ctx.fillStyle = Creatures.mix(far, '#3a2a2a', 0.35); ctx.beginPath(); ctx.moveTo(vx - sh * 0.35, vb); ctx.quadraticCurveTo(vx - sh * 0.1, vb - vh * 0.6, vx - sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.05, vb - vh); ctx.quadraticCurveTo(vx + sh * 0.1, vb - vh * 0.6, vx + sh * 0.35, vb); ctx.fill(); ctx.fillStyle = '#e8743a'; ctx.beginPath(); ctx.moveTo(vx - sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.02, vb - vh + sh * 0.05); ctx.lineTo(vx - sh * 0.025, vb - vh + sh * 0.07); ctx.closePath(); ctx.fill(); }
         /* sol pe uscat */
         const gnd = P.pl.length && !P.snow ? Creatures.mix(P.bot, '#4a8a3a', 0.25) : P.bot;
         const gg = ctx.createLinearGradient(0, gy, 0, sy + sh); gg.addColorStop(0, Creatures.shade(gnd, 0.12)); gg.addColorStop(1, Creatures.shade(gnd, -0.25));
         ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(sx + seaW - sh * 0.04, gy); ctx.lineTo(sx + sw, gy); ctx.lineTo(sx + sw, sy + sh); ctx.lineTo(sx + seaW + sh * 0.1, sy + sh); ctx.quadraticCurveTo(sx + seaW - sh * 0.02, gy + sh * 0.2, sx + seaW - sh * 0.04, gy); ctx.fill();
         /* apă: secțiune prin mare, lumina scade cu adâncimea */
         const wt = gy - sh * 0.02;
-        const wg = ctx.createLinearGradient(0, wt, 0, sy + sh); wg.addColorStop(0, idx === 0 ? '#3a7a8a' : '#3a8cc0'); wg.addColorStop(1, '#0c2c58');
+        const wg = ctx.createLinearGradient(0, wt, 0, sy + sh); wg.addColorStop(0, P.hot ? '#ff9a3a' : P.pre ? '#3a7a8a' : '#3a8cc0'); if (P.hot) wg.addColorStop(0.25, '#c8421a'); wg.addColorStop(1, P.hot ? '#3a120c' : '#0c2c58');
         ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(sx, wt);
         for (let x = 0; x <= seaW; x += 8) ctx.lineTo(sx + x, wt + Math.sin(x * 0.045 + t * 1.2) * 1.6);
         ctx.lineTo(sx + seaW - sh * 0.04 + 2, wt); ctx.quadraticCurveTo(sx + seaW - sh * 0.02, gy + sh * 0.2, sx + seaW + sh * 0.1, sy + sh); ctx.lineTo(sx, sy + sh); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(230,246,255,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let x = 0; x <= seaW - sh * 0.04; x += 8) ctx.lineTo(sx + x, wt + Math.sin(x * 0.045 + t * 1.2) * 1.6); ctx.stroke();
+        ctx.strokeStyle = P.hot ? 'rgba(255,230,150,0.9)' : 'rgba(230,246,255,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let x = 0; x <= seaW - sh * 0.04; x += 8) ctx.lineTo(sx + x, wt + Math.sin(x * 0.045 + t * 1.2) * 1.6); ctx.stroke();
         /* fundul mării */
         const fb = sy + sh - sh * 0.07;
-        ctx.fillStyle = idx === 0 ? '#5a4a3e' : '#6a5a44'; ctx.beginPath(); ctx.moveTo(sx, sy + sh); ctx.lineTo(sx, fb);
+        ctx.fillStyle = P.hot ? '#2a1612' : P.pre ? '#5a4a3e' : '#6a5a44'; ctx.beginPath(); ctx.moveTo(sx, sy + sh); ctx.lineTo(sx, fb);
         for (let i = 0; i <= 12; i++) { const u = i / 12; ctx.lineTo(sx + u * (seaW + sh * 0.06), fb + Math.sin(u * 9 + idx) * sh * 0.012 + u * u * sh * 0.03); }
         ctx.lineTo(sx + seaW + sh * 0.1, sy + sh); ctx.closePath(); ctx.fill();
         return fb;
@@ -127,7 +141,8 @@
         const P = PER[idx], W = api.freeW, U = api.unit, mid = (P.a + P.b) / 2;
         const fsz = Art.fs(U, 0.034, 13), hfs = Art.fs(U, 0.038, 13);
         const sx = 10, sw = W - 20, top = api.cy - U + 4, avail = 2 * U - 8;
-        const LF = chipLayout(FLORA, sx, sw, fsz), LA = chipLayout(FAUNA, sx, sw, fsz);
+        const chX = api.W >= 700 ? 64 : sx, chW = sw - (chX - sx);   /* pe ecran lat, butoanele din stânga stau peste marginea scenei */
+        const LF = chipLayout(FLORA, chX, chW, fsz), LA = chipLayout(FAUNA, chX, chW, fsz);
         const chipsH = hfs * 1.6 + LF.rows * (LF.h + 6) + 8 + hfs * 1.6 + LA.rows * (LA.h + 6);
         const sh = clamp(avail - chipsH - 14, U * 0.7, Math.min(U * 1.5, 620)), sy = top;
         ctx.fillStyle = '#0a0f1a'; ctx.fillRect(0, 0, api.W, api.H);
@@ -173,9 +188,9 @@
         }
         /* grupe de viețuitoare: devin „aprinse” când au apărut */
         let y = sy + sh + 12 + hfs * 0.7;
-        heading(sx, y, 'Flora apărută până acum', '#7dffb0', hfs, true);
+        heading(chX, y, 'Flora apărută până acum', '#7dffb0', hfs, true);
         y += hfs * 0.9; drawChips(LF, y, mid, '#5ee08f', fsz); y += LF.rows * (LF.h + 6) + 8 + hfs * 0.7;
-        heading(sx, y, 'Fauna apărută până acum', '#ffd166', hfs, false);
+        heading(chX, y, 'Fauna apărută până acum', '#ffd166', hfs, false);
         y += hfs * 0.9; drawChips(LA, y, mid, '#ffc04a', fsz);
         info.innerHTML = '<b>' + P.n + '</b> · ' + fmt(P.a - P.b, 0) + ' mil. ani de durată · era <b>' + P.era + '</b>';
       }

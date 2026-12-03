@@ -1,5 +1,5 @@
 /* Service worker — aplicația funcționează complet offline. */
-const CACHE = 'univers-v57';
+const CACHE = 'univers-v58';
 const ASSETS = [
   './',
   'index.html',
@@ -24,7 +24,7 @@ const ASSETS = [
   'js/modules/earth/earthtime.js?v=57',
   'js/modules/earth/human.js?v=57',
   'js/modules/earth/layers.js?v=57',
-  'js/modules/earth/lifeevo.js?v=57',
+  'js/modules/earth/lifeevo.js?v=58',
   'js/modules/earth/ocean.js?v=57',
   'js/modules/earth/relief.js?v=57',
   'js/modules/earth/volcano.js?v=57',
