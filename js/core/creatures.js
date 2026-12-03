@@ -1185,9 +1185,91 @@
     end(ctx);
   }
 
+
+  /* ============ teropode și ornitopode în același stil cu T-rex (variante după o.v) ============ */
+  const TH = {
+    allo: { col: '#a06a3c', head: [[28, -72], [40, -75], [54, -71], [60, -64], [57, -58], [42, -56], [33, -51]], eye: [44, -68], snout: 58, teeth: 1, horn: [38, -75] },
+    carno: { col: '#a8483a', belly: '#e0c0a0', head: [[27, -72], [36, -77], [46, -74], [51, -65], [48, -58], [38, -55], [31, -50]], eye: [40, -69], snout: 49, teeth: 1, horns: 1, arm: 0.45 },
+    dilo: { col: '#7a8a46', head: [[29, -70], [41, -71], [54, -67], [60, -62], [57, -58], [43, -57], [33, -52]], eye: [44, -66], snout: 58, teeth: 1, crest: 1 },
+    spino: { col: '#6a7a72', belly: '#dcd6b8', head: [[30, -70], [38, -72], [48, -67], [66, -63], [70, -60], [66, -57], [48, -57], [35, -52]], eye: [40, -67], snout: 68, teeth: 1, sail: 1, arm: 1.5 },
+    raptor: { small: 1, col: '#b9944e', belly: '#f0dcb0', head: [[28, -71], [40, -72], [56, -66], [62, -62], [58, -59], [42, -57], [33, -52]], eye: [44, -67], snout: 60, teeth: 1, feathers: '#7a5a30', arm: 1.6 },
+    bambi: { small: 1, col: '#c8a06a', belly: '#f6e6c8', head: [[28, -72], [40, -74], [54, -68], [59, -63], [55, -59], [42, -57], [33, -52]], eye: [43, -68], snout: 57, teeth: 1, feathers: '#8a5a30', arm: 1.7, bigEye: 1 },
+    balaur: { small: 1, col: '#6a5a4a', belly: '#dccab0', head: [[28, -71], [40, -73], [54, -68], [59, -63], [55, -59], [42, -57], [33, -52]], eye: [43, -67], snout: 57, teeth: 1, feathers: '#c0402a', arm: 1.2, stocky: 1 },
+    elop: { small: 1, col: '#a08a6a', belly: '#ece0c8', head: [[28, -72], [40, -73], [54, -67], [59, -63], [55, -59], [42, -57], [33, -52]], eye: [43, -67], snout: 57, teeth: 1, feathers: '#5a4a3a', arm: 1.6, bigEye: 1 },
+    ovi: { small: 1, col: '#7a6a8a', belly: '#e6dcef', head: [[28, -74], [33, -86], [41, -82], [50, -71], [55, -63], [50, -57], [38, -55], [31, -51]], eye: [41, -70], snout: 0, beak: [55, -63], feathers: '#d0603a', arm: 1.6, crestCol: '#d0603a' },
+    zalmox: { col: '#9a8a5a', belly: '#e8dcb0', head: [[28, -71], [40, -74], [52, -70], [58, -63], [55, -58], [44, -56], [33, -51]], eye: [44, -67], snout: 0, beak: [58, -62], arm: 2.0, herb: 1 },
+    transyl: { col: '#8a7a5a', belly: '#e6dcbc', head: [[28, -70], [40, -72], [53, -69], [58, -63], [55, -59], [44, -57], [33, -52]], eye: [44, -66], snout: 0, beak: [58, -62], arm: 1.9, herb: 1 },
+    telmato: { col: '#7a8a5a', belly: '#e0dcb0', head: [[28, -71], [40, -73], [52, -67], [63, -66], [65, -61], [61, -58], [45, -56], [33, -51]], eye: [44, -67], snout: 0, beak: [65, -61], duck: 1, arm: 2.2, herb: 1 },
+    iguano: { col: '#6f8a62', belly: '#dcdcc0', head: [[28, -71], [40, -74], [52, -70], [59, -63], [56, -58], [44, -56], [33, -51]], eye: [44, -67], snout: 0, beak: [59, -62], arm: 2.4, herb: 1 }
+  };
+  function theropod(ctx, x, y, size, t, o) {
+    o = o || {}; const P = TH[o.v] || TH.allo; begin(ctx, x, y, size, o);
+    const small = !!P.small, col = o.color || P.col;
+    const G = gait(t, o, small ? 6 : 4), ph = G.ph, on = G.on, s0 = o.seed || 0;
+    const bob = -Math.abs(Math.cos(ph)) * 2 * on, sw = Math.sin(t * 1.6 + s0) * 3;
+    const legO = { on, bend: -1, stride: 13, lift: 7, foot: 'claw', thigh: small ? (P.stocky ? 1.75 : 1.5) : 1.6, haunch: 2.6, hup: 0.3 };
+    const lw = small ? (P.stocky ? 6.5 : 5) : 9, ll = small ? (P.stocky ? 44 : 48) : 45, hy = small ? (P.stocky ? -42 : -46) : -43;
+    leg(ctx, -6, hy + bob, ll, lw, ph + PI, sh(col, -0.28), legO);
+    ctx.save(); ctx.translate(0, bob);
+    const k = small ? 0.72 : 1, yy = (v0) => hy + (v0 + 43) * k;
+    const tail = [[-62, -50], [-42, -54], [-22, -63], [0, -64], [14, -60], [22, -64]], under = [[22, -45], [10, -36], [-8, -35], [-22, -41], [-42, -47], [-60, -49]];
+    const raw = tail.concat(P.head, under), body = raw.map((p, i) => [p[0], yy(p[1]) + (i < 2 ? sw * (i ? 0.6 : 1) : i >= raw.length - 2 ? sw * (i === raw.length - 1 ? 1 : 0.6) : 0)]);
+    const sm = (p) => { if (small && p[0] > 18) return [p[0] + (p[0] - 18) * 0.15, p[1] - (p[0] - 18) * 0.25]; return p; };
+    for (let i = 0; i < body.length; i++) body[i] = sm(body[i]);
+    const Q = (a, b) => sm([a, yy(b)]);
+    /* vela (spinozaur) */
+    if (P.sail) { const sp = [[-40, -55], [-28, -60], [-14, -64], [0, -65], [12, -62]]; const top = sp.map((p, i) => [p[0], yy(p[1]) - Math.sin((i + 0.5) / sp.length * PI) * 34]); shape(ctx, sp.map((p) => [p[0], yy(p[1]) + 4]).concat(top.reverse()), '#c06a4a', { tension: 0.5, sheen: true }); ctx.strokeStyle = rgba('#5a2a1a', 0.4); ctx.lineWidth = LW; for (let i = 0; i < 5; i++) { const xx = -38 + i * 12; ctx.beginPath(); ctx.moveTo(xx, yy(-60)); ctx.lineTo(xx + 1, yy(-60) - Math.sin((i + 0.5) / 5 * PI) * 30); ctx.stroke(); } }
+    /* braț îndepărtat */
+    const ar = P.arm || 1, arm = (c, w) => stroke2(ctx, [Q(18, -46), Q(18 + 6 * ar, -46 + 5 * ar), Q(18 + 9 * ar, -46 + (P.herb ? 9 : 3) * ar)], (small ? 2.5 : 3.4) * (w || 1) * Math.min(1.4, 0.8 + ar * 0.2), c);
+    if (P.feathers) { const a0 = Q(18 + 6 * ar, -46 + 5 * ar); for (let i = 0; i < 5; i++) { const a = 2.2 + i * 0.18; stroke2(ctx, [a0, [a0[0] + Math.cos(a) * 9 * ar * 0.6, a0[1] + Math.sin(a) * 9 * ar * 0.6 + 3]], 2.2, sh(P.feathers, -0.3)); } }
+    arm(sh(col, -0.3));
+    /* coada cu pene */
+    if (P.feathers) for (let i = 0; i < 6; i++) { const a = PI + (i - 2.5) * 0.12, b0 = body[0]; stroke2(ctx, [[b0[0] + 6, b0[1]], [b0[0] + 6 + Math.cos(a) * 14, b0[1] + Math.sin(a) * 14]], 2.6, i % 2 ? P.feathers : sh(P.feathers, -0.2)); }
+    shape(ctx, body, col, { belly: P.belly || '#d8d0a0', sheen: [0, yy(-58), 26, 6, 0.3] });
+    clipDraw(ctx, body, () => { ctx.strokeStyle = rgba(sh(col, -0.45), 0.5); ctx.lineWidth = LW * 2.2; for (let i = 0; i < 9; i++) { const xx = -46 + i * 8; ctx.beginPath(); ctx.moveTo(xx, yy(-70)); ctx.quadraticCurveTo(xx + 3, yy(-60), xx - 1, yy(-54)); ctx.stroke(); }
+      if (P.feathers) { ctx.strokeStyle = rgba(sh(col, 0.35), 0.45); ctx.lineWidth = LW; for (let i = 0; i < 40; i++) { const xx = -58 + (i % 20) * 4.4, y0 = yy(-62) + Math.floor(i / 20) * 6; ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx - 2.5, y0 + 3.5); ctx.stroke(); } } });
+    if (P.feathers) { ctx.strokeStyle = sh(col, -0.25); ctx.lineWidth = LW * 1.1; ctx.lineCap = 'round'; for (let i = 0; i < 18; i++) { const j = 1 + Math.floor(i / 4.5), p = body[j], q = body[j + 1], u = (i % 4.5) / 4.5, px = lerp(p[0], q[0], u), py = lerp(p[1], q[1], u); ctx.beginPath(); ctx.moveTo(px, py + 0.8); ctx.lineTo(px - 2.2, py - 1.6); ctx.stroke(); } }
+    /* capul: creste, coarne, cioc */
+    if (P.crest) for (const d of [0, 2.5]) shape(ctx, [Q(30 + d, -70), Q(34 + d, -80), Q(42 + d, -82), Q(50 + d, -76), Q(53 + d, -68)], d ? '#c0582a' : '#d8642a', { tension: 0.5, lw: 0.8 });
+    if (P.horns) for (const d of [0, 3]) shape(ctx, [Q(33 + d, -75), Q(31 + d, -83), Q(37 + d, -78)], d ? sh(col, -0.35) : sh(col, -0.2), { tension: 0.2, lw: 0.8 });
+    if (P.horn) shape(ctx, [Q(P.horn[0] - 3, P.horn[1]), Q(P.horn[0], P.horn[1] - 5), Q(P.horn[0] + 3, P.horn[1])], '#c0502a', { tension: 0.2, lw: 0.8 });
+    if (P.crestCol) shape(ctx, [Q(29, -76), Q(33, -87), Q(40, -84), Q(44, -76)], P.crestCol, { tension: 0.5, lw: 0.8 });
+    if (P.beak) { const b = Q(P.beak[0], P.beak[1]); shape(ctx, [[b[0] - 9, b[1] - 6], [b[0] + 1, b[1] - 1], [b[0] + 0.5, b[1] + 3], [b[0] - 8, b[1] + 4]], P.duck ? '#9a8a6a' : '#3e3428', { tension: 0.4, lw: 0.8 }); }
+    if (P.snout) { const m0 = Q(P.snout, -59), m1 = Q(38, -57); ctx.strokeStyle = sh(col, -0.55); ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(m0[0], m0[1]); ctx.quadraticCurveTo(lerp(m0[0], m1[0], 0.5), m0[1] + 2, m1[0], m1[1]); ctx.stroke();
+      if (P.teeth) { ctx.fillStyle = '#f4ecd6'; const n = P.sail ? 7 : 5; for (let i = 0; i < n; i++) { const u = (i + 0.3) / (n + 1), tx = lerp(m0[0], m1[0], u), ty = lerp(m0[1], m1[1], u) + 0.6; ctx.beginPath(); ctx.moveTo(tx - 1.2, ty); ctx.lineTo(tx, ty + 2.4); ctx.lineTo(tx + 1.2, ty); ctx.fill(); } } }
+    else { const m0 = Q((P.beak || [56, -62])[0] - 4, (P.beak || [56, -62])[1] + 2), m1 = Q(40, -58); ctx.strokeStyle = sh(col, -0.55); ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(m0[0], m0[1]); ctx.lineTo(m1[0], m1[1]); ctx.stroke(); }
+    const e = Q(P.eye[0], P.eye[1]); eye(ctx, e[0], e[1], (small ? 1.8 : 2.4) * (P.bigEye ? 1.25 : 1), t, { seed: s0, iris: P.herb ? '#a07040' : '#e0a030' });
+    if (!P.herb && !P.beak) { ctx.strokeStyle = rgba(sh(col, -0.5), 0.7); ctx.lineWidth = LW * 1.4; ctx.beginPath(); ctx.moveTo(e[0] - 3, e[1] - 3.5); ctx.lineTo(e[0] + 4, e[1] - 4); ctx.stroke(); }
+    if (P.feathers) { const a0 = Q(18 + 6 * ar, -46 + 5 * ar); for (let i = 0; i < 5; i++) { const a = 2.0 + i * 0.2; stroke2(ctx, [a0, [a0[0] + Math.cos(a) * 10 * ar * 0.6, a0[1] + Math.sin(a) * 10 * ar * 0.6 + 4]], 2.4, i % 2 ? P.feathers : sh(P.feathers, 0.15)); } }
+    arm(col, 1.1);
+    ctx.restore();
+    leg(ctx, -4, hy + bob, ll, lw * 1.05, ph, col, legO);
+    end(ctx);
+  }
+
+  /* anchilozaur (armură, măciucă) sau nodozaur cu țepi (o.v = 'spikes') */
+  function ankylo(ctx, x, y, size, t, o) {
+    o = o || {}; begin(ctx, x, y, size, o);
+    const spikes = o.v === 'spikes', col = o.color || (spikes ? '#8a7a5a' : '#7a6a4a'), G = gait(t, o, 2.6), ph = G.ph, on = G.on, s0 = o.seed || 0, tl = Math.sin(t * 1.2 + s0) * 3;
+    const legO = { on, stride: 6, lift: 3, foot: 'stump', thigh: 1.25, haunch: 2 };
+    leg(ctx, -16, -22, 22, 9, ph + PI, sh(col, -0.28), Object.assign({ bend: 1 }, legO)); leg(ctx, 20, -20, 20, 8, ph + PI * 1.5, sh(col, -0.28), Object.assign({ bend: -1 }, legO));
+    if (!spikes) { const c = [-70, -22 + tl]; shape(ctx, [[c[0] - 8, c[1]], [c[0] - 4, c[1] - 7], [c[0] + 5, c[1] - 7], [c[0] + 9, c[1]], [c[0] + 5, c[1] + 6], [c[0] - 4, c[1] + 6]], '#c8b890', { tension: 0.6, sheen: true }); }
+    const body = [[-64, -22 + tl], [-46, -28 + tl * 0.4], [-28, -38], [-6, -41], [14, -38], [28, -31], [36, -27], [46, -27], [52, -23], [48, -18], [38, -17], [28, -19], [16, -16], [0, -15], [-20, -17], [-40, -20], [-56, -20 + tl]];
+    shape(ctx, body, col, { belly: '#d0c098', sheen: [-8, -36, 24, 6, 0.3] });
+    clipDraw(ctx, body, () => { for (let r = 0; r < 3; r++) for (let i = 0; i < 11; i++) { const xx = -44 + i * 7 + (r % 2) * 3.5, top = -40 + Math.abs(xx + 4) * 0.08 + r * 6; if (xx > 30) continue; ctx.fillStyle = sh('#b8a880', -0.08 * r); ctx.strokeStyle = sh(col, -0.5); ctx.lineWidth = LW * 0.8; ctx.beginPath(); ctx.ellipse(xx, top + 3, 3.2, 2.4, 0, 0, TAU); ctx.fill(); ctx.stroke(); } });
+    /* țepi pe laturi */
+    for (let i = 0; i < 8; i++) { const xx = -36 + i * 8, yb = -24 + Math.abs(xx) * 0.03, L = spikes && xx > 0 ? 13 : 5; shape(ctx, [[xx - 2, yb], [xx + (spikes ? 3 : 1), yb - L], [xx + 2, yb]], '#e6dcc0', { tension: 0.1, lw: 0.7 }); }
+    if (spikes) for (let i = 0; i < 3; i++) shape(ctx, [[4 + i * 7, -40 + i], [8 + i * 7, -56 + i * 2], [10 + i * 7, -39 + i]], '#efe6cc', { tension: 0.1, lw: 0.8 });
+    shape(ctx, [[40, -28], [36, -33], [41, -31]], '#e6dcc0', { tension: 0.1, lw: 0.6 });
+    eye(ctx, 45, -24, 1.4, t, { seed: s0 });
+    ctx.strokeStyle = sh(col, -0.5); ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(52, -21); ctx.lineTo(45, -20); ctx.stroke();
+    leg(ctx, -12, -22, 22, 10, ph, col, Object.assign({ bend: 1 }, legO)); leg(ctx, 24, -20, 20, 9, ph + PI * 0.5, col, Object.assign({ bend: -1 }, legO));
+    end(ctx);
+  }
+
   const API = {
     fish, shark, dolphin, whale, plesio, turtle, jelly, squid, ammonite, trilobite, anomalo, dumbo, cucumber, shrimp, angler, scorpion, bacteria,
-    trex, sauropod, stego, trike, lizard, frog, mouse, horse, giraffe, elephant, cat, ape, human,
+    trex, theropod, ankylo, sauropod, stego, trike, lizard, frog, mouse, horse, giraffe, elephant, cat, ape, human,
     bird, ptero, bat, dragonfly,
     fern, palm, conifer, tree, flower, grass, sprout, algae, coral, stroma, charnia,
     /* utilitare pentru module */
