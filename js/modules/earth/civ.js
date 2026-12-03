@@ -3,16 +3,39 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const fmt = (v, d) => v.toLocaleString('ro-RO', { maximumFractionDigits: d === undefined ? 1 : d });
-  const NOW = 2025, MAXA = 12100;
-  const xOf = (year) => 1 - Math.sqrt(Math.max(NOW - year, 0) / MAXA);
-  const yearOf = (x) => Math.round(NOW - Math.pow(1 - x, 2) * MAXA);
+  const NOW = 2025, MAXA = 42025, EXP = 0.35;
+  const xOf = (year) => 1 - Math.pow(Math.max(NOW - year, 0) / MAXA, EXP);
+  const yearOf = (x) => Math.round(NOW - Math.pow(1 - x, 1 / EXP) * MAXA);
   const yTxt = (y) => y < 0 ? Math.abs(y) + ' î.Hr.' : y > 0 ? y + ' d.Hr.' : 'anul 0';
-  const PER = [['Vânători-culegători', -12100, -10000, '#6a5a3a'], ['Neolitic', -10000, -3300, '#5a8a4a'], ['Epoca bronzului', -3300, -1200, '#b8803a'], ['Fierul și Antichitatea', -1200, 476, '#8a6aa0'], ['Evul Mediu', 476, 1492, '#6a7a9a'], ['Epoca modernă', 1492, 1760, '#4a8ab0'], ['Industrial', 1760, 1900, '#8a8a8a'], ['Azi', 1900, 2025, '#e0c040']];
-  const POP = [[-10000, 4e6], [-5000, 5e6], [-3000, 14e6], [-1000, 50e6], [0, 200e6], [1000, 300e6], [1500, 460e6], [1800, 1.0e9], [1900, 1.6e9], [1950, 2.5e9], [2000, 6.1e9], [2025, 8.1e9]];
+  const PER = [['Paleolitic: oamenii cavernelor', -40000, -10000, '#7a5a3a'], ['Neolitic', -10000, -3300, '#5a8a4a'], ['Epoca bronzului', -3300, -1200, '#b8803a'], ['Fierul și Antichitatea', -1200, 476, '#8a6aa0'], ['Evul Mediu', 476, 1492, '#6a7a9a'], ['Epoca modernă', 1492, 1760, '#4a8ab0'], ['Industrial', 1760, 1900, '#8a8a8a'], ['Azi', 1900, 2025, '#e0c040']];
+  const POP = [[-40000, 1e6], [-20000, 2e6], [-10000, 4e6], [-5000, 5e6], [-3000, 14e6], [-1000, 50e6], [0, 200e6], [1000, 300e6], [1500, 460e6], [1800, 1.0e9], [1900, 1.6e9], [1950, 2.5e9], [2000, 6.1e9], [2025, 8.1e9]];
   const popAt = (y) => { if (y <= POP[0][0]) return POP[0][1]; for (let i = 1; i < POP.length; i++) if (y <= POP[i][0]) { const f = (y - POP[i - 1][0]) / (POP[i][0] - POP[i - 1][0]); return Math.exp(lerp(Math.log(POP[i - 1][1]), Math.log(POP[i][1]), f)); } return POP[POP.length - 1][1]; };
   const popTxt = (p) => p >= 1e9 ? fmt(p / 1e9, 1) + ' miliarde' : p >= 1e6 ? fmt(p / 1e6, p < 1e7 ? 1 : 0) + ' milioane' : fmt(p / 1e3, 0) + ' mii';
+  const PERT = {
+    'Paleolitic: oamenii cavernelor': 'Cea mai lungă perioadă din istoria oamenilor. Oamenii trăiau în grupuri mici, vânau animale (chiar și mamuți), culegeau fructe și rădăcini și se adăposteau în peșteri sau colibe din piei. Stăpâneau focul, făceau unelte din piatră și os și pictau pe pereții peșterilor.',
+    'Neolitic': '„Epoca nouă a pietrei”: oamenii învață să cultive plante și să crească animale. Se așază în sate, construiesc case, fac vase de lut și țes haine. Apar primele orașe.',
+    'Epoca bronzului': 'Oamenii amestecă cupru cu staniu și obțin bronzul. Apar primele regate și orașe mari, scrierea, roata la căruțe și piramidele.',
+    'Fierul și Antichitatea': 'Fierul face uneltele mai ieftine și mai puternice. Este epoca Greciei și a Romei, a dacilor, a Chinei unite: filosofie, legi, drumuri și orașe mari.',
+    'Evul Mediu': 'O mie de ani de castele, cavaleri, mănăstiri și orașe cu ziduri. Se nasc țările medievale, inclusiv Țara Românească și Moldova. În lumea arabă și în China se fac multe descoperiri.',
+    'Epoca modernă': 'Tiparul, marile călătorii pe mare și știința schimbă lumea. Oamenii descoperă cum funcționează natura prin experimente.',
+    'Epoca industrială': 'Mașinile cu abur și apoi electricitatea pun în mișcare fabrici, trenuri și vapoare. Orașele cresc foarte repede.',
+    'Azi': 'Avioane, calculatoare, internet și telefoane inteligente: lumea e conectată ca niciodată, iar pe Pământ trăiesc peste 8 miliarde de oameni.'
+  };
   /* e = emoji folosit doar în textele HTML; ic = desenul de pe axă */
   const M = [
+    { y: -40000, e: '🔥', ic: 'fire', n: 'Oamenii cavernelor', t: 'Oamenii moderni ajung în Europa. Trăiesc din vânătoare și cules, se adăpostesc în peșteri și stăpânesc focul, care îi încălzește, îi apără de animale și le gătește hrana. În Peștera cu Oase (Caraș-Severin) s-au găsit unele dintre cele mai vechi oase de oameni moderni din Europa, de acum aproape 40.000 de ani!' },
+    { y: -37000, e: '🪈', ic: 'flute', n: 'Primul instrument muzical', t: 'Cel mai vechi instrument muzical cunoscut e un flaut făcut dintr-un os de vultur, cu găuri pentru degete, găsit într-o peșteră din Germania. Oamenii de atunci cântau și dansau, ca noi!' },
+    { y: -32000, e: '🎨', ic: 'cave', n: 'Picturile din peșteri', t: 'Pe pereții peșterilor, oamenii pictează cai, bizoni și mamuți cu cărbune și pământ colorat și își lasă conturul mâinilor. Unele dintre cele mai vechi picturi din Europa sunt în România, în Peștera Coliboaia (Bihor). Faimoasele picturi din Lascaux (Franța) au „doar” 17.000 de ani.' },
+    { y: -15000, e: '🐕', ic: 'dog', n: 'Câinele, primul prieten', t: 'Lupii care stăteau lângă taberele oamenilor devin, încet-încet, câini. Câinele e primul animal domestic: ajuta la vânătoare și păzea tabăra.' },
+    { y: -1754, e: '⚖️', ic: 'law', n: 'Primele legi scrise', t: 'Regele Hammurabi din Babilon scrie 282 de legi pe o piatră mare, ca toată lumea să le cunoască. E una dintre primele colecții de legi din istorie.' },
+    { y: -776, e: '🏅', ic: 'torch', n: 'Jocurile Olimpice', t: 'În Grecia antică, la Olimpia, au loc primele Jocuri Olimpice: alergare, lupte, aruncarea discului. Câștigătorii primeau o coroană din ramuri de măslin.' },
+    { y: 1330, e: '👑', ic: 'crown', n: 'Țara Românească și Moldova', t: 'Basarab I câștigă bătălia de la Posada (1330) și Țara Românească devine stat de sine stătător. Câțiva ani mai târziu (1359) se formează și Moldova. Mai târziu, Ștefan cel Mare și Mihai Viteazul devin domnitori celebri.' },
+    { y: 1859, e: '🇷🇴', ic: 'flag', n: 'Unirea Principatelor', t: 'Moldova și Țara Românească îl aleg pe același domnitor, Alexandru Ioan Cuza, și se unesc: așa se naște România modernă, cu capitala la București.' },
+    { y: 1879, e: '💡', ic: 'bulb', n: 'Becul electric', t: 'Thomas Edison face un bec electric care ține mult timp aprins. Casele și străzile se luminează noaptea, fără lumânări și lămpi cu gaz. Timișoara a fost primul oraș din Europa cu străzi luminate electric (1884)!' },
+    { y: 1886, e: '🚗', ic: 'car', n: 'Automobilul', t: 'Karl Benz construiește primul automobil cu motor pe benzină. Peste câțiva zeci de ani, mașinile umplu străzile orașelor.' },
+    { y: 1918, e: '🇷🇴', ic: 'flag', n: 'Marea Unire', t: 'La 1 decembrie 1918, la Alba Iulia, Transilvania se unește cu România. Basarabia și Bucovina se uniseră deja în același an. De aceea 1 Decembrie e Ziua Națională a României.' },
+    { y: 1946, e: '🖥️', ic: 'computer', n: 'Calculatorul', t: 'ENIAC, unul dintre primele calculatoare electronice, ocupa o cameră întreagă și cântărea 27 de tone. Azi un telefon e de milioane de ori mai puternic!' },
+    { y: 1957, e: '🛰️', ic: 'satellite', n: 'Primul satelit', t: 'Sputnik 1, o sferă de metal cu 4 antene, este lansat în jurul Pământului. Începe era spațială; în 1961, Iuri Gagarin devine primul om în spațiu.' },
     { y: -9500, e: '🛕', ic: 'gobekli', n: 'Göbekli Tepe', t: 'Cel mai vechi templu cunoscut, în Turcia de azi: pietre uriașe sculptate, ridicate de vânători-culegători, înainte de agricultură!' },
     { y: -9000, e: '🌾', ic: 'wheat', n: 'Agricultura', t: 'Oamenii încep să cultive grâu și orz și să crească oi și capre. Nu mai trebuie să se mute după hrană: se așază în sate. Începe Neoliticul.' },
     { y: -7000, e: '🏘️', ic: 'town', n: 'Primele orașe', t: 'La Çatalhöyük, în Turcia, trăiau mii de oameni în case lipite una de alta, intrate prin acoperiș.' },
@@ -34,7 +57,7 @@
     { y: 1492, e: '⛵', ic: 'ship', n: 'Marile descoperiri', t: 'Corăbiile traversează oceanele: Columb ajunge în America, iar în anii următori se leagă toate continentele. Începe epoca modernă.' },
     { y: 1609, e: '🔭', ic: 'telescope', n: 'Telescopul', t: 'Galileo îndreaptă telescopul spre cer și vede lunile lui Jupiter. Știința modernă începe să verifice totul prin experimente.' },
     { y: 1769, e: '🏭', ic: 'factory', n: 'Revoluția industrială', t: 'Mașina cu abur (James Watt) pune în mișcare fabrici și locomotive. Orașele cresc, iar oamenii călătoresc și produc mult mai repede.' },
-    { y: 1876, e: '☎️', ic: 'phone', n: 'Telefonul', t: 'Alexander Graham Bell inventează telefonul; oamenii pot vorbi la distanță. Peste doar câțiva ani, Edison face becul electric practic (1879).' },
+    { y: 1876, e: '☎️', ic: 'phone', n: 'Telefonul', t: 'Alexander Graham Bell inventează telefonul: oamenii pot vorbi la distanță, prin fire.' },
     { y: 1903, e: '✈️', ic: 'plane', n: 'Avionul', t: 'Frații Wright zboară 12 secunde cu primul avion cu motor. În mai puțin de 70 de ani, omul ajunge pe Lună.' },
     { y: 1928, e: '💊', ic: 'pill', n: 'Penicilina', t: 'Alexander Fleming descoperă penicilina, primul antibiotic. Medicina salvează milioane de vieți și oamenii trăiesc mult mai mult.' },
     { y: 1969, e: '🌕', ic: 'moon', n: 'Omul pe Lună', t: 'Misiunea Apollo 11: Neil Armstrong și Buzz Aldrin merg pe Lună. În același an apare ARPANET, strămoșul internetului.' },
@@ -144,6 +167,18 @@
 
   /* ================= iconițele reperelor (desen în cercul unitate) ================= */
   const ICON = {
+    fire(c) { c.strokeStyle = '#6a4a2a'; c.lineWidth = 0.16; c.lineCap = 'round'; c.beginPath(); c.moveTo(-0.6, 0.7); c.lineTo(0.6, 0.45); c.moveTo(-0.6, 0.45); c.lineTo(0.6, 0.7); c.stroke(); for (const [s, col] of [[1, '#f08a2a'], [0.65, '#ffd04a'], [0.32, '#fff2b0']]) { c.beginPath(); c.moveTo(0, 0.55); c.bezierCurveTo(-0.55 * s, 0.4, -0.35 * s, -0.2 * s, 0, -0.8 * s); c.bezierCurveTo(0.12 * s, -0.4 * s, 0.6 * s, -0.1, 0.4 * s, 0.4); c.closePath(); c.fillStyle = col; c.fill(); } },
+    flute(c) { c.save(); c.rotate(-0.4); c.beginPath(); Art.roundRectPath(c, -0.9, -0.14, 1.8, 0.28, 0.14); fillV(c, '#efe4cc', 0, -0.14, 0, 0.14, 0.15, 0.25); edge(c, 'rgba(90,70,40,0.6)', 0.04); c.fillStyle = '#5a4030'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-0.35 + i * 0.25, 0, 0.06, 0, 7); c.fill(); } c.restore(); },
+    cave(c) { c.fillStyle = '#b08458'; c.fillRect(-1, -1, 2, 2); c.fillStyle = 'rgba(120,80,50,0.4)'; c.beginPath(); c.ellipse(0.4, -0.6, 0.5, 0.25, 0.3, 0, 7); c.fill(); c.fillStyle = '#9a2a1a'; c.beginPath(); c.moveTo(-0.65, 0.05); c.quadraticCurveTo(-0.55, -0.45, -0.1, -0.4); c.quadraticCurveTo(0.2, -0.55, 0.4, -0.35); c.quadraticCurveTo(0.6, -0.3, 0.62, -0.05); c.lineTo(0.5, 0.05); c.lineTo(0.5, 0.35); c.lineTo(0.4, 0.35); c.lineTo(0.36, 0.08); c.lineTo(-0.3, 0.1); c.lineTo(-0.35, 0.38); c.lineTo(-0.45, 0.38); c.lineTo(-0.5, 0.12); c.closePath(); c.fill(); c.fillStyle = 'rgba(40,20,10,0.75)'; c.beginPath(); c.ellipse(-0.6, 0.62, 0.15, 0.2, 0, 0, 7); c.fill(); },
+    dog(c) { c.fillStyle = '#9a6a3a'; c.beginPath(); c.ellipse(-0.05, 0.05, 0.5, 0.24, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(0.5, -0.25, 0.22, 0.18, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(0.58, -0.25); c.lineTo(0.85, -0.18); c.lineTo(0.62, -0.12); c.fill(); c.beginPath(); c.moveTo(0.4, -0.38); c.lineTo(0.42, -0.62); c.lineTo(0.52, -0.4); c.fill(); c.strokeStyle = '#9a6a3a'; c.lineWidth = 0.12; c.lineCap = 'round'; c.beginPath(); for (const x of [-0.4, -0.25, 0.2, 0.32]) { c.moveTo(x, 0.15); c.lineTo(x, 0.7); } c.moveTo(-0.5, -0.05); c.lineTo(-0.8, -0.4); c.stroke(); c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(0.55, -0.3, 0.035, 0, 7); c.fill(); },
+    law(c) { c.strokeStyle = '#8a6a2a'; c.lineWidth = 0.08; c.beginPath(); c.moveTo(0, -0.75); c.lineTo(0, 0.7); c.moveTo(-0.65, -0.5); c.lineTo(0.65, -0.5); c.moveTo(-0.35, 0.7); c.lineTo(0.35, 0.7); c.stroke(); for (const x of [-0.65, 0.65]) { c.beginPath(); c.moveTo(x, -0.5); c.lineTo(x - 0.25, 0.1); c.moveTo(x, -0.5); c.lineTo(x + 0.25, 0.1); c.lineWidth = 0.03; c.stroke(); c.beginPath(); c.arc(x, 0.1, 0.27, 0, Math.PI); c.fillStyle = '#d8a83a'; c.fill(); } },
+    torch(c) { c.beginPath(); c.moveTo(-0.15, -0.1); c.lineTo(0.15, -0.1); c.lineTo(0.06, 0.85); c.lineTo(-0.06, 0.85); c.closePath(); fillV(c, '#d8b040', -0.15, 0, 0.15, 0, 0.2, 0.3); c.beginPath(); c.ellipse(0, -0.12, 0.26, 0.08, 0, 0, 7); c.fillStyle = '#b08a2a'; c.fill(); c.beginPath(); c.moveTo(0, -0.15); c.bezierCurveTo(-0.35, -0.3, -0.15, -0.65, 0, -0.9); c.bezierCurveTo(0.1, -0.6, 0.35, -0.45, 0, -0.15); c.fillStyle = '#f08a2a'; c.fill(); c.beginPath(); c.moveTo(0, -0.18); c.bezierCurveTo(-0.15, -0.3, -0.08, -0.5, 0, -0.62); c.bezierCurveTo(0.06, -0.48, 0.16, -0.36, 0, -0.18); c.fillStyle = '#ffe07a'; c.fill(); },
+    crown(c) { c.beginPath(); c.moveTo(-0.75, 0.45); c.lineTo(-0.8, -0.35); c.lineTo(-0.4, 0.0); c.lineTo(0, -0.55); c.lineTo(0.4, 0.0); c.lineTo(0.8, -0.35); c.lineTo(0.75, 0.45); c.closePath(); fillV(c, '#f2c64a', 0, -0.5, 0, 0.45, 0.25, 0.25); edge(c, 'rgba(120,80,20,0.7)', 0.04); c.fillStyle = '#c8302a'; for (const x of [-0.4, 0, 0.4]) { c.beginPath(); c.arc(x, 0.25, 0.09, 0, 7); c.fill(); } },
+    flag(c) { c.fillStyle = '#6a4a2a'; c.fillRect(-0.72, -0.85, 0.08, 1.7); const w = 0.45; [['#2a4aa8', 0], ['#f4d03a', 1], ['#c8302a', 2]].forEach(([col, i]) => { c.fillStyle = col; c.fillRect(-0.64 + i * w, -0.75, w, 0.95); }); },
+    bulb(c) { c.beginPath(); c.arc(0, -0.2, 0.52, Math.PI * 0.8, Math.PI * 2.2); c.lineTo(0.2, 0.45); c.lineTo(-0.2, 0.45); c.closePath(); const g = c.createRadialGradient(0, -0.3, 0.05, 0, -0.2, 0.6); g.addColorStop(0, '#fffbe0'); g.addColorStop(1, '#f4d04a'); c.fillStyle = g; c.fill(); edge(c, 'rgba(120,90,20,0.6)', 0.04); c.fillStyle = '#8a8a8a'; c.fillRect(-0.22, 0.45, 0.44, 0.3); c.strokeStyle = '#c86a2a'; c.lineWidth = 0.05; c.beginPath(); c.moveTo(-0.15, 0.4); c.lineTo(-0.1, -0.15); c.lineTo(0.1, -0.15); c.lineTo(0.15, 0.4); c.stroke(); },
+    car(c) { c.beginPath(); c.moveTo(-0.85, 0.3); c.lineTo(-0.8, -0.05); c.lineTo(-0.35, -0.1); c.lineTo(-0.2, -0.45); c.lineTo(0.35, -0.45); c.lineTo(0.45, -0.1); c.lineTo(0.85, -0.05); c.lineTo(0.88, 0.3); c.closePath(); fillV(c, '#2a4a7a', 0, -0.45, 0, 0.3, 0.2, 0.25); c.fillStyle = '#bfe0f4'; c.fillRect(-0.12, -0.38, 0.4, 0.26); for (const x of [-0.5, 0.5]) { c.beginPath(); c.arc(x, 0.32, 0.22, 0, 7); c.fillStyle = '#222'; c.fill(); c.beginPath(); c.arc(x, 0.32, 0.09, 0, 7); c.fillStyle = '#ccc'; c.fill(); } },
+    satellite(c) { c.strokeStyle = '#8a8a8a'; c.lineWidth = 0.04; c.beginPath(); for (const [a, l] of [[2.4, 0.95], [2.7, 0.9], [3.6, 0.95], [3.9, 0.9]]) { c.moveTo(0, 0); c.lineTo(Math.cos(a) * l + 0.2, Math.sin(a) * l * 0.5 + 0.1); } c.stroke(); c.beginPath(); c.arc(0.15, -0.05, 0.38, 0, 7); const g = c.createRadialGradient(0.02, -0.18, 0.05, 0.15, -0.05, 0.4); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#8a929a'); c.fillStyle = g; c.fill(); edge(c, 'rgba(60,60,60,0.6)', 0.03); },
+    computer(c) { c.beginPath(); Art.roundRectPath(c, -0.75, -0.65, 1.5, 1.0, 0.08); fillV(c, '#d8d4c8', 0, -0.65, 0, 0.35, 0.15, 0.2); c.fillStyle = '#1a3a2a'; c.fillRect(-0.62, -0.53, 1.24, 0.76); c.strokeStyle = '#4ae08a'; c.lineWidth = 0.04; c.beginPath(); for (let i = 0; i < 3; i++) { c.moveTo(-0.5, -0.38 + i * 0.2); c.lineTo(0.2 - i * 0.15, -0.38 + i * 0.2); } c.stroke(); c.fillStyle = '#b8b4a8'; c.fillRect(-0.15, 0.35, 0.3, 0.2); c.fillRect(-0.45, 0.55, 0.9, 0.12); },
     gobekli(c) { for (const [x, h] of [[-0.4, 1.2], [0.38, 1.0]]) { c.beginPath(); c.rect(x - 0.13, 0.75 - h, 0.26, h); c.rect(x - 0.32, 0.75 - h - 0.22, 0.64, 0.24); fillV(c, '#c8b48e', x - 0.3, 0, x + 0.3, 0); edge(c, 'rgba(60,45,25,0.6)', 0.04); c.strokeStyle = '#7d6a4a'; c.lineWidth = 0.05; c.beginPath(); c.moveTo(x - 0.06, 0.1 - h * 0.3); c.quadraticCurveTo(x + 0.06, -h * 0.3, x - 0.04, 0.3 - h * 0.2); c.stroke(); } c.fillStyle = '#8a7a52'; c.fillRect(-0.85, 0.72, 1.7, 0.14); },
     wheat(c) { for (const [dx, a] of [[-0.35, -0.25], [0, 0], [0.35, 0.25]]) { c.save(); c.translate(dx, 0.85); c.rotate(a); c.strokeStyle = '#a8883a'; c.lineWidth = 0.06; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -1.0); c.stroke(); for (let i = 0; i < 5; i++) for (const sd of [-1, 1]) { c.save(); c.translate(0, -1.05 + i * 0.13); c.rotate(sd * 0.5); c.fillStyle = S('#e0b44a', -i * 0.04); c.beginPath(); c.ellipse(sd * 0.07, 0, 0.06, 0.12, 0, 0, 7); c.fill(); c.restore(); } c.restore(); } },
     town(c) { const B = [[-0.85, 0.1, 0.55, 0.6], [-0.35, -0.15, 0.55, 0.85], [0.15, 0.05, 0.6, 0.65]]; for (const [x, y, w, h] of B) { box(c, x, y, w, h, '#c9a678', 0.12); c.strokeStyle = 'rgba(80,55,30,0.5)'; c.lineWidth = 0.03; c.strokeRect(x, y, w, h); c.fillStyle = '#5a3e24'; c.fillRect(x + w * 0.4, y + h * 0.35, w * 0.2, w * 0.25); } c.strokeStyle = '#6a4a2a'; c.lineWidth = 0.05; c.beginPath(); c.moveTo(-0.1, -0.15); c.lineTo(-0.05, -0.6); c.moveTo(0.05, -0.15); c.lineTo(0.1, -0.6); for (let i = 0; i < 4; i++) { c.moveTo(-0.09 + i * 0.012, -0.22 - i * 0.11); c.lineTo(0.07 + i * 0.012, -0.22 - i * 0.11); } c.stroke(); },
@@ -186,7 +221,33 @@
 
   /* ================= dioramele epocilor (coordonate locale 0..W, 0..H; k = scara) ================= */
   const SCENES = [
-    { from: -12100, name: 'Tabără de vânători', draw(c, W, H, k, t, gy, cx) {
+    { from: -42000, name: 'Oamenii cavernelor', draw(c, W, H, k, t, gy, cx) {
+      /* afară: cer de seară, dealuri și un mamut, văzute prin gura peșterii */
+      sky(c, W, H, 'dusk'); hills(c, W, gy - 34 * k, 20 * k, '#8a7a8a', 3); hills(c, W, gy - 8 * k, 10 * k, '#7a8a5a', 6); ground(c, W, H, gy, '#8a8a5a', '#5a5a3a');
+      if (window.Creatures) window.Creatures.draw('elephant', c, cx + 120 * k + Math.sin(t * 0.15) * 10 * k, gy - 4 * k, 34 * k, t * 0.4, { v: 'mammoth', face: -1 });
+      tree(c, cx + 165 * k, gy, 46 * k, '#4a6a4a', 'pine'); tree(c, cx + 60 * k, gy - 2 * k, 30 * k, '#4a6a4a', 'pine');
+      /* peretele de stâncă cu gura peșterii (în dreapta) */
+      c.beginPath(); c.rect(0, 0, W, H); c.moveTo(cx + 210 * k, gy + 30 * k); c.bezierCurveTo(cx + 210 * k, gy - 110 * k, cx + 40 * k, gy - 120 * k, cx + 30 * k, gy + 30 * k); c.closePath();
+      const rg = c.createLinearGradient(0, 0, W * 0.7, H); rg.addColorStop(0, '#4a3424'); rg.addColorStop(0.6, '#6a4a32'); rg.addColorStop(1, '#3a281a'); c.fillStyle = rg; c.fill('evenodd');
+      c.fillStyle = 'rgba(30,18,10,0.35)'; for (let i = 0; i < 14; i++) { c.beginPath(); c.ellipse((i * 97) % (cx + 20 * k), (i * 53) % (gy - 10 * k), 18 * k, 8 * k, 0.4, 0, 7); c.fill(); }
+      /* picturile de pe perete: bizon, cai, mâini */
+      const ox = cx - 150 * k, oy = gy - 85 * k, P = (x, y) => [ox + x * k, oy + y * k];
+      c.fillStyle = 'rgba(170,50,25,0.85)'; c.beginPath(); const b = [[0, 20], [8, 4], [30, 0], [52, 6], [60, 18], [56, 24], [54, 36], [50, 36], [48, 26], [16, 26], [14, 38], [10, 38], [8, 26], [2, 24]]; b.forEach((q, i) => { const p2 = P(q[0], q[1]); i ? c.lineTo(p2[0], p2[1]) : c.moveTo(p2[0], p2[1]); }); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(40,20,10,0.8)'; c.lineWidth = 1.4 * k; c.beginPath(); const h1 = P(62, 16), h2 = P(68, 8); c.moveTo(h1[0], h1[1]); c.lineTo(h2[0], h2[1]); c.stroke();
+      for (const [hx, hy, sc] of [[80, -10, 0.8], [104, -4, 0.7]]) { c.strokeStyle = 'rgba(30,20,12,0.85)'; c.lineWidth = 2 * k; c.beginPath(); const a = P(hx, hy); c.moveTo(a[0], a[1] + 14 * k * sc); c.quadraticCurveTo(a[0] + 10 * k * sc, a[1], a[0] + 22 * k * sc, a[1] + 4 * k * sc); c.quadraticCurveTo(a[0] + 28 * k * sc, a[1] + 8 * k * sc, a[0] + 26 * k * sc, a[1] + 16 * k * sc); c.moveTo(a[0] + 6 * k * sc, a[1] + 8 * k * sc); c.lineTo(a[0] + 4 * k * sc, a[1] + 22 * k * sc); c.moveTo(a[0] + 20 * k * sc, a[1] + 8 * k * sc); c.lineTo(a[0] + 22 * k * sc, a[1] + 22 * k * sc); c.stroke(); }
+      for (const [hx, hy] of [[-14, 46], [124, 38]]) { const a = P(hx, hy); c.fillStyle = 'rgba(160,60,30,0.55)'; c.beginPath(); c.ellipse(a[0], a[1], 7 * k, 9 * k, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(80,50,30,0.9)'; c.beginPath(); c.ellipse(a[0], a[1] + 2 * k, 3 * k, 4 * k, 0, 0, 7); c.fill(); for (let f = 0; f < 5; f++) { c.save(); c.translate(a[0], a[1]); c.rotate(-1.1 + f * 0.5); c.fillRect(-1 * k, -10 * k, 2 * k, 6 * k); c.restore(); } }
+      /* podeaua peșterii, oase, unelte de piatră */
+      c.fillStyle = '#3a281a'; c.fillRect(0, gy + 2 * k, cx + 40 * k, H); c.fillStyle = '#e8dcc0'; for (const [dx, a] of [[-120, 0.3], [-100, -0.4], [-30, 0.1]]) { c.save(); c.translate(cx + dx * k, gy + 14 * k); c.rotate(a); c.fillRect(-8 * k, -1.2 * k, 16 * k, 2.4 * k); c.beginPath(); c.arc(-8 * k, 0, 2.2 * k, 0, 7); c.arc(8 * k, 0, 2.2 * k, 0, 7); c.fill(); c.restore(); }
+      c.fillStyle = '#5a5a5a'; for (const dx of [-60, -54]) { c.beginPath(); c.moveTo(cx + dx * k, gy + 18 * k); c.lineTo(cx + (dx + 4) * k, gy + 8 * k); c.lineTo(cx + (dx + 7) * k, gy + 18 * k); c.fill(); }
+      /* focul, cu lumina lui pe pereți */
+      const fx = cx - 40 * k, fy = gy + 10 * k, fl = 1 + Math.sin(t * 9) * 0.08 + Math.sin(t * 13) * 0.05;
+      c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(fx, fy - 10 * k, 4 * k, fx, fy - 10 * k, 150 * k * fl); lg.addColorStop(0, 'rgba(255,170,70,0.55)'); lg.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = lg; c.fillRect(0, 0, W, H); c.restore();
+      c.fillStyle = '#6a6a6a'; for (let i = 0; i < 7; i++) { c.beginPath(); c.ellipse(fx + (-9 + i * 3) * k, fy + 3 * k, 3 * k, 2 * k, 0, 0, 7); c.fill(); }
+      flame(c, fx, fy + 2 * k, 9 * k * fl, t);
+      /* oamenii, în haine din blană: unul pictează, doi stau la foc */
+      person(c, cx - 132 * k, gy + 16 * k, 27 * k, '#8a6a44', '#a87a58', t, 1); person(c, fx - 26 * k, gy + 16 * k, 25 * k, '#7a5a3a', '#9a6a48', t, 0); person(c, fx + 26 * k, gy + 17 * k, 21 * k, '#9a7a50', '#b0805a', t, 3);
+    } },
+    { from: -14000, name: 'Tabără de vânători', draw(c, W, H, k, t, gy, cx) {
       sky(c, W, H, 'dusk'); hills(c, W, gy - 40 * k, 22 * k, '#a8907a', 1); hills(c, W, gy - 12 * k, 12 * k, '#8a8a5a', 4);
       ground(c, W, H, gy, '#9a9a5a', '#6a6a3a');
       for (const [dx, s] of [[-150, 1], [-200, 0.7], [170, 0.9], [215, 0.7]]) tree(c, cx + dx * k, gy + 2 * k, 52 * k * s, '#4a6a4a', 'pine');
@@ -394,17 +455,17 @@
   const sceneAt = (yr) => { let i = 0; for (let j = 0; j < SCENES.length; j++) if (yr >= SCENES[j].from) i = j; return i; };
 
   defineModule({
-    id: 'civ', title: 'Evoluția civilizației', sub: 'De la primele sate la internet',
+    id: 'civ', title: 'Evoluția civilizației', sub: 'De la oamenii cavernelor la internet',
     start: function (api) {
       const ctx = api.ctx;
-      let x = 0.3, sel = -1, play = false;
+      let x = 0.12, sel = -1, play = false;
       const r1 = api.row('');
       const sl = api.slider(r1, { label: 'Anul', min: 0, max: 1, step: 0.001, value: x, fmt: () => yTxt(yearOf(x)), onInput: (v) => { x = v; play = false; bP.innerHTML = '▶ Derulează'; } });
       const bP = api.button(r1, '▶ Derulează', () => { play = !play; if (play && x > 0.995) x = 0; bP.innerHTML = play ? '⏸ Pauză' : '▶ Derulează'; });
       const r2 = api.row('Salt la');
-      [['🌾 Agricultura', -9000], ['✍️ Scrierea', -3200], ['🏛️ Roma', -27], ['📚 Tiparul', 1450], ['🏭 Industrial', 1769], ['🌐 Internetul', 1991]].forEach(([t, y]) => api.button(r2, t, () => { x = xOf(y); sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; }));
+      [['🔥 Peșteri', -32000], ['🌾 Agricultura', -9000], ['✍️ Scrierea', -3200], ['🏛️ Roma', -27], ['📚 Tiparul', 1450], ['🏭 Industrial', 1769], ['🌐 Internetul', 1991]].forEach(([t, y]) => api.button(r2, t, () => { x = xOf(y); sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; }));
       const info = document.createElement('div'); info.className = 'mod-readout'; r2.appendChild(info);
-      api.say('Trage de glisor sau atinge o imagine pe axă: urmărești cum s-a schimbat viața oamenilor în ultimii 12.000 de ani, de la <b>primele sate</b> până la <b>internet</b>. Graficul arată câți oameni trăiau pe Pământ.', 15000);
+      api.say('Trage de glisor sau atinge o imagine pe axă: urmărești cum s-a schimbat viața oamenilor în ultimii 40.000 de ani, de la <b>oamenii cavernelor</b> până la <b>internet</b>. Graficul arată câți oameni trăiau pe Pământ.', 15000);
       let lay = null;
       function layout() {
         const ph = api.panel ? api.panel.offsetHeight : 0, halfH = Math.max(api.unit, api.H - ph - api.cy);
@@ -413,15 +474,18 @@
         const perY = top + 4, perH = clamp(avail * 0.04, 18, 24);
         const axY = perY + perH + 10 + dy + medR + 2;
         const axB = axY + dy + medR + 8;
-        const fBig = Art.fs(api.unit, 0.065, 16), fSm = Art.fs(api.unit, 0.042, 12.5);
-        const textH = fBig * 1.3 + fSm * (narrow ? 2.6 : 1.6) + 6;
-        const rest = bottom - textH - axB;
-        const dioH = Math.max(60, rest * 0.64), popH = Math.max(40, rest - dioH - 10);
-        lay = { W, top, bottom, x0: 14, w: W - 28, perY, perH, axY, dy, medR, dioY: axB, dioH, popY: axB + dioH + 10, popH, textY: bottom - textH, fBig, fSm, narrow };
+        const fBig = Art.fs(api.unit, 0.06, 15), fSm = Art.fs(api.unit, 0.04, 12.5);
+        const rest0 = bottom - axB, wide = W >= 820;
+        const showText = wide || rest0 > 470, textH = showText ? fBig * 1.3 + fSm * 1.4 + 6 : 0, rest = rest0 - textH;
+        const cardH = wide ? 0 : clamp(rest * 0.36, 96, 170);
+        const popH = wide ? clamp(rest * 0.2, 44, 96) : (rest - cardH > 300 ? clamp(rest * 0.14, 40, 80) : 0);
+        const dioH = Math.max(80, rest - (popH ? popH + 10 : 0) - (wide ? 0 : cardH + 8));
+        const X0 = window.innerWidth >= 900 ? 80 : 14;
+        lay = { W, top, bottom, x0: X0, w: W - X0 - 14, perY, perH, axY, dy, medR, dioY: axB, dioH, popY: axB + dioH + 10 + (wide ? 0 : cardH + 8), popH, showText, textY: bottom - textH, fBig, fSm, narrow, wide, cardH: wide ? dioH : cardH, cardY: wide ? axB : axB + dioH + 8 };
       }
       const markY = (i) => lay.axY + ((i % 3) - 1) * lay.dy;
       function nearest() { let k = 0, bd = 1e9; M.forEach((m, i) => { const d = Math.abs(xOf(m.y) - x); if (d < bd) { bd = d; k = i; } }); return k; }
-      api.pointer({ down: (px, py) => { if (!lay) layout(); let best = -1, bd = Math.max(22, lay.medR * 1.5); M.forEach((m, i) => { const mx = lay.x0 + lay.w * xOf(m.y), my = markY(i), d = Math.hypot(px - mx, py - my); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { sel = best; x = xOf(M[best].y); sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; api.say(M[best].e + ' <b>' + M[best].n + '</b> (' + yTxt(M[best].y) + '). ' + M[best].t, 22000); } else if (py > lay.perY) { x = clamp((px - lay.x0) / lay.w, 0, 1); sl.set(x); play = false; } } });
+      api.pointer({ down: (px, py) => { if (!lay) layout(); if (py >= lay.perY - 4 && py <= lay.perY + lay.perH + 4) { const yy = yearOf(clamp((px - lay.x0) / lay.w, 0, 1)), p = PER.find((q) => yy >= q[1] && yy < q[2]) || PER[PER.length - 1]; x = xOf(Math.max(p[1], -40000) + 1); sl.set(x); play = false; api.say('<b>' + p[0] + '.</b> ' + (PERT[p[0]] || ''), 20000); return; } let best = -1, bd = Math.max(22, lay.medR * 1.5); M.forEach((m, i) => { const mx = lay.x0 + lay.w * xOf(m.y), my = markY(i), d = Math.hypot(px - mx, py - my); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { sel = best; x = xOf(M[best].y); sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; api.say(M[best].e + ' <b>' + M[best].n + '</b> (' + yTxt(M[best].y) + '). ' + M[best].t, 22000); } else if (py > lay.perY) { x = clamp((px - lay.x0) / lay.w, 0, 1); sl.set(x); play = false; } } });
       /* diorama: scena curentă + trecere lină spre următoarea (randată separat, apoi suprapusă) */
       let off = null, sceneA = -1, fadeK = 1, prevScene = -1;
       function drawScene(c, i, w, h, t) { const k = Math.min(h / 165, w / 380), gy = h * 0.76; SCX = w / 2; LWC = Math.max(0.8, Art.lineW(api.unit) * 0.6); c.save(); SCENES[i].draw(c, w, h, k, t, gy, w / 2); c.restore(); }
@@ -447,7 +511,7 @@
         M.forEach((m, i) => { if (i === nr) return; const r = L.medR, img = medal(m.ic, r, false, dpr); ctx.drawImage(img, X(m.y) - r - 3, markY(i) - r - 3, (r + 3) * 2, (r + 3) * 2); });
         { const m = M[nr], r = L.medR * 1.35, img = medal(m.ic, r, true, dpr); ctx.drawImage(img, X(m.y) - r - 3, markY(nr) - r - 3, (r + 3) * 2, (r + 3) * 2); }
         /* diorama */
-        const dw = Math.min(L.w, L.dioH * 2.8), dx0 = L.x0 + (L.w - dw) / 2, dy0 = L.dioY, dh = L.dioH, rr = 14;
+        const dw = L.wide ? Math.min(L.w * 0.63, L.dioH * 2.6) : Math.min(L.w, L.dioH * 2.8), dx0 = L.wide ? L.x0 : L.x0 + (L.w - dw) / 2, dy0 = L.dioY, dh = L.dioH, rr = 14;
         const si = sceneAt(yr);
         if (si !== sceneA) { prevScene = sceneA; sceneA = si; fadeK = prevScene < 0 ? 1 : 0; }
         fadeK = Math.min(1, fadeK + dt / 0.6);
@@ -463,7 +527,25 @@
         ctx.restore();
         ctx.save(); Art.roundRectPath(ctx, dx0, dy0, dw, dh, rr); ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
         Art.label(ctx, SCENES[sceneA].name, dx0 + 10, dy0 + 10 + Art.labelSize(api.unit) * 0.9, { size: Art.labelSize(api.unit), align: 'left', bg: Art.LABEL_BG, border: false });
+        /* fișa cu explicații: reperul cel mai apropiat + perioada */
+        { const m = M[nearest()], cx0 = L.wide ? dx0 + dw + 14 : L.x0, cy0 = L.cardY, cw = L.wide ? L.x0 + L.w - cx0 : L.w, ch = L.cardH, pad = 14, fz = Math.max(12.5, Math.min(16, L.fSm * 1.05));
+          Art.roundRectPath(ctx, cx0, cy0, cw, ch, 14); ctx.fillStyle = '#1e1c2a'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
+          const near = Math.abs(xOf(m.y) - x) < 0.025, r = Math.min(30, ch * 0.16);
+          let yy = cy0 + pad;
+          if (near) { const img = medal(m.ic, r, true, dpr); ctx.drawImage(img, cx0 + pad - 3, yy - 3, (r + 3) * 2, (r + 3) * 2);
+            Art.text(ctx, m.n, cx0 + pad + r * 2 + 10, yy + r * 0.6, { size: fz * 1.2, align: 'left', halo: false, weight: 800, color: '#ffe08a' });
+            Art.text(ctx, yTxt(m.y), cx0 + pad + r * 2 + 10, yy + r * 1.45, { size: fz * 0.9, align: 'left', halo: false, weight: 600, color: 'rgba(235,240,255,0.7)' });
+            yy += r * 2 + 10; }
+          else { Art.text(ctx, cur[0], cx0 + pad, yy + fz * 0.7, { size: fz * 1.2, align: 'left', halo: false, weight: 800, color: '#ffe08a' }); yy += fz * 1.8; }
+          const body = (near ? m.t : (PERT[cur[0]] || '')).replace(/<[^>]+>/g, '');
+          ctx.save(); ctx.font = Art.font(fz, 500); const words = body.split(' '), lines = []; let ln = ''; for (const w2 of words) { const tt = ln ? ln + ' ' + w2 : w2; if (ctx.measureText(tt).width > cw - pad * 2) { lines.push(ln); ln = w2; } else ln = tt; } if (ln) lines.push(ln); ctx.restore();
+          const lh = fz * 1.38, maxL = Math.max(1, Math.floor((cy0 + ch - pad - yy) / lh));
+          lines.slice(0, maxL).forEach((l2, i) => { const last = i === maxL - 1 && lines.length > maxL; Art.text(ctx, last ? l2.replace(/\s*\S*$/, '…') : l2, cx0 + pad, yy + lh * (i + 0.5), { size: fz, align: 'left', halo: false, weight: 500, color: 'rgba(235,240,255,0.9)' }); });
+          if (near && L.wide && yy + lh * (lines.length + 1.5) < cy0 + ch - pad) { const py = yy + lh * (lines.length + 1); ctx.fillStyle = cur[3]; Art.roundRectPath(ctx, cx0 + pad, py - fz * 0.8, cw - pad * 2, fz * 1.6, 8); ctx.fill(); Art.text(ctx, 'Perioada: ' + cur[0], cx0 + pad + 10, py, { size: fz * 0.9, align: 'left', halo: false, weight: 700 }); }
+        }
         /* populația: curbă netedă */
+        const pn = popAt(yr);
+        if (L.popH > 0) {
         const pY = L.popY, pH = L.popH, base = pY + pH, yOfP = (pp) => base - (pH - 22) * Math.pow(pp / 8.1e9, 0.55);
         Art.roundRectPath(ctx, L.x0, pY, L.w, pH, 12); ctx.fillStyle = '#1c1a28'; ctx.fill();
         Art.text(ctx, 'Câți oameni trăiesc pe Pământ', L.x0 + 12, pY + 13, { size: Math.max(12, L.fSm - 0.5), align: 'left', halo: false, color: 'rgba(235,240,255,0.8)', weight: 700 });
@@ -474,7 +556,7 @@
         ctx.beginPath(); ctx.moveTo(L.x0, base); past.forEach((p) => ctx.lineTo(p[0], p[1])); ctx.lineTo(cxp, base); ctx.closePath();
         const g = ctx.createLinearGradient(0, pY, 0, base); g.addColorStop(0, 'rgba(110,190,255,0.55)'); g.addColorStop(1, 'rgba(110,190,255,0.08)'); ctx.fillStyle = g; ctx.fill();
         ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); past.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
-        const pn = popAt(yr), py0 = yOfP(pn);
+        const py0 = yOfP(pn);
         /* oameni mici = cât de mulți (siluete desenate) */
         const nPeople = clamp(Math.round(Math.pow(pn / 8.1e9, 0.4) * 60), 1, 60), ph = clamp(pH * 0.2, 9, 14), cols = Math.max(10, Math.floor((L.w * 0.42) / (ph * 0.75)));
         ctx.fillStyle = 'rgba(200,230,255,0.75)';
@@ -483,8 +565,10 @@
         ctx.strokeStyle = 'rgba(255,209,102,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cxp, pY + 4); ctx.lineTo(cxp, base - 2); ctx.stroke();
         ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(cxp, py0, 4.5, 0, 7); ctx.fill(); ctx.strokeStyle = '#1c1a28'; ctx.lineWidth = 2; ctx.stroke();
         { const s = popTxt(pn); ctx.save(); ctx.font = Art.font(L.fSm, 800); const tw = ctx.measureText(s).width + L.fSm * 1.1; ctx.restore(); Art.label(ctx, s, clamp(cxp, L.x0 + tw / 2 + 4, L.x0 + L.w - tw / 2 - 4), clamp(py0 - L.fSm * 1.4, pY + L.fSm * 2.4, base - L.fSm), { size: L.fSm, bg: 'rgba(255,209,102,0.95)', color: '#2a1a05', weight: 800, border: false }); }
+        }
         /* anul și descrierea */
-        const n = M[nr], ty = L.textY + L.fBig * 0.75;
+        const n = M[nr];
+        if (L.showText) { const ty = L.textY + L.fBig * 0.75;
         let tx = L.x0;
         if (Math.abs(yearOf(x) - n.y) < 600) { const r = L.fBig * 0.62, img = medal(n.ic, r, true, dpr); ctx.drawImage(img, tx - 3, ty - r - 3, (r + 3) * 2, (r + 3) * 2); tx += r * 2 + 8; }
         Art.text(ctx, yTxt(yr), tx, ty, { size: L.fBig, align: 'left', halo: false, weight: 800 });
@@ -492,6 +576,7 @@
           ctx.save(); ctx.font = Art.font(L.fSm, 600); const fits = ctx.measureText(line).width < L.w; ctx.restore();
           if (fits) Art.text(ctx, line, L.x0, ty + L.fBig * 0.75 + L.fSm * 0.85, o);
           else { Art.text(ctx, 'În jur de ' + popTxt(pn) + ' de oameni pe Pământ', L.x0, ty + L.fBig * 0.72 + L.fSm * 0.6, o); Art.text(ctx, 'epoca: ' + cur[0], L.x0, ty + L.fBig * 0.72 + L.fSm * 1.75, o); } }
+        }
         const s2 = '<b>' + yTxt(yr) + '</b> · ' + cur[0] + ' · aproape: <b>' + n.e + ' ' + n.n + '</b> (' + yTxt(n.y) + ') · ~<b>' + popTxt(pn) + '</b> de oameni';
         if (s2 !== lastInfo) { info.innerHTML = s2; lastInfo = s2; }
         void sel;
