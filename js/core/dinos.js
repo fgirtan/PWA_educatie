@@ -293,10 +293,13 @@
   /* valori implicite */
   for (const k in S) { const s = S[k]; s.id = k; if (s.plan === 'quad' && !s.qplan) s.qplan = 'sauro'; if (s.H && !s.top) s.top = s.H * 1.2; }
 
+  /* lungimea desenului ilustrat (pterozaurii: după anvergură) */
+  const artL = (s) => s.artL || (s.plan === 'ptero' ? (s.kind === 'fly' ? s.span * 0.55 : s.span * 0.6) : s.L);
   window.Dino = {
     SPECIES: S,
     draw: function (ctx, id, x, gy, ppm, t, o) {
       const s = S[id]; if (!s) return; o = Object.assign({ face: 1, walk: 0.5 }, o || {});
+      if (window.DinoArt && window.DinoArt.has(id)) { window.DinoArt.draw(ctx, id, x, gy - (s.kind === 'fly' ? s.flyH * ppm : 0), ppm, t, o, artL(s)); return; }
       ctx.save(); ctx.translate(x, gy); ctx.scale(ppm * o.face, ppm); if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
       const lw = 1.3 / ppm; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (s.cre && window.CreatureH) { ctx.restore(); const hpx = s.top * ppm, yy = gy - (s.kind === 'fly' ? s.flyH * ppm : 0); window.CreatureH(s.cre[0], ctx, x, yy, hpx, t, Object.assign({ face: o.face, speed: s.plan === 'marine' ? 1 : 0.35 + o.walk }, s.cre[1])); return; }
@@ -304,6 +307,6 @@
       ctx.restore();
     },
     /* lungimea în metri de la coadă (stânga) la bot (dreapta), față de punctul de desen */
-    extent: function (id) { const s = S[id]; if (s.cre && window.CreatureW) { const w = window.CreatureW(s.cre[0], 100, s.cre[1]) / 100 * s.top; return [-w / 2, w / 2]; } if (s.plan === 'marine') return [-s.L / 2, s.L / 2]; if (s.plan === 'ptero') return s.kind === 'fly' ? [-s.span * 0.25, s.span * 0.25] : [-0.2 * s.H, 0.6 * s.H + s.hl * 0.9]; return [-s.tl * s.L, s.L * (1 - s.tl)]; }
+    extent: function (id) { const s = S[id]; if (window.DinoArt && window.DinoArt.has(id)) { const L = artL(s); return [-L / 2, L / 2]; } if (s.cre && window.CreatureW) { const w = window.CreatureW(s.cre[0], 100, s.cre[1]) / 100 * s.top; return [-w / 2, w / 2]; } if (s.plan === 'marine') return [-s.L / 2, s.L / 2]; if (s.plan === 'ptero') return s.kind === 'fly' ? [-s.span * 0.25, s.span * 0.25] : [-0.2 * s.H, 0.6 * s.H + s.hl * 0.9]; return [-s.tl * s.L, s.L * (1 - s.tl)]; }
   };
 })();
