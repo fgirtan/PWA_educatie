@@ -63,7 +63,7 @@
         const W = api.freeW, top = api.cy - halfH + 6, bottom = api.cy + halfH - 6;
         const x0 = window.innerWidth >= 900 ? 80 : 14, w = W - x0 - 14;
         const r = clamp((w / N) * 0.36, 10, 24), step = (w - 2 * r) / Math.max(1, N - 1), fy = Art.fs(api.unit, 0.034, 11);
-        const showYears = step > fy * 3.2, my = top + r + 4, tlB = my + r + (showYears ? fy * 1.6 : 4) + 10;
+        const showYears = step > fy * (I[0].tag ? 4.4 : 3.2), my = top + r + 4, tlB = my + r + (showYears ? fy * 1.6 : 4) + 10;
         const wide = W >= 820, areaH = bottom - tlB;
         let sc, cd;
         if (wide) {
@@ -95,7 +95,7 @@
           ctx.save(); ctx.globalAlpha = on ? 1 : 0.85; ctx.drawImage(thumb(i, L.r, dpr), x - r - 3, L.my - r - 3, (r + 3) * 2, (r + 3) * 2); ctx.restore();
           ctx.beginPath(); ctx.arc(x, L.my, r, 0, 7); ctx.lineWidth = on ? 3 : 1.4; ctx.strokeStyle = on ? '#ffd166' : (I[i].ro ? '#f4d03a' : 'rgba(255,255,255,0.5)'); ctx.stroke();
           if (I[i].ro) { const fx = x + r * 0.55, fy2 = L.my - r * 0.95, fw = Math.max(9, r * 0.7), fh = fw * 0.62; [['#2a4aa8', 0], ['#f4d03a', 1], ['#c8302a', 2]].forEach(([col, j]) => { ctx.fillStyle = col; ctx.fillRect(fx + j * fw / 3, fy2, fw / 3 + 0.5, fh); }); ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 0.8; ctx.strokeRect(fx, fy2, fw, fh); }
-          if (L.showYears || on) Art.text(ctx, yTxt(I[i].y), x, L.my + L.r + L.fy * 0.95, { size: L.fy * (on ? 1.12 : 1), weight: on ? 800 : 600, color: on ? '#ffd166' : 'rgba(235,240,255,0.75)' }); }
+          if (L.showYears || on) Art.text(ctx, I[i].tag || yTxt(I[i].y), x, L.my + L.r + L.fy * 0.95, { size: L.fy * (on ? 1.12 : 1), weight: on ? 800 : 600, color: on ? '#ffd166' : 'rgba(235,240,255,0.75)' }); }
         /* scena mare, cu trecere lină */
         const sc = L.sc, rr = 14;
         ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.3)'; Art.roundRectPath(ctx, sc.x + 2, sc.y + 5, sc.w, sc.h, rr); ctx.fill(); ctx.restore();
@@ -110,14 +110,14 @@
         ctx.restore();
         ctx.save(); Art.roundRectPath(ctx, sc.x, sc.y, sc.w, sc.h, rr); ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
         const it = I[sel], ls = Art.labelSize(api.unit);
-        Art.label(ctx, yTxt(it.y) + ' · ' + (it.lab || it.n), sc.x + 10, sc.y + 10 + ls * 0.9, { size: ls, align: 'left', bg: Art.LABEL_BG, border: false });
+        Art.label(ctx, (it.tag ? '' : yTxt(it.y) + ' · ') + (it.lab || it.n), sc.x + 10, sc.y + 10 + ls * 0.9, { size: ls, align: 'left', bg: Art.LABEL_BG, border: false });
         /* fișa cu explicații */
         const cd = L.cd, pad = 14, fz = clamp(Art.fs(api.unit, 0.042, 13), 13, 17);
         if (cd.h > 40) {
           Art.roundRectPath(ctx, cd.x, cd.y, cd.w, cd.h, 14); ctx.fillStyle = '#1e1c2a'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
           let yy = cd.y + pad + fz * 0.7;
           Art.text(ctx, it.n, cd.x + pad, yy, { size: fz * 1.25, align: 'left', halo: false, weight: 800, color: '#ffe08a' }); yy += fz * 1.45;
-          let chips = yTxt(it.y); if (it.ro) chips += '  ·  ' + (it.roTxt || 'inventator român');
+          let chips = it.chip || yTxt(it.y); if (it.ro) chips += '  ·  ' + (it.roTxt || 'inventator român');
           Art.text(ctx, chips, cd.x + pad, yy, { size: fz * 0.88, align: 'left', halo: false, weight: 700, color: it.ro ? '#f4d03a' : 'rgba(235,240,255,0.65)' }); yy += fz * 1.2;
           /* bara vitezei: compară cât de repede mergeau */
           const kmhH = it.kmh ? fz * 2.3 : 0, lh = fz * 1.4;
@@ -129,7 +129,7 @@
             Art.roundRectPath(ctx, cd.x + pad, by - 4, bw, 8, 4); ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fill();
             const g = ctx.createLinearGradient(cd.x + pad, 0, cd.x + pad + bw, 0); g.addColorStop(0, '#5ee7a0'); g.addColorStop(0.6, '#ffd166'); g.addColorStop(1, '#ff6b5a'); Art.roundRectPath(ctx, cd.x + pad, by - 4, Math.max(8, bw * f), 8, 4); ctx.fillStyle = g; ctx.fill(); }
         }
-        const s2 = '<b>' + yTxt(it.y) + '</b> · ' + it.n + ' (' + (sel + 1) + ' din ' + N + ')';
+        const s2 = '<b>' + (it.chip || yTxt(it.y)) + '</b> · ' + it.n + ' (' + (sel + 1) + ' din ' + N + ')';
         if (s2 !== lastInfo) { info.innerHTML = s2; lastInfo = s2; }
       }
       return { frame };

@@ -1,5 +1,5 @@
 /* Service worker — aplicația funcționează complet offline. */
-const CACHE = 'univers-v69';
+const CACHE = 'univers-v70';
 const ASSETS = [
   './',
   'index.html',
@@ -15,7 +15,7 @@ const ASSETS = [
   'js/core/fit.js?v=57',
   'js/core/dinos.js?v=57',
   'js/core/dinoart.js?v=57',
-  'js/core/evo.js?v=57',
+  'js/core/evo.js?v=58',
   'js/core/modules.js?v=57',
   'js/core/ux.js?v=57',
   'js/modules/body/brain.js?v=57',
@@ -79,6 +79,7 @@ const ASSETS = [
   'js/modules/earth/tectonics.js?v=57',
   'js/modules/vehicles/planeevo.js?v=57',
   'js/modules/vehicles/carevo.js?v=57',
+  'js/modules/body/germs.js?v=57',
   'img/cards/solar.jpg',
   'img/cards/bigbang.jpg',
   'img/cards/blackhole.jpg',
@@ -141,6 +142,7 @@ const ASSETS = [
   'img/cards/m-tectonics.jpg',
   'img/cards/m-planeevo.jpg',
   'img/cards/m-carevo.jpg',
+  'img/cards/m-germs.jpg',
   'manifest.webmanifest',
   'photos/credits.json',
   'icons/icon-192.png',
