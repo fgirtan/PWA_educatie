@@ -75,7 +75,7 @@
       function scene() {
         const U = api.unit, gy = api.cy + U * 0.2;
         return A.cached('ph-scene-day-' + Math.round(gy), api.W, api.H, (c, w, h) => {
-          const sky = c.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, A.SCENE.day[0]); sky.addColorStop(1, A.SCENE.day[1]); c.fillStyle = sky; c.fillRect(0, 0, w, gy + 2);
+          A.skyFill(c, 'phone', w, gy, h);
           /* dealuri și oraș, desaturate */
           A.land(c, 0, w, gy + 2, U / 300, 0, { skip: 'near' });
           let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;

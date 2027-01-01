@@ -125,8 +125,8 @@
           const W = api.W, H = api.H, gy = api.cy + U * 0.55;
           const FW = api.freeW, sc = clamp(Math.min(FW / 600, U / 215), 0.5, 1.7), tx = FW * 0.62;
           /* cer + dealuri îndepărtate (parallax lent) */
-          const sg = ctx.createLinearGradient(0, 0, 0, gy); sg.addColorStop(0, Art.SCENE.day[0]); sg.addColorStop(1, Art.SCENE.day[1]); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
-          Art.land(ctx, 0, W, gy + 2, U / 300, dist * 1.0); Art.field(ctx, 0, W, gy, H, U / 300, dist * 1.1);
+          Art.skyFill(ctx, 'train', W, gy, H);
+          Art.land(ctx, 0, W, gy + 2, U / 300, dist * 1.0, { pal: 'amurg', shift: 500 }); Art.field(ctx, 0, W, gy, H, U / 300, dist * 1.1, { top: '#6b8f68', bot: '#35584f' });
           /* terasament, traverse, șine */
           ctx.fillStyle = '#9a9387'; ctx.beginPath(); ctx.moveTo(0, gy - 2 * sc); ctx.lineTo(W, gy - 2 * sc); ctx.lineTo(W, gy + 16 * sc); ctx.lineTo(0, gy + 16 * sc); ctx.closePath(); ctx.fill();
           const sp = 22 * sc; for (let x = -((dist * 1.0) % sp); x < W; x += sp) { ctx.fillStyle = '#6a5640'; ctx.fillRect(x, gy + 2 * sc, 13 * sc, 5 * sc); }

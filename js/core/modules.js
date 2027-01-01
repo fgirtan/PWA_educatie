@@ -36,7 +36,7 @@
     const secView = card && card.closest('.sec-view');
     const world = secView ? secView.id.replace('sec-', '') : 'space';
     document.body.setAttribute('data-section', world);
-    Art.world(world);
+    Art.world(world, id);
     const st = secView && secView.querySelector('.sec-title');
     $('#mod-crumb').textContent = st ? st.textContent : '';
     const panel = $('#mod-panel'); panel.innerHTML = '';

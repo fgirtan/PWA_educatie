@@ -210,7 +210,7 @@
           A.scene(ctx, W, H, 'day');
           for (let i = 0; i < 4; i++) { const cw = W + 400, cxx = ((i * 0.27 * cw - scroll * 0.012 * k) % cw + cw) % cw - 200; A.cloud(ctx, cxx, top + fh * (0.1 + (i % 3) * 0.07), 30 + (i % 2) * 14, 0.8); }
           const hz = gy - 150 * k;
-          A.land(ctx, 0, W, hz + 60 * k, 1.25 * k, scroll * 0.3 * k);
+          A.land(ctx, 0, W, hz + 60 * k, 1.25 * k, scroll * 0.3 * k, { pal: 'primavara' });
 
           /* lumea înclinată cu panta: câmp, copaci, drum, bicicletă */
           ctx.save(); ctx.translate(bx, gy); ctx.rotate(lean); ctx.scale(k, k);

@@ -11,7 +11,7 @@
     for (let yy = 0; yy < 600; yy += 2) for (let xx = 0; xx < 600; xx += 2) if (d[(yy * 600 + xx) * 4 + 3] > 20) { if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; }
     return (MEAS[name] = { h: Math.max(1, y1 - y0), w: Math.max(1, x1 - x0), base: y1 - 400 });
   }
-  const crt = (name) => function (ctx, x, y, hpx, t) { const m = measure(name), s = 100 * hpx / m.h; A.groundShadow(ctx, x, y, hpx * m.w / m.h * 0.5, Math.max(1, hpx * 0.05), 0.22); window.Creatures.draw(name, ctx, x, y - m.base * s / 100, s, t, { speed: 0 }); };
+  const crt = (name, opt) => function (ctx, x, y, hpx, t) { const m = measure(name), s = 100 * hpx / m.h; A.groundShadow(ctx, x, y, hpx * m.w / m.h * 0.5, Math.max(1, hpx * 0.05), 0.22); window.Creatures.draw(name, ctx, x, y - m.base * s / 100, s, t, Object.assign({ speed: 0 }, opt)); };
   /* elipsă cu volum (lumină din stânga-sus) */
   function ell(ctx, x, y, rx, ry, col, rot) {
     ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(1, ry / rx);

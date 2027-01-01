@@ -62,7 +62,7 @@
   /* peisaj simplu, desaturat, cu parallax lent */
   function landscape(ctx, api, gy, dist, U) {
     const W = api.W;
-    const g = ctx.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, Art.SCENE.day[0]); g.addColorStop(1, Art.SCENE.day[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, api.H);
+    Art.skyFill(ctx, 'emotor', W, gy, api.H);
     Art.land(ctx, 0, W, gy + 2, U / 300, dist * 16);
     Art.field(ctx, 0, W, gy, api.H, U / 300, dist * 18);
     ctx.beginPath(); ctx.rect(0, gy + U * 0.05, W, U * 0.24); ctx.fillStyle = '#565a66'; ctx.fill(); Art.grainFill(ctx, 0, gy - U * 0.1, 0, gy + U * 0.34, { dark: 0.34, light: 0.1 });

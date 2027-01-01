@@ -105,7 +105,7 @@
       const gy = 540;
       /* peisajul: dealuri pe trei planuri, pădure îndepărtată, pajiște cu textură — toate alunecă cu viteze diferite */
       function landscape(t, x0, x1) {
-        A.land(ctx, x0, x1, gy - 8, 1.25, scroll);
+        A.land(ctx, x0, x1, gy - 8, 1.25, scroll, { kind: 'wild' });
         for (let i = 0; i < 4; i++) A.cloud(ctx, mod(i * 430 - scroll * 0.1 + t * 4, x1 - x0 + 400) + x0 - 200, 60 + (i % 2) * 64 + (i % 3) * 18, 34 + (i % 3) * 8, 0.9);
         A.field(ctx, x0, x1, gy - 14, gy + 1200, 1.1, scroll);
       }
