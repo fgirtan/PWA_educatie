@@ -350,7 +350,7 @@
             G.lon[k] = Math.atan2(nx, z1) * INV + 0.5;
             G.lat[k] = 0.5 - Math.asin(y1 > 1 ? 1 : y1 < -1 ? -1 : y1) * INVP;
             G.px[q] = nx * LX + y * LY + z * LZ;
-            G.px[q + 1] = Math.pow(Math.max(0, nx * HX + y * HY + z * HZ), 140);
+            G.px[q + 1] = 0 * Math.pow(Math.max(0, nx * HX + y * HY + z * HZ), 140);
             G.px[q + 2] = al;
             G.px[q + 3] = Math.pow(1 - z, 2.4);
           }
@@ -371,9 +371,9 @@
           let v = (LAT[k] * MH) | 0; if (v >= MH) v = MH - 1;
           const ti = v * MW + u;
           let r = MR[ti], g = MG[ti], b = MB[ti];
-          const lam = PX[q], dl = clamp((lam + 0.12) / 0.42, 0, 1), day = dl * dl * (3 - 2 * dl);
+          const lam = PX[q], dl = A.band((lam + 0.12) / 0.42, 3), day = dl * dl * (3 - 2 * dl);
           let ca = 0;
-          if (cK > 0) { let cu = ((u * cs) | 0) + coff; if (cu >= CW) cu -= CW; ca = CD[((v * cs) | 0) * CW + cu] / 255 * cK; r += (cc[0] - r) * ca; g += (cc[1] - g) * ca; b += (cc[2] - b) * ca; }
+          if (cK > 0) { let cu = ((u * cs) | 0) + coff; if (cu >= CW) cu -= CW; ca = CD[((v * cs) | 0) * CW + cu] / 255; ca = ca < 0.3 ? 0 : ca > 0.42 ? cK * 0.9 : (ca - 0.3) / 0.12 * cK * 0.9; r += (cc[0] - r) * ca; g += (cc[1] - g) * ca; b += (cc[2] - b) * ca; }
           const sh = 0.045 + 0.98 * day * (0.82 + 0.18 * lam);
           r *= sh; g *= sh; b *= sh;
           r += 4 * (1 - day); g += 7 * (1 - day); b += 16 * (1 - day);

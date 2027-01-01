@@ -70,19 +70,6 @@ defineModule({
         for (let i = 0; i < n; i++) { c.fillStyle = 'rgba(225,232,255,' + (0.25 + rnd() * 0.4).toFixed(2) + ')'; c.beginPath(); c.arc(rnd() * w, rnd() * h, 0.5 + rnd() * 0.9, 0, TAU); c.fill(); }
       });
     }
-    /* suprafața granulară a stelei (cache, culoare fixă; mărimea se scalează) */
-    const starTex = () => Art.cached('grav-star', 256, 256, (c, w) => {
-      const r = w / 2;
-      const g = c.createRadialGradient(r * 0.8, r * 0.75, 0, r, r, r);
-      g.addColorStop(0, '#fffbe6'); g.addColorStop(0.45, '#ffe08a'); g.addColorStop(0.85, '#ffab3d'); g.addColorStop(1, '#e8641c');
-      c.fillStyle = g; c.beginPath(); c.arc(r, r, r, 0, TAU); c.fill();
-      c.save(); c.beginPath(); c.arc(r, r, r, 0, TAU); c.clip();
-      let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      for (let i = 0; i < 900; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * r, x = r + Math.cos(a) * d, y = r + Math.sin(a) * d, rr = 2 + rnd() * 5; c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,230,0.16)' : 'rgba(170,70,10,0.14)'; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill(); }
-      const limb = c.createRadialGradient(r, r, r * 0.55, r, r, r); limb.addColorStop(0, 'rgba(120,40,0,0)'); limb.addColorStop(1, 'rgba(140,40,0,0.55)');
-      c.fillStyle = limb; c.fillRect(0, 0, w, w); c.restore();
-    });
-
     /* ---------- scântei când o planetă cade în stea ---------- */
     const sparks = [];
     function burst(x, y) {
@@ -90,7 +77,7 @@ defineModule({
       if (sparks.length > 400) sparks.splice(0, sparks.length - 400);
     }
 
-    const pr = (o) => Math.max(api.unit * 0.022 * o.sz + 3, 4 / zoom);     // raza desenată (minim ~4 px pe ecran la orice zoom)
+    const pr = (o) => Math.max(api.unit * 0.036 * o.sz + 4, 5 / zoom);     // raza desenată (minim ~4 px pe ecran la orice zoom)
 
     function drawTrail(o) {
       const n = o.tr.length / 2; if (n < 3) return;
@@ -111,28 +98,29 @@ defineModule({
       const lx = -dx / d * 0.45, ly = -dy / d * 0.45;      // lumina vine dinspre stea
       if (o.ring) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(0.45); ctx.strokeStyle = Art.rgba(Art.shade(o.col, 0.3), 0.55); ctx.lineWidth = r * 0.28; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.9, r * 0.55, 0, Math.PI, TAU); ctx.stroke(); ctx.restore(); }
       Art.sphere(ctx, o.x, o.y, r, o.col, { lx: lx, ly: ly, rimColor: o.col });
-      if (o.band) {
-        ctx.save(); ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, TAU); ctx.clip();
-        ctx.strokeStyle = Art.rgba(Art.shade(o.col, -0.4), 0.35); ctx.lineWidth = r * 0.22;
-        for (const k of [-0.35, 0.2]) { ctx.beginPath(); ctx.ellipse(o.x, o.y + k * r, r * 1.1, r * 0.18, 0.12, 0, TAU); ctx.stroke(); }
-        ctx.restore();
-      }
+      /* fiecare planetă are fața ei: dungi, continente, cratere sau gheață la poli */
+      ctx.save(); ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, TAU); ctx.clip(); ctx.translate(o.x, o.y); ctx.rotate(0.3); ctx.scale(r, r);
+      const kind = o.ring ? 0 : Math.floor(o.seed) % 4, dk = Art.shade(o.col, -0.3), lt = Art.shade(o.col, 0.45);
+      if (kind === 0) { ctx.lineWidth = 0.17; [[-0.5, lt], [-0.12, dk], [0.3, lt], [0.62, dk]].forEach(([y, c]) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(-1.1, y); ctx.quadraticCurveTo(0, y + 0.22, 1.1, y); ctx.stroke(); }); }
+      else if (kind === 1) { ctx.fillStyle = dk; for (const q of [[[-0.7, -0.5], [-0.1, -0.7], [0.1, -0.3], [-0.3, 0.0], [-0.7, -0.1]], [[0.3, 0.0], [0.8, -0.2], [0.9, 0.4], [0.4, 0.5]], [[-0.5, 0.4], [-0.1, 0.35], [0.0, 0.75], [-0.4, 0.8]]]) { ctx.beginPath(); Art.smoothPath(ctx, q, true); ctx.fill(); } }
+      else if (kind === 2) { for (const [x, y, q] of [[-0.3, -0.3, 0.26], [0.35, 0.1, 0.18], [-0.2, 0.45, 0.16], [0.3, -0.55, 0.12]]) { ctx.fillStyle = dk; ctx.beginPath(); ctx.arc(x, y, q, 0, TAU); ctx.fill(); ctx.fillStyle = lt; ctx.beginPath(); ctx.arc(x + q * 0.25, y + q * 0.3, q * 0.7, 0, TAU); ctx.fill(); } }
+      else { ctx.fillStyle = '#fffdf2'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(0, sd * 0.98, 0.72, 0.38, 0, 0, TAU); ctx.fill(); } ctx.strokeStyle = dk; ctx.lineWidth = 0.13; ctx.beginPath(); ctx.moveTo(-1, 0.1); ctx.bezierCurveTo(-0.4, -0.25, 0.3, 0.4, 1, 0); ctx.stroke(); }
+      ctx.restore();
       /* umbra nopții: jumătatea opusă stelei */
       ctx.save(); ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, TAU); ctx.clip();
-      const sh = ctx.createLinearGradient(o.x - dx / d * r, o.y - dy / d * r, o.x + dx / d * r, o.y + dy / d * r);
-      sh.addColorStop(0, 'rgba(0,0,10,0)'); sh.addColorStop(0.55, 'rgba(0,0,10,0.15)'); sh.addColorStop(1, 'rgba(0,0,15,0.75)');
-      ctx.fillStyle = sh; ctx.fillRect(o.x - r, o.y - r, r * 2, r * 2); ctx.restore();
+      ctx.fillStyle = 'rgba(14,8,44,0.5)'; ctx.beginPath(); ctx.arc(o.x, o.y, r * 1.2, 0, TAU); ctx.arc(o.x - dx / d * r * 0.55, o.y - dy / d * r * 0.55, r * 1.02, 0, TAU, true); ctx.fill(); ctx.restore();
       if (o.ring) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(0.45); ctx.strokeStyle = Art.rgba(Art.shade(o.col, 0.35), 0.75); ctx.lineWidth = r * 0.28; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.9, r * 0.55, 0, 0, Math.PI); ctx.stroke(); ctx.restore(); }
     }
     function drawStar(cx, cy, R, t) {
       /* lumina stelei (reținută) + coroana: un singur strat moale */
-      const g = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 2.4);
-      g.addColorStop(0, 'rgba(255,200,110,' + (0.35 + flash * 0.2).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,160,60,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 2.4, 0, TAU); ctx.fill();
-      Art.blob(ctx, cx, cy, R * 1.22, t * 0.3, { points: 16, amp: 0.06, seed: 1.3 });
-      ctx.fillStyle = 'rgba(255,190,100,0.35)'; ctx.fill();
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.03);
-      ctx.drawImage(starTex(), -R, -R, R * 2, R * 2); ctx.restore();
+      Art.glow(ctx, cx, cy, R * 3.4, '#ffb347', 0.3 + flash * 0.2);
+      /* coroana: două rânduri de flăcări tăiate din hârtie, care se rotesc invers */
+      for (const [n, q, col, sp] of [[14, 1.62, '#e8642c', 0.05], [11, 1.38, '#ffa63d', -0.07]]) {
+        ctx.beginPath(); for (let i = 0; i < n; i++) { const a = (i / n) * TAU + t * sp, b = TAU / n, h = R * q * (1 + 0.07 * Math.sin(i * 2.4 + t * 1.2)); const p = (k, e) => [cx + Math.cos(a + b * k) * e, cy + Math.sin(a + b * k) * e], p0 = p(-0.5, R * 0.98), p1 = p(0.12, h), p2 = p(0.5, R * 0.98), c1 = p(-0.2, R * 1.16), c2 = p(0.2, R * 1.12); i ? ctx.lineTo(p0[0], p0[1]) : ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(c1[0], c1[1], p1[0], p1[1]); ctx.quadraticCurveTo(c2[0], c2[1], p2[0], p2[1]); }
+        ctx.closePath(); ctx.fillStyle = col; ctx.fill(); Art.grainFill(ctx, cx - R, cy - R * 1.4, cx + R, cy + R * 1.4, { dark: 0.22, light: 0.3 });
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = '#ffd65a'; ctx.fill(); Art.grainFill(ctx, cx - R, cy - R, cx + R * 0.9, cy + R, { dark: 0.16, light: 0.5 });
+      ctx.fillStyle = '#ffb340'; for (const [a, d2, q] of [[0.4, 0.5, 0.17], [2.5, 0.45, 0.12], [4.3, 0.55, 0.2], [5.4, 0.2, 0.09]]) { ctx.beginPath(); ctx.arc(cx + Math.cos(a + t * 0.05) * R * d2, cy + Math.sin(a + t * 0.05) * R * d2, R * q, 0, TAU); ctx.fill(); }
     }
     /* câmpul gravitațional, sugerat discret: inele care „curg” spre stea */
     function drawField(cx, cy) {
@@ -147,7 +135,7 @@ defineModule({
     }
 
     function frame(dt, t) {
-      const g = GM(), cx = api.cx, cy = api.cy, sub = 6, h = dt / sub, R = api.unit * 0.07 * (0.7 + 0.3 * strength);
+      const g = GM(), cx = api.cx, cy = api.cy, sub = 6, h = dt / sub, R = api.unit * 0.085 * (0.7 + 0.3 * strength);
       for (let s = 0; s < sub; s++) for (const o of objs) {
         if (o.dead) continue;
         const dx = o.x - cx, dy = o.y - cy, r = Math.hypot(dx, dy);

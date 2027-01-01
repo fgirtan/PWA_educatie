@@ -123,14 +123,13 @@
       }
 
       /* ---------- componentele, desenate ---------- */
-      function base(sc) {
+      function base(col) {
         ctx.save();
-        A.roundRectPath(ctx, -30, -30, 60, 68, 13); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+        /* bucată de lemn vopsit, ca într-o trusă de jucărie; culoarea spune ce piesă e */
+        A.roundRectPath(ctx, -28, -24, 60, 68, 11); ctx.fillStyle = 'rgba(40,20,20,0.35)'; ctx.fill();
         ctx.translate(0, -4);
-        A.roundRectPath(ctx, -30, -30, 60, 68, 13);
-        const g = ctx.createLinearGradient(-30, -30, 20, 40); g.addColorStop(0, '#3b4a78'); g.addColorStop(0.55, '#26325a'); g.addColorStop(1, '#161e3a'); ctx.fillStyle = g; ctx.fill();
-        ctx.strokeStyle = 'rgba(160,190,255,0.35)'; ctx.lineWidth = 1.2; ctx.stroke();
-        A.roundRectPath(ctx, -26, -26, 52, 60, 10); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+        A.cut(ctx, (c) => A.roundRectPath(c, -31, -27, 62, 68, 11), A.shade(col, -0.35), {});
+        A.cut(ctx, (c) => A.roundRectPath(c, -31, -32, 62, 68, 11), col, { box: [-25, -32, 15, 36], dark: 0.34, light: 0.3, line: '#2b2440', lw: 1.6 });
         ctx.restore();
         screw(ctx, -22, -26, 3.2); screw(ctx, 22, -26, 3.2);
       }
@@ -144,21 +143,18 @@
         ctx.fillStyle = '#2a2d36'; ctx.beginPath(); ctx.ellipse(0, 27, 4.5, 2.6, 0, 0, TAU); ctx.fill();
         /* sticla */
         glass();
-        const gg = ctx.createRadialGradient(-5, -12, 1, 0, -4, 22);
-        if (c.burnt) { gg.addColorStop(0, 'rgba(120,120,128,0.55)'); gg.addColorStop(1, 'rgba(40,40,48,0.75)'); }
-        else if (lit) { const a = clamp(k, 0, 1.4); gg.addColorStop(0, 'rgba(255,252,225,' + clamp(0.35 + a * 0.6, 0, 1) + ')'); gg.addColorStop(0.55, 'rgba(255,214,120,' + clamp(0.18 + a * 0.5, 0, 0.9) + ')'); gg.addColorStop(1, 'rgba(255,160,60,' + clamp(0.1 + a * 0.35, 0, 0.7) + ')'); }
-        else { gg.addColorStop(0, 'rgba(230,240,255,0.30)'); gg.addColorStop(0.7, 'rgba(170,195,230,0.14)'); gg.addColorStop(1, 'rgba(140,170,220,0.32)'); }
-        ctx.fillStyle = gg; ctx.fill();
+        ctx.fillStyle = c.burnt ? '#6b6468' : lit ? A.mix('#f6e6b4', '#ffd24a', clamp(k * 1.3, 0, 1)) : '#e3ecec'; ctx.fill(); A.grainFill(ctx, -14, -22, 14, 10, { dark: 0.3, light: 0.4 });
+        if (lit) { ctx.save(); ctx.strokeStyle = '#ffe07a'; ctx.globalAlpha *= clamp(k * 1.4, 0, 1); ctx.lineCap = 'round'; ctx.lineWidth = 3; const q = 24, q2 = 27 + 7 * clamp(k, 0, 1.5); ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = Math.PI * 0.92 + i * Math.PI * 1.16 / 8; ctx.moveTo(Math.cos(a) * q, -6 + Math.sin(a) * q); ctx.lineTo(Math.cos(a) * q2, -6 + Math.sin(a) * q2); } ctx.stroke(); ctx.restore(); }
         /* suporturi + filament spiralat */
-        ctx.strokeStyle = 'rgba(190,195,205,0.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-3, 12); ctx.lineTo(-6, -3); ctx.moveTo(3, 12); ctx.lineTo(6, -3); ctx.stroke();
-        const fc = c.burnt ? '#55504a' : lit ? A.mix('#ff8a3a', '#fffbe6', clamp(k * 0.8, 0, 1)) : '#8a7f70';
-        ctx.strokeStyle = fc; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath();
+        ctx.strokeStyle = '#6a5a60'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-3, 12); ctx.lineTo(-6, -3); ctx.moveTo(3, 12); ctx.lineTo(6, -3); ctx.stroke();
+        const fc = c.burnt ? '#55504a' : lit ? '#e0542c' : '#6a5a60';
+        ctx.strokeStyle = fc; ctx.lineWidth = 2.1; ctx.lineCap = 'round'; ctx.beginPath();
         if (!c.burnt) { for (let i = 0; i <= 24; i++) { const u = i / 24, x = lerp(-6, 6, u) + Math.sin(u * TAU * 4) * 0.9, y = -3 - Math.abs(Math.cos(u * TAU * 4)) * 2.4 - Math.sin(u * Math.PI) * 2; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } }
         else { ctx.moveTo(-6, -3); ctx.quadraticCurveTo(-3, -4, -2, 2); ctx.moveTo(6, -3); ctx.quadraticCurveTo(4, -2, 3, 4); }
         ctx.stroke();
         if (lit) A.glow(ctx, 0, -5, 12 + 8 * clamp(k, 0, 1.5), '#fff2c0', clamp(k * 0.9, 0, 1));
         /* contur + luciu */
-        glass(); ctx.strokeStyle = c.burnt ? 'rgba(160,160,170,0.5)' : 'rgba(235,245,255,0.6)'; ctx.lineWidth = 1.4; ctx.stroke();
+        glass(); ctx.strokeStyle = '#2b2440'; ctx.lineWidth = 1.8; ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, -6, 13.5, 3.5, 4.35); ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(-6.5, -16.5, 1.6, 0, TAU); ctx.fill();
         if (c.burnt) { ctx.fillStyle = 'rgba(20,20,24,0.45)'; ctx.beginPath(); ctx.ellipse(1, -14, 10, 6, 0, 0, TAU); ctx.fill(); }
@@ -241,7 +237,7 @@
         const target = c.burnt ? 0 : T === 'bec' ? clamp(p / 6, 0, 2.2) : T === 'led' ? clamp(I / 0.04, 0, 3) : 0;
         c.glow = A.damp(c.glow, target, 10, dt);
         ctx.save(); ctx.translate(x, y); ctx.scale(sc * A.ease.back(clamp(c.pop, 0, 1)), sc * A.ease.back(clamp(c.pop, 0, 1)));
-        base(sc);
+        base({ bec: '#3f7f9a', led: '#f0c65a', rez: '#5f9a6a', fan: '#e0805a', buz: '#a8628a' }[T] || '#3f7f9a');
         if (T === 'bec') bulb(c, clamp(p / 6, 0, 2.2), t);
         else if (T === 'led') led(c, clamp(I / 0.04, 0, 3), t);
         else if (T === 'rez') resistor(c, p, t);

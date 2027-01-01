@@ -96,6 +96,33 @@
     if (o.dark !== 0) put('d', o.dark || 0.3); if (o.light !== 0) put('l', o.light || 0.26); ctx.globalAlpha = ga;
   }
 
+  /* TREPTE: trecerile dintre două culori opace se taie în benzi, ca straturi de hârtie; luminile (culori transparente) rămân moi.
+     Art.soft = true păstrează trecerile line (creaturile desenate după imagini de referință). */
+  /* valoare 0..1 tăiată în n trepte, cu margini abia netezite */
+  function band(v, n) { v = clamp(v, 0, 1) * n; const i = Math.floor(v), q = v - i; return Math.min(1, (i + clamp((q - 0.5) * 9 + 0.5, 0, 1)) / n); }
+  const _pc = {};
+  function parse(c) {
+    if (_pc[c] !== undefined) return _pc[c]; let r = null;
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)) r = hex(c); else { const m = /^rgb\((\d+), ?(\d+), ?(\d+)\)$/.exec(c); if (m) r = [+m[1], +m[2], +m[3]]; }
+    return (_pc[c] = r);
+  }
+  for (const kind of ['createLinearGradient', 'createRadialGradient']) {
+    const P = CanvasRenderingContext2D.prototype, base = P[kind];
+    P[kind] = function () {
+      const g = base.apply(this, arguments); if (window.Art.soft) return g;
+      const len = kind === 'createLinearGradient' ? Math.hypot(arguments[2] - arguments[0], arguments[3] - arguments[1]) : arguments[5], add = g.addColorStop, soft = Math.min(0.2, 1.2 / Math.max(1, len)); let po = -1, pc = null;
+      g.addColorStop = function (o, c) {
+        const k = parse(c);
+        if (k && pc && o - po > 0.06) {
+          const d = Math.abs(k[0] - pc[0]) + Math.abs(k[1] - pc[1]) + Math.abs(k[2] - pc[2]), n = d < 24 ? 1 : o - po > 0.6 ? 4 : o - po > 0.3 ? 3 : 2;
+          for (let i = 0; i < n && n > 1; i++) { const q = i / (n - 1), a = po + (o - po) * i / n, b = po + (o - po) * (i + 1) / n, col = 'rgb(' + Math.round(lerp(pc[0], k[0], q)) + ',' + Math.round(lerp(pc[1], k[1], q)) + ',' + Math.round(lerp(pc[2], k[2], q)) + ')'; add.call(g, Math.min(b, a + (i ? soft : 0)), col); add.call(g, b, col); }
+        }
+        add.call(g, o, c); po = o; pc = k;
+      };
+      return g;
+    };
+  }
+
   /* ---------- fundaluri (scene) ---------- */
   /* fundal cu lumină moale + vignetă; opts: {top, bottom, glow:[x,y,r,color], vignette} */
   function backdrop(ctx, W, H, o) {
@@ -156,31 +183,30 @@
   function sphere(ctx, x, y, r, color, o) {
     o = o || {}; const lx = o.lx === undefined ? -0.38 : o.lx, ly = o.ly === undefined ? -0.42 : o.ly;
     ctx.save();
-    const g = ctx.createRadialGradient(x + lx * r, y + ly * r, r * 0.05, x, y, r * 1.02);
-    g.addColorStop(0, shade(color, 0.45)); g.addColorStop(0.45, color); g.addColorStop(1, shade(color, -0.55));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); grainFill(ctx, x + lx * r * 2, y + ly * r * 2, x - lx * r * 1.8, y - ly * r * 1.8);
-    if (o.rim !== false) { const rim = ctx.createRadialGradient(x, y, r * 0.75, x, y, r); rim.addColorStop(0, 'rgba(255,255,255,0)'); rim.addColorStop(1, rgba(o.rimColor || '#9fc4ff', 0.22)); ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
-    if (o.gloss !== false) { const s = ctx.createRadialGradient(x + lx * r * 0.9, y + ly * r * 0.9, 0, x + lx * r * 0.9, y + ly * r * 0.9, r * 0.45); s.addColorStop(0, 'rgba(255,255,255,0.55)'); s.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = s; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+    /* culoare plată, o semilună de umbră tăiată net, granulație și o pată de lumină */
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = color; ctx.fill();
+    if (r > 3) {
+      ctx.save(); ctx.clip(); ctx.fillStyle = shade(color, -0.2); ctx.beginPath(); ctx.arc(x, y, r * 1.1, 0, TAU); ctx.arc(x + lx * r * 0.62, y + ly * r * 0.62, r * 1.02, 0, TAU, true); ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); grainFill(ctx, x + lx * r * 2, y + ly * r * 2, x - lx * r * 1.8, y - ly * r * 1.8);
+      if (o.gloss !== false) { ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(x + lx * r * 1.25, y + ly * r * 1.25, r * 0.2, r * 0.12, Math.atan2(ly, lx) + Math.PI / 2, 0, TAU); ctx.fill(); }
+    }
     ctx.restore();
   }
   /* umple calea curentă cu un gradient „volum” (lumină sus-stânga) */
-  function volumeFill(ctx, x0, y0, x1, y1, color, o) {
-    o = o || {}; const g = ctx.createLinearGradient(x0, y0, x1, y1);
-    g.addColorStop(0, shade(color, (o.hi === undefined ? 0.28 : o.hi) * 0.6)); g.addColorStop(0.5, color); g.addColorStop(1, shade(color, (o.lo === undefined ? -0.42 : -o.lo) * 0.6));
-    ctx.fillStyle = g; ctx.fill(); grainFill(ctx, x0, y0, x1, y1);
+  function volumeFill(ctx, x0, y0, x1, y1, color) {
+    ctx.fillStyle = color; ctx.fill(); grainFill(ctx, x0, y0, x1, y1, { dark: 0.38, light: 0.3 });
   }
   /* cilindru orizontal/vertical (țevi, pistoane, axe) — x,y = colț, w,h */
   function cylinder(ctx, x, y, w, h, color, vertical) {
     ctx.save(); const g = vertical ? ctx.createLinearGradient(x, 0, x + w, 0) : ctx.createLinearGradient(0, y, 0, y + h);
-    g.addColorStop(0, shade(color, -0.35)); g.addColorStop(0.3, shade(color, 0.45)); g.addColorStop(0.55, color); g.addColorStop(1, shade(color, -0.55));
+    for (const [a, b, c] of [[0, 0.16, shade(color, -0.1)], [0.16, 0.34, shade(color, 0.34)], [0.34, 0.72, color], [0.72, 1, shade(color, -0.26)]]) { g.addColorStop(a, c); g.addColorStop(b, c); }
     ctx.fillStyle = g; roundRectPath(ctx, x, y, w, h, Math.min(w, h) * 0.18); ctx.fill(); if (vertical) grainFill(ctx, x, y, x + w, y); else grainFill(ctx, x, y, x, y + h); ctx.restore();
   }
   /* metal periat (plăci, carcase) */
   function metalPlate(ctx, x, y, w, h, r, color) {
     ctx.save(); roundRectPath(ctx, x, y, w, h, r);
-    const g = ctx.createLinearGradient(x, y, x + w * 0.3, y + h); const c = color || C.metal;
-    g.addColorStop(0, shade(c, 0.35)); g.addColorStop(0.5, c); g.addColorStop(1, shade(c, -0.45)); ctx.fillStyle = g; ctx.fill(); grainFill(ctx, x, y, x, y + h * 1.5, { dark: 0.16, light: 0.1 });
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+    const c = color || C.metal; ctx.fillStyle = c; ctx.fill(); grainFill(ctx, x, y, x + Math.min(w, h) * 0.5, y + h * 1.1, { dark: 0.3, light: 0.26 });
+    ctx.save(); ctx.clip(); ctx.fillStyle = shade(c, 0.3); ctx.fillRect(x, y, w, Math.max(1.5, Math.min(5, h * 0.05))); ctx.fillStyle = shade(c, -0.3); ctx.fillRect(x, y + h - Math.max(2, Math.min(6, h * 0.06)), w, 8); ctx.restore(); ctx.restore();
   }
 
   /* ---------- forme ---------- */
@@ -367,7 +393,7 @@
   const ink = (color) => shade(color, -0.45);
   const lineW = (U) => Math.max(1, U * 0.006);
 
-  window.Art = { cut: cut,
+  window.Art = { cut: cut, band: band,
     WORLDS, world, inkOf, grainFill, flush,
     SCENE, scene, labelSize, LABEL_BG, ink, lineW,
     TAU, C, clamp, lerp, ease, damp, spring, noise1, noise2, wobble,

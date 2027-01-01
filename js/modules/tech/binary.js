@@ -46,7 +46,7 @@
       function layout() {
         const rows = mode === 'col' ? 3 : 1, W = api.freeW, cell = Math.min(60, (W - 20) / 8.6), gap = cell * 0.12;
         const total = 8 * cell + 7 * gap, x0 = (W - total) / 2;
-        const rh = cell * 1.9, y0 = api.cy - (rows * rh) / 2 + (mode === 'col' ? 0 : -api.unit * 0.1);
+        const rh = cell * 1.9, y0 = api.cy - (rows * rh) / 2 + (mode === 'col' ? 0 : -api.unit * 0.32);
         return { rows: rows, cell: cell, gap: gap, x0: x0, y0: y0, rh: rh };
       }
       api.pointer({ down: (x, y) => { const L = layout(); for (let r = 0; r < L.rows; r++) for (let i = 0; i < 8; i++) { const bx = L.x0 + i * (L.cell + L.gap), by = L.y0 + r * L.rh + L.cell * 0.3; if (x >= bx && x <= bx + L.cell && y >= by && y <= by + L.cell * 1.3) { bits[r * 8 + i] ^= 1; return; } } } });
@@ -71,23 +71,32 @@
       function bitCell(bx, by, cell, k, tint, val, p, dim) {
         const w = cell, h = cell * 1.3, s = 1 + 0.1 * Math.sin(Math.min(1, p) * Math.PI);
         ctx.save(); ctx.translate(bx + w / 2, by + h / 2); ctx.scale(s, s); ctx.translate(-w / 2, -h / 2);
-        /* carcasa */
-        A.roundRectPath(ctx, 1, 4, w, h, 9); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fill();
-        A.metalPlate(ctx, 0, 0, w, h, 9, '#2c3a62');
-        A.roundRectPath(ctx, w * 0.08, w * 0.08, w * 0.84, h - w * 0.16, 7); ctx.fillStyle = 'rgba(5,10,25,0.55)'; ctx.fill();
-        /* LED-ul */
-        const lx = w / 2, ly = h * 0.36, lr = w * 0.27;
-        if (k > 0.02) A.glow(ctx, lx, ly, w * 0.75, tint, 0.3 * k);
-        ctx.fillStyle = '#0a0f1c'; ctx.beginPath(); ctx.arc(lx, ly, lr * 1.18, 0, TAU); ctx.fill();
-        A.sphere(ctx, lx, ly, lr, mixHex(mixHex(tint, '#000000', 0.78), tint, k), { rim: false, gloss: false });
-        if (k > 0.02) { const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr); g.addColorStop(0, 'rgba(255,255,255,' + 0.85 * k + ')'); g.addColorStop(0.45, A.rgba(tint, 0.6 * k)); g.addColorStop(1, A.rgba(tint, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, lr, 0, TAU); ctx.fill(); }
-        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(1, lr * 0.16); ctx.beginPath(); ctx.arc(lx, ly, lr * 0.68, 3.5, 4.4); ctx.stroke();
-        /* fereastra cu cifra */
-        const dx = w * 0.18, dy = h * 0.64, dw = w * 0.64, dh = h * 0.27;
-        A.roundRectPath(ctx, dx, dy, dw, dh, 5); ctx.fillStyle = '#050a14'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
-        txt(ctx, val ? '1' : '0', w / 2, dy + dh / 2 + 1, { size: Math.max(12, cell * 0.36), weight: 800, color: A.mix('#55648f', tint, k), halo: false });
+        /* comutator adevărat: placă crem, bec colorat și o manetă care cade în jos când e oprit */
+        A.roundRectPath(ctx, 2, 5, w, h, w * 0.16); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+        A.roundRectPath(ctx, 0, 0, w, h, w * 0.16); ctx.fillStyle = k > 0.5 ? '#fbf0d2' : '#c9c3ae'; ctx.fill(); A.grainFill(ctx, 0, 0, w * 0.4, h, { dark: 0.3, light: 0.2 });
+        const lx = w * 0.5, ly = h * 0.27, lr = w * 0.25, bc = mixHex('#5d6470', tint, k);
+        if (k > 0.02) { ctx.strokeStyle = A.rgba(A.shade(tint, -0.15), k); ctx.lineWidth = w * 0.05; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6; ctx.moveTo(lx + Math.cos(a) * lr * 1.25, ly + Math.sin(a) * lr * 1.25); ctx.lineTo(lx + Math.cos(a) * lr * 1.55, ly + Math.sin(a) * lr * 1.55); } ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(lx, ly, lr, 0, TAU); ctx.fillStyle = bc; ctx.fill(); A.grainFill(ctx, lx - lr, ly - lr, lx + lr, ly + lr, { dark: 0.35, light: 0.4 }); ctx.strokeStyle = '#2b2440'; ctx.lineWidth = Math.max(1.5, w * 0.035); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.5 * k) + ')'; ctx.beginPath(); ctx.ellipse(lx - lr * 0.4, ly - lr * 0.4, lr * 0.24, lr * 0.14, -0.8, 0, TAU); ctx.fill();
+        /* fanta și maneta */
+        const sy = h * 0.69, my = sy + lerp(1, -1, k) * h * 0.1;
+        A.roundRectPath(ctx, w * 0.16, sy - h * 0.2, w * 0.26, h * 0.4, w * 0.13); ctx.fillStyle = '#2b2440'; ctx.fill();
+        A.roundRectPath(ctx, w * 0.11, my - h * 0.085, w * 0.36, h * 0.17, w * 0.08); ctx.fillStyle = k > 0.5 ? '#e2503f' : '#8d93a0'; ctx.fill(); A.grainFill(ctx, 0, my - h * 0.1, 0, my + h * 0.1, { dark: 0.4, light: 0.3 }); ctx.strokeStyle = '#2b2440'; ctx.stroke();
+        txt(ctx, val ? '1' : '0', w * 0.71, sy + 1, { size: Math.max(13, cell * 0.44), weight: 800, color: '#2b2440', halo: false });
         if (dim) { A.roundRectPath(ctx, 0, 0, w, h, 9); ctx.fillStyle = 'rgba(5,8,20,0.35)'; ctx.fill(); }
         ctx.restore();
+      }
+
+      /* calculatorul: monitor cu picior, tastatură și doi ochi curioși sus pe ramă */
+      function computer(x, y, w, h, t) {
+        const b = Math.max(10, h * 0.13), L = '#2b2440', lw = Math.max(1.5, h * 0.018);
+        A.groundShadow(ctx, x + w / 2, y + h + b * 3.1, w * 0.75, b * 0.7, 0.35);
+        A.cut(ctx, [[x + w * 0.4, y + h + b * 0.5], [x + w * 0.6, y + h + b * 0.5], [x + w * 0.66, y + h + b * 2], [x + w * 0.34, y + h + b * 2]], '#c9a86a', { t: 0, line: L, lw: lw });
+        A.cut(ctx, (c) => A.roundRectPath(c, x - b, y - b * 1.9, w + b * 2, h + b * 3.1, b), '#efd9a4', { box: [x, y - b, x + w * 0.5, y + h + b * 2], line: L, lw: lw });
+        const bl = Math.sin(t * 0.9) > 0.985 ? 0.15 : 1, lx = Math.sin(t * 0.6) * 0.3;
+        for (const s of [-1, 1]) { const ex = x + w / 2 + s * b * 0.75, ey = y - b * 0.98; ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.ellipse(ex, ey, b * 0.55, b * 0.6 * bl, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = L; ctx.lineWidth = lw; ctx.stroke(); ctx.fillStyle = L; ctx.beginPath(); ctx.ellipse(ex + lx * b * 0.5, ey + b * 0.14 * bl, b * 0.25, b * 0.28 * bl, 0, 0, TAU); ctx.fill(); }
+        A.cut(ctx, [[x + w * 0.06, y + h + b * 1.9], [x + w * 0.94, y + h + b * 1.9], [x + w * 1.08, y + h + b * 3.3], [x - w * 0.08, y + h + b * 3.3]], '#efd9a4', { t: 0, line: L, lw: lw, box: [0, y + h + b * 1.9, 0, y + h + b * 3.3] });
+        ctx.fillStyle = '#7d5a5e'; for (let r = 0; r < 2; r++) { const n = 9, yy = y + h + b * (2.2 + r * 0.5), xa = x + w * (0.07 - r * 0.045), xw = w * (0.86 + r * 0.09); for (let i = 0; i < n; i++) ctx.fillRect(xa + xw * i / n + 1, yy, xw / n - 2.5, b * 0.34); }
       }
 
       function frame(dt, t) {
@@ -98,9 +107,9 @@
         const lblSize = Math.max(12, Math.round(L.cell * 0.28));
         const v = byte(0);
         const cellsBot = L.y0 + L.cell * 1.6, pad = Math.max(22, L.cell * 0.5);
-        const ns = mode === 'num' ? Math.max(28, L.cell * 1.3) : Math.max(40, L.cell * 2.2);
+        const ns = mode === 'num' ? Math.max(28, L.cell * 1.3) : Math.max(36, L.cell * 1.6);
         const pw = mode === 'num' ? ns * 2.6 : ns * 1.5, ph = mode === 'num' ? ns * 1.25 : ns * 1.3;
-        const ptop = cellsBot + pad, ny = ptop + ph * 0.5;      // centrul panoului cu rezultatul
+        const ptop = cellsBot + pad * 1.35, ny = ptop + ph * 0.5;      // centrul panoului cu rezultatul
         /* trasee de la biți spre rezultat (cu impulsuri luminoase pe biții aprinși) */
         if (mode !== 'col') {
           const ty = ptop + 2;
@@ -129,12 +138,14 @@
         if (mode === 'num') {
           shown = A.damp(shown, v, 9, dt); const sv = Math.abs(shown - v) < 0.5 ? v : Math.round(shown);
           const terms = []; for (let i = 0; i < 8; i++) if (bits[i]) terms.push(128 >> i);
+          computer(W / 2 - pw / 2, ptop, pw, ph, t);
           A.panel(ctx, W / 2 - pw / 2, ptop, pw, ph, { r: 14, bg: 'rgba(6,12,28,0.88)', border: 'rgba(255,209,102,0.35)' });
           txt(ctx, String(sv), W / 2, ny + ns * 0.03, { size: ns, weight: 800, color: '#ffe7a8', halo: false });
-          txt(ctx, terms.length ? terms.join(' + ') + ' = ' + v : 'toți biții sunt 0', W / 2, ptop + ph + 20, { size: Math.max(13, A.fs(U, 0.05, 13)), color: 'rgba(235,240,255,0.9)', weight: 600, halo: false });
+          txt(ctx, terms.length ? terms.join(' + ') + ' = ' + v : 'toți biții sunt 0', W / 2, ptop + ph + Math.max(10, ph * 0.13) * 3.3 + 16, { size: Math.max(13, A.fs(U, 0.05, 13)), color: 'rgba(235,240,255,0.9)', weight: 600, halo: false });
           info.innerHTML = 'Valoare: <b>' + v + '</b> · în hexazecimal: <b>' + v.toString(16).toUpperCase().padStart(2, '0') + '</b>';
         } else if (mode === 'chr') {
           const ch = v >= 32 && v < 127 ? String.fromCharCode(v) : '·';
+          computer(W / 2 - pw / 2, ptop, pw, ph, t);
           A.panel(ctx, W / 2 - pw / 2, ptop, pw, ph, { r: 16, bg: 'rgba(6,12,28,0.9)', border: 'rgba(255,209,102,0.35)' });
           /* linii de ecran discrete */
           ctx.save(); A.roundRectPath(ctx, W / 2 - pw / 2 + 6, ptop + 6, pw - 12, ph - 12, 11); ctx.clip();
@@ -142,7 +153,7 @@
           ctx.restore();
           const sc = 0.85 + 0.15 * A.ease.back(clamp(modeK, 0, 1));
           ctx.save(); ctx.translate(W / 2, ny + ns * 0.03); ctx.scale(sc, sc); txt(ctx, ch, 0, 0, { size: ns, weight: 800, color: '#ffd166', halo: false }); ctx.restore();
-          txt(ctx, 'cod ' + v + (v < 32 ? ' (caracter de control, nu se vede)' : ''), W / 2, ptop + ph + 20, { size: Math.max(13, A.fs(U, 0.05, 13)), color: 'rgba(235,240,255,0.9)', weight: 600 });
+          txt(ctx, 'cod ' + v + (v < 32 ? ' (caracter de control, nu se vede)' : ''), W / 2, ptop + ph + Math.max(10, ph * 0.13) * 3.3 + 16, { size: Math.max(13, A.fs(U, 0.05, 13)), color: 'rgba(235,240,255,0.9)', weight: 600 });
           info.innerHTML = 'Cod: <b>' + v + '</b> → <b>' + ch + '</b> · „' + 'ABC'.split('').map((c) => c + '=' + c.charCodeAt(0)).join(', ') + '”';
         } else {
           const R = byte(0), G = byte(1), B = byte(2);

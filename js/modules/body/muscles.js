@@ -106,7 +106,7 @@
       function hand(wx, wy, d, p, g) {
         const L2 = (u, v) => [wx + d[0] * u + p[0] * v, wy + d[1] * u + p[1] * v];
         const mixP = (A0, B0) => A0.map((q, i) => L2(lerp(q[0], B0[i][0], g), lerp(q[1], B0[i][1], g)));
-        const skinFill = () => { const gr = ctx.createLinearGradient(wx - 40, wy - 40, wx + 60, wy + 60); gr.addColorStop(0, A.shade(C.skin, 0.14)); gr.addColorStop(0.5, C.skin); gr.addColorStop(1, A.shade(C.skin, -0.28)); ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = A.ink(C.skin); ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke(); };
+        const skinFill = () => { ctx.fillStyle = '#f0b48a'; ctx.fill(); A.grainFill(ctx, wx - 20, wy - 30, wx + 40, wy + 40, { dark: 0.3, light: 0.3 }); ctx.strokeStyle = '#a8623f'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(); };
         ctx.save(); ctx.beginPath(); A.smoothPath(ctx, mixP(HAND_OPEN, HAND_FIST), true, 0.42); skinFill();
         /* degetele (se văd unul în spatele celuilalt) și cuta încheieturii */
         ctx.strokeStyle = 'rgba(140,80,60,0.45)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath();
@@ -124,8 +124,13 @@
         const wx = elbow[0] + d[0] * fl, wy = elbow[1] + d[1] * fl, at = (u, v) => [elbow[0] + d[0] * u + p[0] * v, elbow[1] + d[1] * u + p[1] * v];
         const load = 1 + wt * 0.5, bOn = clamp(ang * load * 0.8, 0, 1), tOn = clamp((1 - ang) * 0.9, 0, 1);
         /* brațul e desenat mărit și puțin aplecat în față, ca să încapă și întins, și îndoit */
-        const SC = 1.16, ROT = -0.4, SO = [375, 72], cR = Math.cos(ROT), sR = Math.sin(ROT);
+        const SC = 0.87, ROT = -0.3, SO = [392, 196], cR = Math.cos(ROT), sR = Math.sin(ROT);
         const T = (q) => { const x = (q[0] - sh[0]) * SC, y = (q[1] - sh[1]) * SC; return [SO[0] + x * cR - y * sR, SO[1] + x * sR + y * cR]; };
+        /* copilul, din profil: brațul „cu raze X” e al lui */
+        A.cut(ctx, [[352, 128], [404, 128], [410, 172], [350, 176]], '#d99468', { t: 0.3, dark: 0.3, light: 0 });
+        A.cut(ctx, [[344, 158], [398, 156], [436, 184], [456, 250], [450, 340], [444, 440], [452, 760], [292, 760], [298, 440], [286, 330], [288, 230], [308, 176]], '#3f9aa0', { t: 0.4, box: [300, 160, 470, 420], dark: 0.4, line: '#1d5560', lw: 2.5 });
+        ctx.strokeStyle = '#fbf0d4'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(350, 160); ctx.quadraticCurveTo(378, 180, 402, 158); ctx.stroke();
+        window.People.head(ctx, 388, 74, 70, t, { age: 'child', hair: '#4a2530', skin: '#f0b48a', turn: 0.55, look: [0.6, 0.5], mouth: bOn > 0.75 && wt === 2 ? 'effort' : 'smile', smile: 0.9 });
         ctx.save(); ctx.translate(SO[0], SO[1]); ctx.rotate(ROT); ctx.scale(SC, SC); ctx.translate(-sh[0], -sh[1]);
         /* pielea: conturul brațului, ca să se vadă ce e înăuntru */
         const bb = bOn * 7, tb = tOn * 4;
@@ -229,12 +234,7 @@
         }
         /* capul: față, urechi, păr */
         const hx = 500, hy = 62;
-        for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(hx + s * 37, hy + 6, 6, 11, s * 0.12, 0, TAU); skinFill(hx - 40, hx + 40); }
-        ctx.beginPath(); A.smoothPath(ctx, [[0, -44], [22, -40], [35, -22], [37, 2], [32, 24], [20, 40], [0, 46], [-20, 40], [-32, 24], [-37, 2], [-35, -22], [-22, -40]].map((q) => [hx + q[0], hy + q[1]]), true, 0.45); skinFill(hx - 40, hx + 44);
-        ctx.beginPath(); A.smoothPath(ctx, [[-38, -4], [-39, -26], [-24, -46], [0, -51], [24, -46], [39, -26], [38, -4], [31, -20], [14, -30], [-10, -29], [-30, -19]].map((q) => [hx + q[0], hy + q[1]]), true, 0.45); { const g = ctx.createLinearGradient(hx - 40, hy - 50, hx + 40, hy); g.addColorStop(0, '#7a5232'); g.addColorStop(1, '#4a2f1c'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#33200f'; ctx.lineWidth = 1.2; ctx.stroke(); }
-        for (const s of [-1, 1]) { const ex = hx + s * 14, ey = hy + 2, op = 1 - blink; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, ey, 6, 4.2 * Math.max(0.12, op), 0, 0, TAU); ctx.fill(); if (op > 0.3) { ctx.fillStyle = '#4a3020'; ctx.beginPath(); ctx.arc(ex, ey, 3, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - 1, ey - 1, 0.9, 0, TAU); ctx.fill(); } ctx.strokeStyle = '#5a3a24'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(ex, ey, 6.4, 4.6 * Math.max(0.12, op), 0, Math.PI, TAU); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex - 7, ey - 10); ctx.quadraticCurveTo(ex, ey - 13, ex + 7, ey - 10); ctx.stroke(); }
-        ctx.strokeStyle = 'rgba(150,85,65,0.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(hx - 1, hy + 8); ctx.quadraticCurveTo(hx - 5, hy + 18, hx + 3, hy + 19); ctx.stroke();
-        ctx.strokeStyle = '#a04a48'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx - 10, hy + 29); ctx.quadraticCurveTo(hx, hy + 35, hx + 10, hy + 29); ctx.stroke();
+        window.People.head(ctx, hx, hy - 6, 54, t, { age: 'child', hair: '#4a2530', skin: '#f0b48a', eyes: 1 - blink, smile: 1 });
         /* zonele care pot fi atinse */
         for (const m of MUS) for (const q of m.p) { const p = P(q[0], q[1]), o2 = sel === m.id; ctx.strokeStyle = o2 ? '#ffe36a' : 'rgba(255,255,255,0.5)'; ctx.lineWidth = o2 ? 3 : 1.5; ctx.setLineDash(o2 ? [] : [4, 5]); ctx.beginPath(); ctx.arc(p[0], p[1], m.r * 1.2 + (o2 ? Math.sin(selT * 5) * 1.5 : 0), 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
         if (sel) { const m = MUS.find((q) => q.id === sel), p = P(m.p[m.p.length - 1][0], m.p[0][1]); if (N) lab(m.n, clamp(p[0], 420, 580), p[1] - m.r * 1.2 - ls * 1.3, { tx: p[0], ty: p[1] - m.r * 1.2, color: '#ffe08a' }); else lab(m.n, p[0] + 150, p[1], { tx: p[0] + m.r * 1.2, ty: p[1], color: '#ffe08a' }); }

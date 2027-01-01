@@ -311,7 +311,7 @@
       }
       ctx.beginPath(); Art.smoothPath(ctx, pts, true);
       const faceC = st.fur > 0.5 ? Art.shade(skin, -0.04) : skin;
-      { const g = ctx.createRadialGradient(-0.1, -0.45, 0.1, 0.1, 0.05, 1.3); g.addColorStop(0, Art.shade(faceC, 0.14)); g.addColorStop(0.55, faceC); g.addColorStop(1, Art.shade(faceC, -0.32)); ctx.fillStyle = g; ctx.fill(); }
+      ctx.fillStyle = faceC; ctx.fill(); Art.grainFill(ctx, -0.6, -0.9, 0.7, 1.1, { dark: 0.3, light: 0.26 });
       ctx.save(); ctx.clip();
       /* modelajul feței: obraz, umbra sub pomete, maxilar */
       ctx.fillStyle = 'rgba(120,40,20,0.12)'; ctx.beginPath(); ctx.ellipse(0.35 + 0.15 * st.snout, 0.25, 0.22, 0.16, 0, 0, 7); ctx.fill();
@@ -337,15 +337,15 @@
       /* ochiul: pleoapă, iris, lumină mică */
       const blink = Math.max(0.06, an.open * (1 - 0.2 * Math.max(0, an.gy)));
       const igx = ex + 0.045 + an.gx * 0.022, igy = ey + an.gy * 0.022;
-      ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey + 0.012 * (1 - blink), 0.1, 0.06 * blink, 0.05, 0, 7); ctx.fillStyle = st.brain > 0.8 ? '#efe6da' : '#cdb8a2'; ctx.fill(); ctx.clip();
-      ctx.fillStyle = st.brain > 0.8 ? '#4a2c18' : '#2a170a'; ctx.beginPath(); ctx.arc(igx, igy, 0.058, 0, 7); ctx.fill();
-      ctx.fillStyle = '#0c0603'; ctx.beginPath(); ctx.arc(igx + 0.005, igy, 0.028, 0, 7); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(igx - 0.015, igy - 0.02, 0.014, 0, 7); ctx.fill();
-      ctx.fillStyle = 'rgba(40,18,8,0.25)'; ctx.fillRect(ex - 0.12, ey - 0.08, 0.24, 0.035);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey + 0.012 * (1 - blink), 0.15, 0.125 * blink, 0.05, 0, 7); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.clip();
+      ctx.fillStyle = st.brain > 0.8 ? '#4a2c18' : '#2a170a'; ctx.beginPath(); ctx.arc(igx, igy, 0.095, 0, 7); ctx.fill();
+      ctx.fillStyle = '#0c0603'; ctx.beginPath(); ctx.arc(igx + 0.005, igy, 0.055, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(igx - 0.03, igy - 0.035, 0.027, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(40,18,8,0.25)'; ctx.fillRect(ex - 0.16, ey - 0.14, 0.32, 0.04);
       ctx.restore();
       /* pleoapa de sus coboară la clipit */
-      if (blink < 0.95) { ctx.fillStyle = Art.shade(faceC, -0.08); ctx.beginPath(); ctx.ellipse(ex, ey + 0.012 * (1 - blink), 0.104, 0.064, 0.05, Math.PI, Math.PI * 2); ctx.ellipse(ex, ey + 0.012 * (1 - blink), 0.104, 0.064 * blink, 0.05, 0, Math.PI, true); ctx.fill(); }
-      ctx.strokeStyle = 'rgba(40,18,8,0.7)'; ctx.lineWidth = 0.035; ctx.beginPath(); ctx.ellipse(ex, ey + 0.012 * (1 - blink), 0.1, 0.06 * blink, 0.05, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+      if (blink < 0.95) { ctx.fillStyle = Art.shade(faceC, -0.08); ctx.beginPath(); ctx.ellipse(ex, ey + 0.012 * (1 - blink), 0.155, 0.13, 0.05, Math.PI, Math.PI * 2); ctx.ellipse(ex, ey + 0.012 * (1 - blink), 0.155, 0.13 * blink, 0.05, 0, Math.PI, true); ctx.fill(); }
+      ctx.strokeStyle = 'rgba(40,18,8,0.7)'; ctx.lineWidth = 0.035; ctx.beginPath(); ctx.ellipse(ex, ey + 0.012 * (1 - blink), 0.15, 0.125 * blink, 0.05, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
       /* nara, buzele, urechea */
       const nsx = 0.62 + 0.3 * st.snout + 0.14 * st.nose;
       ctx.strokeStyle = 'rgba(40,18,8,0.6)'; ctx.lineWidth = 0.04;

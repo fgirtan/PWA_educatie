@@ -142,6 +142,9 @@
           T.forEach((q, i) => drawTower(q, i === best && nb > 0, i, gy, t));
           /* prieten (dreapta) și telefonul tău */
           const FR = { x: W * 0.93, y: api.cy + U * 0.42 }, pw = phoneW(), lab = A.labelSize(U);
+          /* cei doi prieteni care vorbesc */
+          const kid = (x, flip, o) => window.People.draw(ctx, x, FR.y + U * 0.34, U * 0.5, t, Object.assign({ age: 'child', turn: 0.6, flip: flip, shorts: true, mouth: nb > 0 && Math.sin(t * 2.2 + (flip ? 3 : 0)) > 0.1 ? 'open' : 'smile' }, o));
+          if (W > 560) { kid(Math.max(U * 0.16, P.x - U * 0.27), false, { shirt: '#e8604f', pants: '#2c3f66', hair: '#4a2530' }); kid(FR.x - U * 0.27, true, { shirt: '#3f9aa0', pants: '#6a3f5c', hair: '#c9742c' }); }
           const ph1 = (() => { ctx.save(); ctx.translate(FR.x, FR.y); const h = smartphone(ctx, pw * 0.9, { on: nb > 0 }); ctx.restore(); return h; })();
           A.label(ctx, 'Prietenul', Math.min(FR.x, W - lab * 3.6), FR.y + ph1 / 2 + lab * 1.2, { size: lab, bg: A.LABEL_BG });
           const tilt = drag ? 0.08 : 0;

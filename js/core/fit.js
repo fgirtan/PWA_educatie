@@ -21,10 +21,14 @@
   /* creier mic (simbol), văzut din lateral */
   window.MiniBrain = function (ctx, x, y, r, glow, t) {
     const A = window.Art; if (glow > 0) A.glow(ctx, x, y, r * 2.2, '#ffe36a', 0.6 * glow);
-    ctx.save(); const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r * 1.1); g.addColorStop(0, '#ffc6d2'); g.addColorStop(1, '#d9708a');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r * 1.15, r * 0.85, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(140,40,70,0.55)'; ctx.lineWidth = Math.max(1.5, r * 0.07); ctx.lineCap = 'round';
-    for (let i = 0; i < 6; i++) { ctx.beginPath(); const yy = y - r * 0.55 + i * r * 0.2; ctx.moveTo(x - r * 0.9 + (i % 2) * r * 0.2, yy); ctx.bezierCurveTo(x - r * 0.3, yy - r * 0.2, x + r * 0.1, yy + r * 0.2, x + r * 0.8 - (i % 3) * r * 0.1, yy); ctx.stroke(); }
+    ctx.save(); ctx.translate(x, y); ctx.scale(r, r); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    /* trunchiul, cerebelul și emisfera cu marginea ondulată */
+    A.cut(ctx, [[0.18, 0.5], [0.44, 0.46], [0.5, 0.8], [0.42, 1.12], [0.24, 1.1], [0.2, 0.8]], '#c9688a', { line: '#7a2c52', lw: 0.05 });
+    A.cut(ctx, [[0.42, 0.42], [0.72, 0.3], [1.0, 0.38], [1.02, 0.66], [0.74, 0.84], [0.44, 0.74]], '#e07a9a', { line: '#7a2c52', lw: 0.05 });
+    ctx.strokeStyle = '#a84570'; ctx.lineWidth = 0.05; ctx.beginPath(); for (const q of [0.48, 0.6, 0.72]) { ctx.moveTo(0.52, q - 0.02); ctx.quadraticCurveTo(0.76, q + 0.05, 0.98, q - 0.06); } ctx.stroke();
+    A.cut(ctx, [[-1.12, 0.1], [-1.1, -0.28], [-0.84, -0.5], [-0.66, -0.76], [-0.3, -0.8], [0.02, -0.94], [0.36, -0.82], [0.7, -0.76], [0.9, -0.46], [1.14, -0.24], [1.14, 0.1], [0.96, 0.36], [0.66, 0.38], [0.42, 0.56], [0.06, 0.52], [-0.2, 0.62], [-0.5, 0.5], [-0.74, 0.46], [-0.86, 0.3]], '#ff9db0', { line: '#7a2c52', lw: 0.06, dark: 0.34 });
+    ctx.strokeStyle = '#c04f74'; ctx.lineWidth = 0.075;
+    for (const q of [[-0.84, -0.14, -0.6, -0.36, -0.4, -0.12, -0.52, 0.1], [-0.56, -0.58, -0.3, -0.5, -0.3, -0.3, -0.14, -0.22], [-0.9, 0.2, -0.5, 0.34, -0.2, 0.06, 0.16, 0.2], [0.02, -0.72, -0.06, -0.4, 0.22, -0.34, 0.1, -0.08], [0.4, -0.64, 0.3, -0.38, 0.62, -0.38, 0.5, -0.1], [0.84, -0.3, 0.7, -0.06, 0.98, 0.06, 0.74, 0.18], [0.3, 0.08, 0.4, 0.26, 0.56, 0.08, 0.6, 0.22]]) { ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.bezierCurveTo(q[2], q[3], q[4], q[5], q[6], q[7]); ctx.stroke(); }
     ctx.restore();
   };
   /* bulă de gând (de la creier) */

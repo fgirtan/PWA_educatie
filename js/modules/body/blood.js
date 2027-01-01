@@ -1,7 +1,7 @@
 /* Modul: Sângele — drumul sângelui și ce e în el (ilustrație de atlas pentru copii) */
 (function () {
   const A = window.Art, TAU = Math.PI * 2, clamp = A.clamp, lerp = A.lerp;
-  const RED = '#e8394f', BLUE = '#4f6fe6', SKIN = '#9c776e', SHORT = '#3f5f94';
+  const RED = '#e8394f', BLUE = '#4f6fe6', SKIN = '#f3c3a0', SHORT = '#8fb9c4';
 
   /* încadrarea desenului: pe ecran lat 1000×600; pe ecran îngust o fereastră mai înaltă, centrată pe subiect */
   function mkView(api, wide, narrow) {
@@ -110,8 +110,8 @@
     ctx.save(); ctx.strokeStyle = 'rgba(40,22,24,0.3)'; ctx.lineWidth = 1; ctx.lineCap = 'round'; ctx.beginPath(); for (const dx of [113, 119, 125]) { ctx.moveTo(500 + sg * dx, 392); ctx.lineTo(500 + sg * (dx + 1), 410); } ctx.stroke(); ctx.restore();
   }
   function body(ctx) {
-    const lit = () => { const g = ctx.createLinearGradient(420, 0, 590, 0); g.addColorStop(0, A.shade(SKIN, 0.1)); g.addColorStop(0.45, SKIN); g.addColorStop(1, A.shade(SKIN, -0.3)); ctx.fillStyle = g; ctx.fill(); };
-    const line = () => { ctx.strokeStyle = 'rgba(255,214,198,0.5)'; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke(); };
+    const lit = () => { ctx.fillStyle = SKIN; ctx.fill(); A.grainFill(ctx, 440, 120, 600, 420, { dark: 0.3, light: 0.3 }); };
+    const line = () => { ctx.strokeStyle = '#b06a4a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(); };
     const torso = () => { ctx.beginPath(); A.smoothPath(ctx, TORSO.map((p) => [500 + p[0], p[1]]), true, 0.4); };
     ctx.save();
     arm(ctx, -1, lit, line); arm(ctx, 1, lit, line);
@@ -119,13 +119,11 @@
     /* șortul */
     ctx.save(); torso(); ctx.clip();
     ctx.beginPath(); ctx.moveTo(400, 322); ctx.quadraticCurveTo(500, 332, 600, 322); ctx.lineTo(600, 418); ctx.quadraticCurveTo(545, 426, 500, 414); ctx.quadraticCurveTo(455, 426, 400, 418); ctx.closePath();
-    const sg = ctx.createLinearGradient(425, 0, 580, 0); sg.addColorStop(0, A.shade(SHORT, 0.12)); sg.addColorStop(0.5, SHORT); sg.addColorStop(1, A.shade(SHORT, -0.32)); ctx.fillStyle = sg; ctx.fill();
+    ctx.fillStyle = SHORT; ctx.fill(); A.grainFill(ctx, 440, 322, 580, 460, { dark: 0.3 });
     ctx.strokeStyle = 'rgba(190,210,245,0.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(400, 331); ctx.quadraticCurveTo(500, 341, 600, 331); ctx.stroke();
     ctx.strokeStyle = 'rgba(15,25,50,0.4)'; ctx.beginPath(); ctx.moveTo(500, 338); ctx.lineTo(500, 366); ctx.stroke();
     ctx.restore(); torso(); line();
     /* capul, cu urechi */
-    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(500 + s * 44, 84, 6, 12, s * 0.12, 0, TAU); lit(); line(); }
-    ctx.beginPath(); A.smoothPath(ctx, HEAD.map((p) => [500 + p[0], p[1]]), true, 0.45); lit(); line();
     /* umbra bărbiei pe gât, claviculele */
     ctx.strokeStyle = 'rgba(30,16,20,0.3)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(484, 140); ctx.quadraticCurveTo(500, 147, 516, 140); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,214,198,0.16)'; ctx.beginPath(); ctx.moveTo(458, 160); ctx.quadraticCurveTo(480, 166, 496, 160); ctx.moveTo(542, 160); ctx.quadraticCurveTo(520, 166, 504, 160); ctx.stroke();
@@ -149,7 +147,7 @@
       /* drumurile sângelui (în coordonatele desenului 1000×600): a = artera de la inimă, v = vena înapoi spre inimă */
       const H = [508, 238];
       const loops = [
-        { w: 9.5, a: [[510, 220], [514, 190], [512, 160], [514, 128], [520, 92], [518, 62], [504, 46]], v: [[488, 60], [486, 92], [490, 128], [492, 160], [494, 195], [498, 224]] },                       // capul
+        { w: 9.5, a: [[510, 220], [514, 190], [512, 160], [514, 128], [520, 92], [516, 84], [510, 74]], v: [[490, 78], [486, 92], [490, 128], [492, 160], [494, 195], [498, 224]] },                       // capul
         { w: 9.5, a: [[510, 220], [516, 190], [540, 172], [572, 176], [592, 215], [603, 275], [615, 345], [621, 388]], v: [[612, 390], [607, 345], [592, 278], [580, 222], [560, 190], [530, 190], [502, 224]] }, // brațul din dreapta
         { w: 9.5, a: [[510, 220], [506, 188], [470, 172], [428, 176], [408, 215], [397, 275], [385, 345], [379, 388]], v: [[388, 390], [393, 345], [408, 278], [420, 222], [440, 192], [470, 192], [498, 224]] }, // brațul din stânga
         { w: 12, a: [[506, 252], [503, 300], [503, 340], [530, 372], [548, 420], [547, 470], [542, 530], [543, 566]], v: [[531, 568], [531, 530], [535, 470], [535, 420], [520, 374], [495, 342], [494, 300], [497, 254]] }, // piciorul din dreapta
@@ -199,6 +197,7 @@
           ctx.globalAlpha = a; if (k < 1) ctx.drawImage(first, p.x - R, p.y - R, R * 2, R * 2); if (k > 0) { ctx.globalAlpha = a * k; ctx.drawImage(second, p.x - R, p.y - R, R * 2, R * 2); }
         }
         ctx.globalAlpha = 1;
+        window.People.head(ctx, 500, 74, 60, t, { age: 'child', hair: '#4a2530', skin: SKIN, smile: 0.9 });
         drawHeart(pulse);
         const lab = (s, x, y, o) => A.label(ctx, s, x, y, Object.assign({ size: ls, bg: A.LABEL_BG }, o || {}));
         const legend = (s, x, y, col, tc) => { const b = lab('      ' + s, x, y, { color: tc }); ctx.drawImage(dotSprite(col), b.x + ls * 0.35, y - ls * 0.6, ls * 1.2, ls * 1.2); };

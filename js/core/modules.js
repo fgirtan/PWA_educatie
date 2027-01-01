@@ -74,6 +74,7 @@
     const snap = document.createElement('canvas');
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    window.Art.soft = id === 'dinosaurs' || id === 'lifeevo';
     const api = {
       canvas: canvas, ctx: ctx, panel: panel,
       W: 0, H: 0, DPR: 1, cx: 0, cy: 0, unit: 100, freeW: 0,

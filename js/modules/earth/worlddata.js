@@ -101,10 +101,10 @@
   const JUN = [[-62, -4, 14, 9, 1], [20, 0, 10, 6, 1], [-5, 6.5, 10, 2.5, 0.7], [108, 3, 20, 10, 0.9], [-87, 14, 6, 5, 0.7], [142, -5, 8, 4, 0.8], [78, 12, 3, 5, 0.5], [95, 22, 8, 6, 0.6]];
   const blob = (L, lon, lat) => { let m = 0; for (const b of L) { const dx = (lon - b[0]) / b[2], dy = (lat - b[1]) / b[3], v = b[4] * Math.exp(-(dx * dx + dy * dy)); if (v > m) m = v; } return m; };
   const C3 = (h) => A.hex(h);
-  const cGrass = C3('#93b25f'), cForest = C3('#5f9648'), cJungle = C3('#3f8a49'), cSav = C3('#b3b96a'), cDes = C3('#dfc78e'), cRed = C3('#d9a87a'), cTaiga = C3('#5a8459'), cTun = C3('#a9ae8f'), cIce = C3('#f4f8fb'), cOld = C3('#b7a878');
+  const cGrass = C3('#9cc25a'), cForest = C3('#5fa04c'), cJungle = C3('#2f8a50'), cSav = C3('#d3c463'), cDes = C3('#f2cf84'), cRed = C3('#e59a64'), cTaiga = C3('#3f7f5c'), cTun = C3('#b9bd98'), cIce = C3('#fbf8ee'), cOld = C3('#c9a86a');
   function biome(lon, lat, o) {
     const n = A.noise2(lon * 0.07, lat * 0.07) * 0.6 + A.noise2(lon * 0.21 + 9, lat * 0.21) * 0.35, al = Math.abs(lat);
-    const mixIn = (c, t) => { o[0] += (c[0] - o[0]) * t; o[1] += (c[1] - o[1]) * t; o[2] += (c[2] - o[2]) * t; };
+    const mixIn = (c, t) => { t = clamp((t - 0.5) * 7 + 0.5, 0, 1); /* margini de hârtie decupată, nu treceri line */ o[0] += (c[0] - o[0]) * t; o[1] += (c[1] - o[1]) * t; o[2] += (c[2] - o[2]) * t; };
     o[0] = cGrass[0]; o[1] = cGrass[1]; o[2] = cGrass[2];
     mixIn(cForest, sstep(-0.15, 0.3, n) * sstep(28, 40, al));
     mixIn(cSav, sstep(34, 20, al) * 0.85);
@@ -116,7 +116,7 @@
     if (lat > 59 && lon > -74 && lon < -11 && !(lat < 67.2 && lon > -27)) ice = Math.max(ice, sstep(59.5, 62, lat));
     if (lat < -60) ice = 1;
     mixIn(cIce, ice);
-    const g = 1 + A.noise2(lon * 0.5 + 3, lat * 0.5) * 0.07 * (1 - ice * 0.75); o[0] *= g; o[1] *= g; o[2] *= g;
+    const g = 1 + A.noise2(lon * 0.5 + 3, lat * 0.5) * 0.02 * (1 - ice * 0.75); o[0] *= g; o[1] *= g; o[2] *= g;
   }
   function biomeImg(old) {
     return A.cached('wm-biome' + (old ? 'o' : ''), 720, 340, (c, w, h) => {
@@ -169,11 +169,11 @@
     return A.cached('wm-ocean' + (plain ? 'p' : '') + s, MW * s, MH * s, (c, w, h) => {
       c.scale(s, s);
       const g = c.createLinearGradient(0, 0, 0, MH); g.addColorStop(0, '#2c6aa6'); g.addColorStop(0.2, '#2470b4'); g.addColorStop(0.5, '#2a7cc2'); g.addColorStop(0.8, '#2470b4'); g.addColorStop(1, '#2b659f'); c.fillStyle = g; c.fillRect(0, 0, MW, MH);
-      const dep = A.cached('wm-depth', 180, 85, (d, dw, dh) => { const im = d.createImageData(dw, dh), f = (x, y) => A.noise2(x * 0.045 + 3, y * 0.06 + 7) * 0.7 + A.noise2(x * 0.11 + 20, y * 0.13) * 0.3; for (let j = 0; j < dh; j++) for (let i = 0; i < dw; i++) { const u = i / dw, n = lerp(f(i, j), f(i - dw, j), u * u * (3 - 2 * u)), q = (j * dw + i) * 4; im.data[q] = 8; im.data[q + 1] = 30; im.data[q + 2] = 80; im.data[q + 3] = clamp(55 + n * 190, 0, 150); } d.putImageData(im, 0, 0); });
+      const dep = A.cached('wm-depth', 720, 340, (d, dw, dh) => { const im = d.createImageData(dw, dh), f = (x0, y0) => { const x = x0 / 4, y = y0 / 4; return A.noise2(x * 0.045 + 3, y * 0.06 + 7) * 0.7 + A.noise2(x * 0.11 + 20, y * 0.13) * 0.3; }; for (let j = 0; j < dh; j++) for (let i = 0; i < dw; i++) { const u = i / dw, n = lerp(f(i, j), f(i - dw, j), u * u * (3 - 2 * u)), q = (j * dw + i) * 4; im.data[q] = 8; im.data[q + 1] = 30; im.data[q + 2] = 80; im.data[q + 3] = A.band(clamp((55 + n * 190) / 150, 0, 1), 3) * 105; } d.putImageData(im, 0, 0); });
       c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(dep, 0, 0, MW, MH);
       if (!plain) {
         c.lineJoin = 'round'; c.lineCap = 'round';
-        for (const [lw, a] of [[22, 0.1], [13, 0.12], [7, 0.16], [3, 0.22]]) { c.strokeStyle = 'rgba(120,200,235,' + a + ')'; c.lineWidth = lw; c.beginPath(); for (const off of [-MW, 0, MW]) for (const k of ALL) trace(c, WORLD[k].p, (lo, la) => { const p = P(lo, la); return [p[0] + off, p[1]]; }); c.stroke(); }
+        for (const [lw, a] of [[20, 0.2], [9, 0.3]]) { c.strokeStyle = 'rgba(120,200,235,' + a + ')'; c.lineWidth = lw; c.beginPath(); for (const off of [-MW, 0, MW]) for (const k of ALL) trace(c, WORLD[k].p, (lo, la) => { const p = P(lo, la); return [p[0] + off, p[1]]; }); c.stroke(); }
       }
       c.strokeStyle = 'rgba(255,255,255,0.09)'; c.lineWidth = 0.7;
       for (let lo = -150; lo <= 150; lo += 30) { const a = P(lo, 85), b = P(lo, -85); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }

@@ -28,9 +28,9 @@
         /* continentele adevărate, cu Europa și Africa în față */
         const u = ((lon + 8 + 540) % 360) / 360, q = EM.d[clamp(Math.floor((90 - lat) / 180 * EM.h), 0, EM.h - 1) * EM.w + Math.floor(u * EM.w) % EM.w];
         let col = [q & 255, (q >> 8) & 255, (q >> 16) & 255];
-        const cl = clamp((fbm(X * 2.2 + 11, Y * 4.5 + Z * 1.5) - 0.2) * 2.4, 0, 1) * 0.7;
+        const cl = A.band((fbm(X * 2.2 + 11, Y * 4.5 + Z * 1.5) - 0.2) * 2.4, 1) * 0.92;
         col = mixc(col, [250, 252, 255], cl);
-        const lam = nx * lx + y * ly + z * lz, day = clamp((lam + 0.15) / 0.55, 0, 1), sh = 0.12 + 0.9 * day * day * (3 - 2 * day);
+        const lam = nx * lx + y * ly + z * lz, day = A.band((lam + 0.15) / 0.55, 3), sh = 0.12 + 0.9 * day * day * (3 - 2 * day);
         const f = Math.pow(1 - z, 2.5) * 0.7 * (0.3 + day);
         d.data[o] = clamp(col[0] * sh + 110 * f, 0, 255); d.data[o + 1] = clamp(col[1] * sh + 180 * f, 0, 255); d.data[o + 2] = clamp(col[2] * sh + 255 * f, 0, 255); d.data[o + 3] = al * 255;
       }

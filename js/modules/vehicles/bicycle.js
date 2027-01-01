@@ -243,7 +243,7 @@
           /* copilul: picioarele urmăresc pedalele, mâinile țin ghidonul */
           const bob = Math.sin(crank * 2) * 0.012 * clamp(cad / 40, 0, 1);
           const PO = { age: 'child', anchor: 'seat', turn: 0.8, lean: 0.5 + bob + 0.05 * clamp(effS, 0, 1.4), seed: 2, shirt: '#e8604f', pants: '#2c3f66', shorts: true, shoes: '#f1efe9', hair: '#5a3824',
-            reachL: [BAR[0] - 2, BAR[1] - 3], reachR: [BAR[0], BAR[1] - 3], gripL: true, gripR: true, stepL: ank(p2), stepR: ank(p1), look: [0.75, 0.05], mouth: effS > 1 ? 'effort' : 'smile' };
+            reachL: [BAR[0] - 2, BAR[1] - 3], reachR: [BAR[0], BAR[1] - 3], gripL: true, gripR: true, stepL: ank(p2), stepR: ank(p1), look: [0.5, -0.7], mouth: effS > 1 ? 'effort' : 'smile' };
           const P = window.People.draw(ctx, SAD[0], SAD[1] - 3, 476, t, PO);
           helmet(ctx, P.head, P.top, P.chin, '#f2c230');
           /* roțile și cadrul */

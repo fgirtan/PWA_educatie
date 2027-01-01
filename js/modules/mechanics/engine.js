@@ -243,7 +243,7 @@
         Art.label(ctx, 'piston', lx, pistonTop + pH * 0.3, { size: F, bg: LB, align: 'right', tx: cl + U * 0.04, ty: pistonTop + pH * 0.3 });
         const rodMy = (wristY + pin[1]) / 2 + U * 0.04;
         Art.label(ctx, 'bielă', cx - Rc - U * 0.02, rodMy, { size: F, bg: LB, align: 'right', tx: (cx + pin[0]) / 2, ty: rodMy });
-        Art.label(ctx, 'arbore cotit', cx - Rc * 0.7, crankY + Rc + U * 0.08, { size: F, bg: LB, tx: cx - crr * 0.5, ty: crankY + crr * 0.6 });
+        Art.label(ctx, 'arbore cotit', cx - Rc - U * 0.2, crankY + Rc * 0.72, { size: F, bg: LB, tx: cx - crr * 0.5, ty: crankY + crr * 0.6 });
 
         /* ---------- cadranul ciclului (720°) ---------- */
         const dr = clamp(U * 0.17, 36, 72), dX = W - dr - 18, dY = cy + U * 0.42;
