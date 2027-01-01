@@ -13,7 +13,7 @@
   function setTexts(on, save) {
     document.body.classList.toggle('texts-off', !on);
     const b = document.getElementById('mod-text');
-    if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.querySelector('span').textContent = on ? 'Text' : 'Text ascuns'; }
+    if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.querySelector('span').textContent = on ? 'Text' : 'Fără text'; }
     if (on) markNew(false);
     if (save) { try { localStorage.setItem('texts', on ? 'on' : 'off'); } catch (e) { } }
     window.dispatchEvent(new Event('resize'));          // modulul își recalculează zona de desen
@@ -34,13 +34,11 @@
     /* secțiunea din care face parte modulul: culoarea și „firimitura” din bara de sus */
     const card = document.querySelector('[data-module="' + id + '"]');
     const secView = card && card.closest('.sec-view');
-    const modEl = $('#module');
-    if (secView) {
-      modEl.style.setProperty('--c1', secView.style.getPropertyValue('--c1'));
-      modEl.style.setProperty('--c2', secView.style.getPropertyValue('--c2'));
-      const st = secView.querySelector('.sec-title');
-      $('#mod-crumb').textContent = st ? st.textContent : '';
-    } else $('#mod-crumb').textContent = '';
+    const world = secView ? secView.id.replace('sec-', '') : 'space';
+    document.body.setAttribute('data-section', world);
+    Art.world(world);
+    const st = secView && secView.querySelector('.sec-title');
+    $('#mod-crumb').textContent = st ? st.textContent : '';
     const panel = $('#mod-panel'); panel.innerHTML = '';
     const info = $('#mod-info'); info.innerHTML = ''; info.classList.remove('show'); let lastSay = '';
     const canvas = $('#mod-canvas');
@@ -254,7 +252,7 @@
       view.z += (view.zt - view.z) * k; view.ox += (view.oxt - view.ox) * k; view.oy += (view.oyt - view.oy) * k;
       if (Math.abs(view.z - view.zt) < 1e-4) { view.z = view.zt; view.ox = view.oxt; view.oy = view.oyt; }
       const D = api.DPR;
-      if (view.oy > 0.5) { ctx.setTransform(D, 0, 0, D, 0, 0); ctx.fillStyle = '#070a17'; ctx.fillRect(0, 0, api.W, view.oy + 1); }   // fâșia de deasupra desenului
+      if (view.oy > 0.5) { ctx.setTransform(D, 0, 0, D, 0, 0); ctx.fillStyle = Art.SCENE.space[1]; ctx.fillRect(0, 0, api.W, view.oy + 1); }   // fâșia de deasupra desenului
       ctx.setTransform(D * view.z, 0, 0, D * view.z, D * view.ox, D * view.oy);
       if (inst.frame && api.W >= 40 && api.H >= 40) inst.frame(sdt, vt);   // nu desenăm pe o suprafață încă nedimensionată
       ctx.setTransform(D, 0, 0, D, 0, 0);
@@ -350,12 +348,16 @@
       return;
     }
     if (cur) closeModule();
-    if (h === 'harta') { if (typeof window.startApp === 'function' && app && app.classList.contains('hidden')) window.startApp(); return; }
+    if (h === 'harta') { document.body.setAttribute('data-section', 'space'); if (typeof window.startApp === 'function' && app && app.classList.contains('hidden')) window.startApp(); return; }
     if (app && !app.classList.contains('hidden')) { app.classList.add('hidden'); $('#home').classList.remove('hidden'); }
     showSection(SECS.indexOf(h) >= 0 ? h : null);
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    /* granulația tiparului: o placă mică de zgomot, repetată peste desen */
+    { const g = $('#mod-grain'), c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d'), d = x.createImageData(180, 180); let s = 77; for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = s / 2147483647, k = v < 0.5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = k; d.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * 46; } x.putImageData(d, 0, 0); if (g) g.style.backgroundImage = 'url(' + c.toDataURL() + ')'; }
+    /* fonturile sosesc după primul desen → ce era pregătit se redesenează */
+    if (document.fonts && document.fonts.load) Promise.all(['400 16px Andika', '700 16px Andika'].map((f) => document.fonts.load(f, 'aăâîșț'))).then(() => { Art.flush(); window.dispatchEvent(new Event('resize')); }).catch(() => { });
     if (/[?&]thumb=1/.test(location.search)) document.body.classList.add('thumb');
     let pref = 'on'; try { pref = localStorage.getItem('texts') || 'on'; } catch (e) { }
     setTexts(pref !== 'off', false);

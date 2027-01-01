@@ -24,7 +24,7 @@
     /* poligon cu colțuri rotunjite: pts = [[x,y,r?],…] */
     rpoly(c, pts, r) { const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; c.beginPath(); const m0 = mid(pts[n - 1], pts[0]); c.moveTo(m0[0], m0[1]); for (let i = 0; i < n; i++) { const p = pts[i], q = mid(p, pts[(i + 1) % n]); c.arcTo(p[0], p[1], q[0], q[1], p[2] !== undefined ? p[2] : r); } c.closePath(); },
     /* umplere cu lumină de sus și contur mai închis */
-    fill(c, col, y0, y1, edge, lw) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, S(col, 0.22)); g.addColorStop(0.45, col); g.addColorStop(1, S(col, -0.28)); c.fillStyle = g; c.fill(); if (edge !== false) { c.strokeStyle = edge || S(col, -0.5); c.lineWidth = lw || 1.2; c.lineJoin = 'round'; c.stroke(); } },
+    fill(c, col, y0, y1, edge, lw) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, S(col, 0.22)); g.addColorStop(0.45, col); g.addColorStop(1, S(col, -0.28)); c.fillStyle = g; c.fill(); Art.grainFill(c, 0, y0, 0, y1); if (edge !== false) { c.strokeStyle = edge || S(col, -0.5); c.lineWidth = lw || 1.2; c.lineJoin = 'round'; c.stroke(); } },
     wheel(c, x, y, r, rot, o) { o = o || {}; c.save(); c.translate(x, y);
       c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = o.tire || '#24242a'; c.fill();
       const rr = r * (o.rim || 0.62); c.beginPath(); c.arc(0, 0, rr, 0, 7); const g = c.createRadialGradient(-rr * 0.3, -rr * 0.3, 0, 0, 0, rr); g.addColorStop(0, S(o.col || '#c8ccd4', 0.25)); g.addColorStop(1, S(o.col || '#c8ccd4', -0.2)); c.fillStyle = g; c.fill();

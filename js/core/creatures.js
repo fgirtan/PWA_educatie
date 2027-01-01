@@ -54,10 +54,10 @@
   function paint(ctx, col, y0, y1, o) {
     o = o || {}; const g = ctx.createLinearGradient(o.gx0 || 0, y0, o.gx1 || 0, y1);
     if (o.grad) o.grad.forEach((c, i) => g.addColorStop(i / (o.grad.length - 1), c));
-    else { g.addColorStop(0, sh(col, o.hi === undefined ? 0.28 : o.hi)); g.addColorStop(0.55, col); g.addColorStop(1, sh(col, -(o.lo === undefined ? 0.38 : o.lo))); }
-    ctx.fillStyle = g; ctx.fill();
+    else { g.addColorStop(0, sh(col, (o.hi === undefined ? 0.28 : o.hi) * 0.55)); g.addColorStop(0.55, col); g.addColorStop(1, sh(col, -(o.lo === undefined ? 0.38 : o.lo) * 0.5)); }
+    ctx.fillStyle = g; ctx.fill(); if (o.grain !== false) A.grainFill(ctx, o.gx0 || 0, y0, o.gx1 || 0, y1);
     if (o.belly) { ctx.save(); ctx.clip(); const h = y1 - y0, b = ctx.createLinearGradient(0, y1 - h * 0.42, 0, y1); b.addColorStop(0, rgba(o.belly, 0)); b.addColorStop(1, rgba(o.belly, 0.8)); ctx.fillStyle = b; ctx.fillRect(-300, y0 - 10, 600, h + 20); ctx.restore(); }
-    if (o.line !== false) { ctx.strokeStyle = o.stroke || sh(col, -0.5); ctx.lineWidth = LW * (o.lw || 1); ctx.stroke(); }
+    if (o.line !== false) { ctx.strokeStyle = o.stroke || sh(col, -0.5); ctx.lineWidth = LW * (o.lw || 1) * 0.82; ctx.stroke(); }
     if (o.sheen) { ctx.save(); ctx.clip(); const s = o.sheen; gloss(ctx, s[0], s[1], s[2], s[3], s[4]); ctx.restore(); }
   }
   function shape(ctx, pts, col, o) {
