@@ -23,7 +23,12 @@
   const $ = (s) => document.querySelector(s), clampN = (v, a, b) => Math.max(a, Math.min(b, v));
   let cur = null, curApi = null;
 
+  /* oamenii și animalele 3D (folosite de multe module); cu ?clasic rămân desenele vechi */
+  let p3 = 0;
+  function timbre3() { if (p3 || /[?&]clasic\b/.test(location.search) || !window.WebGL2RenderingContext) return; p3 = 1; import('../../documentar/p3.js').then(() => document.body.classList.add('p3')).catch((e) => console.warn('P3', e)); }
+  window.addEventListener('load', () => setTimeout(timbre3, 900));
   function openModule(id) {
+    timbre3();
     const def = MODS[id];
     if (!def) return;
     closeModule(true);

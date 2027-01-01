@@ -1,0 +1,1 @@
+Oamenii 3D (forme, haine, par, texturi): date MakeHuman Community, CC0 1.0 (domeniu public), din pachetul npm ara3d-data 1.4.0.

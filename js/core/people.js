@@ -210,10 +210,13 @@
       turn: o._turn || 0, gx: clamp(gx, -1, 1), gy: clamp(gy, -1, 1), open: open, mouth: o.mouth || 'smile', smile: o.smile === undefined ? (o.mouth === 'neutral' ? 0.05 : 0.7) : o.smile,
       sclera: o.sclera || '#fffaf0', style: style, glasses: !!o.glasses, beard: o.beard === true ? 1 : (o.beard || 0), L: clamp(hrPx * 0.045, 0.9, 2.4) / hrPx, px: hrPx };
   }
+  /* fața pentru modelul 3D */
+  function fata3(F) { return { turn: F.turn, gx: F.gx, gy: F.gy, clip: 1 - clamp(F.open, 0, 1), zambet: F.mouth === 'effort' ? 0.1 : F.mouth === 'sad' ? -0.4 : clamp(F.smile * 1.15, -0.4, 1), gura: F.mouth === 'open' ? 0.75 : F.mouth === 'smileOpen' ? 0.5 : 0 }; }
   /* People.head — doar capul */
   function headOnly(ctx, x, y, r, t, o) {
     o = o || {}; const ay = typeof o.age === 'number' ? o.age : (AGES[o.age] !== undefined ? AGES[o.age] : 6), P = props(ay);
     const F = makeFace(Object.assign({ _turn: o.turn || 0 }, o), P, t || 0, r, r), wx = 0.9 + 0.1 * P.kid + 0.04 * P.baby, f = o.flip ? -1 : 1;
+    if (window.P3) { ctx.save(); ctx.translate(x, y); if (o.tilt) ctx.rotate(o.tilt); ctx.scale(r * f, r); const ok = P3.cap(ctx, ay, { om: o.om, style: F.style, hair: F.hair, skin: F.skin, glasses: F.glasses }, fata3(F)); ctx.restore(); if (ok) return; }
     ctx.save(); ctx.translate(x, y); if (o.tilt) ctx.rotate(o.tilt); ctx.scale(r * wx * f, r); hairBack(ctx, F); face(ctx, F); hairFront(ctx, F); ctx.restore();
   }
 
@@ -287,6 +290,16 @@
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     if (o.shadow) A.groundShadow(ctx, (LL[1][0] + LR[1][0]) / 2, groundY, 0.2, 0.03, 0.3);
     const F = makeFace(Object.assign({}, o, { _turn: tr }), P, t, hr * h, hr), wx = 0.9 + 0.1 * P.kid + 0.04 * P.baby;
+    /* omul 3D, în aceeași poziție; dacă nu e încărcat încă, rămâne desenul clasic */
+    let in3 = false;
+    if (window.P3) {
+      const all = [LL[0], LL[1], LR[0], LR[1], AL[0], hL, AR[0], hR, HC, hipL], xs = all.map((p) => p[0]), ys = all.map((p) => p[1]), m = 0.17;
+      const p3 = Object.assign(fata3(F), { side: side, lean: lean, ht: ht, sit: pose === 'sit', hip: [0, hipY], sol: groundY, talpi: anchor === 'feet' && !o.stepL && !o.stepR, ua: o.reachL || o.reachR ? 0 : 1, LL: [hipL, LL[0], LL[1]], LR: [hipR, LR[0], LR[1]], AL: [shL, AL[0], wL], AR: [shR, AR[0], wR],
+        tL: o.reachL && toL(o.reachL), tR: o.reachR && toL(o.reachR), pL: o.stepL && toL(o.stepL), pR: o.stepR && toL(o.stepR), grL: o.gripL, grR: o.gripR || o.cane, opL: D.openL || o.openL, opR: D.openR || o.openR });
+      in3 = P3.omul(ctx, ay, { om: o.om, style: F.style, hair: F.hair, skin: skin, shirt: shirt, pants: pants, shorts: o.shorts, skirt: o.skirt, glasses: o.glasses, sleeve: sleeve }, p3, [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]);
+      if (in3 && o.cane) { ctx.strokeStyle = ink('#8a5a34'); ctx.lineWidth = 0.02; const bx = hR[0] + 0.03; ctx.beginPath(); ctx.moveTo(bx, groundY); ctx.lineTo(hR[0], hR[1] - 0.01); ctx.stroke(); }
+    }
+    if (!in3) {
     const headXf = () => { ctx.translate(HC[0], HC[1]); ctx.rotate(ht); ctx.scale(hr * wx, hr); };
     ctx.save(); headXf(); hairBack(ctx, F); ctx.restore();
 
@@ -371,6 +384,7 @@
     /* bastonul (în mâna R) */
     if (o.cane) { ctx.strokeStyle = ink('#8a5a34'); ctx.lineWidth = 0.02; const bx = hR[0] + 0.03; ctx.beginPath(); ctx.moveTo(bx, groundY); ctx.lineTo(hR[0], hR[1] - 0.01); ctx.quadraticCurveTo(hR[0] - 0.005, hR[1] - 0.06, hR[0] - 0.05, hR[1] - 0.045); ctx.stroke(); ctx.strokeStyle = '#a8713f'; ctx.lineWidth = 0.02 - LW * 2; ctx.stroke(); }
     arm(shR, AR, wR, D.openR || o.openR, o.gripR || o.cane);
+    }
     ctx.restore();
 
     const pt = (p) => toC(p), hc = toC(HC);
