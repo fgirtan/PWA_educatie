@@ -210,8 +210,7 @@
           A.scene(ctx, W, H, 'day');
           for (let i = 0; i < 4; i++) { const cw = W + 400, cxx = ((i * 0.27 * cw - scroll * 0.012 * k) % cw + cw) % cw - 200; A.cloud(ctx, cxx, top + fh * (0.1 + (i % 3) * 0.07), 30 + (i % 2) * 14, 0.8); }
           const hz = gy - 150 * k;
-          hills(W, hz + 20 * k, 150 * k, 0.0032 / Math.max(0.4, k), scroll * 0.02 * k, '#a9bfd2');
-          hills(W, hz + 40 * k, 95 * k, 0.0061 / Math.max(0.4, k), scroll * 0.05 * k + 300, '#9ab79a');
+          A.land(ctx, 0, W, hz + 60 * k, 1.25 * k, scroll * 0.3 * k);
 
           /* lumea înclinată cu panta: câmp, copaci, drum, bicicletă */
           ctx.save(); ctx.translate(bx, gy); ctx.rotate(lean); ctx.scale(k, k);

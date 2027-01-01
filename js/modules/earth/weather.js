@@ -80,7 +80,7 @@
           }
           /* dealuri îndepărtate */
           const hill = (y0, amp, f1, f2, ph, col) => { ctx.beginPath(); ctx.moveTo(xa, 520); for (let x = xa; x <= xb + 16; x += 16) ctx.lineTo(x, y0 - Math.sin(x * f1 + ph) * amp - Math.sin(x * f2 + ph * 2) * amp * 0.45); ctx.lineTo(xb + 16, 520); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
-          hill(416, 26, 0.0052, 0.013, 1, sn(dk('#a7c3d8', 0.75))); hill(440, 18, 0.0075, 0.019, 3, sn(dk('#8fb890', 0.7)));
+          hill(450, 8, 0.0075, 0.019, 3, sn(dk('#8fb890', 0.7)));
           /* un șir de copaci la poalele dealului */
           ctx.fillStyle = sn(dk('#5f8f62', 0.7)); ctx.beginPath(); ctx.moveTo(xa, 500); for (let x = xa; x <= xb + 10; x += 10) ctx.lineTo(x, 458 - Math.sin(x * 0.0075 + 3) * 10 - (Math.floor(x / 10) % 3 ? 9 : 2) - Math.sin(x * 0.27) * 3); ctx.lineTo(xb + 10, 500); ctx.closePath(); ctx.fill();
           /* norii */

@@ -63,11 +63,9 @@
   function landscape(ctx, api, gy, dist, U) {
     const W = api.W;
     const g = ctx.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, Art.SCENE.day[0]); g.addColorStop(1, Art.SCENE.day[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, api.H);
-    const hills = (base, amp, f, par, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, gy + 2); for (let x = 0; x <= W + 20; x += 16) { const X = x + dist * par; ctx.lineTo(x, base - amp * (0.55 + 0.25 * Math.sin(X * f) + 0.2 * Math.sin(X * f * 2.7 + 1.3))); } ctx.lineTo(W, gy + 2); ctx.closePath(); ctx.fill(); };
-    hills(gy, U * 0.38, 0.004, 0.6, '#a7bccd');
-    hills(gy, U * 0.2, 0.009, 1.6, '#93b08b');
-    ctx.fillStyle = '#86a874'; ctx.fillRect(0, gy, W, api.H - gy);
-    ctx.fillStyle = '#4d5157'; ctx.fillRect(0, gy + U * 0.05, W, U * 0.24);
+    Art.land(ctx, 0, W, gy + 2, U / 300, dist * 16);
+    Art.field(ctx, 0, W, gy, api.H, U / 300, dist * 18);
+    ctx.beginPath(); ctx.rect(0, gy + U * 0.05, W, U * 0.24); ctx.fillStyle = '#565a66'; ctx.fill(); Art.grainFill(ctx, 0, gy - U * 0.1, 0, gy + U * 0.34, { dark: 0.34, light: 0.1 });
     ctx.fillStyle = '#d9dcdf'; ctx.fillRect(0, gy + U * 0.05, W, 2); ctx.fillRect(0, gy + U * 0.29 - 2, W, 2);
     ctx.fillStyle = '#f2f2ee'; const per = U * 0.7; for (let x = -((dist * 18) % per); x < W; x += per) ctx.fillRect(x, gy + U * 0.17 - 1.5, per * 0.4, 3);
     const pp = U * 1.4; for (let x = -((dist * 12) % pp); x < W + pp; x += pp) { ctx.fillStyle = '#e9ecef'; ctx.fillRect(x, gy - U * 0.07, U * 0.018, U * 0.1); ctx.fillStyle = '#e0533b'; ctx.fillRect(x, gy - U * 0.06, U * 0.018, U * 0.015); }

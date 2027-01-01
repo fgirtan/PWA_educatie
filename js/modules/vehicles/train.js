@@ -126,9 +126,7 @@
           const FW = api.freeW, sc = clamp(Math.min(FW / 600, U / 215), 0.5, 1.7), tx = FW * 0.62;
           /* cer + dealuri îndepărtate (parallax lent) */
           const sg = ctx.createLinearGradient(0, 0, 0, gy); sg.addColorStop(0, Art.SCENE.day[0]); sg.addColorStop(1, Art.SCENE.day[1]); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
-          const hills = (amp, f, par, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, gy); for (let x = 0; x <= W + 20; x += 16) { const X = x + dist * par; ctx.lineTo(x, gy - amp * (0.55 + 0.3 * Math.sin(X * f) + 0.15 * Math.sin(X * f * 3.1 + 2))); } ctx.lineTo(W, gy); ctx.closePath(); ctx.fill(); };
-          hills(U * 0.5, 0.004, 0.05, '#a9bdcd'); hills(U * 0.26, 0.009, 0.15, '#93b08b');
-          ctx.fillStyle = '#86a874'; ctx.fillRect(0, gy, W, H - gy);
+          Art.land(ctx, 0, W, gy + 2, U / 300, dist * 1.0); Art.field(ctx, 0, W, gy, H, U / 300, dist * 1.1);
           /* terasament, traverse, șine */
           ctx.fillStyle = '#9a9387'; ctx.beginPath(); ctx.moveTo(0, gy - 2 * sc); ctx.lineTo(W, gy - 2 * sc); ctx.lineTo(W, gy + 16 * sc); ctx.lineTo(0, gy + 16 * sc); ctx.closePath(); ctx.fill();
           const sp = 22 * sc; for (let x = -((dist * 1.0) % sp); x < W; x += sp) { ctx.fillStyle = '#6a5640'; ctx.fillRect(x, gy + 2 * sc, 13 * sc, 5 * sc); }

@@ -105,22 +105,9 @@
       const gy = 540;
       /* peisajul: dealuri pe trei planuri, pădure îndepărtată, pajiște cu textură — toate alunecă cu viteze diferite */
       function landscape(t, x0, x1) {
-        const hill = (amp, f, off, par, c0, c1, base) => { const g = ctx.createLinearGradient(0, gy - base - amp, 0, gy); g.addColorStop(0, c0); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, gy + 1); for (let x = x0; x <= x1 + 30; x += 30) { const u = (x + scroll * par) * f + off; ctx.lineTo(x, gy - base - amp * (0.5 + 0.4 * A.noise1(u) + 0.12 * A.noise1(u * 3.1 + 5))); } ctx.lineTo(x1 + 30, gy + 1); ctx.fill(); };
-        hill(150, 0.0013, 3, 0.06, '#a9bcd6', '#c5d6e6', 40);
-        hill(96, 0.0022, 9, 0.14, '#93b3a8', '#b4cdb6', 14);
+        A.land(ctx, x0, x1, gy - 8, 1.25, scroll);
         for (let i = 0; i < 4; i++) A.cloud(ctx, mod(i * 430 - scroll * 0.1 + t * 4, x1 - x0 + 400) + x0 - 200, 60 + (i % 2) * 64 + (i % 3) * 18, 34 + (i % 3) * 8, 0.9);
-        hill(54, 0.0034, 17, 0.3, '#7fae7a', '#9cc48c', 0);
-        /* pădure îndepărtată */
-        ctx.save(); ctx.globalAlpha = 0.8; const spanF = Math.ceil((x1 - x0 + 300) / 130) * 130;
-        for (let i = 0; i < spanF / 130; i++) { const x = mod(i * 130 - scroll * 0.5, spanF) + x0 - 150; window.Creatures.draw(i % 3 === 1 ? 'tree' : 'conifer', ctx, x, gy - 8 - (i % 2) * 5, 34 + (i * 7) % 16, t, { seed: i + 20, color: i % 3 === 1 ? '#6aa066' : '#4f8a64' }); }
-        ctx.restore();
-        /* pajiștea */
-        const g = ctx.createLinearGradient(0, gy - 14, 0, gy + 160); g.addColorStop(0, '#9ccc74'); g.addColorStop(0.2, '#74ad56'); g.addColorStop(1, '#4b8440'); ctx.fillStyle = g; ctx.fillRect(x0, gy - 14, x1 - x0, 1200);
-        ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x0, gy - 14, x1 - x0, 2);
-        const span = Math.ceil((x1 - x0 + 200) / 46) * 46;
-        ctx.strokeStyle = 'rgba(52,104,48,0.5)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.beginPath();
-        for (let i = 0; i < span / 46 * 3; i++) { const row = i % 3, x = mod(i * 46 / 3 * 2.37 - scroll * (1 + row * 0.25), span) + x0 - 100, y = gy + 8 + row * 26 + (i * 13) % 14, s = 1 + row * 0.4; ctx.moveTo(x - 4 * s, y); ctx.lineTo(x - 6 * s, y - 7 * s); ctx.moveTo(x, y); ctx.lineTo(x, y - 9 * s); ctx.moveTo(x + 4 * s, y); ctx.lineTo(x + 6 * s, y - 7 * s); }
-        ctx.stroke();
+        A.field(ctx, x0, x1, gy - 14, gy + 1200, 1.1, scroll);
       }
       function helipad(hx) {
         ctx.save(); ctx.translate(hx, gy + 4); ctx.scale(1, 0.16);

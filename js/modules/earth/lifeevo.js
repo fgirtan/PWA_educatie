@@ -83,7 +83,7 @@
           Art.roundRectPath(ctx, c.x, y, c.w, L.h, L.h / 2);
           ctx.fillStyle = on ? Art.rgba(col, 0.2) : 'rgba(255,255,255,0.04)'; ctx.fill();
           ctx.strokeStyle = on ? Art.rgba(col, 0.85) : 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1.2; ctx.stroke();
-          ctx.font = Art.font(fsz, 600); ctx.fillStyle = on ? '#f4f7ff' : 'rgba(255,255,255,0.42)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c.n, c.x + c.w / 2, y + L.h / 2 + 0.5);
+          ctx.font = Art.font(fsz, 600); ctx.fillStyle = on ? '#fffdf2' : 'rgba(251,241,214,0.7)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c.n, c.x + c.w / 2, y + L.h / 2 + 0.5);
         }
       }
       function heading(x, y, txt, col, fsz, leaf) {
@@ -145,7 +145,7 @@
         const LF = chipLayout(FLORA, chX, chW, fsz), LA = chipLayout(FAUNA, chX, chW, fsz);
         const chipsH = hfs * 1.6 + LF.rows * (LF.h + 6) + 8 + hfs * 1.6 + LA.rows * (LA.h + 6);
         const sh = clamp(avail - chipsH - 14, U * 0.7, Math.min(U * 1.5, 620)), sy = top;
-        ctx.fillStyle = '#0a0f1a'; ctx.fillRect(0, 0, api.W, api.H);
+        Art.scene(ctx, api.W, api.H, 'lab');
         ctx.save(); Art.roundRectPath(ctx, sx, sy, sw, sh, 14); ctx.clip();
         const gy = sy + sh * 0.5, seaW = sw * 0.42;
         const fb = scene(P, sx, sy, sw, sh, gy, seaW, t);

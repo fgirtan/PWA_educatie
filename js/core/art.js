@@ -320,7 +320,7 @@
   };
   const _sc = {};
   function scene(ctx, W, H, kind) {
-    if (kind === 'lab' && WLD.id === 'earth') kind = 'desk';
+    if (kind === 'lab') kind = WLD.id === 'earth' ? 'desk' : WLD.id === 'body' ? 'body' : kind;
     const key = kind + Math.round(W) + 'x' + Math.round(H), D = Math.min(2, Math.max(1, ctx.getTransform().a || 1));
     if (_sc.key !== key) { _sc.key = key; const c = _sc.c || (_sc.c = document.createElement('canvas')); c.width = Math.max(1, Math.round(W * D)); c.height = Math.max(1, Math.round(H * D)); const x = c.getContext('2d'); x.scale(D, D); paintScene(x, W, H, kind); }
     ctx.drawImage(_sc.c, 0, 0, W, H);
@@ -334,7 +334,7 @@
       ctx.strokeStyle = 'rgba(222,236,200,0.1)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(H * 1.73, 0); ctx.moveTo(0, H); ctx.lineTo(H, 0); ctx.stroke(); vignette(ctx, W, H, 0.22);
     }
     if (kind === 'body') { /* planșă de perete: hârtie cu pete fine și un chenar tipărit */
-      ctx.beginPath(); ctx.rect(0, 0, W, H); grainFill(ctx, 0, H * 0.2, 0, H * 1.5, { dark: 0.1, light: 0 }); ctx.fillStyle = 'rgba(251,248,236,0.5)'; ctx.beginPath(); ctx.ellipse(W * 0.5, H * 0.5, W * 0.62, H * 0.6, 0, 0, TAU); ctx.filter = 'none'; const r = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.6); r.addColorStop(0, 'rgba(251,248,236,0.65)'); r.addColorStop(1, 'rgba(251,248,236,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
+      ctx.beginPath(); ctx.rect(0, 0, W, H); grainFill(ctx, 0, -2, 0, H * 1.5, { dark: 0.1, light: 0 }); ctx.fillStyle = 'rgba(251,248,236,0.5)'; ctx.beginPath(); ctx.ellipse(W * 0.5, H * 0.5, W * 0.62, H * 0.6, 0, 0, TAU); ctx.filter = 'none'; const r = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.6); r.addColorStop(0, 'rgba(251,248,236,0.65)'); r.addColorStop(1, 'rgba(251,248,236,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
     }
     if (kind === 'space') { /* hartă cerească: cercuri de coordonate abia vizibile */
       ctx.strokeStyle = 'rgba(233,185,92,0.07)'; ctx.lineWidth = 1; const R = Math.hypot(W, H); for (let i = 1; i < 9; i++) { ctx.beginPath(); ctx.arc(W * 0.5, H * 1.5, R * i * 0.16, 0, TAU); ctx.stroke(); } for (let i = 0; i < 18; i++) { const a = -Math.PI * (i + 0.5) / 18; ctx.beginPath(); ctx.moveTo(W * 0.5 + Math.cos(a) * R * 0.16, H * 1.5 + Math.sin(a) * R * 0.16); ctx.lineTo(W * 0.5 + Math.cos(a) * R * 2, H * 1.5 + Math.sin(a) * R * 2); ctx.stroke(); }

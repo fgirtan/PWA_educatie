@@ -11,6 +11,7 @@ const ASSETS = [
   'js/app.js?v=71',
   'js/core/glyphs.js?v=71',
   'js/core/art.js?v=71',
+  'js/core/land.js?v=71',
   'js/core/hub.js?v=71',
   'fonts/andika-400-ro.woff2',
   'fonts/andika-400.woff2',

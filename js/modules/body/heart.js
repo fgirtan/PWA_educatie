@@ -247,7 +247,7 @@
         ecg.push(ev); if (ecg.length > 240) ecg.shift();
         const pw = Math.round(clamp(api.freeW * 0.3, 150, 270)), ph = Math.round(clamp(U * 0.3, 70, 96));
         const px0 = 12, py0 = Math.max(70, cy - U + 4);
-        A.panel(ctx, px0, py0, pw, ph, { r: 12, bg: 'rgba(6,18,16,0.86)', border: 'rgba(125,255,176,0.22)' });
+        A.panel(ctx, px0, py0, pw, ph, { dark: true, bg: '#12332c' });
         const gx0 = px0 + 10, gy0 = py0 + 8, gw = pw - 20, gh = ph - 30;
         ctx.save(); ctx.strokeStyle = 'rgba(125,255,176,0.09)'; ctx.lineWidth = 1;
         for (let i = 0; i <= 8; i++) { ctx.beginPath(); ctx.moveTo(gx0 + i * gw / 8, gy0); ctx.lineTo(gx0 + i * gw / 8, gy0 + gh); ctx.stroke(); }
@@ -258,7 +258,7 @@
         ctx.strokeStyle = '#7dffb0'; ctx.lineWidth = 2; trace(); ctx.stroke();
         if (ecg.length) { const lx = gx0 + (ecg.length - 1) / 240 * gw, ly = base - ecg[ecg.length - 1] * amp; ctx.fillStyle = '#eafff2'; ctx.beginPath(); ctx.arc(lx, ly, 2.5, 0, TAU); ctx.fill(); }
         ctx.restore();
-        A.text(ctx, 'EKG · ' + bpm + ' bătăi/min', px0 + 10, py0 + ph - 11, { size: A.fs(U, 0.036, 12), align: 'left', color: '#c9ffe0', halo: false });
+        A.text(ctx, 'EKG · ' + bpm + ' bătăi/min', px0 + 10, py0 + ph - 11, { size: A.fs(U, 0.036, 12), align: 'left', color: '#c9ffe0', halo: false, raw: true });
         /* inimioara care bate (desenată) */
         const hs = 9 * (1 + 0.35 * squeeze);
         miniHeart(ctx, px0 + pw - 16, py0 + ph - 12, hs, '#ff5a6e');

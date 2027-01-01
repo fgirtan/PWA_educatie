@@ -33,12 +33,9 @@
       function land(hy) {
         const U = api.unit;
         return A.cached('sol-land-' + Math.round(hy), api.W, api.H, (c, w, h) => {
-          const ridge = (base, amp, f, ph, col) => { const pts = []; for (let x = 0; x <= w + w / 10; x += w / 10) pts.push([x, base - amp * (0.6 + 0.4 * Math.sin(x / w * f + ph))]); c.beginPath(); c.moveTo(0, h); c.lineTo(0, pts[0][1]); A.smoothPath(c, pts, false); c.lineTo(w, h); c.closePath(); c.fillStyle = col; c.fill(); };
-          ridge(hy, U * 0.22, 5, 0.6, '#9fb6a4');
-          ridge(hy, U * 0.12, 8, 2.1, '#7fa27c');
-          const g = c.createLinearGradient(0, hy, 0, h); g.addColorStop(0, '#6f9a58'); g.addColorStop(1, '#4a7240'); c.fillStyle = g; c.fillRect(0, hy, w, h - hy);
+          A.land(c, 0, w, hy + 2, U / 300, 0, { shift: 700 }); A.field(c, 0, w, hy, h, U / 300, 0);
           /* câțiva copaci în depărtare */
-          for (const [fx, s] of [[0.06, 1], [0.1, 0.8], [0.9, 1.1], [0.95, 0.85], [0.7, 0.7]]) {
+          for (const [fx, s] of []) {
             const x = w * fx, th = U * 0.2 * s;
             c.fillStyle = '#5a4030'; c.fillRect(x - th * 0.05, hy - th * 0.35, th * 0.1, th * 0.35);
             const tg = c.createRadialGradient(x - th * 0.12, hy - th * 0.7, th * 0.05, x, hy - th * 0.6, th * 0.42); tg.addColorStop(0, '#6c9e58'); tg.addColorStop(1, '#3e6a3a'); c.fillStyle = tg;

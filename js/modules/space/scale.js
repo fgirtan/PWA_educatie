@@ -155,7 +155,7 @@
   const OBJ = [
     { n: 'Furnica', h: 0.005, w: 0.009, f: ant },
     { n: 'Șoarecele', h: 0.05, w: 0.1, f: crt('mouse') },
-    { n: 'Pisica', h: 0.25, w: 0.45, f: crt('cat') },
+    { n: 'Pisica', h: 0.25, w: 0.45, f: crt('cat', { v: 'house' }) },
     { n: 'Copilul', h: 1.15, w: 0.4, f: child },
     { n: 'Elefantul', h: 3.2, w: 5, f: crt('elephant') },
     { n: 'Girafa', h: 5.5, w: 3, f: crt('giraffe') },

@@ -75,8 +75,8 @@
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); const fg = ctx.createRadialGradient(x, y - r * 0.4, r * 0.1, x, y, r); fg.addColorStop(0, '#1d2638'); fg.addColorStop(1, '#0a0e18'); ctx.fillStyle = fg; ctx.fill();
     const A0 = 0.75 * Math.PI, A1 = 2.25 * Math.PI, ang = (v) => A0 + (A1 - A0) * clamp(v / max, 0, 1);
     if (red) { ctx.strokeStyle = '#d9382e'; ctx.lineWidth = r * 0.1; ctx.beginPath(); ctx.arc(x, y, r * 0.84, ang(red), A1); ctx.stroke(); }
-    for (let v = 0; v <= max + 1e-6; v += step) { const a = ang(v), major = Math.abs(v / (step * numDiv) - Math.round(v / (step * numDiv))) < 1e-6; ctx.strokeStyle = major ? '#f2f4f8' : 'rgba(220,226,236,0.6)'; ctx.lineWidth = major ? 2 : 1; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9); ctx.lineTo(x + Math.cos(a) * r * (major ? 0.74 : 0.8), y + Math.sin(a) * r * (major ? 0.74 : 0.8)); ctx.stroke(); if (major && r > 34) { ctx.fillStyle = '#e8ecf3'; ctx.font = Art.font(Math.max(12, r * 0.16), 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(Math.round(v)), x + Math.cos(a) * r * 0.58, y + Math.sin(a) * r * 0.58); } }
-    ctx.fillStyle = 'rgba(220,228,240,0.75)'; ctx.font = Art.font(Math.max(12, r * 0.17), 600); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y - r * 0.3);
+    for (let v = 0; v <= max + 1e-6; v += step) { const a = ang(v), major = Math.abs(v / (step * numDiv) - Math.round(v / (step * numDiv))) < 1e-6; ctx.strokeStyle = major ? '#f2f4f8' : 'rgba(220,226,236,0.6)'; ctx.lineWidth = major ? 2 : 1; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9); ctx.lineTo(x + Math.cos(a) * r * (major ? 0.74 : 0.8), y + Math.sin(a) * r * (major ? 0.74 : 0.8)); ctx.stroke(); if (major && r > 46) { ctx.fillStyle = '#e8ecf3'; ctx.font = Art.font(Math.max(12, r * 0.16), 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(Math.round(v)), x + Math.cos(a) * r * 0.58, y + Math.sin(a) * r * 0.58); } }
+    ctx.fillStyle = 'rgba(220,228,240,0.75)'; ctx.font = Art.font(Math.max(12, r * 0.17), 600); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (r > 62) ctx.fillText(label, x, y - r * 0.3); else Art.text(ctx, label, x, y + r * 1.12 + 11, { size: 13 });
     const a = ang(val); ctx.strokeStyle = '#ff8a3d'; ctx.lineWidth = Math.max(2, r * 0.05); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * r * 0.12, y - Math.sin(a) * r * 0.12); ctx.lineTo(x + Math.cos(a) * r * 0.82, y + Math.sin(a) * r * 0.82); ctx.stroke();
     ctx.beginPath(); ctx.arc(x, y, r * 0.09, 0, TAU); ctx.fillStyle = '#c9ced6'; ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.font = Art.font(Math.max(12, r * 0.2), 800); ctx.fillText(Math.round(val) + ' ' + unit, x, y + r * 0.55);
@@ -86,11 +86,9 @@
   function landscape(ctx, api, gy, dist, U) {
     const W = api.W;
     const g = ctx.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, Art.SCENE.day[0]); g.addColorStop(1, Art.SCENE.day[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, api.H);
-    const hills = (base, amp, f, par, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, gy + 2); for (let x = 0; x <= W + 20; x += 16) { const X = x + dist * par; ctx.lineTo(x, base - amp * (0.55 + 0.25 * Math.sin(X * f) + 0.2 * Math.sin(X * f * 2.7 + 1.3))); } ctx.lineTo(W, gy + 2); ctx.closePath(); ctx.fill(); };
-    hills(gy, U * 0.38, 0.004, 0.6, '#a7bccd');
-    hills(gy, U * 0.2, 0.009, 1.6, '#93b08b');
-    ctx.fillStyle = '#86a874'; ctx.fillRect(0, gy, W, api.H - gy);
-    ctx.fillStyle = '#4d5157'; ctx.fillRect(0, gy + U * 0.05, W, U * 0.24);
+    Art.land(ctx, 0, W, gy + 2, U / 300, dist * 16);
+    Art.field(ctx, 0, W, gy, api.H, U / 300, dist * 18);
+    ctx.beginPath(); ctx.rect(0, gy + U * 0.05, W, U * 0.24); ctx.fillStyle = '#565a66'; ctx.fill(); Art.grainFill(ctx, 0, gy - U * 0.1, 0, gy + U * 0.34, { dark: 0.34, light: 0.1 });
     ctx.fillStyle = '#d9dcdf'; ctx.fillRect(0, gy + U * 0.05, W, 2); ctx.fillRect(0, gy + U * 0.29 - 2, W, 2);
     ctx.fillStyle = '#f2f2ee'; const per = U * 0.7; for (let x = -((dist * 18) % per); x < W; x += per) ctx.fillRect(x, gy + U * 0.17 - 1.5, per * 0.4, 3);
     const pp = U * 1.4; for (let x = -((dist * 12) % pp); x < W + pp; x += pp) { ctx.fillStyle = '#e9ecef'; ctx.fillRect(x, gy - U * 0.07, U * 0.018, U * 0.1); ctx.fillStyle = '#e0533b'; ctx.fillRect(x, gy - U * 0.06, U * 0.018, U * 0.015); }

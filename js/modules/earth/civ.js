@@ -659,7 +659,7 @@
       function frame(dt, t) {
         if (play) { if (hold > 0) hold -= dt; else { const nx = M.map((m) => xOf(m.y)).find((v) => v > x + 1e-4), tg = nx === undefined ? 1 : nx; x = Math.min(tg, x + dt * 0.012); if (x >= tg - 1e-6) { x = tg; hold = 6; if (nx === undefined) { play = false; bP.innerHTML = '↺ De la început'; } } } sl.set(x); }
         layout(); const L = lay, dpr = api.DPR || 1;
-        ctx.fillStyle = '#14121c'; ctx.fillRect(0, 0, api.W, api.H);
+        Art.scene(ctx, api.W, api.H, 'lab');
         const X = (y) => L.x0 + L.w * xOf(y), yr = yearOf(x);
         /* perioade */
         PER.forEach((p) => {
@@ -672,16 +672,16 @@
         /* axa cu reperele desenate */
         ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L.x0, L.axY); ctx.lineTo(L.x0 + L.w, L.axY); ctx.stroke();
         const nr = nearest(), cxp = L.x0 + L.w * x;
-        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cxp, L.perY + L.perH + 2); ctx.lineTo(cxp, L.dioY - 4); ctx.stroke();
+        ctx.strokeStyle = '#f0a43a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cxp, L.perY + L.perH + 2); ctx.lineTo(cxp, L.dioY - 4); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1; ctx.beginPath(); M.forEach((m, i) => { const mx = X(m.y); ctx.moveTo(mx, L.axY); ctx.lineTo(mx, markY(i)); }); ctx.stroke();
         M.forEach((m, i) => { if (i === nr) return; const r = L.medR, img = medal(m.ic, r, false, dpr); ctx.drawImage(img, X(m.y) - r - 3, markY(i) - r - 3, (r + 3) * 2, (r + 3) * 2); });
         { const m = M[nr], r = L.medR * 1.35, img = medal(m.ic, r, true, dpr); ctx.drawImage(img, X(m.y) - r - 3, markY(nr) - r - 3, (r + 3) * 2, (r + 3) * 2); }
         /* diorama */
-        const dw = L.wide ? Math.min(L.w * 0.63, L.dioH * 2.6) : Math.min(L.w, L.dioH * 2.8), dx0 = L.wide ? L.x0 : L.x0 + (L.w - dw) / 2, dy0 = L.dioY, dh = L.dioH, rr = 14;
+        const dw = L.wide ? Math.min(L.w * 0.63, L.dioH * 2.6) : Math.min(L.w, L.dioH * 2.8), dx0 = L.wide ? L.x0 : L.x0 + (L.w - dw) / 2, dy0 = L.dioY, dh = L.dioH, rr = 1;
         const nm = M[nearest()], si = Math.abs(xOf(nm.y) - x) < NEAR ? sceneByName(MSC[nm.ic]) : sceneAt(yr);
         if (si !== sceneA) { prevScene = sceneA; sceneA = si; fadeK = prevScene < 0 ? 1 : 0; }
         fadeK = Math.min(1, fadeK + dt / 0.6);
-        ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.3)'; Art.roundRectPath(ctx, dx0 + 2, dy0 + 5, dw, dh, rr); ctx.fill(); ctx.restore();
+        Art.mat(ctx, dx0, dy0, dw, dh);
         ctx.save(); Art.roundRectPath(ctx, dx0, dy0, dw, dh, rr); ctx.clip(); ctx.translate(dx0, dy0);
         if (fadeK < 1 && prevScene >= 0) {
           drawScene(ctx, prevScene, dw, dh, t);
@@ -691,29 +691,28 @@
           ctx.globalAlpha = Art.ease.inOut(fadeK); ctx.drawImage(off, 0, 0, dw, dh); ctx.globalAlpha = 1;
         } else drawScene(ctx, sceneA, dw, dh, t);
         ctx.restore();
-        ctx.save(); Art.roundRectPath(ctx, dx0, dy0, dw, dh, rr); ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
         Art.label(ctx, SCENES[sceneA].name, dx0 + 10, dy0 + 10 + Art.labelSize(api.unit) * 0.9, { size: Art.labelSize(api.unit), align: 'left', bg: Art.LABEL_BG, border: false });
         /* fișa cu explicații: reperul cel mai apropiat + perioada */
         { const m = M[nearest()], cx0 = L.wide ? dx0 + dw + 14 : L.x0, cy0 = L.cardY, cw = L.wide ? L.x0 + L.w - cx0 : L.w, ch = L.cardH, pad = 14, fz = Math.max(12.5, Math.min(16, L.fSm * 1.05));
-          Art.roundRectPath(ctx, cx0, cy0, cw, ch, 14); ctx.fillStyle = '#1e1c2a'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
+          const I2 = Art.card(ctx, cx0, cy0, cw, ch);
           const near = Math.abs(xOf(m.y) - x) < NEAR, r = Math.min(30, ch * 0.16);
           let yy = cy0 + pad;
           if (near) { const img = medal(m.ic, r, true, dpr); ctx.drawImage(img, cx0 + pad - 3, yy - 3, (r + 3) * 2, (r + 3) * 2);
-            Art.text(ctx, m.n, cx0 + pad + r * 2 + 10, yy + r * 0.6, { size: fz * 1.2, align: 'left', halo: false, weight: 800, color: '#ffe08a' });
-            Art.text(ctx, yTxt(m.y), cx0 + pad + r * 2 + 10, yy + r * 1.45, { size: fz * 0.9, align: 'left', halo: false, weight: 600, color: 'rgba(235,240,255,0.7)' });
+            Art.text(ctx, m.n, cx0 + pad + r * 2 + 10, yy + r * 0.6, { size: fz * 1.2, align: 'left', halo: false, weight: 800, color: I2.title });
+            Art.text(ctx, yTxt(m.y), cx0 + pad + r * 2 + 10, yy + r * 1.45, { size: fz * 0.9, align: 'left', halo: false, weight: 600, color: I2.dim });
             yy += r * 2 + 10; }
-          else { Art.text(ctx, cur[0], cx0 + pad, yy + fz * 0.7, { size: fz * 1.2, align: 'left', halo: false, weight: 800, color: '#ffe08a' }); yy += fz * 1.8; }
+          else { Art.text(ctx, cur[0], cx0 + pad, yy + fz * 0.7, { size: fz * 1.2, align: 'left', halo: false, weight: 800, color: I2.title }); yy += fz * 1.8; }
           const body = (near ? m.t : (PERT[cur[0]] || '')).replace(/<[^>]+>/g, '');
           ctx.save(); ctx.font = Art.font(fz, 500); const words = body.split(' '), lines = []; let ln = ''; for (const w2 of words) { const tt = ln ? ln + ' ' + w2 : w2; if (ctx.measureText(tt).width > cw - pad * 2) { lines.push(ln); ln = w2; } else ln = tt; } if (ln) lines.push(ln); ctx.restore();
           const lh = fz * 1.38, maxL = Math.max(1, Math.floor((cy0 + ch - pad - yy) / lh));
-          lines.slice(0, maxL).forEach((l2, i) => { const last = i === maxL - 1 && lines.length > maxL; Art.text(ctx, last ? l2.replace(/\s*\S*$/, '…') : l2, cx0 + pad, yy + lh * (i + 0.5), { size: fz, align: 'left', halo: false, weight: 500, color: 'rgba(235,240,255,0.9)' }); });
+          lines.slice(0, maxL).forEach((l2, i) => { const last = i === maxL - 1 && lines.length > maxL; Art.text(ctx, last ? l2.replace(/\s*\S*$/, '…') : l2, cx0 + pad, yy + lh * (i + 0.5), { size: fz, align: 'left', halo: false, weight: 500, color: I2.text }); });
           if (near && L.wide && yy + lh * (lines.length + 1.5) < cy0 + ch - pad) { const py = yy + lh * (lines.length + 1); ctx.fillStyle = cur[3]; Art.roundRectPath(ctx, cx0 + pad, py - fz * 0.8, cw - pad * 2, fz * 1.6, 8); ctx.fill(); Art.text(ctx, 'Perioada: ' + cur[0], cx0 + pad + 10, py, { size: fz * 0.9, align: 'left', halo: false, weight: 700 }); }
         }
         /* populația: curbă netedă */
         const pn = popAt(yr);
         if (L.popH > 0) {
         const pY = L.popY, pH = L.popH, base = pY + pH, yOfP = (pp) => base - (pH - 22) * Math.pow(pp / 8.1e9, 0.55);
-        Art.roundRectPath(ctx, L.x0, pY, L.w, pH, 12); ctx.fillStyle = '#1c1a28'; ctx.fill();
+        Art.roundRectPath(ctx, L.x0, pY, L.w, pH, 12); ctx.fillStyle = '#183227'; ctx.fill();
         Art.text(ctx, 'Câți oameni trăiesc pe Pământ', L.x0 + 12, pY + 13, { size: Math.max(12, L.fSm - 0.5), align: 'left', halo: false, color: 'rgba(235,240,255,0.8)', weight: 700 });
         ctx.save(); Art.roundRectPath(ctx, L.x0, pY, L.w, pH, 12); ctx.clip();
         const curve = []; for (let i = 0; i <= 160; i++) { const xx = i / 160; curve.push([L.x0 + L.w * xx, yOfP(popAt(yearOf(xx)))]); }

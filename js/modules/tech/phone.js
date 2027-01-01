@@ -77,11 +77,10 @@
         return A.cached('ph-scene-day-' + Math.round(gy), api.W, api.H, (c, w, h) => {
           const sky = c.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, A.SCENE.day[0]); sky.addColorStop(1, A.SCENE.day[1]); c.fillStyle = sky; c.fillRect(0, 0, w, gy + 2);
           /* dealuri și oraș, desaturate */
-          c.fillStyle = '#a9b9c8'; c.beginPath(); c.moveTo(0, gy); const pts = []; for (let x = 0; x <= w; x += w / 10) pts.push([x, gy - U * (0.08 + 0.05 * Math.sin(x / w * 7 + 1))]); c.lineTo(0, pts[0][1]); A.smoothPath(c, pts, false); c.lineTo(w, gy); c.closePath(); c.fill();
+          A.land(c, 0, w, gy + 2, U / 300, 0, { skip: 'near' });
           let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-          for (let x = w * 0.28; x < w * 0.72;) { const bw = U * (0.05 + rnd() * 0.06), bh = U * (0.08 + rnd() * 0.2); c.fillStyle = rnd() < 0.5 ? '#94a6ba' : '#8a9cb2'; c.fillRect(x, gy - bh, bw, bh); c.fillStyle = 'rgba(230,238,248,0.5)'; for (let yy = gy - bh + 5; yy < gy - 6; yy += 7) for (let xx = x + 3; xx < x + bw - 4; xx += 6) c.fillRect(xx, yy, 2.5, 3); x += bw + 2; }
-          const g = c.createLinearGradient(0, gy, 0, h); g.addColorStop(0, '#7fa36a'); g.addColorStop(0.25, '#5f8752'); g.addColorStop(1, '#3d5c38'); c.fillStyle = g; c.fillRect(0, gy, w, h - gy);
-          c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(0, gy, w, 2);
+          for (let x = w * 0.28; x < w * 0.72;) { const bw = U * (0.05 + rnd() * 0.06), bh = U * (0.08 + rnd() * 0.2); c.fillStyle = ['#c9785a', '#dfc18a', '#6f8f9c', '#a9655a', '#4f6f80'][Math.floor(rnd() * 5)]; c.fillRect(x, gy - bh, bw, bh); c.fillStyle = 'rgba(255,240,200,0.6)'; for (let yy = gy - bh + 5; yy < gy - 6; yy += 7) for (let xx = x + 3; xx < x + bw - 4; xx += 6) c.fillRect(xx, yy, 2.5, 3); x += bw + 2; }
+          A.field(c, 0, w, gy, h, U / 300, 0);
         });
       }
       /* turn de telefonie: structură metalică zăbrelită, antene panou */

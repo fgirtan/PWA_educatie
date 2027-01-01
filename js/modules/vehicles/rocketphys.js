@@ -145,7 +145,7 @@
             /* norii rămân în urmă pe măsură ce racheta urcă */
             for (let i = 0; i < 5; i++) { const cyy = 150 - i * 260 + Math.min(ry, 2000); if (cyy > -80 && cyy < YB + 60) A.cloud(ctx, lerp(XL, XR, (i * 0.37 + 0.12) % 1), cyy, 44 + (i % 3) * 14, 0.85 * (1 - kSky)); }
             if (gy < YB + 260) {
-              hills(gy, 190, 0.0031, 40, '#a9bfd2'); hills(gy, 110, 0.0058, 300, '#9ab79a');
+              A.land(ctx, XL, XR, gy + 4, 1.1, 0);
               const gg = ctx.createLinearGradient(0, gy, 0, gy + 140); gg.addColorStop(0, '#86a874'); gg.addColorStop(1, '#5f8a52'); ctx.fillStyle = gg; ctx.fillRect(XL, gy, XR - XL, Math.max(300, YB - gy + 10));
               /* rampa de beton și turnul de lansare */
               ctx.fillStyle = '#9da3ad'; ctx.beginPath(); ctx.moveTo(360, gy + 2); ctx.lineTo(390, gy - 12); ctx.lineTo(640, gy - 12); ctx.lineTo(670, gy + 2); ctx.lineTo(690, gy + 26); ctx.lineTo(340, gy + 26); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#5f6672'; ctx.lineWidth = LW; ctx.stroke();
@@ -170,7 +170,7 @@
             sk.v *= Math.exp(-0.25 * dt); sk.x += sk.v * dt; thrT += dt; recoil = A.damp(recoil, 0, 4, dt); if (thrT < dt * 1.5) recoil = 1;
             const gy = 470, off = sk.x, GY = gy + 33;                                  // GY = aleea pe care rulează roțile
             /* parcul: dealuri, copaci, alee */
-            hills(GY - 60, 200, 0.003, off * 0.04, '#a9bfd2'); hills(GY - 50, 110, 0.0056, off * 0.1 + 300, '#9ab79a');
+            A.land(ctx, XL, XR, GY - 44, 1.1, off * 0.5);
             const fg = ctx.createLinearGradient(0, GY - 62, 0, GY); fg.addColorStop(0, '#93b77c'); fg.addColorStop(1, '#7fa968'); ctx.fillStyle = fg; ctx.fillRect(XL, GY - 62, XR - XL, 64);
             const TP = 380, s5 = off * 0.5, i0 = Math.floor((s5 + XL) / TP), i1 = Math.ceil((s5 + XR) / TP);
             for (let i = i0; i <= i1; i++) { const sd = ((i % 7) + 7) % 7; window.Creatures.draw('tree', ctx, i * TP - s5 + 170 + (sd * 47) % 110, GY - 40 + (sd % 3) * 7, 190 + (sd * 31) % 60, t, { seed: sd, flip: sd % 2 === 0 }); }

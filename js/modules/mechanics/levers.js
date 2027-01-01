@@ -7,12 +7,9 @@
   /* ---------- peisajul: cer, dealuri îndepărtate, pajiște cu smocuri de iarbă ---------- */
   function land(ctx, x0, x1, y1, t) {
     A.cloud(ctx, 150 + Math.sin(t * 0.03) * 14, 70, 46, 0.85); A.cloud(ctx, 800 + Math.sin(t * 0.025 + 2) * 14, 120, 34, 0.7);
-    const hill = (amp, f, off, c0, c1) => { const g = ctx.createLinearGradient(0, GY - amp, 0, GY); g.addColorStop(0, c0); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, GY + 1); for (let x = x0; x <= x1 + 30; x += 30) ctx.lineTo(x, GY - amp * (0.45 + 0.4 * A.noise1(x * f + off) + 0.15 * A.noise1(x * f * 3.1 + off * 2))); ctx.lineTo(x1 + 30, GY + 1); ctx.fill(); };
-    hill(120, 0.0016, 3, '#a9bfd6', '#bfd3e2'); hill(64, 0.003, 9, '#8fb596', '#a9c9a0');
+    A.land(ctx, x0, x1, GY + 2, 1.05, 0, { shift: 250 });
     const K = window.Creatures; ctx.save(); ctx.globalAlpha = 0.92; K.draw('tree', ctx, 28, GY - 6, 92, t, { seed: 1 }); K.draw('conifer', ctx, 968, GY - 6, 110, t, { seed: 2 }); K.draw('tree', ctx, -160, GY - 6, 80, t, { seed: 3 }); K.draw('tree', ctx, 1150, GY - 6, 86, t, { seed: 4 }); ctx.restore();
-    const g = ctx.createLinearGradient(0, GY, 0, GY + 200); g.addColorStop(0, '#84c05c'); g.addColorStop(0.15, '#69a94b'); g.addColorStop(1, '#46873a'); ctx.fillStyle = g; ctx.fillRect(x0, GY, x1 - x0, y1 - GY);
-    ctx.lineCap = 'round';
-    for (let r = 0; r < 6; r++) { const yy = GY + 2 + r * r * 6.5, sp = 7 + r * 5, hh = 3.5 + r * 2; ctx.strokeStyle = r % 2 ? 'rgba(52,112,44,0.34)' : 'rgba(150,204,104,0.38)'; ctx.lineWidth = 1 + r * 0.25; ctx.beginPath(); for (let x = Math.floor(x0 / sp) * sp; x < x1; x += sp) { const k = hash(x * 0.37 + r * 17); if (k < 0.3) continue; const bx = x + k * sp; ctx.moveTo(bx, yy); ctx.quadraticCurveTo(bx + (k - 0.6) * hh * 0.4, yy - hh * 0.6, bx + (k - 0.6) * hh, yy - hh); ctx.moveTo(bx + 2, yy); ctx.lineTo(bx + 2 + (k - 0.2) * hh * 0.8, yy - hh * 0.75); ctx.moveTo(bx - 2, yy); ctx.lineTo(bx - 2 - k * hh * 0.5, yy - hh * 0.6); } ctx.stroke(); }
+    A.field(ctx, x0, x1, GY, y1, 1, 0);
   }
   /* ---------- lemn cu fibră ---------- */
   function wood(ctx, x, y, w, h, r, col, vert, seed) {

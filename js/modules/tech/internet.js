@@ -189,7 +189,7 @@
       function land(t) {
         const X0 = -1600, X1 = 2600;
         /* dealuri îndepărtate, desaturate */
-        ctx.fillStyle = '#a9bfd2'; ctx.beginPath(); ctx.moveTo(X0, GY); for (let x = X0; x <= X1; x += 60) ctx.lineTo(x, GY - 62 - 26 * Math.sin(x * 0.006 + 1) - 12 * Math.sin(x * 0.017)); ctx.lineTo(X1, GY); ctx.fill();
+        A.land(ctx, X0, X1, GY + 2, 1.1, 0, { shift: 300 });
         ctx.fillStyle = '#8fb09a'; ctx.beginPath(); ctx.moveTo(X0, GY); for (let x = X0; x <= X1; x += 50) ctx.lineTo(x, GY - 26 - 16 * Math.sin(x * 0.009 + 4) - 7 * Math.sin(x * 0.023 + 2)); ctx.lineTo(X1, GY); ctx.fill();
         /* solul în secțiune */
         const sg = ctx.createLinearGradient(0, GY, 0, GY + 260); sg.addColorStop(0, '#8a6442'); sg.addColorStop(0.35, '#74523a'); sg.addColorStop(1, '#4e3a2c'); ctx.fillStyle = sg; ctx.fillRect(X0, GY, X1 - X0, 1400);

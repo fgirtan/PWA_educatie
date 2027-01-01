@@ -828,7 +828,7 @@
   /* felină; v: 'tiger' | 'saber' (tigru cu dinți-sabie) */
   function cat(ctx, x, y, size, t, o) {
     o = o || {}; begin(ctx, x, y, size, o);
-    const saber = o.v === 'saber', col = o.color || (saber ? '#c8964e' : '#e88a2e'), G = gait(t, o, 4.2), ph = G.ph, on = G.on, s0 = o.seed || 0;
+    const saber = o.v === 'saber', house = o.v === 'house', col = o.color || (saber ? '#c8964e' : house ? '#8d8791' : '#e88a2e'), G = gait(t, o, 4.2), ph = G.ph, on = G.on, s0 = o.seed || 0;
     const legO = { on, stride: 10, lift: 6, foot: 'pad', thigh: 1.5, haunch: 2.5, hup: 0.3 };
     const bob = -Math.abs(Math.cos(ph)) * 1.4 * on;
     leg(ctx, -26, -32 + bob, 32, 7, ph + PI, sh(col, -0.3), Object.assign({ bend: 1 }, legO)); leg(ctx, 16, -32 + bob, 32, 6.5, ph + PI * 1.5, sh(col, -0.3), Object.assign({ bend: -1 }, legO));
@@ -838,15 +838,18 @@
     else shape(ctx, taper([[-34, -40], [-48, -38], [-58, -30 + tw * 0.5], [-62, -40 + tw], [-58, -50 + tw]], 6, 4.5), col, { tension: 0.5 });
     const B = saber ? [[-38, -36], [-32, -46], [-8, -46], [14, -52], [24, -46], [24, -30], [10, -26], [-12, -26], [-30, -28]] : [[-38, -36], [-32, -46], [-6, -46], [14, -48], [24, -44], [24, -30], [10, -24], [-12, -25], [-30, -28]];
     shape(ctx, B, col, { belly: '#f8ecd4', sheen: [-6, -44, 22, 5, 0.32] }); fur(ctx, B, rgba(sh(col, -0.4), 0.6), 2.2, -1);
-    if (!saber) clipDraw(ctx, B, () => { ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = LW * 2.4; for (let i = 0; i < 8; i++) { const xx = -32 + i * 7; ctx.beginPath(); ctx.moveTo(xx, -50); ctx.quadraticCurveTo(xx + 4, -42, xx + 1, -34); ctx.stroke(); } });
+    if (house) clipDraw(ctx, B, () => { ctx.strokeStyle = rgba('#4a4552', 0.5); ctx.lineWidth = LW * 2; for (let i = 0; i < 6; i++) { const xx = -30 + i * 9; ctx.beginPath(); ctx.moveTo(xx, -50); ctx.quadraticCurveTo(xx + 3, -45, xx + 1, -40); ctx.stroke(); } });
+    else if (!saber) clipDraw(ctx, B, () => { ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = LW * 2.4; for (let i = 0; i < 8; i++) { const xx = -32 + i * 7; ctx.beginPath(); ctx.moveTo(xx, -50); ctx.quadraticCurveTo(xx + 4, -42, xx + 1, -34); ctx.stroke(); } });
     else clipDraw(ctx, B, () => { ctx.fillStyle = rgba('#8a5a2a', 0.4); for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.arc(-30 + (i * 29) % 52, -44 + (i * 7) % 12, 1.8, 0, TAU); ctx.fill(); } });
     /* cap */
     const nod = Math.sin(t * 1.1 + s0) * 0.04;
     ctx.save(); ctx.translate(28, -44); ctx.rotate(nod);
-    for (const ex of [-2, 4]) { ctx.beginPath(); ctx.arc(ex, -9, 3.6, 0, TAU); paint(ctx, col, -13, -5, {}); ctx.fillStyle = '#3a2418'; ctx.beginPath(); ctx.arc(ex, -8.5, 1.6, 0, TAU); ctx.fill(); }
+    if (house) for (const ex of [-4, 4]) { ctx.beginPath(); ctx.moveTo(ex - 3.5, -6); ctx.lineTo(ex - 1, -17); ctx.lineTo(ex + 4.5, -8); ctx.closePath(); paint(ctx, col, -17, -5, {}); ctx.fillStyle = '#e0a59a'; ctx.beginPath(); ctx.moveTo(ex - 1.5, -8); ctx.lineTo(ex - 0.5, -14); ctx.lineTo(ex + 2.5, -8.5); ctx.fill(); }
+    else for (const ex of [-2, 4]) { ctx.beginPath(); ctx.arc(ex, -9, 3.6, 0, TAU); paint(ctx, col, -13, -5, {}); ctx.fillStyle = '#3a2418'; ctx.beginPath(); ctx.arc(ex, -8.5, 1.6, 0, TAU); ctx.fill(); }
     const Hd = [[-6, -6], [2, -10], [10, -8], [16, -2], [17, 3], [12, 7], [2, 8], [-6, 4]];
     shape(ctx, Hd, col, { tension: 0.5, sheen: true, belly: '#f8ecd4' });
-    if (!saber) { ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = LW * 1.6; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(2, -3); ctx.moveTo(4, -9); ctx.lineTo(5, -4); ctx.moveTo(-4, -2); ctx.lineTo(1, 0); ctx.stroke(); }
+    if (house) { ctx.strokeStyle = '#f4eee2'; ctx.lineWidth = LW * 0.8; ctx.beginPath(); for (const a of [-2, 0.5, 3]) { ctx.moveTo(12, 2 + a * 0.4); ctx.lineTo(25, 1 + a * 1.6); } ctx.stroke(); }
+    else if (!saber) { ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = LW * 1.6; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(2, -3); ctx.moveTo(4, -9); ctx.lineTo(5, -4); ctx.moveTo(-4, -2); ctx.lineTo(1, 0); ctx.stroke(); }
     ctx.fillStyle = '#5a2a20'; ctx.beginPath(); ctx.ellipse(16, 0.5, 1.8, 1.3, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#4a2a18'; ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(16, 2); ctx.quadraticCurveTo(14, 5, 10, 5); ctx.stroke();
     if (saber) { ctx.fillStyle = '#f6f0e0'; ctx.strokeStyle = '#8a7a60'; ctx.lineWidth = LW * 0.6; ctx.beginPath(); ctx.moveTo(11, 4); ctx.quadraticCurveTo(12, 12, 9, 17); ctx.quadraticCurveTo(10, 10, 8, 4.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
