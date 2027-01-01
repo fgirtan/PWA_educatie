@@ -171,7 +171,7 @@
       const x = exs[k], rx = 0.205 * big * sq[k], ry = 0.24 * big;
       if (open < 0.12) { ctx.strokeStyle = dark; ctx.lineWidth = 0.07; ctx.beginPath(); ctx.moveTo(x - rx, ey); ctx.quadraticCurveTo(x, ey + 0.1, x + rx, ey); ctx.stroke(); }
       else {
-        disc(x, ey, rx, ry * open, '#fffaf0'); ctx.save(); ctx.clip();
+        disc(x, ey, rx, ry * open, F.sclera); ctx.save(); ctx.clip();
         const px = x + clamp(F.gx, -1, 1) * 0.08, py = ey + clamp(F.gy, -1, 1) * 0.09; disc(px, py, 0.135 * big * sq[k], 0.155 * big, F.px > 20 ? F.iris : dark); disc(px, py, 0.09 * big * sq[k], 0.105 * big, dark); disc(px - 0.045, py - 0.06, 0.042, 0.046, '#ffffff'); ctx.restore();
       }
       /* sprânceana */
@@ -184,7 +184,8 @@
     /* gura */
     const mx = fx * 1.15, mw = lerp(0.25, 0.28, kid) - 0.08 * baby, big2 = F.mouth === 'open' || F.mouth === 'smileOpen', eff = F.mouth === 'effort';
     if (F.beard > 0.3) { ctx.fillStyle = sh(F.hair, 0.1); ctx.beginPath(); ctx.moveTo(mx - 0.42, ym + 0.02); ctx.quadraticCurveTo(mx - 0.2, ym - 0.26, mx, ym - 0.12); ctx.quadraticCurveTo(mx + 0.2, ym - 0.26, mx + 0.42, ym + 0.02); ctx.quadraticCurveTo(mx, ym - 0.06, mx - 0.42, ym + 0.02); ctx.fill(); }
-    if (eff) { A.roundRectPath(ctx, mx - mw * 0.9, ym - 0.07, mw * 1.8, 0.17, 0.07); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.strokeStyle = '#8a2b38'; ctx.lineWidth = 0.05; ctx.stroke(); ctx.beginPath(); ctx.moveTo(mx - mw * 0.9, ym + 0.015); ctx.lineTo(mx + mw * 0.9, ym + 0.015); ctx.lineWidth = 0.025; ctx.stroke(); }
+    if (F.mouth === 'sad') { ctx.strokeStyle = '#8a2b38'; ctx.lineWidth = 0.09; ctx.beginPath(); ctx.moveTo(mx - mw * 0.8, ym + 0.12); ctx.quadraticCurveTo(mx, ym - 0.14, mx + mw * 0.8, ym + 0.12); ctx.stroke(); }
+    else if (eff) { A.roundRectPath(ctx, mx - mw * 0.9, ym - 0.07, mw * 1.8, 0.17, 0.07); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.strokeStyle = '#8a2b38'; ctx.lineWidth = 0.05; ctx.stroke(); ctx.beginPath(); ctx.moveTo(mx - mw * 0.9, ym + 0.015); ctx.lineTo(mx + mw * 0.9, ym + 0.015); ctx.lineWidth = 0.025; ctx.stroke(); }
     else if (F.mouth === 'neutral' || (F.smile < 0.3 && !big2)) { ctx.strokeStyle = '#8a2b38'; ctx.lineWidth = 0.065; ctx.beginPath(); ctx.moveTo(mx - mw * 0.7, ym); ctx.quadraticCurveTo(mx, ym + 0.14 * F.smile, mx + mw * 0.7, ym); ctx.stroke(); }
     else { const d = big2 ? 0.4 : 0.24; ctx.beginPath(); ctx.moveTo(mx - mw, ym - 0.06); ctx.quadraticCurveTo(mx, ym + 0.05, mx + mw, ym - 0.06); ctx.bezierCurveTo(mx + mw * 0.9, ym + d, mx - mw * 0.9, ym + d, mx - mw, ym - 0.06); ctx.fillStyle = '#8a2b38'; ctx.fill(); ctx.save(); ctx.clip(); disc(mx, ym + d * 0.78, mw * 0.6, d * 0.34, '#ef8d80'); if (!baby) { ctx.fillStyle = '#fffaf0'; ctx.fillRect(mx - mw, ym - 0.1, mw * 2, 0.11); } ctx.restore(); }
     if (tr >= 0.3) {
@@ -205,7 +206,7 @@
     const style = o.hairStyle || (ay < 1.5 ? 'baby' : ay < 13 ? 'short' : ay < 62 ? 'side' : 'thin');
     return { skin: o.skin || SKIN[0], hair: o.hair || (ay < 1.5 ? '#b98c5e' : hairDef), iris: o.iris || '#6e4a2a', lips: o.lips || '#c7766c', kid: P.kid, baby: P.baby, old: old,
       turn: o._turn || 0, gx: clamp(gx, -1, 1), gy: clamp(gy, -1, 1), open: open, mouth: o.mouth || 'smile', smile: o.smile === undefined ? (o.mouth === 'neutral' ? 0.05 : 0.7) : o.smile,
-      style: style, glasses: !!o.glasses, beard: o.beard === true ? 1 : (o.beard || 0), L: clamp(hrPx * 0.045, 0.9, 2.4) / hrPx, px: hrPx };
+      sclera: o.sclera || '#fffaf0', style: style, glasses: !!o.glasses, beard: o.beard === true ? 1 : (o.beard || 0), L: clamp(hrPx * 0.045, 0.9, 2.4) / hrPx, px: hrPx };
   }
   /* People.head — doar capul */
   function headOnly(ctx, x, y, r, t, o) {

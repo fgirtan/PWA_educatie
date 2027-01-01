@@ -79,12 +79,12 @@
         ctx.save();
         rrect(ctx, bx0, by0, bx1 - bx0, by1 - by0, U * 0.08);
         /* aparat retro: carcasă colorată, tăiată pe mijloc, cu interiorul negru în care ajunge lumina */
-        const hx = bx1 - (bx1 - bx0) * 0.55, line = '#2b1a2b', lw = Math.max(2, U * 0.01);
-        A.cut(ctx, [[hx - U * 0.22, by0 + 4], [hx - U * 0.13, by0 - U * 0.13], [hx + U * 0.13, by0 - U * 0.13], [hx + U * 0.22, by0 + 4]], '#e9d6a8', { t: 0, line: line, lw: lw });
-        A.cut(ctx, (c) => A.roundRectPath(c, bx1 - U * 0.2, by0 - U * 0.055, U * 0.13, U * 0.08, U * 0.02), '#e2503f', { line: line, lw: lw });
-        A.cut(ctx, (c) => A.roundRectPath(c, bx0, by0, bx1 - bx0, by1 - by0, U * 0.08), '#3f9aa0', { box: [bx0, by0, bx0 + U * 0.5, by1], line: line, lw: lw });
-        ctx.fillStyle = '#e9d6a8'; ctx.fillRect(bx0 + lw / 2, by0 + U * 0.085, bx1 - bx0 - lw, U * 0.03); ctx.fillRect(bx0 + lw / 2, by1 - U * 0.115, bx1 - bx0 - lw, U * 0.03);
-        A.cut(ctx, (c) => A.roundRectPath(c, bx0 + U * 0.045, by0 + U * 0.14, bx1 - bx0 - U * 0.09, by1 - by0 - U * 0.28, U * 0.04), '#231526', { box: [0, by1, 0, by0], dark: 0.4, light: 0.08, line: line, lw: lw });
+        const hx = bx1 - (bx1 - bx0) * 0.55, line = '#2b1a2b', ow = Math.max(2, U * 0.01);
+        A.cut(ctx, [[hx - U * 0.22, by0 + 4], [hx - U * 0.13, by0 - U * 0.13], [hx + U * 0.13, by0 - U * 0.13], [hx + U * 0.22, by0 + 4]], '#e9d6a8', { t: 0, line: line, lw: ow });
+        A.cut(ctx, (c) => A.roundRectPath(c, bx1 - U * 0.2, by0 - U * 0.055, U * 0.13, U * 0.08, U * 0.02), '#e2503f', { line: line, lw: ow });
+        A.cut(ctx, (c) => A.roundRectPath(c, bx0, by0, bx1 - bx0, by1 - by0, U * 0.08), '#3f9aa0', { box: [bx0, by0, bx0 + U * 0.5, by1], line: line, lw: ow });
+        ctx.fillStyle = '#e9d6a8'; ctx.fillRect(bx0 + ow / 2, by0 + U * 0.085, bx1 - bx0 - ow, U * 0.03); ctx.fillRect(bx0 + ow / 2, by1 - U * 0.115, bx1 - bx0 - ow, U * 0.03);
+        A.cut(ctx, (c) => A.roundRectPath(c, bx0 + U * 0.045, by0 + U * 0.14, bx1 - bx0 - U * 0.09, by1 - by0 - U * 0.28, U * 0.04), '#231526', { box: [0, by1, 0, by0], dark: 0.4, light: 0.08, line: line, lw: ow });
         ctx.restore();
         A.label(ctx, 'aparatul foto (în secțiune)', (bx0 + bx1) / 2, by1 + LS * 1.2, { size: LS, bg: A.LABEL_BG, color: 'rgba(200,215,255,0.85)', weight: 600 });
         /* axa optică */

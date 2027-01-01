@@ -64,25 +64,11 @@
   }
   /* fața mare a copilului (desen simplu, ca să putem colora pielea și albul ochilor) */
   function face(c, x, y, r, t, o) {
-    o = o || {}; const skin = o.skin || '#f2c8a2', sclera = o.sclera || '#ffffff', mouth = o.mouth || 'smile';
-    c.save(); c.translate(x, y);
-    c.fillStyle = o.hair || '#5a3a22'; c.beginPath(); c.arc(0, -r * 0.08, r * 1.06, Math.PI * 1.02, Math.PI * 1.98); c.fill();
-    for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(sd * r * 0.98, r * 0.05, r * 0.16, r * 0.22, 0, 0, TAU); c.fillStyle = S(skin, -0.08); c.fill(); }
-    c.beginPath(); c.ellipse(0, r * 0.05, r * 0.95, r, 0, 0, TAU); const g = c.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.1); g.addColorStop(0, S(skin, 0.12)); g.addColorStop(1, S(skin, -0.12)); c.fillStyle = g; c.fill(); c.strokeStyle = S(skin, -0.4); c.lineWidth = Math.max(1, r * 0.03); c.stroke();
-    c.fillStyle = o.hair || '#5a3a22'; c.beginPath(); c.moveTo(-r * 0.9, -r * 0.35); c.quadraticCurveTo(-r * 0.4, -r * 0.62, 0, -r * 0.5); c.quadraticCurveTo(r * 0.5, -r * 0.7, r * 0.92, -r * 0.32); c.quadraticCurveTo(r * 0.8, -r * 1.05, 0, -r * 1.02); c.quadraticCurveTo(-r * 0.85, -r * 1.02, -r * 0.9, -r * 0.35); c.fill();
-    const bl = (t % 3.6) < 0.14 && !o.noBlink;
-    for (const sd of [-1, 1]) { const ex = sd * r * 0.36, ey = -r * 0.08;
-      c.beginPath(); c.ellipse(ex, ey, r * 0.2, bl ? r * 0.02 : r * 0.16, 0, 0, TAU); c.fillStyle = sclera; c.fill(); c.strokeStyle = 'rgba(60,40,30,0.5)'; c.lineWidth = 1; c.stroke();
-      if (!bl) { c.fillStyle = '#5a3a1a'; c.beginPath(); c.arc(ex + (o.look || 0) * r * 0.05, ey, r * 0.1, 0, TAU); c.fill(); c.fillStyle = '#120a06'; c.beginPath(); c.arc(ex + (o.look || 0) * r * 0.05, ey, r * 0.05, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex - r * 0.03, ey - r * 0.04, r * 0.025, 0, TAU); c.fill(); }
-      if (o.red) { c.strokeStyle = 'rgba(220,40,40,0.7)'; c.lineWidth = 1; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(ex + sd * r * 0.18, ey + (i - 1.5) * r * 0.04); c.lineTo(ex + sd * r * 0.1, ey + (i - 1.5) * r * 0.03); c.stroke(); } }
-      c.strokeStyle = S(o.hair || '#5a3a22', -0.1); c.lineWidth = Math.max(1, r * 0.05); c.lineCap = 'round'; c.beginPath(); c.moveTo(ex - r * 0.16, ey - r * 0.26 + (o.sad ? sd * r * 0.05 : 0)); c.lineTo(ex + r * 0.16, ey - r * 0.26 - (o.sad ? sd * r * 0.05 : 0)); c.stroke(); }
-    c.fillStyle = S(skin, -0.15); c.beginPath(); c.ellipse(0, r * 0.2, r * 0.09, r * 0.07, 0, 0, TAU); c.fill();
-    c.fillStyle = 'rgba(240,120,120,0.25)'; for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(sd * r * 0.55, r * 0.3, r * 0.14, r * 0.08, 0, 0, TAU); c.fill(); }
-    c.strokeStyle = '#8a3a30'; c.lineWidth = Math.max(1, r * 0.05); c.lineCap = 'round';
-    if (mouth === 'open') { c.beginPath(); c.ellipse(0, r * 0.5, r * 0.15, r * 0.13, 0, 0, TAU); c.fillStyle = '#5a1a1a'; c.fill(); c.stroke(); }
-    else if (mouth === 'sad') { c.beginPath(); c.arc(0, r * 0.62, r * 0.2, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke(); }
-    else { c.beginPath(); c.arc(0, r * 0.36, r * 0.24, 0.18 * Math.PI, 0.82 * Math.PI); c.stroke(); }
-    c.restore();
+    o = o || {}; const q = { age: 'child', skin: o.skin || '#f0b48a', hair: o.hair || '#4a2530', sclera: o.sclera, mouth: o.mouth || 'smile', smile: 0.9 };
+    if (o.look !== undefined) q.look = o.look; if (o.sad) q.look = [0, 0.55];
+    window.People.head(c, x, y, r, t, q);
+    /* ochi roșii: vinișoare în colțuri */
+    if (o.red) { c.strokeStyle = '#d8303f'; c.lineWidth = Math.max(1, r * 0.03); c.lineCap = 'round'; c.beginPath(); for (const sd of [-1, 1]) for (let i = -1; i <= 1; i++) { c.moveTo(x + sd * r * 0.62, y + r * (0.08 + i * 0.09)); c.lineTo(x + sd * r * 0.52, y + r * (0.08 + i * 0.05)); } c.stroke(); }
     return { mouth: [x, y + r * 0.5], nose: [x, y + r * 0.2], eyeL: [x - r * 0.36, y - r * 0.08], eyeR: [x + r * 0.36, y - r * 0.08] };
   }
   function bgRoom(c, W, Hh, gy, top, bot) { H.sky(c, W, Hh, top || '#f4e8d8', bot || '#e8d4bc'); c.fillStyle = 'rgba(160,120,80,0.08)'; for (let x = 0; x < W; x += 26) c.fillRect(x, 0, 13, gy); H.ground(c, W, Hh, gy, '#b88a5a', '#8a6440'); }

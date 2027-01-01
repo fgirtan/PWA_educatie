@@ -244,7 +244,7 @@
 
     function loop(now) {
       if (!alive) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));   // primul cadru poate avea un ceas mai vechi decât pornirea
       last = now;
       const sdt = paused ? 0 : dt * SPEEDS[speedI];
       vt += sdt;
