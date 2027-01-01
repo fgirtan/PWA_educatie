@@ -3,12 +3,10 @@
 (function () {
   window.Fit = function (api, dw, dh, o) {
     o = o || {};
-    const L = o.noPad ? 6 : (api.W >= 700 ? 80 : 6);
-    const ph = api.panel ? api.panel.offsetHeight : 0;
-    const fh = Math.max(120, 2 * (api.H - ph - api.cy) - 8);
+    const L = 6, fh = Math.max(120, api.H - 8);   /* desenul are zona lui: nici panoul, nici uneltele nu-i iau din loc */
     const fw = Math.max(120, api.freeW - L - 8);
     const k = Math.min(fw / dw, fh / dh);
-    const ox = L + (fw - dw * k) / 2, oy = api.cy - dh * k / 2;
+    const ox = L + (fw - dw * k) / 2, oy = api.cy - (dh / 2 + (o.dy || 0)) * k;
     return { k: k, ox: ox, oy: oy, apply: function (ctx) { ctx.translate(ox, oy); ctx.scale(k, k); }, inv: function (x, y) { return [(x - ox) / k, (y - oy) / k]; } };
   };
   /* semnal nervos: puncte luminoase care merg de-a lungul unui drum */

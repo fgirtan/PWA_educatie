@@ -50,7 +50,6 @@
     const ctx = canvas.getContext('2d');
     const cleanups = [];
     let alive = true, rdt = 0.016;
-    let panelH = 0;
 
     /* ---------- „camera” generală: zoom ×1…×4 și deplasare (nu la modulele cu zoom propriu) ---------- */
     const ZMAX = 4, canZoom = !def.ownZoom;
@@ -58,8 +57,7 @@
     const clampView = () => {
       view.zt = Math.max(1, Math.min(ZMAX, view.zt));
       view.oxt = Math.min(0, Math.max(api.W - api.W * view.zt, view.oxt));
-      /* sus lăsăm loc cât bara de titlu: ce e chiar sub ea (ex. capul copilului) poate fi adus în vedere */
-      view.oyt = Math.min(view.zt > 1.001 ? 64 : 0, Math.max(api.H - api.H * view.zt, view.oyt));
+      view.oyt = Math.min(0, Math.max(api.H - api.H * view.zt, view.oyt));
     };
     function zoomAt(px, py, factor) {                     // mărește în jurul punctului (px, py) de pe ecran
       if (!canZoom) return;
@@ -86,12 +84,8 @@
       W: 0, H: 0, DPR: 1, cx: 0, cy: 0, unit: 100, freeW: 0,
       /* zona liberă a ecranului (între bara de sus și panoul de jos) */
       layout: function () {
-        const shown = info.classList.contains('show') && info.offsetParent !== null;   // ascuns în modul ?thumb=1
-        const side = shown && window.matchMedia('(min-width: 900px)').matches;   // pe ecran lat: panou în dreapta
-        const infoH = shown && !side ? info.offsetHeight + 8 : 0;
-        const top = 62 + infoH;
-        const freeH = Math.max(120, api.H - top - panelH);
-        const freeW = side ? api.W - 372 : api.W;
+        /* desenul are zona lui (#mod-stage): titlul, uneltele, textul și comenzile stau în afara ei, deci totul e liber */
+        const top = Math.max(8, api.H * 0.045), freeH = Math.max(120, api.H - 2 * top), freeW = api.W;
         api.freeW = freeW; api.freeH = freeH;
         api.cx = freeW / 2;
         api.cy = top + freeH / 2;
@@ -176,6 +170,7 @@
           S.ok = true; return true;
         };
         S.pj = function (x, y, z) { return S.d.pj(x, y, z); };
+        S.raza = function (x, y) { return S.d.raza(x, y); };
         S.eticheta = function (text, p, dx, dy, o) {           // eticheta modulului, legată cu o linie de un punct din scenă
           const a = S.d.pj(p); if (!a[2]) return; const U = api.unit, hw = (text.length * 0.31 + 0.7) * Art.labelSize(U), al = (o && o.align) || 'center', l = al === 'left' ? 0 : al === 'right' ? 2 * hw : hw;
           const x = clampN(a[0] + dx * U, 6 + l, api.freeW - 6 - 2 * hw + l), y = a[1] - dy * U;     // eticheta nu iese din zona liberă
@@ -191,10 +186,8 @@
       canvas.width = Math.round(api.W * api.DPR);
       canvas.height = Math.round(api.H * api.DPR);
       ctx.setTransform(api.DPR, 0, 0, api.DPR, 0, 0);
-      panelH = panel.offsetHeight;
       api.layout();
       clampView(); view.z = view.zt; view.ox = view.oxt; view.oy = view.oyt;
-      if (tools) tools.style.bottom = (panelH + 14) + 'px';
       if (inst && inst.resize) inst.resize();
     }
     const ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
@@ -205,7 +198,7 @@
     info.addEventListener('click', closeInfo);
     cleanups.push(() => info.removeEventListener('click', closeInfo));
     cleanups.push(() => { if (roInfo) roInfo.disconnect(); });
-    if (ro) { ro.observe(canvas); ro.observe(panel); }
+    if (ro) { ro.observe(canvas); }
     window.addEventListener('resize', resize);
     cleanups.push(() => { if (ro) ro.disconnect(); window.removeEventListener('resize', resize); });
 

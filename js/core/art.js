@@ -377,7 +377,7 @@
   const _sc = {};
   function scene(ctx, W, H, kind) {
     if (kind === 'lab') kind = WLD.id === 'earth' ? 'desk' : WLD.id === 'body' ? 'body' : kind;
-    const st = window.Art.stageFor && MOD ? window.Art.stageFor(MOD, kind) : null, pn = st ? (document.getElementById('mod-panel') || {}).offsetHeight || 0 : 0;
+    const st = window.Art.stageFor && MOD ? window.Art.stageFor(MOD, kind) : null, pn = st ? 0 : 0;
     const key = (st ? MOD + pn : '') + kind + Math.round(W) + 'x' + Math.round(H), D = Math.min(2, Math.max(1, ctx.getTransform().a || 1));
     if (_sc.key !== key) { _sc.key = key; const c = _sc.c || (_sc.c = document.createElement('canvas')); c.width = Math.max(1, Math.round(W * D)); c.height = Math.max(1, Math.round(H * D)); const x = c.getContext('2d'); x.scale(D, D); st ? window.Art.paintStage(st, x, W, H) : paintScene(x, W, H, kind); }
     ctx.drawImage(_sc.c, 0, 0, W, H);

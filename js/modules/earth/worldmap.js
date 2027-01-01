@@ -58,7 +58,7 @@
       let V = null, mapY = 0, stripH = 180;
       const MH = WM.H, GAP = 14;
       function layout() {
-        const L = api.W >= 700 ? 80 : 6, ph = api.panel ? api.panel.offsetHeight : 0, fh = Math.max(120, 2 * (api.H - ph - api.cy) - 8), fw = Math.max(120, api.freeW - L - 8);
+        const L = 6, ph = 0, fh = Math.max(120, 2 * (api.H - ph - api.cy) - 8), fw = Math.max(120, api.freeW - L - 8);
         stripH = clamp(fh / (fw / 1000) - MH - GAP, 170, 440); V = window.Fit(api, 1000, MH + (GAP + stripH) * selK);
       }
       api.pointer({ down: (x, y) => { if (!V) return; const p = V.inv(x, y), yy = p[1] - mapY; if (yy < 0 || yy > MH) return; const ll = WM.inv(p[0], yy), k = WM.hit(ll[0], ll[1]); if (k === 'greenland') pick('greenland'); else if (k) pick(k); } });

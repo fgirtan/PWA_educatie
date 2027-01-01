@@ -107,14 +107,14 @@
         year: 'Pământul face un drum în jurul Soarelui într-un <b>an</b>. El e puțin <b>aplecat</b>. Vara, partea noastră e aplecată spre Soare: Soarele urcă sus pe cer și zilele sunt lungi și calde. Iarna e aplecată în cealaltă parte: Soarele stă jos și e frig.'
       };
       function setMode(m) { mode = m; for (const k in bs) bs[k].classList.toggle('on', k === m); rd.style.display = m === 'day' ? '' : 'none'; ry.style.display = m === 'year' ? '' : 'none'; api.say(T[m]); api.layout(); }
-      const padL = () => api.W >= 700 ? 84 : 8;
+      const padL = () => 8;
 
       function drawDay(dt, t) {
         rot += dt * spd * 14;
         if (G.nu) { A.scene(ctx, api.W, api.H, 'space'); A.stars(ctx, api.W, api.H, t); }
         const U = api.unit, W = api.freeW, wide = W > 640;
-        const R = wide ? Math.min(U * 0.78, W * 0.24) : Math.min(U * 0.55, W * 0.3), gx = wide ? padL() + (W - padL()) * 0.45 : W * 0.56, gy = api.cy - (wide ? 0 : U * 0.42);
-        const lr0 = ((RO[0] + rot) % 360 + 540) % 360 - 180, hr0 = ((12 + (lr0 + 90) / 15) % 24 + 24) % 24, bw0 = wide ? Math.min(240, W * 0.26) : Math.min(200, W * 0.5), bh0 = bw0 * 0.62, bx0 = wide ? W - bw0 - 16 : W / 2 - bw0 / 2, by0 = wide ? gy - bh0 / 2 : gy + R + 64, tw0 = clamp((hr0 < 12 ? hr0 - 5 : 19 - hr0) / 2, 0, 1), al0 = hr0 > 6 && hr0 < 18 ? Math.sin((hr0 - 6) / 12 * Math.PI) * 60 : -20;
+        const R = wide ? Math.min(U * 0.78, W * 0.24) : Math.min(U * 0.55, W * 0.3, (api.H - 90) * 0.34), gx = wide ? padL() + (W - padL()) * 0.45 : W * 0.56, gy = wide ? api.cy : R + 22;
+        const lr0 = ((RO[0] + rot) % 360 + 540) % 360 - 180, hr0 = ((12 + (lr0 + 90) / 15) % 24 + 24) % 24, bw0 = wide ? Math.min(240, W * 0.26) : Math.min(200, W * 0.5, api.H * 0.36), bh0 = bw0 * 0.62, bx0 = wide ? W - bw0 - 16 : W / 2 - bw0 / 2, by0 = wide ? gy - bh0 / 2 : gy + R + 64, tw0 = clamp((hr0 < 12 ? hr0 - 5 : 19 - hr0) / 2, 0, 1), al0 = hr0 > 6 && hr0 < 18 ? Math.sin((hr0 - 6) / 12 * Math.PI) * 60 : -20;
         if (cer(dt, [{ t: 'soare', x: padL() - R * 0.2, y: gy, r: R * 0.5 }, { t: 'pamant', x: gx, y: gy, r: R, rot: rot, sun: [-1, 0, 0.1] },
           { t: 'casa', x: bx0 + bw0 / 2, y: by0 + bh0 / 2, w: bw0, h: bh0, zi: tw0, cald: clamp(4 * tw0 * (1 - tw0), 0, 1), se: 'summer', alt: al0, sx: clamp((hr0 - 6) / 12, 0, 1) * 0.8 + 0.1, sy: 0.78 - al0 / 90 * 0.95, sr: 0.07 }])) return;
         if (!d3) sunDisk(ctx, padL() - R * 0.2, gy, R * 0.45, t);
@@ -127,7 +127,7 @@
         /* ora în România */
         let lr = ((RO[0] + rot) % 360 + 540) % 360 - 180; const hour = ((12 + (lr + 90) / 15) % 24 + 24) % 24;
         const day = hour > 6 && hour < 18, alt = Math.sin((hour - 6) / 12 * Math.PI) * 60;
-        const bw = wide ? Math.min(240, W * 0.26) : Math.min(200, W * 0.5), bh = bw * 0.62, bx = wide ? W - bw - 16 : W / 2 - bw / 2, by = wide ? gy - bh / 2 : gy + R + 64;
+        const bw = wide ? Math.min(240, W * 0.26) : Math.min(200, W * 0.5, api.H * 0.36), bh = bw * 0.62, bx = wide ? W - bw - 16 : W / 2 - bw / 2, by = wide ? gy - bh / 2 : gy + R + 64;
         const tw = clamp((hour < 12 ? hour - 5 : 19 - hour) / 2, 0, 1);
         if (d3) cadru(ctx, bx, by, bw, bh); else homeScene(ctx, bx, by, bw, bh, { skyTop: [A.mix('#0b1433', '#3f8fe0', tw), A.mix('#1c2650', hour < 12 ? '#ffc58a' : '#ffb07a', tw * (1 - tw) * 3.5 > 1 ? 1 : tw)], ground: A.mix('#1d3a1d', '#5aa84a', tw), sunAlt: day ? alt : -20, sunX: clamp((hour - 6) / 12, 0, 1) * 0.8 + 0.1, stars: 1 - tw, night: tw < 0.5, tree: 'summer', moon: tw < 0.3, t: t });
         const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60 / 10) * 10;

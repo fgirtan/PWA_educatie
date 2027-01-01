@@ -37,7 +37,7 @@
         { a: 0.56, b: 0.73, n: 'Turbina', t: 'Gazele fierbinți învârt turbina. Ea e legată printr-un ax de compresor și de ventilator: motorul se ține singur în mișcare!' },
         { a: 0.73, b: 1, n: 'Ajutajul (evacuarea)', t: 'Gazele ies pe la spate cu viteză foarte mare. Aerul aruncat înapoi împinge motorul (și avionul) înainte — legea acțiunii și reacțiunii.' }
       ];
-      const padL = () => api.W >= 700 ? 84 : 6;   // loc pentru bara de unelte din stânga
+      const padL = () => 6;   // loc pentru bara de unelte din stânga
       function geo() { const W = api.freeW, U = api.unit, pl = padL(), L = Math.min((W - pl - 8) / 1.2, U * 3.3), R = L * 0.17, x0 = pl + Math.max(0, (W - pl - L * 1.2) / 2), cy = api.cy - U * 0.02; return { L: L, R: R, x0: x0, cy: cy, X: (f) => x0 + f * L }; }
       const Ro = (f) => f < 0.1 ? lerp(0.94, 1.02, f / 0.1) : f < 0.78 ? lerp(1.02, 0.84, (f - 0.1) / 0.68) : 0.84;
       const Rc = (f) => f < 0.15 ? 0 : f < 0.42 ? lerp(0.56, 0.32, (f - 0.15) / 0.27) : f < 0.56 ? 0.34 + 0.02 * Math.sin((f - 0.42) / 0.14 * Math.PI) : f < 0.73 ? lerp(0.34, 0.42, (f - 0.56) / 0.17) : f < 0.96 ? lerp(0.42, 0.27, (f - 0.73) / 0.23) : 0.27;

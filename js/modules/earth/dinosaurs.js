@@ -194,7 +194,7 @@
         frame: function (dt, t) {
           st += dt;
           ctx.fillStyle = '#1a1410'; ctx.fillRect(0, 0, api.W, api.H);
-          V = window.Fit(api, 1000, 600); ctx.save(); V.apply(ctx);
+          V = window.Fit(api, 1000, 600, { dy: mode === 'gallery' && api.W < 600 ? 180 : 0 }); ctx.save(); V.apply(ctx);
           const fsz = (px) => Math.max(px, 12 / V.k), F = fsz(14), LB = A.LABEL_BG, narrow = V.k < 0.6;
           X0 = -V.ox / V.k - 20; X1 = (api.W - V.ox) / V.k + 20;
           if (mode === 'gallery') {
@@ -223,11 +223,11 @@
             }
             /* fișa cu date */
             const rows = [[d.s.plan === 'ptero' ? 'Aripi' : 'Lungime', d.L.toLocaleString('ro-RO') + ' m', '#ffd166'], ['Greutate', d.w, '#9ad0ff'], ['Mânca', d.f.replace(/^[^a-zăâîșț]+/i, ''), /carnivor/.test(d.f) ? '#ff8a7a' : /pește/.test(d.f) ? '#7ad0e8' : '#8ee08a'], ['A trăit', d.p, '#d4b8ff'], ['Unde', d.where, '#ffb0d0']];
-            const cf = fsz(13), lh = cf * 1.75, cw = Math.max(300, cf * 22.5), ch = cf * 2.9 + lh * 5 + cf * 0.5, cx0 = narrow ? (1000 - cw) / 2 : 980 - cw, cy0 = narrow ? gy + 26 + F * 2.2 : 30;
+            const cf = fsz(13) * (narrow ? 0.92 : 1), lh = cf * (narrow ? 1.35 : 1.75), ct = narrow ? 2.2 : 2.9, cw = narrow ? 980 : Math.max(300, cf * 22.5), ch = cf * ct + lh * 5 + cf * 0.5, cx0 = narrow ? (1000 - cw) / 2 : 980 - cw, cy0 = narrow ? gy + 26 + F * 2.2 : 30;
             A.panel(ctx, cx0, cy0, cw, ch, { r: 14, bg: 'rgba(10,15,35,0.84)' });
-            A.text(ctx, d.n, cx0 + cw / 2, cy0 + cf * 1.5, { size: cf * 1.35, color: '#ffe08a', halo: false });
-            ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx0 + cf, cy0 + cf * 2.6); ctx.lineTo(cx0 + cw - cf, cy0 + cf * 2.6); ctx.stroke();
-            rows.forEach(([a, b, c], i) => { const y = cy0 + cf * 2.9 + lh * (i + 0.5); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx0 + cf * 1.3, y, cf * 0.3, 0, TAU); ctx.fill(); A.text(ctx, a, cx0 + cf * 2.1, y, { size: cf, align: 'left', halo: false, color: 'rgba(226,234,255,0.8)' }); A.text(ctx, b, cx0 + cw - cf, y, { size: cf, align: 'right', color: '#ffffff', halo: false }); });
+            A.text(ctx, d.n, cx0 + cw / 2, cy0 + cf * (narrow ? 1.15 : 1.5), { size: cf * 1.35, color: '#ffe08a', halo: false });
+            ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx0 + cf, cy0 + cf * (ct - 0.2)); ctx.lineTo(cx0 + cw - cf, cy0 + cf * (ct - 0.2)); ctx.stroke();
+            rows.forEach(([a, b, c], i) => { const y = cy0 + cf * ct + lh * (i + 0.5); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx0 + cf * 1.3, y, cf * 0.3, 0, TAU); ctx.fill(); A.text(ctx, a, cx0 + cf * 2.1, y, { size: cf, align: 'left', halo: false, color: 'rgba(226,234,255,0.8)' }); A.text(ctx, b, cx0 + cw - cf, y, { size: cf, align: 'right', color: '#ffffff', halo: false }); });
           } else if (mode === 'meteor') {
             const k = st; const flash = k > 4.5 && k < 5.4 ? 1 - Math.abs(k - 4.9) * 2 : 0, dark = clamp((k - 5) / 3, 0, 0.85) * (k > 13 ? clamp(1 - (k - 13) / 4, 0.1, 1) : 1);
             land(t, dark); flora(t, false, k < 5 ? 1 : clamp(1 - (k - 5) / 2, k > 14 ? 0 : 0.25, 1) * (k > 14 ? 0 : 1));

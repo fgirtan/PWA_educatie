@@ -116,5 +116,5 @@
   A.DAY = Object.assign({ car: ['#e2945e', '#f9e0ac'], emotor: ['#7cc3b8', '#f3f0cf'], train: ['#7d9cc0', '#f8d3b4'], phone: ['#5d8fc4', '#f6d6c4'] }, DAY);
   A.skyFill = (c, id, W, gy, H) => { const d = A.DAY[id] || A.SCENE.day, g = c.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, d[0]); g.addColorStop(1, d[1]); c.beginPath(); c.rect(0, 0, W, H); c.fillStyle = g; c.fill(); A.grainFill(c, 0, gy, 0, -gy * 0.3, { dark: 0.1, light: 0 }); };
   A.stageFor = (id, kind) => { if (kind === 'day') return id === 'lifecycle' ? S.lifecycle : A.DAY[id] && id in DAY ? (c, L) => A.skyFill(c, id, L.W, L.H, L.H) : null; if (kind === 'space' && !/^(bigbang|explosions|gravity|blackhole|moon)$/.test(id)) return null; return S[id] || null; };
-  A.paintStage = (f, c, W, H) => { const p = document.getElementById('mod-panel'), ph = p ? p.offsetHeight : 0; f(c, { W, H, h: H - ph, fw: W >= 900 ? W - 372 : W, u: Math.min(W, H) }); };
+  A.paintStage = (f, c, W, H) => { f(c, { W, H, h: H, fw: W, u: Math.min(W, H) }); };
 })();

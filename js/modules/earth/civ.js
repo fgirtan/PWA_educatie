@@ -629,7 +629,7 @@
       api.say('Apasă <b>Derulează</b> (se oprește la fiecare moment) sau <b>Următor ›</b>, ori atinge o imagine pe axă: urmărești cum s-a schimbat viața oamenilor în ultimii 40.000 de ani, de la <b>oamenii cavernelor</b> până la <b>internet</b>. Graficul arată câți oameni trăiau pe Pământ.', 15000);
       let lay = null;
       function layout() {
-        const ph = api.panel ? api.panel.offsetHeight : 0, halfH = Math.max(api.unit, api.H - ph - api.cy);
+        const ph = 0, halfH = Math.max(api.unit, api.H - ph - api.cy);
         const W = api.freeW, top = api.cy - halfH + 4, bottom = api.cy + halfH - 4, avail = bottom - top;
         const narrow = W < 560, medR = clamp(W / 58, 11, 18), dy = medR * 2.15;
         const perY = top + 4, perH = clamp(avail * 0.04, 18, 24);
@@ -641,7 +641,7 @@
         const cardH = wide ? 0 : clamp(rest * 0.36, 96, 170);
         const popH = wide ? clamp(rest * 0.2, 44, 96) : (rest - cardH > 300 ? clamp(rest * 0.14, 40, 80) : 0);
         const dioH = Math.max(80, rest - (popH ? popH + 10 : 0) - (wide ? 0 : cardH + 8));
-        const X0 = window.innerWidth >= 900 ? 80 : 14;
+        const X0 = 14;
         lay = { W, top, bottom, x0: X0, w: W - X0 - 14, perY, perH, axY, dy, medR, dioY: axB, dioH, popY: axB + dioH + 10 + (wide ? 0 : cardH + 8), popH, showText, textY: bottom - textH, fBig, fSm, narrow, wide, cardH: wide ? dioH : cardH, cardY: wide ? axB : axB + dioH + 8 };
       }
       const markY = (i) => lay.axY + ((i % 3) - 1) * lay.dy;

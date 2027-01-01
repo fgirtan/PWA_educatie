@@ -197,7 +197,7 @@
           lean = A.damp(lean, -slope * 0.15, 3, dt); effS = A.damp(effS, effort, 4, dt);
 
           /* încadrarea: panoul la dreapta pe ecran lat, sus pe ecran îngust */
-          const W = api.W, H = api.H, L = W >= 700 ? 80 : 6, ph = api.panel ? api.panel.offsetHeight : 0;
+          const W = api.W, H = api.H, L = 6, ph = 0;
           const fh = Math.max(120, 2 * (H - ph - api.cy) - 8), fw = Math.max(120, api.freeW - L - 8), top = api.cy - fh / 2;
           const wide = fw > fh * 1.35 && fw > 640;
           const pw = wide ? clamp(fw * 0.34, 250, 330) : fw, pH = wide ? 0 : clamp(fw / 27, 13, 17) * 1.62 * 4 + 24;

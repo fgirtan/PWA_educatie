@@ -87,7 +87,7 @@
         const prevVol = vol; vol = v; const inhaling = !hold && (v - prevVol) >= 0;
         const d = deepS, s = 0.88 + 0.22 * v * d * 1.6;
 
-        const ar = clamp(U * 0.17, 40, 72), ax = api.freeW - ar - (api.W < 700 ? 74 : 26), ay = cy + 0.6 * U, pk = U * 3.9;
+        const ar = clamp(U * 0.17, 40, 72), ax = api.freeW - ar - (api.W < 700 ? 14 : 26), ay = cy + 0.6 * U, pk = U * 3.9;
         const d3 = G.desen(dt, (c) => { c.stare({ show: { plamani: 'plaman_r', respiratie: 'trachea|larynx|lung_l|diaphragm', schelet: 'ghost', piele: 'ghost', altele: 'heart' }, br: v * d * 1.7, ins: inhaling, hold: hold, rate: rate, rot: Math.sin(t * 0.25) * 0.16, m: [(ax - cx) / pk, 1.33 + (cy - ay) / pk, (ar + 8) / pk] }); return { pas: 0, plan: { k: pk, x0: cx, y0: cy + 1.33 * pk, d: 2.6 } }; });
         if (d3 && !G.ok) return;
         if (d3) ctx = api.gol;
@@ -207,7 +207,7 @@
         /* ține respirația: cronometru și CO₂ în sânge */
         const co2 = hold ? clamp(holdT / 40, 0, 1) : clamp(0.08 + deep * 0.0, 0, 1);
         if (hold) {
-          const px0 = 12, py0 = Math.max(70, cy - U + 4), pw = 170, ph = holdT > 25 ? 102 : 84;
+          const px0 = 12, py0 = Math.max(10, cy - U + 4), pw = 170, ph = holdT > 25 ? 102 : 84;
           A.panel(ctx, px0, py0, pw, ph, { r: 12 });
           A.text(ctx, fmt(holdT, 0) + ' s', px0 + 14, py0 + 24, { size: 24, align: 'left', weight: 800, halo: false });
           A.meter(ctx, px0 + 14, py0 + 44, pw - 28, 9, co2, '#ffb067');

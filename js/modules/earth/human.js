@@ -436,7 +436,7 @@
       function showSpecies(p) { sel = p; x = clamp(xOf((sel.s + sel.e) / 2), 0, 1); sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; api.say('<b>' + sel.n + '</b> · ' + ageText(sel.s) + ' – ' + ageText(sel.e) + ' · ' + sel.w + '. ' + sel.t + ' <i>Înălțime ~' + fmt(sel.h, 2) + ' m, creier ~' + sel.br + ' cm³.</i>', 20000); }
 
       let lay = null, halfH = api.unit;
-      function measure() { const ph = api.panel ? api.panel.offsetHeight : 0; halfH = Math.max(api.unit, api.H - ph - api.cy); }
+      function measure() { const ph = 0; halfH = Math.max(api.unit, api.H - ph - api.cy); }
       function layout() {
         const W = api.freeW, top = api.cy - halfH + 4, bottom = api.cy + halfH - 4, avail = bottom - top;
         const narrow = W < 520;

@@ -620,9 +620,11 @@
 
 <!-- ============ MODULE INTERACTIVE ============ -->
 <section id="module" class="hidden">
-  <canvas id="mod-gl" aria-hidden="true"></canvas>
-  <canvas id="mod-canvas"></canvas>
-  <div id="mod-grain" aria-hidden="true"></div>
+  <div id="mod-stage">
+    <canvas id="mod-gl" aria-hidden="true"></canvas>
+    <canvas id="mod-canvas"></canvas>
+    <div id="mod-grain" aria-hidden="true"></div>
+  </div>
   <header class="mod-bar">
     <button id="mod-back" class="back-btn" title="Înapoi (Esc)"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Înapoi</span></button>
     <div class="mod-titles"><span id="mod-crumb" class="crumb"></span><strong id="mod-title"></strong><small id="mod-sub"></small></div>

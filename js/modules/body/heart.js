@@ -239,7 +239,7 @@
         const ev = bump(phase, 0.03, 0.10) * 0.2 + (phase > 0.14 && phase < 0.2 ? Math.sin(Math.PI * (phase - 0.14) / 0.06) * 1.0 : 0) - (phase > 0.2 && phase < 0.24 ? 0.25 : 0) + bump(phase, 0.32, 0.46) * 0.3;
         ecg.push(ev); if (ecg.length > 240) ecg.shift();
         const pw = Math.round(clamp(api.freeW * 0.3, 150, 270)), ph = Math.round(clamp(U * 0.3, 70, 96));
-        const px0 = 12, py0 = Math.max(70, cy - U + 4);
+        const px0 = 12, py0 = Math.max(10, cy - U + 4);
         ctx.save(); ctx.translate(px0 + pw / 2, py0 + ph / 2); ctx.rotate(-0.012); ctx.translate(-px0 - pw / 2, -py0 - ph / 2); A.cut(ctx, (c) => A.roundRectPath(c, px0, py0, pw, ph, 3), '#fff8ea', { box: [px0, py0, px0 + pw * 0.3, py0 + ph], dark: 0.12, light: 0.1, line: '#5a1a30', lw: 2 }); ctx.restore();
         const gx0 = px0 + 10, gy0 = py0 + 8, gw = pw - 20, gh = ph - 30;
         ctx.save(); ctx.strokeStyle = 'rgba(232,110,110,0.34)'; ctx.lineWidth = 1;

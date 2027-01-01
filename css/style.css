@@ -242,7 +242,7 @@ body.sky-mode #speed-ctrl, body.sky-mode #zoom-ctrl, body.sky-mode #btn-play, bo
 
 /* ================= MODULE ================= */
 #module { position: fixed; inset: 0; background: var(--bg); color: var(--ink); z-index: 20; }
-#mod-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } #mod-gl.on { display: block; } #mod-gl.on ~ #mod-grain { display: none; } #mod-gl.on ~ #mod-panel, #mod-gl.on ~ .mod-bar { opacity: .999; }
+#mod-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } #mod-gl.on { display: block; } #mod-gl.on ~ #mod-grain { display: none; }
 #mod-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 /* hârtia / pelicula de deasupra desenului: o granulație fină, ca la tipar */
 #mod-grain { position: absolute; inset: 0; pointer-events: none; z-index: 2; background-size: 180px 180px; opacity: .55; }
@@ -335,3 +335,29 @@ body.bright[data-section="body"] #mod-canvas { filter: contrast(1.14) saturate(1
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 #sec-earth [data-module="human"] .card-art { background-position: 50% 12%; }
+
+/* ============ ZONELE UNUI MODUL ============
+   Fiecare lucru are locul lui, nimic nu stă peste desen:
+   lat:     titlu / unelte | desen | text / comenzi        înalt: titlu / text / desen / unelte / comenzi */
+#module:not(.hidden) { display: grid; grid-template: "bar bar bar" auto "tools stage info" minmax(0, 1fr) "panel panel panel" auto / auto minmax(0, 1fr) auto; }
+#mod-stage { grid-area: stage; position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+.mod-bar { grid-area: bar; position: relative; min-width: 0; }
+#mod-panel { grid-area: panel; position: relative; max-height: 40vh; }
+#mod-tools, #mod-tools:not(.open) { grid-area: tools; position: relative; left: auto; right: auto; bottom: auto; align-self: center; margin: 8px; max-height: calc(100% - 16px); overflow-y: auto; scrollbar-width: none; }
+#mod-tools:not(.open) > :not(#mt-more) { display: grid; } #mod-tools > #mt-more, #mod-tools > .hidden { display: none !important; }
+#mod-tools.no-zoom > .mt-z, #mod-tools.no-zoom > .mt-z + .mt-sep { display: none !important; }
+#mod-info, [data-section] #mod-info { grid-area: info; position: relative; top: auto; left: auto; right: auto; align-self: start; margin: 14px 14px 14px 10px; width: clamp(200px, 25vw, 460px); max-width: none; max-height: calc(100% - 28px); overflow-y: auto; font-size: clamp(15px, 1.45vw, 26px); }
+@media (max-aspect-ratio: 1/1) {
+  #module:not(.hidden) { grid-template: "bar" auto "info" auto "stage" minmax(0, 1fr) "tools" auto "panel" auto / minmax(0, 1fr); }
+  #mod-info, [data-section] #mod-info { width: auto; margin: 8px 10px; max-height: 17vh; font-size: clamp(15px, 2.2vw, 24px); }
+  #mod-panel { max-height: 31vh; }
+  #mod-tools, #mod-tools:not(.open) { flex-direction: row; justify-self: center; margin: 6px; max-width: calc(100% - 12px); } .mt-sep { width: 1px; height: auto; margin: 8px 3px; }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .mod-bar { height: 46px; } .mod-bar .icon, .mod-bar .back-btn, .mod-bar .text-toggle { height: 38px; min-height: 38px; }
+  #mod-panel { padding: 6px 12px; gap: 6px; max-height: 36vh; } #mod-info, [data-section] #mod-info { margin: 6px; padding: 8px 12px; font-size: 14px; max-height: calc(100% - 12px); }
+  #mod-tools .icon { width: 34px; height: 34px; flex-basis: 34px; } #mod-tools { margin: 4px; }
+}
+body.thumb #module { grid-template: "stage" minmax(0, 1fr) / minmax(0, 1fr); } body.thumb .mod-bar { display: none; }
+/* mesajul cu steluța: într-un modul stă sus, în bara de titlu, nu peste butoane */
+body:has(#module:not(.hidden)) #ux-toast { top: 0; bottom: auto; min-height: 62px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 18px; transform: translate(-50%, -110%); border-radius: 0 0 14px 14px; pointer-events: none; } body:has(#module:not(.hidden)) #ux-toast.show { transform: translate(-50%, 0); }

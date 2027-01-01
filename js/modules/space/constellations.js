@@ -69,7 +69,7 @@
       function pick(id) { sel = id; glowT = 0; for (const k in bs) bs[k].classList.toggle('on', k === id); bp.classList.toggle('on', id === 'pol'); if (id === 'pol') api.say('<b>Steaua Polară</b> stă mereu deasupra <b>Polului Nord</b>. Ca s-o găsești: pornește de la cele 2 stele din fața <b>Carului Mare</b> și mergi drept în sus. Dacă te uiți spre ea, în fața ta e <b>Nordul</b>!'); else { const c = C.find((q) => q.id === id); api.say('<b>' + c.e + ' ' + c.n + '.</b> ' + c.t); } }
       api.say('Oamenii de demult au unit stelele cu linii închipuite și au văzut în ele <b>animale, eroi și obiecte</b>. Așa au apărut <b>constelațiile</b>. Atinge o stea sau alege un desen de jos!');
       let sky = { x: 0, y: 0, w: 1, h: 1 };
-      const padL = () => api.W >= 700 ? 84 : 8;
+      const padL = () => 8;
       const P = (x, y) => { const px = 0.49, py = 0.12, dx = x - px, dy = (y - py) * sky.h / sky.w, c = Math.cos(ang), s = Math.sin(ang); return [sky.x + (px + dx * c - dy * s) * sky.w, sky.y + (py * sky.h / sky.w + dx * s + dy * c) * sky.w]; };
       api.pointer({ down: (x, y) => { let best = null, bd = 30; for (const c of C) for (const st of c.s) { const p = P(st[0], st[1]), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = c.id; } } if (best) pick(best); } });
       let bgS = null;
@@ -78,7 +78,7 @@
           if (spin) ang -= dt * 0.08; glowT += dt;
           const W = api.freeW, H = api.H, U = api.unit, L = padL();
           const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#060a1e'); g.addColorStop(0.6, '#141a45'); g.addColorStop(1, '#3d3a72'); ctx.fillStyle = g; ctx.fillRect(0, 0, api.W, H);
-          const top = 70, bot = api.cy + U * 0.98; sky = { x: L, y: top, w: W - L - 10, h: bot - top };
+          const top = 10, bot = api.cy + api.freeH / 2 - 10; sky = { x: L, y: top, w: W - L - 10, h: bot - top };
           /* stele mărunte de fundal (se rotesc și ele) */
           if (!bgS) { let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; bgS = []; for (let i = 0; i < 380; i++) bgS.push([rnd() * 1.4 - 0.2, rnd() * 1.6 - 0.3, rnd()]); }
           for (const b of bgS) { const p = P(b[0], b[1]); ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.5 * b[2] * (0.6 + 0.4 * Math.sin(t * 2 + b[2] * 30))) + ')'; ctx.fillRect(p[0], p[1], b[2] > 0.85 ? 1.8 : 1.1, b[2] > 0.85 ? 1.8 : 1.1); }

@@ -140,7 +140,7 @@
         const P = PER[idx], W = api.freeW, U = api.unit, mid = (P.a + P.b) / 2;
         const fsz = Art.fs(U, 0.034, 13), hfs = Art.fs(U, 0.038, 13);
         const sx = 10, sw = W - 20, top = api.cy - U + 4, avail = 2 * U - 8;
-        const chX = api.W >= 700 ? 64 : sx, chW = sw - (chX - sx);   /* pe ecran lat, butoanele din stânga stau peste marginea scenei */
+        const chX = sx, chW = sw;
         const LF = chipLayout(FLORA, chX, chW, fsz), LA = chipLayout(FAUNA, chX, chW, fsz);
         const chipsH = hfs * 1.6 + LF.rows * (LF.h + 6) + 8 + hfs * 1.6 + LA.rows * (LA.h + 6);
         const sh = clamp(avail - chipsH - 14, U * 0.7, Math.min(U * 1.5, 620)), sy = top;

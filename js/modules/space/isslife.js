@@ -200,7 +200,7 @@
       reset();
       let box = { x: 0, y: 0, w: 1, h: 1 };
       api.pointer({ down: (x, y) => { const px = (x - box.x) / box.w, py = (y - box.y) / box.h; for (const it of items) { const dx = it.x - px, dy = it.y - py, d = Math.hypot(dx, dy) + 0.02; if (d < 0.35) { it.vx += dx / d * 0.25 * (0.35 - d); it.vy += dy / d * 0.25 * (0.35 - d); it.va += (Math.random() - 0.5) * 4; } } } });
-      const padL = () => api.W >= 700 ? 84 : 8;
+      const padL = () => 8;
       const P = window.People;
 
       /* vederea din Cupolă */
@@ -245,7 +245,7 @@
         P.draw(ctx, cx + R * 1.0, cy + R * 0.62 + Math.sin(t * 0.7) * U * 0.02, U * 0.95, t, Object.assign({}, CREW, { pose: 'float', flip: true, turn: 0.7, rot: -0.35 + Math.sin(t * 0.5) * 0.05, look: [0.8, -0.35], reachR: [hx - R * 0.04, hy - R * 0.07], gripR: true }));
         const rs = Math.floor(at * 0.7 / TAU + 0.6);
         const LS = A.labelSize(U), side = cx - R * 1.1 - padL() > LS * 11;
-        A.label(ctx, 'Răsărituri văzute: ' + rs, side ? padL() + 10 : cx, side ? cy - R * 0.92 : Math.max(84, cy - R * 1.1 - LS), { size: LS, bg: A.LABEL_BG, align: side ? 'left' : undefined });
+        A.label(ctx, 'Răsărituri văzute: ' + rs, side ? padL() + 10 : cx, side ? cy - R * 0.92 : Math.max(14, cy - R * 1.1 - LS), { size: LS, bg: A.LABEL_BG, align: side ? 'left' : undefined });
       }
 
       set('float');
@@ -348,7 +348,7 @@
             drawThing(ctx, it, lerp(x0, x1, it.x), lerp(y0, y1, it.y), U * 0.18, t);
           }
           for (const l of LBL) A.label.apply(null, l);
-          if (act === 'float') A.label(ctx, 'Atinge ca să împingi obiectele', cx, Math.min(y1 + U * 0.1, api.H - (api.panel ? api.panel.offsetHeight : 0) - LS * 1.2), LB);
+          if (act === 'float') A.label(ctx, 'Atinge ca să împingi obiectele', cx, Math.min(y1 + U * 0.1, api.H - 0 - LS * 1.2), LB);
         }
       };
     }

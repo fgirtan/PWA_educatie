@@ -15,7 +15,7 @@
   const SKIN = '#6a5157', SKIN_LINE = 'rgba(255,216,200,0.9)', MUSC = '#b8404a', TENDON = '#f0e8d4';
 
   function mkView(api, wide, narrow) {
-    const N = api.W < 700, r = N ? narrow : wide, f = window.Fit(api, r[2], r[3]);
+    const N = api.W < 700 && api.W < api.H * 1.35, r = N ? narrow : wide, f = window.Fit(api, r[2], r[3]);
     return {
       N: N, k: f.k, ls: clamp(13.5 / f.k, 16, 28),
       apply: function (ctx) { ctx.translate(f.ox, f.oy); ctx.scale(f.k, f.k); ctx.translate(-r[0], -r[1]); },

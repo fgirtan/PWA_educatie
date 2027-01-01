@@ -38,15 +38,15 @@
         lunar: '<b>Eclipsa de Lună:</b> Pământul trece exact <b>între Soare și Lună</b>. Umbra Pământului acoperă Luna, iar Luna devine <b>roșiatică</b>, ca o portocală.'
       };
       function setMode(m) { mode = m; for (const k in bs) bs[k].classList.toggle('on', k === m); rp.style.display = m === 'phase' ? '' : 'none'; re.style.display = m === 'ecl' ? '' : 'none'; api.say(m === 'phase' ? 'Luna nu are lumina ei: o luminează <b>Soarele</b>, mereu pe jumătate. Luna se învârte în jurul Pământului în <b>aproape o lună (29 de zile)</b>, și noi vedem din partea luminată când mai mult, când mai puțin. Asta sunt <b>fazele Lunii</b>.' : TE[ecl]); api.layout(); }
-      const padL = () => api.W >= 700 ? 84 : 8;
+      const padL = () => 8;
 
       function drawPhase(dt, t) {
         if (play) { day = (day + dt * 1.6) % 29.53; ds.set(day); }
         if (G.nu) { A.scene(ctx, api.W, api.H, 'space'); A.stars(ctx, api.W, api.H, t, { alpha: 0.7 }); }
         const U = api.unit, W = api.freeW, wide = W > 700;
-        const ex = wide ? padL() + (W - padL()) * 0.36 : W / 2, h2 = api.H - (api.panel ? api.panel.offsetHeight : 0) - api.cy, ro0 = Math.min(W * 0.33, h2 * 0.4), ey = wide ? api.cy : api.cy - h2 + ro0 * 1.42;
-        const ro = wide ? Math.min(U * 0.8, (W - padL()) * 0.24) : ro0, er = ro * 0.24, mr = ro * 0.11;
-        const wf = wide ? Math.min(U * 0.55, (W - ex - ro * 1.5) * 0.34) : h2 * 0.2, phi0 = Math.PI + day / 29.53 * TAU;
+        const ex = wide ? padL() + (W - padL()) * 0.36 : W / 2, h2 = api.H - 0 - api.cy, ro0 = Math.min(W * 0.33, h2 * 0.37), ey = wide ? api.cy : api.cy - h2 + ro0 * 1.42;
+        const ro = wide ? Math.min(U * 0.74, (W - padL()) * 0.24) : ro0, er = ro * 0.24, mr = ro * 0.11;
+        const wf = wide ? Math.min(U * 0.55, (W - ex - ro * 1.5) * 0.34) : h2 * 0.17, phi0 = Math.PI + day / 29.53 * TAU;
         const L = [{ t: 'soare', x: -ro * 0.16, y: ey, r: ro * 0.56 }, { t: 'pamant', x: ex, y: ey, r: er, rot: t * 30, sun: [-1, 0, 0.12] },
           { t: 'luna', x: ex + Math.cos(phi0) * ro, y: ey - Math.sin(phi0) * ro, r: mr, sun: [-1, 0, 0.12], ce: 0.03 }, { t: 'luna', x: wide ? W - wf - 50 : W / 2, y: wide ? api.cy - wf * 0.15 : ey + ro * 1.36 + wf + 34, r: wf, e: day / 29.53 * 360 }];
         for (let i = 0; i < 8; i++) { const a = Math.PI + i / 8 * TAU, rr = ro * 1.24; L.push({ t: 'luna', x: ex + Math.cos(a) * rr, y: ey - Math.sin(a) * rr, r: mr * 0.72, e: i * 45, ce: 0.04 }); }

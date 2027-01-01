@@ -4,7 +4,7 @@
   const ENAMEL = '#fbf8ee', DENTIN = '#f1d79a', PULP = '#f08a94', GUM = '#ee919d', BONE = '#e6d6b4';
 
   function mkView(api, wide, narrow) {
-    const N = api.W < 700, r = N ? narrow : wide, f = window.Fit(api, r[2], r[3]);
+    const N = api.W < 700 && api.W < api.H * 1.35, r = N ? narrow : wide, f = window.Fit(api, r[2], r[3]);
     return {
       N: N, k: f.k, ls: clamp(13.5 / f.k, 16, 28),
       apply: function (ctx) { ctx.translate(f.ox, f.oy); ctx.scale(f.k, f.k); ctx.translate(-r[0], -r[1]); },

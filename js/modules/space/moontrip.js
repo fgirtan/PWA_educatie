@@ -243,7 +243,7 @@
       const DUR = [5, 7, 6, 7, 8, 7, 7, 9, 9];
       const smoke = smokeSystem(260); let lastGy = null;
       function go(i) { step = (i + STEPS.length) % STEPS.length; st = 0; smoke.clear(); lastGy = null; api.say('<b>' + STEPS[step][0] + '.</b> ' + STEPS[step][1]); }
-      const padL = () => api.W >= 700 ? 84 : 8;
+      const padL = () => 8;
       const space = (t) => { A.scene(ctx, api.W, api.H, 'space'); A.stars(ctx, api.W, api.H, t); };
 
       /* rampa de lansare: mare în depărtare, câmpie, platformă, turn cu structură și brațe */

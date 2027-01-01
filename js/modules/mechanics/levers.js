@@ -171,7 +171,7 @@
         frame: function (dt, t) {
           A.scene(ctx, api.W, api.H, 'day');
           const v = window.Fit(api, 1000, 600), fsz = (px) => Math.max(px, 12 / v.k); ctx.save(); v.apply(ctx);
-          const b0 = v.inv(0, 0), b1 = v.inv(api.W, api.H), fh = 2 * (api.H - (api.panel ? api.panel.offsetHeight : 0) - api.cy) - 8, topD = v.inv(0, api.cy - fh / 2)[1];
+          const b0 = v.inv(0, 0), b1 = v.inv(api.W, api.H), fh = 2 * (api.H - 0 - api.cy) - 8, topD = v.inv(0, api.cy - fh / 2)[1];
           land(ctx, b0[0] - 400, b1[0] + 400, b1[1] + 300, t);
           if (mode === 'lever') lever(dt, t, fsz, topD); else pulley(dt, t, fsz, topD);
           ctx.restore();

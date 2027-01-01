@@ -62,11 +62,11 @@
 
       /* înălțimea fișei: cât cere cel mai lung text (aceeași la toți pașii, ca scena să nu sară) */
       const _nh = {};
-      function needH(w) { const fz = clamp(Art.fs(api.unit, 0.042, 13), 13, 17), key = Math.round(w) + '_' + fz; if (_nh[key]) return _nh[key]; let m = 0; ctx.save(); ctx.font = Art.font(fz, 500); for (const q of I) m = Math.max(m, wrapLines(ctx, q.t, w - 36).length * fz * 1.4 + (q.kmh ? fz * 2.3 : 0)); ctx.restore(); return (_nh[key] = Math.ceil(m + 36 + fz * 3.4)); }
+      function needH(w) { const fz = clamp(Art.fs(api.unit, 0.042, 13), 13, 22), key = Math.round(w) + '_' + fz; if (_nh[key]) return _nh[key]; let m = 0; ctx.save(); ctx.font = Art.font(fz, 500); for (const q of I) m = Math.max(m, wrapLines(ctx, q.t, w - 36).length * fz * 1.4 + (q.kmh ? fz * 2.3 : 0)); ctx.restore(); return (_nh[key] = Math.ceil(m + 36 + fz * 3.4)); }
       function layout() {
-        const ph = api.panel ? api.panel.offsetHeight : 0, halfH = Math.max(api.unit, api.H - ph - api.cy);
+        const ph = 0, halfH = Math.max(api.unit, api.H - ph - api.cy);
         const W = api.freeW, top = api.cy - halfH + 6, bottom = api.cy + halfH - 6;
-        const x0 = window.innerWidth >= 900 ? 80 : 14, w = W - x0 - 14;
+        const x0 = 14, w = W - x0 - 14;
         const r = clamp((w / N) * 0.36, 10, 24), step = (w - 2 * r) / Math.max(1, N - 1), fy = Art.fs(api.unit, 0.034, 11);
         const showYears = step > fy * (I[0].tag ? 4.4 : 3.2), my = top + r + 4, tlB = my + r + (showYears ? fy * 1.6 : 4) + 10;
         const wide = W >= 820, areaH = bottom - tlB, need = needH(w);
@@ -117,7 +117,7 @@
         const it = I[sel], ls = Art.labelSize(api.unit);
         Art.label(ctx, (it.tag ? '' : yTxt(it.y) + ' · ') + (it.lab || it.n), sc.x + 10, sc.y + 10 + ls * 0.9, { size: ls, align: 'left', bg: Art.LABEL_BG, border: false });
         /* fișa cu explicații */
-        const cd = L.cd, pad = 18, fz = clamp(Art.fs(api.unit, 0.042, 13), 13, 17);
+        const cd = L.cd, pad = 18, fz = clamp(Art.fs(api.unit, 0.042, 13), 13, 22);
         if (cd.h > 40) {
           const I2 = Art.card(ctx, cd.x, cd.y, cd.w, cd.h);
           let yy = cd.y + pad + fz * 0.7;
