@@ -89,18 +89,15 @@
         A.groundShadow(ctx, T.x, gy, bw * 0.9, bw * 0.18, 0.35);
         const L = (u) => lerp(T.x - bw / 2, T.x - tw / 2, u), R = (u) => lerp(T.x + bw / 2, T.x + tw / 2, u), Y = (u) => lerp(gy, top + H * 0.12, u);
         ctx.save(); ctx.lineCap = 'round';
-        ctx.strokeStyle = '#6e7686'; ctx.lineWidth = 1.2; ctx.beginPath();
-        const n = 6; for (let k = 0; k < n; k++) { const u0 = k / n, u1 = (k + 1) / n; ctx.moveTo(L(u0), Y(u0)); ctx.lineTo(R(u1), Y(u1)); ctx.moveTo(R(u0), Y(u0)); ctx.lineTo(L(u1), Y(u1)); ctx.moveTo(L(u1), Y(u1)); ctx.lineTo(R(u1), Y(u1)); }
-        ctx.stroke();
-        ctx.strokeStyle = '#4e5566'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(L(0), Y(0)); ctx.lineTo(L(1), Y(1)); ctx.moveTo(R(0), Y(0)); ctx.lineTo(R(1), Y(1)); ctx.stroke();
-        /* catarg + antene panou (3) */
-        ctx.strokeStyle = '#5b6272'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(T.x, Y(1)); ctx.lineTo(T.x, top - 4); ctx.stroke();
-        const ah = H * 0.16, aw = Math.max(4, bw * 0.16);
-        [-1, 0, 1].forEach((d) => { const ax = T.x + d * aw * 1.5 - aw / 2; rrect(ctx, ax, top + 2, aw, ah, aw * 0.35); const g = ctx.createLinearGradient(ax, 0, ax + aw, 0); g.addColorStop(0, '#f2f4f7'); g.addColorStop(1, '#b8bfca'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#8a93a2'; ctx.lineWidth = 0.8; ctx.stroke(); });
-        /* antenă parabolică (legătura de rețea) */
-        ctx.fillStyle = '#e8ebf0'; ctx.beginPath(); ctx.ellipse(T.x + bw * 0.16, top + H * 0.32, aw * 0.6, aw * 1.4, 0, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.strokeStyle = '#8a93a2'; ctx.stroke();
-        /* lumina de avertizare (roșie, fixă) */
-        ctx.fillStyle = '#d93a3a'; ctx.beginPath(); ctx.arc(T.x, top - 6, 3, 0, TAU); ctx.fill();
+        /* turn roșu-alb, pe segmente, ca în cărțile cu poze */
+        const INK = '#2f2140', n = 5, lw = Math.max(1.6, bw * 0.05); for (let k = 0; k < n; k++) { const u0 = k / n, u1 = (k + 1) / n, col = k % 2 ? '#fff3d6' : '#e8553c', b = Math.max(3.4, bw * 0.13);
+          const bar = (pts, w, c2) => { ctx.beginPath(); pts.forEach((q, j) => j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = w + lw * 1.5; ctx.stroke(); ctx.strokeStyle = c2; ctx.lineWidth = w; ctx.stroke(); };
+          bar([[L(u0), Y(u0)], [R(u1), Y(u1)]], b * 0.45, col); bar([[R(u0), Y(u0)], [L(u1), Y(u1)]], b * 0.45, col); bar([[L(u0), Y(u0)], [L(u1), Y(u1)], [R(u1), Y(u1)], [R(u0), Y(u0)]], b, col); }
+        ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(T.x, Y(1)); ctx.lineTo(T.x, top - 4); ctx.stroke();
+        const ah = H * 0.17, aw = Math.max(6, bw * 0.22);
+        [-1, 1, 0].forEach((d) => A.cut(ctx, (c) => rrect(c, T.x + d * aw * 1.35 - aw / 2, top + 2, aw, ah, aw * 0.4), '#fff6e3', { box: [T.x - aw, top, T.x + aw * 2, top + ah], line: INK, lw: lw }));
+        A.cut(ctx, (c) => { c.ellipse(T.x + bw * 0.2, top + H * 0.36, aw * 0.8, aw * 1.5, 0.15, 0, TAU); }, '#3f9a94', { box: [T.x, top + H * 0.3, T.x + bw * 0.5, top + H * 0.45], line: INK, lw: lw }); ctx.fillStyle = '#ffc23d'; ctx.beginPath(); ctx.arc(T.x + bw * 0.2, top + H * 0.36, aw * 0.28, 0, TAU); ctx.fill();
+        ctx.fillStyle = active ? '#ffc23d' : '#e8553c'; ctx.beginPath(); ctx.arc(T.x, top - 7, 5, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke();
         ctx.restore();
         /* acoperire (celulă) */
         ctx.strokeStyle = 'rgba(40,70,130,' + (active ? 0.35 : 0.14) + ')'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.arc(T.x, T.y + 40, api.unit * 0.62, Math.PI, 0); ctx.stroke(); ctx.setLineDash([]);

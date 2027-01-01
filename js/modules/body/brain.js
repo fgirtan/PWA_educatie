@@ -69,13 +69,7 @@
       });
 
       /* ---------- desenul creierului (pre-randat o dată pe mărime) ---------- */
-      const i0 = (a, b) => (Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 6.28;   // fază pseudo-aleatoare per girus
       function brainOutline(c, bx, by, rx, ry) { c.beginPath(); A.smoothPath(c, OUTLINE.map((p) => [bx + p[0] * rx, by + p[1] * ry]), true); }
-      function sulcus(c, pts, bx, by, rx, ry, w) {
-        c.beginPath(); A.smoothPath(c, pts.map((p) => [bx + p[0] * rx, by + p[1] * ry]), false);
-        c.strokeStyle = 'rgba(105,45,55,0.85)'; c.lineWidth = w; c.stroke();
-        c.save(); c.translate(-w * 0.35, -w * 0.35); c.beginPath(); A.smoothPath(c, pts.map((p) => [bx + p[0] * rx, by + p[1] * ry]), false); c.strokeStyle = 'rgba(255,230,225,0.35)'; c.lineWidth = w * 0.35; c.stroke(); c.restore();
-      }
       function brainTexture(U) {
         const dpr = api.DPR || window.devicePixelRatio || 1;
         const rx = U * 0.95, ry = U * 0.66, pad = 12;
@@ -84,57 +78,28 @@
         const tex = A.cached('brain-tex-' + Math.round(U) + '-' + dpr, w * dpr, h * dpr, (c) => {
           c.scale(dpr, dpr); c.lineCap = 'round'; c.lineJoin = 'round';
           const oy = by + U * 0.08;                                          // = api.cy în textură
-          /* trunchiul cerebral */
-          c.beginPath(); c.moveTo(bx + U * 0.02, oy + U * 0.42); c.bezierCurveTo(bx + U * 0.0, oy + U * 0.62, bx + U * 0.07, oy + U * 0.8, bx + U * 0.08, oy + U * 0.94);
-          c.lineTo(bx + U * 0.17, oy + U * 0.94); c.bezierCurveTo(bx + U * 0.17, oy + U * 0.78, bx + U * 0.22, oy + U * 0.6, bx + U * 0.22, oy + U * 0.45); c.closePath();
-          A.volumeFill(c, bx, 0, bx + U * 0.22, 0, '#d8b2ae', { hi: 0.2, lo: 0.35 }); c.strokeStyle = A.ink('#d8b2ae'); c.lineWidth = A.lineW(U); c.stroke();
-          c.strokeStyle = 'rgba(110,60,65,0.35)'; c.lineWidth = 1; for (let i = 0; i < 4; i++) { const yy = oy + U * (0.5 + i * 0.1); c.beginPath(); c.moveTo(bx + U * 0.05, yy); c.quadraticCurveTo(bx + U * 0.12, yy + U * 0.02, bx + U * 0.2, yy); c.stroke(); }
-          /* cerebelul, cu foliile fine */
-          const ex = bx + U * 0.5, ey = oy + U * 0.58, erx = U * 0.32, ery = U * 0.24;
-          c.beginPath(); c.ellipse(ex, ey, erx, ery, -0.08, 0, TAU);
-          const cg = c.createRadialGradient(ex - erx * 0.35, ey - ery * 0.45, 2, ex, ey, erx); cg.addColorStop(0, '#f0c9c4'); cg.addColorStop(0.6, '#d69c9c'); cg.addColorStop(1, '#a8696e');
-          c.fillStyle = cg; c.fill(); c.strokeStyle = A.ink('#d69c9c'); c.lineWidth = A.lineW(U); c.stroke();
-          c.save(); c.beginPath(); c.ellipse(ex, ey, erx, ery, -0.08, 0, TAU); c.clip();
-          for (let i = 1; i < 13; i++) { const yy = ey - ery + i * ery * 2 / 13; c.beginPath(); c.moveTo(ex - erx * 1.05, yy + ery * 0.25); c.quadraticCurveTo(ex, yy - ery * 0.35 + Math.sin(i * 1.7) * 2, ex + erx * 1.05, yy + ery * 0.2); c.strokeStyle = 'rgba(105,45,55,0.5)'; c.lineWidth = 1.3; c.stroke(); c.save(); c.translate(0, -1.5); c.strokeStyle = 'rgba(255,230,225,0.3)'; c.lineWidth = 1; c.stroke(); c.restore(); }
-          c.restore();
-          /* emisfera: volum */
-          brainOutline(c, bx, by, rx, ry);
-          const g = c.createRadialGradient(bx - rx * 0.35, by - ry * 0.45, rx * 0.05, bx, by, rx * 1.05);
-          g.addColorStop(0, '#f6d6cf'); g.addColorStop(0.55, '#e4aeaa'); g.addColorStop(1, '#b87479');
-          c.fillStyle = g; c.fill();
-          /* circumvoluțiuni (girusuri): linii de șanț care urmează un câmp de curgere lin */
+          const INK = '#4a2c3a', lw = Math.max(2, U * 0.014), XX = (n) => bx + n * rx, YY = (n) => by + n * ry;
+          /* trunchiul: tulpină albastră, cu inele */
+          A.cut(c, [[bx + U * 0.0, oy + U * 0.4], [bx + U * 0.03, oy + U * 0.66], [bx + U * 0.07, oy + U * 0.94], [bx + U * 0.18, oy + U * 0.94], [bx + U * 0.2, oy + U * 0.66], [bx + U * 0.25, oy + U * 0.4]], '#8fa9d8', { t: 0.3, line: INK, lw: lw });
+          c.strokeStyle = INK; c.lineWidth = lw * 0.6; for (let i = 0; i < 3; i++) { const yy = oy + U * (0.6 + i * 0.1); c.beginPath(); c.moveTo(bx + U * 0.05, yy); c.quadraticCurveTo(bx + U * 0.12, yy + U * 0.03, bx + U * 0.18, yy); c.stroke(); }
+          /* cerebelul: ghem mov, cu falduri */
+          const ex = bx + U * 0.5, ey = oy + U * 0.58, erx = U * 0.32, ery = U * 0.24, CE = (q) => q.ellipse(ex, ey, erx, ery, -0.08, 0, TAU);
+          A.cut(c, CE, '#b98ae0', { box: [ex - erx, ey - ery, ex + erx * 0.6, ey + ery] }); c.save(); c.beginPath(); CE(c); c.clip(); c.strokeStyle = INK; c.lineWidth = lw * 0.6; for (let i = 1; i < 7; i++) { const yy = ey - ery + i * ery * 2 / 7; c.beginPath(); c.moveTo(ex - erx * 1.05, yy + ery * 0.2); c.quadraticCurveTo(ex, yy - ery * 0.35, ex + erx * 1.05, yy + ery * 0.15); c.stroke(); } c.restore(); c.beginPath(); CE(c); c.strokeStyle = INK; c.lineWidth = lw; c.stroke();
+          /* cei patru lobi, fiecare din altă hârtie */
           c.save(); brainOutline(c, bx, by, rx, ry); c.clip();
-          let s = 17; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-          PATHS = [];
-          const lw = Math.max(1.4, U * 0.01), step = rx * 0.028, gap = rx * 0.125;
-          for (let gy = by - ry; gy < by + ry; gy += gap * 0.8) for (let gx = bx - rx; gx < bx + rx; gx += gap) {
-            let x = gx + (rnd() - 0.5) * gap * 0.8, y = gy + (rnd() - 0.5) * gap * 0.6;
-            const nx0 = (x - bx) / rx, ny0 = (y - by) / ry; if (nx0 * nx0 + ny0 * ny0 > 0.92) continue;
-            const pts = [[x, y]], dir = rnd() < 0.5 ? 1 : -1, len = 7 + Math.floor(rnd() * 8);
-            for (let k = 0; k < len; k++) {
-              const qx = (x - bx) / rx, qy = (y - by) / ry;
-              const a = Math.atan2(qy, qx) + Math.PI / 2 + A.noise2(qx * 2.2 + 5, qy * 2.2 + 2) * 1.5 + Math.sin(k * 0.9 + i0(gx, gy)) * 0.28;
-              x += Math.cos(a) * step * dir; y += Math.sin(a) * step * dir; pts.push([x, y]);
-            }
-            c.beginPath(); A.smoothPath(c, pts, false);
-            c.strokeStyle = 'rgba(118,48,58,0.62)'; c.lineWidth = lw; c.stroke();
-            c.save(); c.translate(lw * 1.1, lw * 1.1); c.beginPath(); A.smoothPath(c, pts, false); c.strokeStyle = 'rgba(255,238,232,0.45)'; c.lineWidth = lw * 0.7; c.stroke(); c.restore();
-            if (rnd() < 0.35) PATHS.push(pts.map((p) => [(p[0] - bx) / rx, (p[1] - by) / ry]));
-          }
-          /* șanțurile mari */
-          sulcus(c, CS, bx, by, rx, ry, Math.max(2.5, U * 0.02));
-          sulcus(c, LS, bx, by, rx, ry, Math.max(3, U * 0.026));
-          sulcus(c, PO.slice(0, 3), bx, by, rx, ry, Math.max(2, U * 0.014));
-          /* umbră pe marginea de jos (volum) */
-          const sh = c.createLinearGradient(0, by + ry * 0.2, 0, by + ry); sh.addColorStop(0, 'rgba(80,20,30,0)'); sh.addColorStop(1, 'rgba(80,20,30,0.3)'); c.fillStyle = sh; c.fillRect(bx - rx, by, rx * 2, ry);
-          c.restore();
-          brainOutline(c, bx, by, rx, ry); c.strokeStyle = A.ink('#e4aeaa'); c.lineWidth = A.lineW(U) * 1.3; c.stroke();
+          const keep = (id, col) => { A.cut(c, (q) => lobeOn(q, id, XX, YY), col, { box: [bx - rx, by - ry, bx + rx * 0.4, by + ry], dark: 0.34 }); };
+          for (const [id, col] of [['parietal', '#ffcf5a'], ['frontal', '#f58a62'], ['temporal', '#8ccf84'], ['occipital', '#7fb4ee']]) keep(id, col);
+          /* faldurile: cărări șerpuite, groase, care nu trec dintr-un lob în altul */
+          PATHS = []; c.lineCap = 'round';
+          for (const [R, n, w, off] of [[0.27, 3, 0.07, 0.4], [0.55, 6, 0.085, 0.1], [0.82, 9, 0.075, 0.5]]) for (let i = 0; i < n; i++) { let pts = [], id = null; const done = () => { if (pts.length > 9) { c.beginPath(); A.smoothPath(c, pts.map((q) => [XX(q[0]), YY(q[1])]), false); c.strokeStyle = INK; c.lineWidth = lw * 0.9; c.stroke(); PATHS.push(pts); } pts = []; }; const da = TAU / n; for (let k = 0; k <= 30; k++) { const u = k / 30, a = off + (i + u * 0.84) * da + Math.sin(u * TAU * 2) * 0.05 / R, r = R + Math.sin(u * TAU * 2 + i * 2.1) * w, nx = Math.cos(a) * r, ny = Math.sin(a) * r, d = regionAt(nx, ny); if (id !== null && d !== id) done(); id = d; pts.push([nx, ny]); } done(); }
+          for (const L of [CS, LS, PO.slice(0, 4)]) { c.beginPath(); A.smoothPath(c, L.map((q) => [XX(q[0]), YY(q[1])]), false); c.strokeStyle = INK; c.lineWidth = lw * 1.5; c.stroke(); }
+          c.restore(); brainOutline(c, bx, by, rx, ry); c.strokeStyle = INK; c.lineWidth = lw * 1.2; c.lineJoin = 'round'; c.stroke();
         });
         return { tex: tex, w: w, h: h, bx: bx, by: by, rx: rx, ry: ry };
       }
       /* zonele colorate, ușor transparente, peste textură */
-      function lobePath(id, X, Y) {
-        ctx.beginPath();
+      function lobePath(id, X, Y) { ctx.beginPath(); lobeOn(ctx, id, X, Y); }
+      function lobeOn(ctx, id, X, Y) {
         if (id === 'frontal') { ctx.moveTo(X(-1.2), Y(-1.2)); for (const p of CS) ctx.lineTo(X(p[0]), Y(p[1])); for (let i = 2; i >= 0; i--) ctx.lineTo(X(LS[i][0]), Y(LS[i][1])); ctx.lineTo(X(-0.7), Y(0.6)); ctx.lineTo(X(-1.2), Y(0.6)); }
         else if (id === 'temporal') { ctx.moveTo(X(-0.7), Y(0.6)); for (const p of LS) ctx.lineTo(X(p[0]), Y(p[1])); ctx.lineTo(X(0.54), Y(0.08)); ctx.lineTo(X(0.5), Y(1.2)); ctx.lineTo(X(-0.7), Y(1.2)); }
         else if (id === 'occipital') { ctx.moveTo(X(PO[0][0]), Y(PO[0][1])); for (const p of PO) ctx.lineTo(X(p[0]), Y(p[1])); ctx.lineTo(X(1.2), Y(1.2)); ctx.lineTo(X(1.2), Y(-1.2)); }
@@ -156,16 +121,13 @@
           /* colorarea lobilor (subtilă; lobul atins devine mai intens) */
           const k = A.ease.out(clamp(selT / 0.4, 0, 1));
           ctx.save(); ctx.beginPath(); A.smoothPath(ctx, OUTLINE.map((p) => [X(p[0]), Y(p[1])]), true); ctx.clip();
-          for (const id of ['parietal', 'frontal', 'temporal', 'occipital']) {
-            lobePath(id, X, Y);
-            ctx.fillStyle = A.rgba(REG[id].c, sel === id ? lerp(0.16, 0.42, k) : (sel ? 0.05 : 0.14)); ctx.fill();
-          }
+          if (sel) { ctx.fillStyle = 'rgba(240,232,246,' + 0.6 * k + ')'; if (sel === 'parietal') for (const id of ['frontal', 'temporal', 'occipital']) { lobePath(id, X, Y); ctx.fill(); } else { ctx.beginPath(); ctx.rect(X(-1.3), Y(-1.3), X(1.3) - X(-1.3), Y(1.3) - Y(-1.3)); if (REG[sel] && sel !== 'cerebel' && sel !== 'stem') lobeOn(ctx, sel, X, Y); ctx.fill('evenodd'); } }
           ctx.restore();
           /* cerebel și trunchi: aceeași regulă */
           ctx.save(); ctx.beginPath(); ctx.ellipse(cx + U * 0.5, cy + U * 0.58, U * 0.32, U * 0.24, -0.08, 0, TAU);
-          ctx.fillStyle = A.rgba(REG.cerebel.c, sel === 'cerebel' ? lerp(0.16, 0.42, k) : (sel ? 0.05 : 0.14)); ctx.fill();
+          ctx.fillStyle = 'rgba(240,232,246,' + (sel && sel !== 'cerebel' ? 0.5 * k : 0) + ')'; ctx.fill();
           ctx.beginPath(); ctx.moveTo(cx + U * 0.02, cy + U * 0.42); ctx.bezierCurveTo(cx, cy + U * 0.62, cx + U * 0.07, cy + U * 0.8, cx + U * 0.08, cy + U * 0.94); ctx.lineTo(cx + U * 0.17, cy + U * 0.94); ctx.bezierCurveTo(cx + U * 0.17, cy + U * 0.78, cx + U * 0.22, cy + U * 0.6, cx + U * 0.22, cy + U * 0.45); ctx.closePath();
-          ctx.fillStyle = A.rgba('#7a7a90', sel === 'stem' ? lerp(0.15, 0.45, k) : 0.1); ctx.fill();
+          ctx.fillStyle = 'rgba(240,232,246,' + (sel && sel !== 'stem' ? 0.5 * k : 0) + ')'; ctx.fill();
           ctx.restore();
           /* semnale nervoase: câteva impulsuri care parcurg girusurile zonei atinse */
           if (sel && PATHS.length) {

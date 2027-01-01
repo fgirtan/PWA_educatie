@@ -10,17 +10,18 @@
   }
 
   /* magnet-bară cu volum: jumătatea roșie = Nord, cea albastră = Sud; d = adâncimea feței de sus */
+const INKM = '#2f2140';
   function bar(ctx, x, y, a, flip, len, d) {
     len = len || 180; d = d === undefined ? 11 : d; const h = 54, L = len / 2, cl = flip ? BLUE : RED, cr = flip ? RED : BLUE;
     ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineJoin = 'round';
     if (d) {
-      poly(ctx, [[-L, -h / 2], [-L + d, -h / 2 - d], [d, -h / 2 - d], [0, -h / 2]]); ctx.fillStyle = A.shade(cl, 0.32); ctx.fill(); ctx.strokeStyle = A.ink(cl); ctx.lineWidth = LW; ctx.stroke();
-      poly(ctx, [[0, -h / 2], [d, -h / 2 - d], [L + d, -h / 2 - d], [L, -h / 2]]); ctx.fillStyle = A.shade(cr, 0.32); ctx.fill(); ctx.strokeStyle = A.ink(cr); ctx.stroke();
-      poly(ctx, [[L, -h / 2], [L + d, -h / 2 - d], [L + d, h / 2 - d], [L, h / 2]]); ctx.fillStyle = A.shade(cr, -0.32); ctx.fill(); ctx.strokeStyle = A.ink(cr); ctx.stroke();
+      poly(ctx, [[-L, -h / 2], [-L + d, -h / 2 - d], [d, -h / 2 - d], [0, -h / 2]]); ctx.fillStyle = A.shade(cl, 0.32); ctx.fill(); ctx.strokeStyle = INKM; ctx.lineWidth = 3; ctx.stroke();
+      poly(ctx, [[0, -h / 2], [d, -h / 2 - d], [L + d, -h / 2 - d], [L, -h / 2]]); ctx.fillStyle = A.shade(cr, 0.32); ctx.fill(); ctx.strokeStyle = INKM; ctx.stroke();
+      poly(ctx, [[L, -h / 2], [L + d, -h / 2 - d], [L + d, h / 2 - d], [L, h / 2]]); ctx.fillStyle = A.shade(cr, -0.32); ctx.fill(); ctx.strokeStyle = INKM; ctx.stroke();
     }
     for (const [x0, col] of [[-L, cl], [0, cr]]) {
-      ctx.beginPath(); ctx.rect(x0, -h / 2, L, h); const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, A.shade(col, 0.2)); g.addColorStop(0.22, A.shade(col, 0.08)); g.addColorStop(0.6, col); g.addColorStop(1, A.shade(col, -0.34)); ctx.fillStyle = g; ctx.fill();
-      ctx.strokeStyle = A.ink(col); ctx.lineWidth = LW; ctx.stroke();
+      ctx.beginPath(); ctx.rect(x0, -h / 2, L, h); ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, x0, -h / 2, x0 + L * 0.5, h * 0.7, { dark: 0.34, light: 0.3 });
+      ctx.strokeStyle = INKM; ctx.lineWidth = 3; ctx.stroke();
     }
     /* luciul vopselei */
     const sg = ctx.createLinearGradient(0, -h / 2 + 5, 0, -h / 2 + 15); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.3)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillRect(-L + 5, -h / 2 + 5, len - 10, 10);
@@ -104,21 +105,21 @@
   function horseshoe(ctx, x, y) {
     ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round';
     const path = () => { ctx.beginPath(); ctx.moveTo(-67, 52); ctx.lineTo(-67, -10); ctx.arc(0, -10, 67, Math.PI, 0, false); ctx.lineTo(67, 52); ctx.lineTo(33, 52); ctx.lineTo(33, -10); ctx.arc(0, -10, 33, 0, Math.PI, true); ctx.lineTo(-33, 52); ctx.closePath(); };
-    path(); const g = ctx.createLinearGradient(-67, -77, 67, 52); g.addColorStop(0, A.shade(RED, 0.3)); g.addColorStop(0.45, RED); g.addColorStop(1, A.shade(RED, -0.38)); ctx.fillStyle = g; ctx.fill();
-    ctx.save(); path(); ctx.clip(); ctx.fillStyle = metal(ctx, -67, -33, '#b9c2d0'); ctx.fillRect(-68, 30, 36, 24); ctx.fillStyle = metal(ctx, 33, 67, '#b9c2d0'); ctx.fillRect(32, 30, 36, 24);
-    ctx.strokeStyle = 'rgba(60,20,26,0.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-68, 30); ctx.lineTo(-32, 30); ctx.moveTo(32, 30); ctx.lineTo(68, 30); ctx.stroke(); ctx.restore();
-    path(); ctx.strokeStyle = A.ink(RED); ctx.lineWidth = LW * 1.2; ctx.stroke();
+    path(); ctx.fillStyle = '#e8553c'; ctx.fill(); A.grainFill(ctx, -67, -77, 30, 60, { dark: 0.34, light: 0.3 });
+    ctx.save(); path(); ctx.clip(); ctx.fillStyle = '#fff3d6'; ctx.fillRect(-68, 30, 36, 24); ctx.fillStyle = '#fff3d6'; ctx.fillRect(32, 30, 36, 24);
+    ctx.strokeStyle = INKM; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-68, 30); ctx.lineTo(-32, 30); ctx.moveTo(32, 30); ctx.lineTo(68, 30); ctx.stroke(); ctx.restore();
+    path(); ctx.strokeStyle = INKM; ctx.lineWidth = 3.4; ctx.stroke(); for (const q of [-1, 1]) { ctx.fillStyle = '#fff8e6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q * 17, -56, 8, 9.5, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = INKM; ctx.beginPath(); ctx.ellipse(q * 17, -53, 4, 5, 0, 0, TAU); ctx.fill(); }
     ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -10, 57, Math.PI * 1.12, Math.PI * 1.42); ctx.stroke();
     ctx.restore();
   }
 
   /* busola: carcasă de alamă, cadran, ac cu fațete */
   function compassBody(c, cr) {
-    const R = cr + 16, brass = '#c9a24e';
+    const R = cr + 16, brass = '#ffc23d';
     A.groundShadow(c, 6, R + 4, R * 0.95, 12, 0.35);
     c.beginPath(); c.arc(0, -R - 8, 13, 0, TAU); c.strokeStyle = A.ink(brass); c.lineWidth = 8; c.stroke(); c.strokeStyle = brass; c.lineWidth = 5; c.stroke();
-    c.beginPath(); c.arc(0, 0, R, 0, TAU); const g = c.createLinearGradient(-R, -R, R, R); g.addColorStop(0, '#f6e3a0'); g.addColorStop(0.3, brass); g.addColorStop(0.62, '#8f6c26'); g.addColorStop(1, '#c9a24e'); c.fillStyle = g; c.fill(); c.strokeStyle = A.ink(brass); c.lineWidth = LW * 1.3; c.stroke();
-    c.beginPath(); c.arc(0, 0, cr + 4, 0, TAU); c.fillStyle = '#6e531c'; c.fill();
+    c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fillStyle = '#ffc23d'; c.fill(); A.grainFill(c, -R, -R, R * 0.6, R, { dark: 0.36, light: 0.3 }); c.strokeStyle = INKM; c.lineWidth = 4; c.stroke();
+    c.beginPath(); c.arc(0, 0, cr + 4, 0, TAU); c.fillStyle = INKM; c.fill();
     c.beginPath(); c.arc(0, 0, cr, 0, TAU); const d = c.createRadialGradient(-cr * 0.25, -cr * 0.3, cr * 0.1, 0, 0, cr); d.addColorStop(0, '#fffdf4'); d.addColorStop(0.75, '#f4eedc'); d.addColorStop(1, '#d9cfb4'); c.fillStyle = d; c.fill();
     c.strokeStyle = '#4a4436'; c.lineCap = 'butt';
     for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, big = i % 18 === 0, mid = i % 6 === 0, r0 = cr - (big ? 15 : mid ? 12 : 7); c.lineWidth = big ? 2.6 : mid ? 1.7 : 1; c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * (cr - 3), Math.sin(a) * (cr - 3)); c.stroke(); }
@@ -130,9 +131,9 @@
     ctx.fillStyle = 'rgba(0,0,0,0.16)'; poly(ctx, [[3, -L + 5], [w + 3, 5], [3, L + 5], [-w + 3, 5]]); ctx.fill();
     poly(ctx, [[0, -L], [0, 0], [-w, 0]]); ctx.fillStyle = '#ee5462'; ctx.fill(); poly(ctx, [[0, -L], [w, 0], [0, 0]]); ctx.fillStyle = '#a81f2c'; ctx.fill();
     poly(ctx, [[0, L], [-w, 0], [0, 0]]); ctx.fillStyle = '#f2f4f8'; ctx.fill(); poly(ctx, [[0, L], [0, 0], [w, 0]]); ctx.fillStyle = '#aab3c2'; ctx.fill();
-    poly(ctx, [[0, -L], [w, 0], [0, L], [-w, 0]]); ctx.strokeStyle = '#4a2a30'; ctx.lineWidth = LW; ctx.lineJoin = 'round'; ctx.stroke();
+    poly(ctx, [[0, -L], [w, 0], [0, L], [-w, 0]]); ctx.strokeStyle = INKM; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
     ctx.restore();
-    A.sphere(ctx, 0, 0, 8, '#c9a24e', { rim: false });
+    ctx.beginPath(); ctx.arc(0, 0, 9, 0, TAU); ctx.fillStyle = '#ffc23d'; ctx.fill(); ctx.strokeStyle = INKM; ctx.lineWidth = 3; ctx.stroke();
   }
 
   defineModule({

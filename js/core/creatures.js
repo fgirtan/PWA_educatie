@@ -1279,6 +1279,6 @@
     shade: sh, mix: mix, rgba: rgba
   };
   /* Creatures.draw('nume', ctx, x, y, size, t, opts) */
-  API.draw = function (name, ctx, x, y, size, t, o) { const f = API[name]; if (f) f(ctx, x, y, size, t, o || {}); };
+  API.draw = function (name, ctx, x, y, size, t, o) { const f = (window.Fauna && window.Fauna[name]) || API[name]; if (f) f(ctx, x, y, size, t, o || {}); };
   window.Creatures = API;
 })();

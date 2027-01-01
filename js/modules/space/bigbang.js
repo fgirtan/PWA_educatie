@@ -185,7 +185,8 @@ defineModule({
     const sl = api.slider(r1, { label: 'Timpul de la Big Bang', min: 0, max: 1, step: 0.0005, value: 0, fmt: () => timeText(tSec()), onInput: (v) => { s = v; playing = false; bP.innerHTML = '▶ Derulează'; } });
     const bP = api.button(r1, '▶ Derulează', () => { if (s >= 0.999) s = 0; playing = !playing; bP.innerHTML = playing ? '⏸ Pauză' : '▶ Derulează'; });
     const r2 = api.row('Salt la');
-    [['💥 Început', 0], ['🎈 Inflația', 0.1], ['🟣 Quarci', 0.4], ['🧪 Heliu', 0.7], ['💡 Prima lumină', 0.91], ['⭐ Prima stea', 0.965], ['🌌 Galaxii', 0.99], ['🧑‍🚀 Azi', 1]]
+    const at = (x) => (x - L0) / (L1 - L0);      // fiecare buton duce chiar în epoca lui
+    [['💥 Început', 0], ['🎈 Inflația', at(-34)], ['🟣 Quarci', at(-9)], ['🧪 Heliu', at(2.3)], ['💡 Prima lumină', at(13.3)], ['⭐ Prima stea', at(16.1)], ['🌌 Galaxii', at(17)], ['🧑‍🚀 Azi', 1]]
       .forEach(([t, v]) => api.button(r2, t, () => { s = v; playing = false; bP.innerHTML = '▶ Derulează'; sl.set(v); }));
     const info = api.row(''); const readout = document.createElement('div'); readout.className = 'mod-readout'; info.appendChild(readout);
 
@@ -250,6 +251,27 @@ defineModule({
       ctx.restore();
     }
 
+    /* personajele epocilor: bile de hârtie cu ochi, ca să se vadă cine cu cine se leagă */
+    const INK = '#2f2140';
+    function bead(x, y, r, col, sign, t) {
+      Art.cut(ctx, (c) => c.arc(x, y, r, 0, TAU), col, { box: [x - r, y - r, x + r * 0.7, y + r], line: INK, lw: Math.max(1.4, r * 0.13) });
+      for (const q of [-1, 1]) { ctx.fillStyle = '#fff8e6'; ctx.beginPath(); ctx.ellipse(x + q * r * 0.36, y - r * 0.1, r * 0.25, r * 0.3, 0, 0, TAU); ctx.fill(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x + q * r * 0.36 + Math.sin(t) * r * 0.07, y - r * 0.06, r * 0.13, 0, TAU); ctx.fill(); }
+      ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, r * 0.1); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y + r * 0.26, r * 0.28, 0.2, Math.PI - 0.2); ctx.stroke();
+      if (sign) { ctx.strokeStyle = '#fff8e6'; ctx.lineWidth = r * 0.14; ctx.beginPath(); ctx.moveTo(x - r * 0.17, y - r * 0.66); ctx.lineTo(x + r * 0.17, y - r * 0.66); if (sign > 0) { ctx.moveTo(x, y - r * 0.83); ctx.lineTo(x, y - r * 0.49); } ctx.stroke(); }
+    }
+    const QC = ['#e8553c', '#57b06a', '#4f8ff0'];
+    const SPOT = [[0, 0.02], [-0.5, -0.38], [0.48, -0.44], [-0.58, 0.34], [0.52, 0.36], [0, -0.66], [0.02, 0.66]];
+    function heroes(x, R, t) {
+      if (x < -32) return; const n = x < 14.6 ? SPOT.length : 0;
+      for (let i = 0; i < n; i++) {
+        const hx = api.cx + (SPOT[i][0] + Math.sin(t * 0.5 + i * 2) * 0.03) * R, hy = api.cy + (SPOT[i][1] + Math.cos(t * 0.6 + i) * 0.03) * R, a = t * 0.6 + i;
+        if (x < -12) { const k = Math.abs(Math.sin(t * 0.5 + i * 1.3)), d = R * 0.11 * (0.35 + k * 0.65), r = R * 0.075 * (0.4 + 0.6 * k); bead(hx - d, hy, r, '#4f8ff0', 1, a); bead(hx + d, hy, r, '#e8508a', -1, a); }
+        else if (x < -6) for (let j = 0; j < 2; j++) bead(hx + Math.cos(a * 0.7 + j * 3.1) * R * 0.13, hy + Math.sin(a * 0.7 + j * 3.1) * R * 0.1, R * 0.07, QC[(i + j) % 3], 0, a);
+        else if (x < 0) { const r = R * 0.135; Art.cut(ctx, (c) => c.arc(hx, hy, r, 0, TAU), i % 2 ? '#c9ced9' : '#ffc23d', { box: [hx - r, hy - r, hx + r, hy + r], line: INK, lw: 2 }); for (let j = 0; j < 3; j++) { const b = a * 0.5 + j * TAU / 3; bead(hx + Math.cos(b) * r * 0.47, hy + Math.sin(b) * r * 0.47, r * 0.38, QC[i % 2 ? [0, 2, 2][j] : [0, 0, 2][j]], 0, a); } }
+        else if (x < 13.08) { const r = R * 0.062; if (x > 2 && i % 3 === 0) [[-0.8, -0.8], [0.8, 0.8], [0.8, -0.8], [-0.8, 0.8]].forEach((q, j) => bead(hx + q[0] * r, hy + q[1] * r, r, j < 2 ? '#e8553c' : '#c9ced9', j < 2 ? 1 : 0, a)); else bead(hx, hy, r * 1.1, '#e8553c', 1, a); }
+        else { const er = R * 0.125; ctx.strokeStyle = 'rgba(190,215,255,0.75)'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.arc(hx, hy, er, 0, TAU); ctx.stroke(); ctx.setLineDash([]); bead(hx, hy, R * 0.058, '#e8553c', 1, a); bead(hx + Math.cos(a * 1.6) * er, hy + Math.sin(a * 1.6) * er, R * 0.034, '#7fc4f4', -1, a); }
+      }
+    }
     function frame(dt, tm) {
       if (playing) { s = Math.min(1, s + dt / 55); sl.set(s); if (s >= 1) { playing = false; bP.innerHTML = '↺ De la început'; } }
       flash = Math.max(0, flash - dt * 3);
@@ -259,18 +281,16 @@ defineModule({
       say(false);
       const spr = (img, px, py, sz) => ctx.drawImage(img, px - sz, py - sz, sz * 2, sz * 2);
 
+      /* la început, Universul e o scânteie cu raze; cât e fierbinte, are coroană de flăcări */
+      if (x < -32) Art.star(ctx, cx, cy, Math.max(R * 0.9, U * 0.1), tm, ['#fffdf0', '#ffe9a0', '#d9c2ff', '#8a6ae0'], { len: 1.1, face: true });
+      else if (x < 13.08) Art.star(ctx, cx, cy, R * 0.97, tm, ['#fff0d8', '#ffc86a', '#f79a50', x < -6 ? '#c0607a' : '#d9482a'], { len: 0.22 });
       ctx.save();
       ctx.beginPath(); ctx.arc(cx, cy, Math.max(R * 1.02, 4), 0, TAU); ctx.clip();
-      if (x < -32) {
-        /* plasmă incandescentă: energie pură, care fierbe */
-        ctx.save(); ctx.translate(cx, cy); ctx.rotate(tm * 0.15); ctx.drawImage(plasmaTex(), -R, -R, R * 2, R * 2); ctx.restore();
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, 'rgba(255,255,255,0.75)'); g.addColorStop(0.6, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(110,90,220,0.45)');
-        ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-      } else if (x < -12) {
+      if (x < -32) { /* scânteia e deja desenată */ } else if (x < -12) {
         /* supă de energie care se răcește: perechi particulă–antiparticulă apar și dispar */
         const cool = clamp((x + 32) / 20, 0, 1);
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, Art.mix('#ffffff', '#ffd9a0', cool)); g.addColorStop(1, Art.mix('#b9b0ff', '#ff9a5a', cool));
-        ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        ctx.fillStyle = g; ctx.fillRect(cx - R * 1.05, cy - R * 1.05, R * 2.1, R * 2.1);
         ctx.save(); ctx.globalAlpha = 0.35; ctx.translate(cx, cy); ctx.rotate(tm * 0.1); ctx.drawImage(plasmaTex(), -R, -R, R * 2, R * 2); ctx.restore();
         for (let i = 0; i < 160; i += 2) {
           const p = PART[i], ph = (tm * 0.5 + p.j) % 1, q = pos(p), a = Math.sin(ph * Math.PI), d = a * 5 * sk;
@@ -282,7 +302,7 @@ defineModule({
       } else if (x < -6) {
         /* plasmă de quarci și gluoni */
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, '#f6c9a8'); g.addColorStop(1, '#c0607a');
-        ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        ctx.fillStyle = g; ctx.fillRect(cx - R * 1.05, cy - R * 1.05, R * 2.1, R * 2.1);
         ctx.strokeStyle = 'rgba(255,240,220,0.55)'; ctx.lineWidth = 1;
         for (let i = 0; i < 160; i += 2) {
           const a = pos(PART[i]), b = pos(PART[i + 1]); if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 26 * sk) continue;
@@ -295,7 +315,7 @@ defineModule({
         /* ceață fierbinte de nuclee, electroni și lumină */
         const cool = clamp((x + 6) / 19, 0, 1);
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, Art.mix('#fff0d8', '#f7b878', cool)); g.addColorStop(1, Art.mix('#f2a070', '#c8603a', cool));
-        ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        ctx.fillStyle = g; ctx.fillRect(cx - R * 1.05, cy - R * 1.05, R * 2.1, R * 2.1);
         const heliumFrac = x < 0 ? 0 : x < 2.4 ? clamp(x / 2.4, 0, 1) * 0.12 : 0.12;
         const nBase = x < 0 ? 380 : 300;
         for (let i = 0; i < nBase; i++) {
@@ -316,7 +336,7 @@ defineModule({
         /* prima lumină: ceața dispare, rămâne „harta” radiației de fond */
         const fade = clamp(1 - (x - 13.08) / 1.4, 0, 1), appear = clamp((x - 13.08) / 0.3, 0, 1);
         ctx.globalAlpha = 0.25 + 0.6 * fade; ctx.drawImage(cmbTex(), cx - R, cy - R, R * 2, R * 2); ctx.globalAlpha = 1;
-        ctx.fillStyle = 'rgba(4,6,16,' + (0.35 + 0.45 * (1 - fade)).toFixed(2) + ')'; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        ctx.fillStyle = 'rgba(4,6,16,' + (0.35 + 0.45 * (1 - fade)).toFixed(2) + ')'; ctx.fillRect(cx - R * 1.05, cy - R * 1.05, R * 2.1, R * 2.1);
         for (let i = 0; i < 160; i++) {
           const p = PART[i], q = pos(p), er = 4 * sk, ea = tm * (1 + p.k) + p.j;
           ctx.strokeStyle = 'rgba(170,200,255,' + (0.35 * appear).toFixed(2) + ')'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(q[0], q[1], er, 0, TAU); ctx.stroke();
@@ -346,11 +366,12 @@ defineModule({
           ctx.drawImage(galaxyTex(g.kind), -sz, -sz, sz * 2, sz * 2); ctx.restore();
         }
       }
-      if (flash) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.18).toFixed(3) + ')'; ctx.fillRect(cx - R, cy - R, R * 2, R * 2); }
+      heroes(x, R, tm);
+      if (flash) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.18).toFixed(3) + ')'; ctx.fillRect(cx - R * 1.05, cy - R * 1.05, R * 2.1, R * 2.1); }
       ctx.restore();
 
       /* marginea Universului observabil */
-      if (x < 13.08) {
+      if (x < -32) { /* fără contur */ } else if (x < 13.08) {
         ctx.strokeStyle = 'rgba(255,230,200,0.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, Math.max(R, 4), 0, TAU); ctx.stroke();
       } else {
         const fade = clamp(1 - (x - 13.08) / 1.4, 0, 1);

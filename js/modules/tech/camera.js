@@ -13,11 +13,9 @@
   function candle(ctx, h, t, alpha) {
     ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     const bw = h * 0.17, bh = h * 0.66;
-    ctx.fillStyle = '#7a5a3a'; ctx.beginPath(); ctx.ellipse(0, 0, bw * 1.7, bw * 0.45, 0, 0, TAU); ctx.fill();
-    A.cylinder(ctx, -bw / 2, -bh, bw, bh, '#f3e6cf', true);
-    ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.ellipse(0, -bh, bw / 2, bw * 0.16, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,240,215,0.9)'; ctx.beginPath(); ctx.moveTo(bw * 0.15, -bh); ctx.quadraticCurveTo(bw * 0.3, -bh + bh * 0.12, bw * 0.22, -bh + bh * 0.2); ctx.quadraticCurveTo(bw * 0.08, -bh + bh * 0.12, bw * 0.15, -bh); ctx.fill();
-    ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = Math.max(1, h * 0.012); ctx.beginPath(); ctx.moveTo(0, -bh); ctx.lineTo(0, -bh - h * 0.05); ctx.stroke();
+    const IK = '#2a1420', l = Math.max(1.4, h * 0.02); A.cut(ctx, (c) => c.ellipse(0, 0, bw * 1.7, bw * 0.5, 0, 0, TAU), '#3f9a94', { box: [-bw * 1.7, -bw, bw, bw], line: IK, lw: l });
+    A.cut(ctx, [[-bw * 0.62, 0], [-bw * 0.62, -bh], [bw * 0.62, -bh], [bw * 0.62, 0]], '#fff3d6', { t: 0.06, line: IK, lw: l }); A.cut(ctx, [[-bw * 0.62, -bh], [bw * 0.62, -bh], [bw * 0.62, -bh * 0.7], [bw * 0.3, -bh * 0.58], [bw * 0.1, -bh * 0.8], [-bw * 0.3, -bh * 0.72], [-bw * 0.62, -bh * 0.84]], '#ffffff', { t: 0.4, line: IK, lw: l * 0.7 });
+    ctx.strokeStyle = IK; ctx.lineWidth = l * 1.3; ctx.beginPath(); ctx.moveTo(0, -bh); ctx.lineTo(0, -bh - h * 0.06); ctx.stroke();
     const fl = (h - bh) * 0.95, sw = Math.sin(t * 7) * fl * 0.06;
     A.glow(ctx, 0, -h + fl * 0.45, fl * 1.1, '#ffb347', 0.35 * (alpha === undefined ? 1 : alpha));
     ctx.beginPath(); ctx.moveTo(0, -bh - h * 0.02); ctx.bezierCurveTo(-fl * 0.32, -bh - fl * 0.25, -fl * 0.12, -h + fl * 0.2, sw, -h); ctx.bezierCurveTo(fl * 0.14, -h + fl * 0.2, fl * 0.32, -bh - fl * 0.25, 0, -bh - h * 0.02);
@@ -112,12 +110,12 @@
         const lw = 16;
         ctx.save();
         ctx.beginPath(); ctx.ellipse(cx, cy, lw, LH * 1.06, 0, 0, TAU);
-        const lg = ctx.createLinearGradient(cx - lw, 0, cx + lw, 0); lg.addColorStop(0, 'rgba(190,235,255,0.55)'); lg.addColorStop(0.5, 'rgba(120,190,255,0.25)'); lg.addColorStop(1, 'rgba(80,140,230,0.5)'); ctx.fillStyle = lg; ctx.fill();
-        ctx.strokeStyle = 'rgba(210,240,255,0.85)'; ctx.lineWidth = 1.6; ctx.stroke();
+        const lg = ctx.createLinearGradient(cx - lw, 0, cx + lw, 0); lg.addColorStop(0, 'rgba(200,240,255,0.8)'); lg.addColorStop(0.5, 'rgba(140,215,240,0.45)'); lg.addColorStop(1, 'rgba(80,170,215,0.75)'); ctx.fillStyle = lg; ctx.fill();
+        ctx.strokeStyle = '#f2fbff'; ctx.lineWidth = 4; ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx - lw * 0.35, cy - LH * 0.15, lw * 0.35, LH * 0.6, 0, 3.6, 4.6); ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.ellipse(cx - lw * 0.3, cy - LH * 0.55, 2.2, 5, 0, 0, TAU); ctx.fill();
         ctx.restore();
-        [cy - LH * 1.06 - 12, cy + LH * 1.06 - 2].forEach((yy) => A.cylinder(ctx, cx - lw - 8, yy, lw * 2 + 16, 14, '#5b6577'));
+        [cy - LH * 1.06 - 12, cy + LH * 1.06 - 2].forEach((yy) => A.cut(ctx, (c) => A.roundRectPath(c, cx - lw - 9, yy - 1, lw * 2 + 18, 16, 6), '#ffc23d', { box: [cx - lw, yy, cx + lw, yy + 16], line: '#2a1420', lw: 2.5 }));
         A.label(ctx, 'lentila', cx, cy - LH * 1.06 - LS * 1.6, { size: LS, bg: A.LABEL_BG, color: '#bfe3ff' });
         /* focarele */
         for (const sg of [-1, 1]) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + sg * F, cy, 3.5, 0, TAU); ctx.fill(); txt(ctx, 'F', cx + sg * F, cy + lab * 1.3, { size: lab }); }

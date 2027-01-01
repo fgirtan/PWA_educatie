@@ -270,17 +270,10 @@
         ctx.restore();
       }
 
-      function weight(x, baseY, mass, col, U) {
-        const s = U * (0.13 + mass * 0.024), w = s * 0.95, h = s;
-        const top = baseY - h;
-        /* mâner */
-        ctx.save(); ctx.lineWidth = Math.max(3, s * 0.12); ctx.strokeStyle = '#2b2f38'; ctx.beginPath(); ctx.arc(x, top + s * 0.02, w * 0.26, Math.PI, 0); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = Math.max(1, s * 0.03); ctx.beginPath(); ctx.arc(x, top + s * 0.02, w * 0.26, Math.PI * 1.1, Math.PI * 1.5); ctx.stroke(); ctx.restore();
-        /* corp turnat (trapez rotunjit) */
-        ctx.beginPath(); ctx.moveTo(x - w * 0.36, top); ctx.lineTo(x + w * 0.36, top); ctx.quadraticCurveTo(x + w * 0.44, top, x + w * 0.47, top + h * 0.12); ctx.lineTo(x + w * 0.52, baseY - h * 0.08); ctx.quadraticCurveTo(x + w * 0.53, baseY, x + w * 0.44, baseY); ctx.lineTo(x - w * 0.44, baseY); ctx.quadraticCurveTo(x - w * 0.53, baseY, x - w * 0.52, baseY - h * 0.08); ctx.lineTo(x - w * 0.47, top + h * 0.12); ctx.quadraticCurveTo(x - w * 0.44, top, x - w * 0.36, top); ctx.closePath();
-        Art.volumeFill(ctx, x - w / 2, top, x + w / 2, baseY, col, { hi: 0.35, lo: 0.5 });
-        ctx.strokeStyle = Art.ink(col); ctx.lineWidth = Art.lineW(U) * 1.2; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(x - w * 0.4, top + h * 0.1, w * 0.08, h * 0.75);
-        Art.text(ctx, mass + ' kg', x, top + h * 0.58, { size: Math.max(12, s * 0.3), weight: 800, haloColor: Art.rgba(Art.shade(col, -0.6), 0.9) });
+      /* pe talere stau o pisică și un pinguin: cu cât au mai multe kilograme, cu atât sunt mai mari */
+      function weight(x, baseY, mass, who, U, t) {
+        const s = U * (0.3 + mass * 0.034), F = Math.max(12, U * 0.055); window.Fauna[who](ctx, x, baseY, s, t, { v: 'house', flip: who === 'penguin', speed: 0 });
+        Art.label(ctx, mass + ' kg', x, baseY - s * (who === 'cat' ? 0.86 : 1.06) - F * 0.9, { size: F, bg: Art.LABEL_BG, color: '#ffe08a', weight: 800 });
       }
 
       function drawLever(dt, t) {
@@ -301,23 +294,22 @@
         Art.groundShadow(ctx, fx, floorY + 2, ph * 0.8, ph * 0.12, 0.6);
         Art.groundShadow(ctx, cx, floorY + 4, bw * 0.55, U * 0.04, 0.35);
         /* reazemul */
-        ctx.beginPath(); ctx.moveTo(fx - ph * 0.55, floorY); ctx.quadraticCurveTo(fx - ph * 0.1, py + ph * 0.25, fx - ph * 0.1, py + bt * 0.4); ctx.quadraticCurveTo(fx, py - bt * 0.05, fx + ph * 0.1, py + bt * 0.4); ctx.quadraticCurveTo(fx + ph * 0.1, py + ph * 0.25, fx + ph * 0.55, floorY); ctx.closePath();
-        Art.volumeFill(ctx, fx - ph * 0.5, py, fx + ph * 0.5, floorY, '#8a8f99', { hi: 0.4, lo: 0.5 });
-        ctx.strokeStyle = Art.ink('#8a8f99'); ctx.lineWidth = Art.lineW(U) * 1.2; ctx.stroke();
+        Art.cut(ctx, [[fx - ph * 0.62, floorY], [fx - ph * 0.12, py + bt * 0.3], [fx + ph * 0.12, py + bt * 0.3], [fx + ph * 0.62, floorY]], '#e8553c', { t: 0, line: '#2f2140', lw: Math.max(2, U * 0.012) });
+        Art.cut(ctx, [[fx - ph * 0.27, floorY - ph * 0.14], [fx, py + bt * 1.15], [fx + ph * 0.27, floorY - ph * 0.14]], '#ffc23d', { t: 0, line: '#2f2140', lw: Math.max(1.5, U * 0.008) });
         /* bara (scândură de lemn) */
         ctx.save(); ctx.translate(fx, py); ctx.rotate(tilt);
         const L = x0 - fx;
-        Art.softShadow(ctx, () => { Art.roundRectPath(ctx, L, -bt / 2, bw, bt, bt * 0.3); const wg = ctx.createLinearGradient(0, -bt / 2, 0, bt / 2); wg.addColorStop(0, '#e6bd7f'); wg.addColorStop(0.45, '#c99a5b'); wg.addColorStop(1, '#7d5a30'); ctx.fillStyle = wg; ctx.fill(); }, { blur: 6, dy: 3, color: 'rgba(0,0,0,0.3)' });
+        Art.softShadow(ctx, () => { Art.roundRectPath(ctx, L, -bt / 2, bw, bt, bt * 0.3); const wg = ctx.createLinearGradient(0, -bt / 2, 0, bt / 2); wg.addColorStop(0, '#f2cf8a'); wg.addColorStop(0.45, '#dba35c'); wg.addColorStop(1, '#b8773c'); ctx.fillStyle = wg; ctx.fill(); }, { blur: 6, dy: 3, color: 'rgba(0,0,0,0.3)' });
         ctx.save(); Art.roundRectPath(ctx, L, -bt / 2, bw, bt, bt * 0.3); ctx.clip();
         ctx.strokeStyle = 'rgba(110,70,30,0.35)'; ctx.lineWidth = 1;
         for (let k = 0; k < 5; k++) { const yy = -bt * 0.35 + k * bt * 0.17; ctx.beginPath(); ctx.moveTo(L, yy); for (let x = 0; x <= bw; x += bw / 24) ctx.lineTo(L + x, yy + Math.sin(x * 0.03 + k * 2.1) * bt * 0.06 + Art.noise1(x * 0.02 + k * 5) * bt * 0.05); ctx.stroke(); }
         ctx.fillStyle = 'rgba(90,55,20,0.35)'; ctx.beginPath(); ctx.ellipse(L + bw * 0.31, bt * 0.05, bt * 0.25, bt * 0.12, 0, 0, TAU); ctx.fill();
         ctx.restore();
         ctx.fillStyle = 'rgba(60,35,10,0.65)'; for (let k = 1; k < 10; k++) ctx.fillRect(L + bw * k / 10 - 1, -bt / 2, 2, bt * 0.4);
-        ctx.strokeStyle = Art.ink('#c99a5b'); ctx.lineWidth = Art.lineW(U); Art.roundRectPath(ctx, L, -bt / 2, bw, bt, bt * 0.3); ctx.stroke();
-        weight(L + bw * 0.12, -bt / 2, mL, '#c8553a', U); weight(L + bw * 0.88, -bt / 2, mR, '#3a7fc8', U);
+        ctx.strokeStyle = '#2f2140'; ctx.lineWidth = Math.max(2, U * 0.012); Art.roundRectPath(ctx, L, -bt / 2, bw, bt, bt * 0.3); ctx.stroke();
+        weight(L + bw * 0.12, -bt / 2, mL, 'cat', U, t); weight(L + bw * 0.88, -bt / 2, mR, 'penguin', U, t);
         ctx.restore();
-        Art.sphere(ctx, fx, py, Math.max(4, bt * 0.32), '#d0d5de', { rim: false });
+        ctx.beginPath(); ctx.arc(fx, py, Math.max(5, bt * 0.36), 0, TAU); ctx.fillStyle = '#3f9a94'; ctx.fill(); ctx.strokeStyle = '#2f2140'; ctx.lineWidth = Math.max(2, U * 0.01); ctx.stroke();
         const F = Art.labelSize(U), LB = Art.LABEL_BG;
         Art.label(ctx, 'reazem', fx, floorY + F * 1.6, { size: F, bg: LB, color: '#e9edf5' });
         const dL = (fx - (x0 + bw * 0.12)) / bw * 10, dR = ((x0 + bw * 0.88) - fx) / bw * 10;

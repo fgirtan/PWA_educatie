@@ -114,9 +114,9 @@
         /* lampa */
         ctx.save(); ctx.translate(src[0], src[1]); ctx.rotate(ba);
         A.groundShadow(ctx, -40, 30, 60, 8, 0.3);
-        A.cylinder(ctx, -92, -24, 78, 48, '#5b6577'); A.cylinder(ctx, -18, -29, 18, 58, '#3c4556');
+        const K = { t: 0, line: '#1c1228', lw: 3 }; A.cut(ctx, (c) => A.roundRectPath(c, -104, -21, 84, 42, 9), '#e8553c', Object.assign({ box: [-104, -21, -20, 30] }, K)); A.cut(ctx, [[-24, -21], [-4, -33], [-4, 33], [-24, 21]], '#ffc23d', K); A.cut(ctx, (c) => A.roundRectPath(c, -6, -34, 9, 68, 4), '#fff3d6', Object.assign({ box: [-6, -34, 3, 34] }, K)); A.cut(ctx, (c) => A.roundRectPath(c, -70, -29, 24, 11, 5), '#3f9a94', Object.assign({ box: [-70, -29, -46, -18] }, K));
         ctx.fillStyle = '#fffbe6'; ctx.beginPath(); ctx.ellipse(0, 0, 3.5, 9, 0, 0, TAU); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.5; for (const gx of [-78, -70, -62]) { ctx.beginPath(); ctx.moveTo(gx, -16); ctx.lineTo(gx, 16); ctx.stroke(); }
+        ctx.strokeStyle = '#1c1228'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; for (const gx of [-94, -86, -78]) { ctx.beginPath(); ctx.moveTo(gx, -11); ctx.lineTo(gx, 11); ctx.stroke(); }
         ctx.restore();
         /* raza albă */
         ctx.save(); ctx.lineCap = 'butt';
@@ -142,10 +142,10 @@
         ctx.save(); ctx.lineJoin = 'round';
         const off = [15, -12], Qb = Q.map((p) => [p[0] + off[0], p[1] + off[1]]);
         A.groundShadow(ctx, cx + 10, cy + s * 0.5 + 16, s * 1.0, 12, 0.28);
-        for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; ctx.beginPath(); ctx.moveTo(Q[i][0], Q[i][1]); ctx.lineTo(Q[j][0], Q[j][1]); ctx.lineTo(Qb[j][0], Qb[j][1]); ctx.lineTo(Qb[i][0], Qb[i][1]); ctx.closePath(); ctx.fillStyle = 'rgba(150,200,245,0.10)'; ctx.fill(); ctx.strokeStyle = 'rgba(200,230,255,0.32)'; ctx.lineWidth = 1.2; ctx.stroke(); }
+        for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; ctx.beginPath(); ctx.moveTo(Q[i][0], Q[i][1]); ctx.lineTo(Q[j][0], Q[j][1]); ctx.lineTo(Qb[j][0], Qb[j][1]); ctx.lineTo(Qb[i][0], Qb[i][1]); ctx.closePath(); ctx.fillStyle = 'rgba(95,180,215,0.28)'; ctx.fill(); ctx.strokeStyle = '#d8f2fb'; ctx.lineWidth = 2.5; ctx.stroke(); }
         ctx.beginPath(); Q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
-        const pg = ctx.createLinearGradient(Q[2][0], Q[0][1], Q[1][0], Q[1][1]); pg.addColorStop(0, 'rgba(205,232,255,0.30)'); pg.addColorStop(0.5, 'rgba(170,210,250,0.12)'); pg.addColorStop(1, 'rgba(120,170,230,0.22)'); ctx.fillStyle = pg; ctx.fill();
-        ctx.strokeStyle = 'rgba(228,244,255,0.92)'; ctx.lineWidth = 2.6; ctx.stroke();
+        const pg = ctx.createLinearGradient(Q[2][0], Q[0][1], Q[1][0], Q[1][1]); pg.addColorStop(0, 'rgba(190,235,255,0.5)'); pg.addColorStop(0.5, 'rgba(150,215,240,0.24)'); pg.addColorStop(1, 'rgba(90,170,215,0.42)'); ctx.fillStyle = pg; ctx.fill();
+        ctx.strokeStyle = '#f2fbff'; ctx.lineWidth = 5; ctx.stroke();
         ctx.beginPath(); Q.forEach((p, i) => { const x = cx + (p[0] - cx) * 0.84, y = cy + (p[1] - cy) * 0.84; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.4; ctx.stroke();
         { const a = [lerp(Q[2][0], Q[0][0], 0.62), lerp(Q[2][1], Q[0][1], 0.62)], b = [lerp(Q[2][0], Q[0][0], 0.9), lerp(Q[2][1], Q[0][1], 0.9)], ix = (cx - inP[0]) * 0.1, iy = (cy - inP[1]) * 0.1; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a[0] + ix, a[1] + iy); ctx.lineTo(b[0] + ix, b[1] + iy); ctx.stroke();
           const c = [lerp(Q[2][0], Q[1][0], 0.12), lerp(Q[2][1], Q[1][1], 0.12)], d = [lerp(Q[2][0], Q[1][0], 0.4), lerp(Q[2][1], Q[1][1], 0.4)], jx = (cx - c[0]) * 0.06, jy = (cy - Q[1][1]) * 0.12; ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(c[0] + jx, c[1] + jy); ctx.lineTo(d[0] + jx, d[1] + jy); ctx.stroke(); }

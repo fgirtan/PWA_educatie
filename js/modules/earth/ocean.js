@@ -78,7 +78,7 @@
         const o = Object.assign({ flip: dir < 0, seed: c.ph, speed: 0.6 }, L[1]);
         if (lights) { if (!LUM[SP[c.i][0]] || c.d < 300) return; o.lightsOnly = true; }
         if (L[0] === 'jelly' && !lights) o.alpha = 0.92;
-        Creatures[L[0]](ctx, x, y + Math.sin(t * 0.8 + c.ph) * 3, sizeOf(c), t, o);
+        window.Fauna[L[0]](ctx, x, y + Math.sin(t * 0.8 + c.ph) * 3, sizeOf(c), t, o);
       }
       /* întunericul adâncului: mască pe jumătate de rezoluție, cu „fereastra” farului decupată */
       let mask = null;

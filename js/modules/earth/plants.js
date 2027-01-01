@@ -76,24 +76,7 @@
     ctx.beginPath(); ctx.arc(x, y, R * 0.13, 0, TAU); ctx.fillStyle = '#f7c4ae'; ctx.fill();
   }
   /* albină */
-  function bee(ctx, x, y, s, t, face) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s / 40 * face, s / 40); ctx.rotate(-0.12); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const wf = Math.sin(t * 44);
-    const wing = (rot, a) => { ctx.save(); ctx.translate(2, -7); ctx.rotate(rot); ctx.beginPath(); ctx.ellipse(-2, -13, 5.6, 13, 0, 0, TAU); ctx.fillStyle = 'rgba(232,244,255,' + a + ')'; ctx.fill(); ctx.strokeStyle = 'rgba(110,140,170,0.7)'; ctx.lineWidth = 0.7; ctx.stroke(); ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(-2, -24); ctx.moveTo(-1, -6); ctx.lineTo(-6, -17); ctx.stroke(); ctx.restore(); };
-    wing(-0.75 + wf * 0.5, 0.4);
-    ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 1.3; for (const [lx, ex, ey] of [[8, 11, 12], [3, 3, 13], [-2, -6, 12]]) { ctx.beginPath(); ctx.moveTo(lx, 5); ctx.lineTo(lx + (ex - lx) * 0.4, 9); ctx.lineTo(ex, ey); ctx.stroke(); }
-    ctx.fillStyle = '#f2c62a'; ctx.beginPath(); ctx.arc(-5.5, 10.5, 2.4, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(-11, 2, 13.5, 9, 0.16, 0, TAU); const g = ctx.createLinearGradient(0, -8, 0, 12); g.addColorStop(0, '#ffd75a'); g.addColorStop(1, '#d9951a'); ctx.fillStyle = g; ctx.fill();
-    ctx.save(); ctx.clip(); ctx.fillStyle = '#2a2018'; for (const bx of [-21, -13.5, -6]) { ctx.beginPath(); ctx.ellipse(bx, 2, 2.3, 12, 0.16, 0, TAU); ctx.fill(); } ctx.restore();
-    ctx.beginPath(); ctx.ellipse(-11, 2, 13.5, 9, 0.16, 0, TAU); ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.beginPath(); ctx.arc(5.5, -1, 8.2, 0, TAU); const tg = ctx.createRadialGradient(3, -4, 1, 5.5, -1, 8.5); tg.addColorStop(0, '#f0bf4a'); tg.addColorStop(1, '#a8741a'); ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = '#5a3c10'; ctx.stroke();
-    ctx.strokeStyle = 'rgba(120,80,20,0.6)'; ctx.lineWidth = 0.7; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ctx.beginPath(); ctx.moveTo(5.5 + Math.cos(a) * 7, -1 + Math.sin(a) * 7); ctx.lineTo(5.5 + Math.cos(a) * 9.6, -1 + Math.sin(a) * 9.6); ctx.stroke(); }
-    ctx.beginPath(); ctx.ellipse(15, 1, 5.4, 5.8, 0, 0, TAU); ctx.fillStyle = '#2e241a'; ctx.fill(); ctx.strokeStyle = '#120c06'; ctx.lineWidth = 0.9; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(17, 0, 2.1, 3.1, 0.2, 0, TAU); ctx.fillStyle = '#0a0806'; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(16.4, -1.2, 0.7, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(16, -4.5); ctx.quadraticCurveTo(20, -11, 24, -10); ctx.moveTo(14, -4.8); ctx.quadraticCurveTo(16, -12, 20, -13); ctx.stroke();
-    wing(-0.35 - wf * 0.5, 0.62);
-    ctx.restore();
-  }
+  const bee = (ctx, x, y, s, t, face) => window.Fauna.bee(ctx, x, y, s * 1.25, t, { face: face });
   /* săgeată curbă prin puncte, cu liniuțe care „curg” în sensul ei */
   function flow(ctx, pts, col, w, a, t, speed) {
     if (a <= 0.02) return; ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';

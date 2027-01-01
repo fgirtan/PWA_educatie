@@ -71,7 +71,7 @@
         if (ra > 0) parts.push(() => ctx.arc(ax, ay, ra, 0, TAU));
         if (rb > 0) for (const sd of [-1, 1]) parts.push(() => ctx.arc(bx + ux * rb * 0.2 + nx * sd * rb * 0.55, by + uy * rb * 0.2 + ny * sd * rb * 0.55, rb * 0.8, 0, TAU));
         const lsd = (-nx - ny) > 0 ? 1 : -1;
-        ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = A.ink(C.boneShade); ctx.lineWidth = 3; for (const f of parts) { ctx.beginPath(); f(); ctx.stroke(); }
+        ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 5; for (const f of parts) { ctx.beginPath(); f(); ctx.stroke(); }
         ctx.fillStyle = boneGrad(mx + nx * lsd * w * 1.6, my + ny * lsd * w * 1.6, mx - nx * lsd * w * 1.6, my - ny * lsd * w * 1.6); for (const f of parts) { ctx.beginPath(); f(); ctx.fill(); }
         ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1, w * 0.26); ctx.beginPath(); ctx.moveTo(ax + ux * w * 1.6 + nx * lsd * w * 0.4, ay + uy * w * 1.6 + ny * lsd * w * 0.4); ctx.lineTo(bx - ux * w * 1.6 + nx * lsd * w * 0.4, by - uy * w * 1.6 + ny * lsd * w * 0.4); ctx.stroke();
         ctx.restore();
@@ -90,8 +90,8 @@
         const Lp = [], Rp = [], side = (k) => { const out = []; for (let i = 0; i <= n; i++) { const v = i / n, u = lerp(b0, b1, v), q = cen(u), h = hw(v) * k, s = bow >= 0 ? 1 : -1; out.push([q[0] + nx * h * s * (k > 0 ? 1.25 : 0.75), q[1] + ny * h * s * (k > 0 ? 1.25 : 0.75)]); } return out; };
         for (const q of side(1)) Lp.push(q); for (const q of side(-1)) Rp.push(q);
         ctx.beginPath(); ctx.moveTo(Lp[0][0], Lp[0][1]); for (const q of Lp) ctx.lineTo(q[0], q[1]); for (let i = Rp.length - 1; i >= 0; i--) ctx.lineTo(Rp[i][0], Rp[i][1]); ctx.closePath();
-        const m = cen((b0 + b1) / 2), g = ctx.createLinearGradient(m[0] - th * 0.9, m[1] - th * 0.9, m[0] + th * 0.9, m[1] + th * 0.9); g.addColorStop(0, A.shade(c, 0.3)); g.addColorStop(0.5, c); g.addColorStop(1, A.shade(c, -0.38));
-        ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = A.ink(c); ctx.lineWidth = 1.8; ctx.stroke();
+        const m = cen((b0 + b1) / 2), g = ctx.createLinearGradient(m[0] - th * 0.9, m[1] - th * 0.9, m[0] + th * 0.9, m[1] + th * 0.9); g.addColorStop(0, c); g.addColorStop(1, c);
+        ctx.fillStyle = g; ctx.fill(); A.grainFill(ctx, m[0] - th, m[1] - th, m[0] + th, m[1] + th, { dark: 0.28, light: 0.22 }); ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 3; ctx.stroke();
         /* fibrele: se îngroașă când mușchiul se strânge */
         ctx.lineWidth = 1 + on * 1.3;
         for (let f = -3; f <= 3; f++) { if (!f && th < 14) continue; const k = f / 4; ctx.strokeStyle = f % 2 ? 'rgba(255,225,215,0.3)' : 'rgba(80,10,25,0.28)'; ctx.beginPath(); for (let i = 1; i < n; i++) { const a = Lp[i], b = Rp[i], x = lerp(b[0], a[0], 0.5 + k * 0.5), y = lerp(b[1], a[1], 0.5 + k * 0.5); i === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
@@ -178,12 +178,12 @@
           const P = pts.map((q) => [500 + s * q[0], q[1]]), c = o.on ? '#ff5a52' : col;
           let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
           ctx.save(); ctx.beginPath(); A.smoothPath(ctx, P, true, o.tension === undefined ? 0.45 : o.tension);
-          const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, A.shade(c, 0.26)); g.addColorStop(0.5, c); g.addColorStop(1, A.shade(c, -0.34)); ctx.fillStyle = g; ctx.fill();
+          ctx.fillStyle = c; ctx.fill(); A.grainFill(ctx, x0, y0, x1, y1, { dark: 0.3, light: 0.26 });
           ctx.save(); ctx.clip(); ctx.lineWidth = 1; ctx.lineCap = 'round';
           if (o.fan) { const fx = 500 + s * o.fan[0], fy = o.fan[1]; for (let i = 0; i < 12; i++) { const a = (o.fan[2] || 0) + i * (o.fan[3] || 0.16), aa = s > 0 ? a : Math.PI - a; ctx.strokeStyle = i % 2 ? 'rgba(255,225,215,0.26)' : 'rgba(80,10,25,0.24)'; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(aa) * 200, fy + Math.sin(aa) * 200); ctx.stroke(); } }
           else if (o.fib) { const L = Math.hypot(o.fib[0], o.fib[1]), ux = s * o.fib[0] / L, uy = o.fib[1] / L, cxm = (x0 + x1) / 2, cym = (y0 + y1) / 2; for (let i = -8; i <= 8; i++) { const ox = cxm - uy * i * 6, oy = cym + ux * i * 6; ctx.strokeStyle = i % 2 ? 'rgba(255,225,215,0.26)' : 'rgba(80,10,25,0.24)'; ctx.beginPath(); ctx.moveTo(ox - ux * 120, oy - uy * 120); ctx.lineTo(ox + ux * 120, oy + uy * 120); ctx.stroke(); } }
           ctx.restore();
-          ctx.beginPath(); A.smoothPath(ctx, P, true, o.tension === undefined ? 0.45 : o.tension); ctx.strokeStyle = o.on ? '#ffe36a' : A.ink(c); ctx.lineWidth = o.on ? 2.6 : 1.5; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+          ctx.beginPath(); A.smoothPath(ctx, P, true, o.tension === undefined ? 0.45 : o.tension); ctx.strokeStyle = o.on ? '#ffe36a' : '#4a1f30'; ctx.lineWidth = o.on ? 3.4 : 2.4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
         }
       }
       const BODY = [[17, 104], [22, 124], [58, 134], [92, 142], [112, 164], [128, 200], [146, 238], [160, 280], [174, 318], [182, 344], [176, 366], [162, 366], [156, 344], [150, 318], [132, 284], [116, 248], [98, 214], [88, 196], [84, 240], [76, 280], [80, 316], [84, 356], [78, 408], [66, 428], [70, 470], [66, 512], [56, 540], [66, 562], [60, 574], [34, 574], [30, 560], [36, 536], [30, 500], [28, 462], [30, 428], [22, 396], [8, 352], [0, 344]];
@@ -195,7 +195,7 @@
         /* silueta: pielea */
         const full = BODY.concat(BODY.slice().reverse().filter((q) => q[0] !== 0).map((q) => [-q[0], q[1]])).map((q) => [500 + q[0], q[1]]);
         ctx.save(); ctx.beginPath(); A.smoothPath(ctx, full, true, 0.4); ctx.strokeStyle = SKIN_LINE; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.fillStyle = '#6a5054'; ctx.fill(); ctx.restore();
-        const M1 = '#c2525a', M2 = '#b3454f', M3 = '#cc6066';
+        const M1 = '#e0604f', M2 = '#c9474a', M3 = '#ee7d62';
         /* gâtul și umerii */
         shape([[20, 108], [40, 122], [84, 140], [56, 142], [26, 136], [14, 126]], M2, { on: on('neck'), fib: [3, 1] });
         shape([[6, 140], [16, 106], [24, 104], [14, 140]], M3, { on: on('neck'), fib: [0.25, 1], tension: 0.3 });
