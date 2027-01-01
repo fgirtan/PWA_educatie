@@ -14,7 +14,7 @@ export async function corp({layers,steps,tick,setup,bg=['#26323c','#121a20','#04
  {const s=new T.Scene();s.add(new T.Mesh(new T.SphereGeometry(20,32,16),new T.MeshBasicMaterial({color:0x121518,side:T.BackSide})));const box=(x,y,z,w,h,c,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
   box(-7,7,7,6,5,'#fff1e2',13);box(9,2,5,2.2,8,'#cfe0ff',7);box(2,9,-6,8,3,'#ffe0c8',11);box(-9,-1,-5,2.5,7,'#ffb08a',4);box(0,-8,3,9,5,'#3a2a26',1.4);const p=new T.PMREMGenerator(R);sc.environment=p.fromScene(s,.03).texture;sc.environmentIntensity=.55}
  const key=new T.DirectionalLight('#fff0e0',2.2),rim=new T.DirectionalLight('#cfe0ff',1.6),rig=new T.Group();key.position.set(-3,3.4,4.5);rim.position.set(3,2.5,-4);rig.add(key,rim,key.target,rim.target);sc.add(rig);
- const U={uT:{value:0},uBr:{value:0},uBend:{value:0},uEl:{value:new T.Vector3()},uEa:{value:new T.Vector3(1,0,0)},uSw:{value:-1},uCut:{value:9}};
+ const U={uT:{value:0},uBr:{value:0},uBend:{value:0},uEl:{value:new T.Vector3()},uEa:{value:new T.Vector3(1,0,0)},uSw:{value:-1},uCut:{value:9},uReg:{value:-1}};
  const LY={};
  await Promise.all(layers.map(async n=>{const I=IDX[n],b=await fetch(`o/${n}.bin`).then(r=>r.arrayBuffer()),nv=I.nv,g=new T.BufferGeometry();let o=0;
   g.setAttribute('position',new T.BufferAttribute(new Uint16Array(b,o,nv*4),4,true));o+=nv*8;g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o,nv*4),4,true));const pid=new Int8Array(b,o,nv*4);const id=new Float32Array(nv);for(let i=0;i<nv;i++)id[i]=pid[i*4+3]&255;o+=nv*4;g.setAttribute('pid',new T.BufferAttribute(id,1));g.setAttribute('fax',new T.BufferAttribute(new Int8Array(b,o,nv*4),4,true));o+=nv*4;
@@ -41,7 +41,8 @@ export async function corp({layers,steps,tick,setup,bg=['#26323c','#121a20','#04
    .replace('#include <begin_vertex>','vec3 transformed=misc(vO,normal,ro.x);');
    // al patrulea canal al pozitiei = umbra proprie
    s.vertexShader=s.vertexShader.replace('attribute float pid;','attribute float pid;attribute vec4 position4;');
-   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nuniform float uK,uT,uG,uA,uCut;varying vec3 vO,vF;varying float vAo,vT0;varying vec4 vS;float gR;${NOISE}`)
+   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+uniform float uReg;\nuniform float uK,uT,uG,uA,uCut;varying vec3 vO,vF;varying float vAo,vT0;varying vec4 vS;float gR;${NOISE}`)
    .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vS.x<.995&&vS.x<vn(vO*420.)*.9+.06)discard;if(vO.x>uCut)discard;if(uK>6.5&&vO.y>.72&&vO.y<.93&&abs(vO.x)<.065&&vO.z>.035)discard;')
    .replace('#include <color_fragment>',`vec3 p=vO;float vTy=floor(vT0+.5);float n1=fb(p*28.),n2=fb(p*120.),hh=0.;vec3 c;gR=.5;
     if(uK<.5){c=mix(vec3(.66,.50,.31),vec3(.86,.77,.60),smoothstep(.25,.7,n1));c*=mix(.78,1.08,n2);c=mix(c,vec3(.42,.24,.13),smoothstep(.62,.8,fb(p*55.+9.))*.45);hh=n2*.5+vn(p*600.)*.25;gR=.58;if(vTy==14.){c=vec3(.88,.84,.74);gR=.25;hh=0.;}}
@@ -66,6 +67,7 @@ export async function corp({layers,steps,tick,setup,bg=['#26323c','#121a20','#04
      else if(uK>5.5&&uK<6.5)c=mix(vec3(.50,.03,.02),vec3(.70,.07,.05),n1);
      else {c=mix(vec3(.70,.42,.37),vec3(.87,.63,.56),smoothstep(.3,.7,n1));float v=smoothstep(.045,.0,abs(fb(p*42.)-.5));c=mix(c,vec3(.48,.06,.07),v*.65);c*=mix(1.,.62,smoothstep(.75,.25,vAo));hh=n2*.3;gR=.3;}
      if(uK>6.5)c=vec3(.78,.55,.44);}
+    if(uReg>-.5&&uK>3.5&&uK<4.5&&vTy==0.){vec2 k=vec2(-(p.z+.021)/.09,-(p.y-1.622)/.086);float id=(k.x<-.15&&k.y<.15)?0.:(k.y>=.15&&k.x<.55)?3.:k.x>=.5?2.:1.;c=abs(id-uReg)<.5?mix(c,vec3(1.,.50,.12),.62):c*.55;}
     c*=mix(vec3(.16,.09,.08),vec3(1.),smoothstep(.0,.85,vAo));diffuseColor.rgb=mix(c,c*vec3(.30,.34,.40),vS.z);diffuseColor.rgb+=vS.y*c*.18;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;')
    .replace('#include <normal_fragment_maps>',`{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float hx=dFdx(hh),hy=dFdy(hh);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);float fade=clamp(.0012/max(length(dx)+length(dy),1e-6),0.,1.);vec3 g=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-g*.0011*fade);}`)
@@ -75,6 +77,10 @@ export async function corp({layers,steps,tick,setup,bg=['#26323c','#121a20','#04
   // position4: aceeasi zona de memorie, cu canalul w
   g.setAttribute('position4',g.attributes.position);
   const me=new T.Mesh(g,m);me.frustumCulled=false;sc.add(me);LY[n]={me,m,u,st,dt,p:I.p,cur:st.slice(),goal:st.slice(),ga:1,gg:0,a:n==layers[0]?1:0,gh:0}}));
+ const rc=new T.Raycaster(),prx={};
+ const atinge=(x,y)=>{rc.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);let B=null;for(const n in LY){const L=LY[n];if(L.a<.5||L.gh>.5||n=='piele')continue;const I=IDX[n],P=prx[n]??=(()=>{const m=new T.Mesh(L.me.geometry,new T.MeshBasicMaterial({side:T.DoubleSide}));m.position.set(...I.lo);m.scale.set(...I.hi.map((v,k)=>v-I.lo[k]));m.updateMatrixWorld();return m})();
+   for(const h of rc.intersectObject(P,false)){const f=h.faceIndex*3,k=L.p.findIndex(p=>f>=p[1]&&f<p[1]+p[2]);if(k<0||L.st[k*4]<.5)continue;if(!B||h.distance<B.d)B={d:h.distance,part:L.p[k][0],p:h.point,strat:n};break}}return B};
+ let pd=null;cv.addEventListener('pointerdown',e=>pd=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{const s=api.F?.steps[api.F.i];if(pd&&s?.tap&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<9){const h=atinge(e.clientX,e.clientY);if(h)s.tap(h,api)}pd=null});
  const oc=new OrbitControls(cam,cv);oc.enableDamping=true;oc.enablePan=false;oc.minDistance=.25;oc.maxDistance=7;let free=false;oc.addEventListener('start',()=>free=true);
  const rx=s=>new RegExp('^('+s.replace(/\*/g,'.*')+')$');
  // stare: show {strat: 1 | 'ghost' | 'parti|cu|bara'}, hi 'parti', dim 1, v [az,el,dist,x,y,z]
@@ -84,7 +90,7 @@ export async function corp({layers,steps,tick,setup,bg=['#26323c','#121a20','#04
  const apply=s=>{for(const n in LY){const L=LY[n],w=s.show?.[n];L.ga=w?1:0;L.gg=w=='ghost'?1:0;const re=typeof w=='string'&&w!='ghost'?rx(w):null,hi=s.hi&&rx(s.hi);L.p.forEach((p,i)=>{L.goal[i*4]=!re||re.test(p[0])?1:0;const h=hi&&hi.test(p[0]);L.goal[i*4+1]=h?1:0;L.goal[i*4+2]=s.dim&&!h?s.dim:0})}
   const d=cam.position.clone().sub(oc.target);if(started)cur=[Math.atan2(d.x,d.z),Math.asin(d.y/d.length()),d.length()/(VW<VH?pk:1),...oc.target.toArray()];goal=s.v.slice();while(goal[0]-cur[0]>3.15)cur[0]+=6.2832;while(goal[0]-cur[0]<-3.15)cur[0]-=6.2832;free=false;s.on?.(api)};
  let started=false,pk=1.5,VW,VH,sl=1;const size=()=>{VW=innerWidth;VH=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,2)*sl);R.setSize(VW,VH,false);cam.aspect=VW/VH;const p=VW<VH;cam.setViewOffset(VW,VH,p?0:-VW*.15,p?VH*.13:0,VW,VH);cam.updateProjectionMatrix()};addEventListener('resize',size);size();
- const lbs={};const api={T,sc,cam,U,LY,center,part,F:null,lb:null,VW:()=>VW,VH:()=>VH};setup?.(api);
+ const lbs={};const api={hi(re,dim=.45){const r=re&&rx(re);for(const n in LY){const L=LY[n];L.p.forEach((p,i)=>{const h=r&&r.test(p[0]);L.goal[i*4+1]=h?1:0;L.goal[i*4+2]=r&&!h?dim:0})}},atinge,T,sc,cam,U,LY,center,part,F:null,lb:null,VW:()=>VW,VH:()=>VH};api.vezi=s=>apply(s);setup?.(api);
  const F=api.F=film({steps,onStep:(i,s)=>apply(s)});const a3=new T.Vector3();
  let last=0,acc=0,nf=0;const fx=q.has('t');
  function fr(ms){const raw=ms-last,dt=fx?+(q.get('dt')||.12):Math.min(.05,raw/1000||.016);last=ms;const run=F.paused?0:1,st=F.steps[F.i],k=1-Math.exp(-dt*2.4);F.t+=dt*run;U.uT.value+=dt*run*(reduced?.4:1);
@@ -93,7 +99,7 @@ export async function corp({layers,steps,tick,setup,bg=['#26323c','#121a20','#04
   rig.quaternion.copy(cam.quaternion);rig.position.copy(oc.target);tick?.(api,dt*run,F.t,F.i);R.render(sc,cam);
   for(const k in lbs)lbs[k].on=0;(st.lb||[]).forEach(([t,sub,at,dx,dy,del=1.2],j)=>{const id=F.i+'_'+j,L=lbs[id]??=label(t,sub);a3.copy(typeof at=='string'?center(at):at.isVector3?at:new T.Vector3(...at)).project(cam);const x=(a3.x+1)/2*VW,y=(1-a3.y)/2*VH,z=VW<VH?.55:1;L.on=1;L.set(F.t>del,x,y,Math.max(70,Math.min(VW-70,x+dx*VH*z)),y-dy*VH*z)});for(const k in lbs)if(!lbs[k].on)lbs[k].set(false,0,0,0,0);
   if(!fx&&raw<400){acc+=raw;if(++nf==50){if(acc/50>26&&sl>.5){sl=Math.max(.5,sl*.8);size()}acc=nf=0}}
-  window.__n=(window.__n||0)+1;if(!fx||window.__n<(+q.get('n')||20))requestAnimationFrame(fr)}
+  window.__n=(window.__n||0)+1;if(!fx||q.has('go')||window.__n<(+q.get('n')||20))requestAnimationFrame(fr)}
  F.start();requestAnimationFrame(fr);return api}
 
 // Puncte luminoase care curg pe un drum (aer, mancare, mesaje). p0..p1 = portiunea de drum activa.

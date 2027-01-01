@@ -1,0 +1,25 @@
+// Pamantul realist (zi, noapte, nori, aer) ca piesa refolosibila.
+import * as T from 'three';
+const OUT=`vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}vec3 fin(vec3 c){return pow(aces(c),vec3(1./2.2));}`;
+const NO=`float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<7;i++){s+=a*vn(p);p=p*2.07+3.1;a*=.52;}return s;}`;
+export const SUNU={value:new T.Vector3(1,0,0)};
+export async function pamant(R,{nori=true}={}){const tl=new T.TextureLoader();
+const ct=new T.WebGLRenderTarget(2048,1024,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,wrapS:T.RepeatWrapping});{const s=new T.Scene(),o=new T.OrthographicCamera(-1,1,1,-1,0,1);s.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;${NO}
+ void main(){float lo=u.x*6.2831853,la=(u.y-.5)*3.14159265;vec3 p=vec3(cos(la)*cos(lo),sin(la),cos(la)*sin(lo));float tw=sin(la*6.)*.5;vec3 w=vec3(fb(p*2.2+4.),fb(p*2.2+9.),fb(p*2.2+17.))-.5;vec3 s=vec3(p.x,p.y*1.9,p.z);float a=fb(s*2.6+w*3.2+tw*.3),b=fb(s*9.+w*6.);
+ float band=.06*cos(la*6.)+.10*smoothstep(.6,1.1,abs(la))-.05*smoothstep(.35,.0,abs(abs(la)-.42));float c=smoothstep(.50,.74,a+band+(b-.5)*.32);c*=.55+.6*b;gl_FragColor=vec4(vec3(clamp(c*1.15,0.,1.)),1.);}`})));R.setRenderTarget(ct);R.render(s,o);R.setRenderTarget(null)}
+const load=(u,s)=>tl.loadAsync(u).then(t=>{t.anisotropy=8;t.wrapS=T.RepeatWrapping;t.colorSpace=s?T.SRGBColorSpace:T.NoColorSpace;return t});
+const [zi,no,re]=await Promise.all([load('p/zi.webp',1),load('p/noapte.webp',1),load('p/relief.webp')]);
+const U={zi:{value:zi},no:{value:no},re:{value:re},nori:{value:ct.texture},sun:SUNU,cl:{value:0},am:{value:0}};
+const VS='varying vec2 u;varying vec3 n,w;void main(){u=uv;n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
+const earth=new T.Mesh(new T.SphereGeometry(1,160,96),new T.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:`varying vec2 u;varying vec3 n,w;uniform sampler2D zi,no,re,nori;uniform vec3 sun;uniform float cl,am;${OUT}
+ void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);vec2 e=vec2(1./2048.,1./1024.);float hx=texture2D(re,u+vec2(e.x,0.)).r-texture2D(re,u-vec2(e.x,0.)).r,hy=texture2D(re,u+vec2(0.,e.y)).r-texture2D(re,u-vec2(0.,e.y)).r;
+ vec3 dx=dFdx(w),dy=dFdy(w);vec2 ux=dFdx(u),uy=dFdy(u);vec3 Tn=normalize(dx*uy.y-dy*ux.y),Bn=normalize(-dx*uy.x+dy*ux.x);if(ux.x*uy.y-ux.y*uy.x<0.){Tn=-Tn;Bn=-Bn;}float wa=texture2D(re,u).g;vec3 B=normalize(N-(Tn*hx+Bn*hy)*2.2*(1.-wa));
+ float g=dot(N,sun),d=max(dot(B,sun),0.),day=smoothstep(-.10,.16,g);vec3 c=texture2D(zi,u).rgb;c=mix(c*1.12,c*vec3(.55,.85,1.15)+vec3(0.,.006,.02),wa);
+ float sh=texture2D(nori,u+vec2(-cl,0.)+vec2(.0025,.0015)).r;vec3 warm=mix(vec3(1.,.42,.18),vec3(1.,.97,.92),smoothstep(.0,.34,g));
+ vec3 o=c*(warm*d*2.5*(1.-.62*sh)+vec3(.012,.018,.03)+am*.35);vec3 H=normalize(sun+V);float cs=max(dot(N,H),0.);o+=wa*warm*(pow(cs,160.)*.34+pow(cs,22.)*.07)*day*(1.-sh);
+ vec3 li=texture2D(no,u).rgb;float l=pow(max(max(li.r,li.g)-.035,0.)*1.5,1.15);o+=vec3(1.,.66,.30)*l*6.*(1.-day)*(1.-.75*texture2D(nori,u-vec2(cl,0.)).r);
+ float f=pow(1.-max(dot(N,V),0.),3.2);o=mix(o,vec3(.25,.52,1.)*1.1,f*.75*smoothstep(-.18,.35,g));gl_FragColor=vec4(fin(o),1.);}`}));
+const clouds=new T.Mesh(new T.SphereGeometry(1.008,128,80),new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,vertexShader:VS,fragmentShader:`varying vec2 u;varying vec3 n,w;uniform sampler2D nori;uniform vec3 sun;uniform float cl,am;${OUT}
+ void main(){vec3 N=normalize(n);vec2 p=u-vec2(cl,0.);float c=texture2D(nori,p).r,c2=texture2D(nori,p+vec2(.0016,.001)).r,g=dot(N,sun);vec3 warm=mix(vec3(1.,.36,.16),vec3(1.,.98,.95),smoothstep(-.02,.34,g));float s=clamp(1.+(c-c2)*2.4,.5,1.5);gl_FragColor=vec4(fin(vec3(1.25)*warm*(max(g,0.)*1.5*s+.10*smoothstep(-.12,.1,g)+am*.3)+.004),c*mix(.12,.97,smoothstep(-.14,.1,g)));}`}));
+const atm=new T.Mesh(new T.SphereGeometry(1.055,128,80),new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.BackSide,blending:T.AdditiveBlending,vertexShader:VS,fragmentShader:`varying vec2 u;varying vec3 n,w;uniform vec3 sun;void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float f=max(dot(-N,V),0.);f=pow(smoothstep(.0,.33,f),2.3);float g=dot(N,sun);vec3 c=mix(vec3(1.,.38,.14),vec3(.20,.50,1.),smoothstep(-.12,.26,g));gl_FragColor=vec4(c*f*1.15*smoothstep(-.16,.3,g),1.);}`}));
+const spin=new T.Group(),g=new T.Group();spin.add(earth);if(nori)spin.add(clouds);g.add(spin,atm);return{g,spin,earth,clouds,atm,U}}

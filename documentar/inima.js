@@ -70,15 +70,18 @@ const set=(g,o={})=>{goal=g;free=false;const d=oc.target.clone(),p=cam.position.
 const cut=Math.atan2(nn.y,nn.z)-.06;
 const L={ad:label('Atriul drept'),as:label('Atriul stâng'),vd:label('Ventriculul drept'),vs:label('Ventriculul stâng'),pl:label('Spre plămâni'),co:label('Spre tot corpul'),dp:label('De la plămâni'),di:label('Din corp'),ar:label('Artere'),ao:label('Aorta','cea mai mare arteră')};
 const LP={ad:[RA,-.98,.3],as:[LA,.15,.62],vd:[RV,-.72,-.66],vs:[LV,.95,.1],pl:[W(.031,1.355,.03),.95,.45],co:[W(.005,1.378,.021),-.55,.5],dp:[LA,.95,.5],di:[RA,-1.1,.2],ar:[W(.0655,1.285,.06),.9,-.35],ao:[W(.003,1.372,.027),-.75,.35]};
-const op_={open:1};
+const op_={open:1};let bpm=85;const pul=(v,h,p)=>()=>{bpm=v;ts=v/60*.95;PU.sync(v);F.say(h,p)};const PU={t:'Bătăi pe minut',min:40,max:200,step:1,get:()=>bpm,fmt:v=>''+v,on:v=>{bpm=v;ts=v/60*.95}};
+const CH={ad:['Atriul drept','Primește sângele venit din corp.'],vd:['Ventriculul drept','Împinge sângele spre plămâni.'],as:['Atriul stâng','Primește sângele proaspăt de la plămâni.'],vs:['Ventriculul stâng','Cel mai puternic: trimite sângele în tot corpul.']};
+{let p=null;cv.addEventListener('pointerdown',e=>p=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{if(!p||F.i!=3||Math.hypot(e.clientX-p[0],e.clientY-p[1])>9)return;let b=null,bd=VH*.16;for(const k in CH){const v=LP[k][0].clone().project(cam),d=Math.hypot((v.x+1)/2*VW-e.clientX,(1-v.y)/2*VH-e.clientY);if(d<bd){bd=d;b=k}}if(b)F.say(...CH[b])})}
 const F=film({onStep:(i,s)=>set(...s.v),steps:[
  {h:'Inima',p:'E cât pumnul tău închis și bate chiar acum în pieptul tău.',v:[sph(-.12,.10,4.05,[.03,-.02,0])],spin:1},
  {h:'Se strânge și se relaxează',p:'Întâi partea de sus, apoi partea de jos. Așa se face o bătaie.',v:[sph(.42,.06,4.0,[.04,0,0]),{speed:.42}]},
  {h:'Are și ea nevoie de mâncare',p:'Aceste artere subțiri îi aduc inimii sânge proaspăt.',lb:['ar','ao'],v:[sph(.35,.12,3.5,[.06,.06,.05])]},
- {h:'Înăuntru are patru camere',p:'Două sus, două jos. Între ele este un perete gros de mușchi.',lb:['ad','as','vd','vs'],v:[sph(0,cut,3.5,[.03,-.06,-.02]),op_]},
+ {h:'Înăuntru are patru camere',p:'Două sus, două jos. Atinge o cameră ca să afli ce face.',lb:['ad','as','vd','vs'],v:[sph(0,cut,3.5,[.03,-.06,-.02]),op_]},
  {h:'Dreapta trimite sângele la plămâni',p:'Sângele folosit e mai închis la culoare. Merge să ia oxigen din aer.',lb:['di','pl'],v:[sph(-.12,.34,4.1,[0,.08,0]),{ghost:1,show:[1,0]}]},
  {h:'Stânga îl trimite în tot corpul',p:'Sângele se întoarce roșu aprins, plin de oxigen, și pleacă prin aortă.',lb:['dp','co'],v:[sph(.16,.34,4.1,[0,.08,0]),{ghost:1,show:[0,1]}]},
- {h:'Bate de 100 000 de ori pe zi',p:'Și când alergi, și când dormi. Pune mâna pe piept: o simți?',v:[sph(-.35,.16,4.3,[.02,.03,0]),{ghost:.9,show:[1,1],speed:1.15}],spin:1}]});
+ {h:'Bate de 100 000 de ori pe zi',p:'Și când alergi, și când dormi. Pune mâna pe piept: o simți?',v:[sph(-.35,.16,4.3,[.02,.03,0]),{ghost:.9,show:[1,1],speed:1.15}],spin:1},
+ {h:'Schimbă pulsul',p:'Cât de repede bate depinde de ce faci.',v:[sph(-.1,.16,4.3,[.02,.03,0]),{ghost:.75,show:[1,1],speed:85/60*.95}],sl:[PU],btns:[['Dormi',pul(65,'Când dormi','Inima se odihnește puțin, dar nu se oprește.')],['Te joci',pul(110,'Când te joci','Bate mai repede, ca să ajungă oxigenul la mușchi.')],['Alergi tare',pul(175,'Când alergi tare','Aproape trei bătăi pe secundă!')]]}]});
 let VW=0,VH=0,sl=1;const size=()=>{VW=innerWidth;VH=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,2)*sl);R.setSize(VW,VH,false);cam.aspect=VW/VH;const po=VW<VH;cam.fov=30;cam.setViewOffset(VW,VH,po?0:-VW*.17,po?VH*.13:VH*.045,VW,VH);cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 const [bk,fr]=await Promise.all([part('back'),part('front')]);bk.renderOrder=0;cells.renderOrder=1;fr.renderOrder=2;
 let ph=0,last=0,acc=0,nf=0;const fx=q.has('t'),bump=(x,a,b)=>x<a||x>b?0:Math.sin((x-a)/(b-a)*Math.PI)**1.4,v3=new T.Vector3();
@@ -93,5 +96,5 @@ function frame(ms){const raw=ms-last,dt=fx?+(q.get('dt')||.1):Math.min(.05,raw/1
  R.render(sc,cam);
  for(const n in L){const on=!!st.lb?.includes(n)&&F.t>1.5,[p,lx,ly]=LP[n];if(on){v3.copy(p).project(cam);const px=(v3.x+1)/2*VW,py=(1-v3.y)/2*VH;v3.copy(oc.target).project(cam);const cx=(v3.x+1)/2*VW,cy=(1-v3.y)/2*VH,u=VW<VH?VW*.40:VH*.44;L[n].set(1,px,py,cx+lx*u*(VW<VH?.9:1),cy-ly*u*(VW<VH?1.25:1))}else L[n].set(0)}
  if(!fx&&raw<400){acc+=raw;if(++nf==50){const a=acc/50;if(a>26&&sl>.5){sl=Math.max(.5,sl*.8);size()}acc=nf=0}}
- window.__n=(window.__n||0)+1;if(!fx||window.__n<(+q.get('n')||20))requestAnimationFrame(frame)}
+ window.__n=(window.__n||0)+1;if(!fx||q.has('go')||window.__n<(+q.get('n')||20))requestAnimationFrame(frame)}
 F.start();requestAnimationFrame(frame);

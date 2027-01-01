@@ -41,14 +41,14 @@ const oc=new OrbitControls(cam,cv);oc.enableDamping=true;oc.enablePan=false;oc.m
 const v=(az,el,d)=>({az,el,d});let goal=v(0,0,5),cur=v(1.2,.3,9),rot=-.6,rs=.12,rt=.12,orb=0,ot=0,axo=0,at=0,ang=0,trot=null;
 const go=(g,o={})=>{const p=cam.position.clone().sub(oc.target);cur=v(Math.atan2(p.x,p.z),Math.asin(p.y/p.length()),p.length());while(goal&&g.az-cur.az>3.15)cur.az+=6.2832;while(g.az-cur.az<-3.15)cur.az-=6.2832;goal=g;free=false;rt=o.spin??.1;ot=o.orb||0;at=o.ax||0;if(o.ang!=null&&orb<.3)ang=o.ang;S.ao=o.as||0;if(o.rot!=null)trot=o.rot};const S={ao:0};
 const L={ro:label('Tu ești aici'),zi:label('Zi'),no:label('Noapte'),ax:label('Axa Pământului'),va:label('Vară la noi'),ia:label('Iarnă la noi'),su:label('Soarele')};
-const F=film({onStep:(i,s)=>go(...s.v),steps:[
+const LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'],an=m=>m<2||m>=11?'iarnă':m<5?'primăvară':m<8?'vară':'toamnă';const lun=()=>((ang/6.2832*12+5.7)%12+12)%12;const SP={t:'Cât de repede se învârte',min:0,max:3,step:.05,get:()=>rt,fmt:v=>v<.05?'stă pe loc':v<1?'încet':'repede',on:v=>{rt=v}},SL={t:'Luna',min:0,max:11.99,step:.01,get:lun,fmt:v=>LU[Math.floor(v)]+', la noi e '+an(v),on:v=>{ang=(v-5.7)/12*6.2832;S.ao=0}};const F=film({onStep:(i,s)=>go(...s.v),steps:[
  {h:'Casa noastră, Pământul',p:'Plutește în spațiu, luminat de Soare.',v:[v(.95,.12,4.3),{spin:.06}]},
- {h:'Se învârte fără oprire',p:'O rotire completă ține o zi și o noapte.',v:[v(.35,.18,4.3),{spin:.55}]},
+ {h:'Se învârte fără oprire',p:'O rotire completă ține o zi și o noapte.',v:[v(.35,.18,4.3),{spin:.55}],sl:[SP]},
  {h:'Aici e zi, dincolo e noapte',p:'Jumătatea spre Soare e luminată. În cealaltă se văd orașele aprinse.',lb:['zi','no'],v:[v(0,.22,3.9),{spin:.07}]},
  {h:'Noi ne rotim odată cu el',p:'Urmărește punctul: dimineață, prânz, seară, noapte.',lb:['ro'],v:[v(.15,.42,3.7),{spin:.42,rot:-2.5}]},
  {h:'Pământul stă puțin aplecat',p:'De aceea avem anotimpuri.',lb:['ax'],v:[v(.25,.06,5.4),{spin:.2,ax:1}]},
  {h:'Vara suntem aplecați spre Soare',p:'Razele cad mai drept și e mai cald. Iarna e invers.',lb:['va','ia','su'],v:[v(3.14,.42,24),{spin:.5,orb:1,ax:1,as:.42,ang:0}]},
- {h:'Un tur al Soarelui este un an',p:'În timpul ăsta Pământul se învârte de 365 de ori!',lb:['su'],v:[v(3.3,.5,24),{spin:1.1,orb:1,ax:1,as:.6}]}]});
+ {h:'Un tur al Soarelui este un an',p:'În timpul ăsta Pământul se învârte de 365 de ori!',lb:['su'],v:[v(3.3,.5,24),{spin:1.1,orb:1,ax:1,as:.6}],sl:[SL],btn:['Oprește drumul',b=>{S.ao=S.ao?0:.6;b.textContent=S.ao?'Oprește drumul':'Mergi în jurul Soarelui'}]}]});
 let VW,VH,sl=1;const size=()=>{VW=innerWidth;VH=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,2)*sl);R.setSize(VW,VH,false);cam.aspect=VW/VH;const p=VW<VH;cam.setViewOffset(VW,VH,p?0:-VW*.15,p?VH*.13:VH*.03,VW,VH);cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 let last=0,acc=0,nf=0;const fx=q.has('t'),a3=new T.Vector3(),b3=new T.Vector3(),pr=(p,dx,dy,n,on)=>{a3.copy(p).project(cam);const x=(a3.x+1)/2*VW,y=(1-a3.y)/2*VH;L[n].set(on,x,y,x+dx*VH,y-dy*VH)};
 function fr(ms){const raw=ms-last,dt=fx?+(q.get('dt')||.12):Math.min(.05,raw/1000||.016);last=ms;const run=F.paused?0:1,st=F.steps[F.i],k=1-Math.exp(-dt*1.9);F.t+=dt*run;rs+=(rt-rs)*k;rot+=dt*run*rs*(reduced?.3:1);if(trot!=null){const d=Math.atan2(Math.sin(trot-rot),Math.cos(trot-rot));rot+=d*Math.min(1,dt*3);if(Math.abs(d)<.05||F.t>2)trot=null}orb+=(ot-orb)*k;axo+=(at-axo)*k;
@@ -56,11 +56,11 @@ function fr(ms){const raw=ms-last,dt=fx?+(q.get('dt')||.12):Math.min(.05,raw/100
  // orbita: Soarele in centru, Pamantul se muta, axa arata mereu in aceeasi directie (vara la ang=0: polul nord spre Soare)
  sys.position.set(-Math.cos(ang)*ORB*orb,0,Math.sin(ang)*ORB*orb);if(orb>.02){SUN.copy(sys.position).negate().normalize();}else SUN.set(1,0,0);sys.scale.setScalar(1+.35*orb);U.am.value=0;
  sunU.o.value=orb;sunU.t.value+=dt*run;star.visible=halo.visible=ring.visible=orb>.02;halo.quaternion.copy(cam.quaternion);ring.material.opacity=.5*orb;axm.opacity=axo;ax.visible=axo>.02;
- if(!free){for(const a in cur)cur[a]+=(goal[a]-cur[a])*k;const d=cur.d*(VW<VH?1.9+.9*orb:1);cam.position.set(Math.sin(cur.az)*Math.cos(cur.el)*d,Math.sin(cur.el)*d,Math.cos(cur.az)*Math.cos(cur.el)*d);oc.target.set(0,0,0);cam.lookAt(0,0,0)}else oc.update();
+ if(F.i==6&&S.ao)SL.sync?.(lun());if(!free){for(const a in cur)cur[a]+=(goal[a]-cur[a])*k;const d=cur.d*(VW<VH?1.9+.9*orb:1);cam.position.set(Math.sin(cur.az)*Math.cos(cur.el)*d,Math.sin(cur.el)*d,Math.cos(cur.az)*Math.cos(cur.el)*d);oc.target.set(0,0,0);cam.lookAt(0,0,0)}else oc.update();
  R.render(sc,cam);sc.updateMatrixWorld();
  const on=F.t>1.6,has=n=>on&&!!st.lb?.includes(n);b3.copy(ro);spin.localToWorld(b3);const facing=b3.clone().sub(sys.position).dot(cam.position.clone().sub(b3))>0;const day=b3.clone().sub(sys.position).normalize().dot(SUN);if(has('ro')){const t=day>.05?'zi':day<-.12?'noapte':'la apus sau răsărit';if(L.ro.tx!=t){L.ro.tx=t;L.ro.text('Tu ești aici',t)}}pr(b3,.16,.2,'ro',has('ro')&&facing);
  pr(b3.set(.62,.25,.75),.04,.30,'zi',has('zi'));pr(b3.set(-.6,.25,.75),-.16,.28,'no',has('no'));b3.set(0,1.4,0);tilt.localToWorld(b3);pr(b3,-.25,-.02,'ax',has('ax'));
  const sm=Math.cos(ang);b3.copy(sys.position).y+=.9;pr(b3,0,.16,'va',has('va')&&sm>.55&&orb>.8);b3.copy(sys.position).y+=.9;pr(b3,0,.16,'ia',has('ia')&&sm<-.55&&orb>.8);pr(b3.set(0,1.4,0),0,.12,'su',has('su')&&orb>.8);
  if(!fx&&raw<400){acc+=raw;if(++nf==50){if(acc/50>26&&sl>.5){sl=Math.max(.5,sl*.8);size()}acc=nf=0}}
- window.__n=(window.__n||0)+1;if(!fx||window.__n<(+q.get('n')||20))requestAnimationFrame(fr)}
+ window.__n=(window.__n||0)+1;if(!fx||q.has('go')||window.__n<(+q.get('n')||20))requestAnimationFrame(fr)}
 F.start();requestAnimationFrame(fr);
