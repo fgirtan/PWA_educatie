@@ -7,21 +7,20 @@
   /* globulă roșie (disc biconcav) pre-randată: o singură dată per culoare */
   function rbcSprite(key, col) {
     return A.cached('heart-rbc-' + key, 48, 48, (c, w) => {
-      const r = w * 0.42, x = w / 2, y = w / 2;
-      const g = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
-      g.addColorStop(0, A.shade(col, 0.35)); g.addColorStop(0.7, col); g.addColorStop(1, A.shade(col, -0.45));
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
-      const d = c.createRadialGradient(x + r * 0.08, y + r * 0.08, 0, x, y, r * 0.5);
-      d.addColorStop(0, A.rgba(A.shade(col, -0.35), 0.75)); d.addColorStop(1, A.rgba(A.shade(col, -0.35), 0));
-      c.fillStyle = d; c.beginPath(); c.arc(x, y, r * 0.5, 0, TAU); c.fill();
+      /* globulă: covrig de hârtie cu ochi; cea cu oxigen zâmbește, cea fără e somnoroasă */
+      const r = w * 0.42, x = w / 2, y = w / 2, INK = '#4a1526';
+      c.fillStyle = A.shade(col, -0.05); c.strokeStyle = INK; c.lineWidth = w * 0.08; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke();
+      c.fillStyle = A.shade(col, 0.3); c.beginPath(); c.arc(x, y, r * 0.72, 0, TAU); c.fill();
+      c.fillStyle = c.strokeStyle = INK; c.lineWidth = w * 0.05; c.lineCap = 'round';
+      for (const q of [-1, 1]) { c.beginPath(); if (key === 'r') { c.ellipse(x + q * r * 0.34, y - r * 0.1, r * 0.12, r * 0.17, 0, 0, TAU); c.fill(); } else { c.arc(x + q * r * 0.34, y - r * 0.12, r * 0.15, 0.2, Math.PI - 0.2); c.stroke(); } }
+      c.beginPath(); c.arc(x, y + r * 0.12, r * 0.26, 0.2, Math.PI - 0.2); c.stroke();
     });
   }
   /* inimioară mică (pentru panoul EKG) — desenată, nu emoji */
   function miniHeart(ctx, x, y, s, col) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     ctx.beginPath(); ctx.moveTo(0, 0.35); ctx.bezierCurveTo(-0.95, -0.25, -0.55, -1.05, 0, -0.5); ctx.bezierCurveTo(0.55, -1.05, 0.95, -0.25, 0, 0.35); ctx.closePath();
-    const g = ctx.createLinearGradient(-1, -1, 1, 0.5); g.addColorStop(0, A.shade(col, 0.35)); g.addColorStop(1, A.shade(col, -0.35));
-    ctx.fillStyle = g; ctx.fill();
+    ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#5a1a30'; ctx.lineWidth = 0.16; ctx.lineJoin = 'round'; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(-0.38, -0.5, 0.14, 0.09, -0.6, 0, TAU); ctx.fill();
     ctx.restore();
   }
@@ -71,7 +70,7 @@
         const p = SEG[0].smp.at(0); return { x: p.x, y: p.y, red: 1, inside: false };
       }
       const BLUE = '#3d63e0', RED = '#e8394f';
-      const N = 74, GL = []; for (let i = 0; i < N; i++) GL.push({ o: i / N + (Math.sin(i * 12.9) * 0.004), s: i * 1.7 });
+      const N = 52, GL = []; for (let i = 0; i < N; i++) GL.push({ o: i / N + (Math.sin(i * 12.9) * 0.004), s: i * 1.7 });
 
       /* puls cu easing: contracție rapidă, relaxare lentă */
       function envelope(p) {
@@ -101,15 +100,22 @@
         ctx.restore();
       }
 
+      /* vas de sânge: furtun de hârtie cu contur, dungă de lumină și inele care se umflă la fiecare bătaie */
+      function vessel(pts, w, col, smp, X, Y, t) {
+        const ln = (c, lw) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); A.smoothPath(ctx, pts, false); ctx.stroke(); }, o = Math.max(3, api.unit * 0.014);
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ln('#5a1a30', w + o * 2); ln(A.shade(col, -0.2), w); ctx.translate(-w * 0.1, -w * 0.1); ln(col, w * 0.74); ctx.restore();
+        ctx.save(); ctx.strokeStyle = A.shade(col, 0.28); ctx.lineWidth = w * 0.16; ctx.lineCap = 'round'; const n = Math.max(3, Math.round(smp.len / 0.11));
+        for (let i = 1; i < n; i++) { const p = smp.at(i / n), a = p.angle + Math.PI / 2, h = w * 0.3; ctx.beginPath(); ctx.moveTo(X(p.x) - Math.cos(a) * h, Y(p.y) - Math.sin(a) * h); ctx.lineTo(X(p.x) + Math.cos(a) * h, Y(p.y) + Math.sin(a) * h); ctx.stroke(); } ctx.restore();
+      }
       /* plămânii: trei lobi la dreapta, doi la stânga, cu bronhii ca niște crengi */
       function drawLungs(X, Y, U, t) {
         const br = 1 + 0.03 * Math.sin(t * 1.6);
-        A.tube(ctx, [[X(0), Y(-1.06)], [X(0), Y(-0.9)]], U * 0.06, '#f0dcc0', { gloss: 0.3 });
+        A.cut(ctx, (c) => A.roundRectPath(c, X(-0.04), Y(-1.1), U * 0.08, U * 0.26, U * 0.03), '#fff0d8', { box: [X(-0.04), Y(-1), X(0.05), Y(-1)], line: '#5a1a30', lw: Math.max(2, U * 0.01) }); ctx.strokeStyle = '#e0b48a'; ctx.lineWidth = U * 0.01; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(X(-0.026), Y(-1.05 + i * 0.045)); ctx.lineTo(X(0.026), Y(-1.05 + i * 0.045)); ctx.stroke(); }
         for (const sg of [-1, 1]) {
           ctx.save(); ctx.translate(X(sg * 0.31), Y(-0.8)); ctx.scale(br * sg * U, br * U);
           const lobes = sg < 0 ? [[[-0.1, -0.2], [-0.24, -0.17], [-0.31, -0.02], [-0.2, 0.0], [-0.02, -0.06], [0.05, -0.14]], [[-0.31, 0.0], [-0.35, 0.1], [-0.18, 0.13], [0.06, 0.06], [0.08, -0.04], [-0.02, -0.04], [-0.18, 0.02]], [[-0.35, 0.12], [-0.34, 0.22], [-0.16, 0.2], [0.06, 0.16], [0.1, 0.08], [-0.16, 0.155]]]
             : [[[-0.1, -0.2], [-0.25, -0.16], [-0.33, 0.02], [-0.3, 0.07], [-0.1, 0.03], [0.07, -0.04], [0.05, -0.14]], [[-0.33, 0.09], [-0.35, 0.21], [-0.16, 0.2], [0.05, 0.16], [0.02, 0.08], [0.08, -0.01], [-0.1, 0.055]]];
-          lobes.forEach((p, i) => A.cut(ctx, p, ['#f09aa6', '#e9838f', '#dd6f80'][i], { dark: 0.36 }));
+          lobes.forEach((p, i) => A.cut(ctx, p, ['#f09aa6', '#e9838f', '#dd6f80'][i], { dark: 0.36, line: '#7a2540', lw: 0.011 }));
           ctx.strokeStyle = '#fff0e0'; ctx.lineCap = 'round'; ctx.globalAlpha *= 0.85;
           for (const [w, p] of [[0.022, [0.1, -0.1, 0.0, -0.06, -0.08, -0.02]], [0.013, [-0.04, -0.04, -0.1, -0.1, -0.15, -0.11]], [0.013, [-0.08, -0.02, -0.16, 0.03, -0.24, 0.03]], [0.013, [-0.06, -0.03, -0.08, 0.08, -0.16, 0.13]], [0.008, [-0.15, 0.03, -0.22, 0.09, -0.27, 0.12]], [0.008, [-0.1, -0.1, -0.12, -0.14, -0.1, -0.16]]]) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(p[2], p[3], p[4], p[5]); ctx.stroke(); }
           ctx.restore();
@@ -121,7 +127,7 @@
       function drawCells(X, Y, U, t) {
         for (const [x, y, r, s] of CELLS) {
           A.blob(ctx, X(x), Y(y), r * U, t * 0.5, { seed: s, amp: 0.16, points: 7 }); ctx.fillStyle = s % 2 > 1 ? '#f4b58c' : '#f7c9a0'; ctx.fill(); A.grainFill(ctx, X(x - r), Y(y - r), X(x + r), Y(y + r), { dark: 0.3, light: 0.3 });
-          ctx.fillStyle = '#b4567a'; ctx.beginPath(); ctx.ellipse(X(x) + U * 0.006, Y(y) + U * 0.004, U * 0.016, U * 0.013, s, 0, TAU); ctx.fill();
+          ctx.strokeStyle = '#8a4636'; ctx.lineWidth = Math.max(1.4, U * 0.007); ctx.stroke(); ctx.fillStyle = '#5a1a30'; for (const q of [-1, 1]) { ctx.beginPath(); ctx.arc(X(x) + q * U * 0.014, Y(y) - U * 0.004, U * 0.0062, 0, TAU); ctx.fill(); } ctx.strokeStyle = '#5a1a30'; ctx.lineWidth = Math.max(1, U * 0.005); ctx.beginPath(); ctx.arc(X(x), Y(y) + U * 0.006, U * 0.01, 0.2, Math.PI - 0.2); ctx.stroke();
         }
       }
 
@@ -146,12 +152,12 @@
 
         /* vasele mari: tuburi curbe cu luciu; artera pulmonară sub aortă */
         const vw = (w) => w * U * (1 + 0.06 * squeeze);
-        A.tube(ctx, SEG[1].pts.map((p) => [X(p[0]), Y(p[1])]), vw(SEG[1].w), BLUE);
-        A.tube(ctx, SEG[6].pts.map((p) => [X(p[0]), Y(p[1])]), vw(SEG[6].w), '#d8364c');
-        A.tube(ctx, SEG[4].pts.map((p) => [X(p[0]), Y(p[1])]), vw(SEG[4].w), '#4a6ae6');
-        A.tube(ctx, SEG[9].pts.map((p) => [X(p[0]), Y(p[1])]), vw(SEG[9].w), RED, { gloss: 0.34 });
+        vessel(SEG[1].pts.map((p) => [X(p[0]), Y(p[1])]), vw(SEG[1].w), BLUE, SEG[1].smp, X, Y, t);
+        vessel(SEG[6].pts.map((p) => [X(p[0]), Y(p[1])]), vw(SEG[6].w), '#d8364c', SEG[6].smp, X, Y, t);
+        vessel(SEG[4].pts.map((p) => [X(p[0]), Y(p[1])]), vw(SEG[4].w), '#4a6ae6', SEG[4].smp, X, Y, t);
+        vessel(SEG[9].pts.map((p) => [X(p[0]), Y(p[1])]), vw(SEG[9].w), RED, SEG[9].smp, X, Y, t);
         /* globule pe vase (în spatele inimii) */
-        const gr = Math.max(3.2, U * 0.019), spR = rbcSprite('r', '#ff5a6a'), spB = rbcSprite('b', '#6d8cff');
+        const gr = Math.max(5, U * 0.03), spR = rbcSprite('r', '#ff5a6a'), spB = rbcSprite('b', '#6d8cff');
         const inside = [];
         for (let i = 0; i < N; i++) {
           const g = GL[i], p = sampleLoop(flowU + g.o);
@@ -227,18 +233,18 @@
         ecg.push(ev); if (ecg.length > 240) ecg.shift();
         const pw = Math.round(clamp(api.freeW * 0.3, 150, 270)), ph = Math.round(clamp(U * 0.3, 70, 96));
         const px0 = 12, py0 = Math.max(70, cy - U + 4);
-        A.panel(ctx, px0, py0, pw, ph, { dark: true, bg: '#12332c' });
+        ctx.save(); ctx.translate(px0 + pw / 2, py0 + ph / 2); ctx.rotate(-0.012); ctx.translate(-px0 - pw / 2, -py0 - ph / 2); A.cut(ctx, (c) => A.roundRectPath(c, px0, py0, pw, ph, 3), '#fff8ea', { box: [px0, py0, px0 + pw * 0.3, py0 + ph], dark: 0.12, light: 0.1, line: '#5a1a30', lw: 2 }); ctx.restore();
         const gx0 = px0 + 10, gy0 = py0 + 8, gw = pw - 20, gh = ph - 30;
-        ctx.save(); ctx.strokeStyle = 'rgba(125,255,176,0.09)'; ctx.lineWidth = 1;
+        ctx.save(); ctx.strokeStyle = 'rgba(232,110,110,0.34)'; ctx.lineWidth = 1;
         for (let i = 0; i <= 8; i++) { ctx.beginPath(); ctx.moveTo(gx0 + i * gw / 8, gy0); ctx.lineTo(gx0 + i * gw / 8, gy0 + gh); ctx.stroke(); }
         for (let i = 0; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(gx0, gy0 + i * gh / 3); ctx.lineTo(gx0 + gw, gy0 + i * gh / 3); ctx.stroke(); }
         const base = gy0 + gh * 0.68, amp = gh * 0.62;
         ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         const trace = () => { ctx.beginPath(); ecg.forEach((v, i) => { const qx = gx0 + i / 240 * gw, qy = base - v * amp; i ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy); }); };
-        ctx.strokeStyle = '#7dffb0'; ctx.lineWidth = 2; trace(); ctx.stroke();
-        if (ecg.length) { const lx = gx0 + (ecg.length - 1) / 240 * gw, ly = base - ecg[ecg.length - 1] * amp; ctx.fillStyle = '#eafff2'; ctx.beginPath(); ctx.arc(lx, ly, 2.5, 0, TAU); ctx.fill(); }
+        ctx.strokeStyle = '#2f2140'; ctx.lineWidth = 2.6; trace(); ctx.stroke();
+        if (ecg.length) { const lx = gx0 + (ecg.length - 1) / 240 * gw, ly = base - ecg[ecg.length - 1] * amp; /* creionul care desenează */ A.cut(ctx, [[lx, ly], [lx + 4, ly - 9], [lx + 19, ly - 27], [lx + 25, ly - 22], [lx + 10, ly - 4]], '#e8553c', { t: 0, line: '#2f2140', lw: 1.6 }); A.cut(ctx, [[lx, ly], [lx + 4, ly - 9], [lx + 10, ly - 4]], '#ffd9a0', { t: 0, line: '#2f2140', lw: 1.4 }); }
         ctx.restore();
-        A.text(ctx, 'EKG · ' + bpm + ' bătăi/min', px0 + 10, py0 + ph - 11, { size: A.fs(U, 0.036, 12), align: 'left', color: '#c9ffe0', halo: false, raw: true });
+        A.text(ctx, 'EKG · ' + bpm + ' bătăi/min', px0 + 10, py0 + ph - 11, { size: A.fs(U, 0.036, 12), align: 'left', color: '#5a1a30', halo: false, raw: true });
         /* inimioara care bate (desenată) */
         const hs = 9 * (1 + 0.35 * squeeze);
         miniHeart(ctx, px0 + pw - 16, py0 + ph - 12, hs, '#ff5a6e');

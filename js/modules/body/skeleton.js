@@ -65,32 +65,26 @@
       api.pointer({ down: (x, y) => { const b = hit(x, y); if (!b) return; if (sel !== b) selT = 0; sel = b; if (quiz) { tries++; if (b.n === quiz.n) { score++; api.say('✅ <b>Corect!</b> ' + b.n + '. ' + b.t, 6000); quiz = pick(); setTimeout(() => api.say('Acum: <b>' + quiz.n + '</b>', 3000), 2500); } else api.say('❌ Asta e <b>' + b.n + '</b>. Încearcă din nou: <b>' + quiz.n + '</b>', 4000); } else api.say('<b>' + b.n + '.</b> ' + b.t, 14000); } });
 
       /* ---------- ajutoare de desen pentru oase ---------- */
-      const OUT = A.ink(C.boneShade), OUT_ON = '#d98a10';
+      const OUT = '#4a3038', OUT_ON = '#7a3a10';
       let ON = false;
-      function boneFill(x0, y0, x1, y1) {
-        const g = ctx.createLinearGradient(x0, y0, x1, y1);
-        if (ON) { g.addColorStop(0, '#fff7d6'); g.addColorStop(0.45, '#ffe08a'); g.addColorStop(1, '#d9a23a'); }
-        else { g.addColorStop(0, '#fffaf0'); g.addColorStop(0.45, C.bone); g.addColorStop(1, C.boneShade); }
-        return g;
-      }
       /* desenează subdrumurile din fn() ca o singură formă: contur, umplere cu volum */
       function solid(fn, gx0, gy0, gx1, gy1, lw) {
         ctx.save(); ctx.lineJoin = 'round';
-        ctx.beginPath(); fn(); ctx.strokeStyle = ON ? OUT_ON : OUT; ctx.lineWidth = (lw || 2.2) * A.lineW(api.unit) / 2 * (ON ? 1.8 : 1); ctx.stroke();
-        ctx.beginPath(); fn(); ctx.fillStyle = boneFill(gx0, gy0, gx1, gy1); ctx.fill();
+        ctx.beginPath(); fn(); ctx.strokeStyle = ON ? OUT_ON : OUT; ctx.lineWidth = (lw || 2.2) * A.lineW(api.unit) / 2 * (ON ? 2.5 : 2); ctx.stroke();
+        ctx.beginPath(); fn(); ctx.fillStyle = ON ? '#ffc23d' : '#fff3d6'; ctx.fill(); A.grainFill(ctx, gx0, gy0, gx1, gy1, ON ? { dark: 0.3, light: 0.4 } : { skin: true, dark: 0.42, light: 0.3 });
         ctx.restore();
       }
       /* os lung: diafiză cu „talie” și epifize îngroșate (capete cu doi condili) */
       function longBone(ax, ay, bx, by, w, o) {
         o = o || {}; const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, ux = dx / L, uy = dy / L;
-        const ka = o.ka === undefined ? 1 : o.ka, kb = o.kb === undefined ? 1 : o.kb, waist = o.waist || 0.72;
+        const ka = o.ka === undefined ? 1 : o.ka, kb = o.kb === undefined ? 1 : o.kb, waist = (o.waist || 0.72) * 0.55;
         const mx = (ax + bx) / 2, my = (ay + by) / 2;
         const fn = () => {
           ctx.moveTo(ax + nx * w, ay + ny * w); ctx.quadraticCurveTo(mx + nx * w * waist * 1.0, my + ny * w * waist, bx + nx * w, by + ny * w);
           ctx.lineTo(bx - nx * w, by - ny * w); ctx.quadraticCurveTo(mx - nx * w * waist, my - ny * w * waist, ax - nx * w, ay - ny * w); ctx.closePath();
           for (const [px, py, k, dir] of [[ax, ay, ka, -1], [bx, by, kb, 1]]) {
-            if (k <= 0) continue; const r = w * 0.78 * k, cx0 = px + ux * dir * w * 0.25, cy0 = py + uy * dir * w * 0.25;
-            for (const sd of [-1, 1]) { const qx = cx0 + nx * sd * w * 0.55, qy = cy0 + ny * sd * w * 0.55; ctx.moveTo(qx + r, qy); ctx.arc(qx, qy, r, 0, TAU); }
+            if (k <= 0) continue; const r = w * 0.94 * k, cx0 = px + ux * dir * w * 0.25, cy0 = py + uy * dir * w * 0.25;
+            for (const sd of [-1, 1]) { const qx = cx0 + nx * sd * w * 0.68, qy = cy0 + ny * sd * w * 0.68; ctx.moveTo(qx + r, qy); ctx.arc(qx, qy, r, 0, TAU); }
           }
         };
         const lsd = (nx * -1 + ny * -1) > 0 ? 1 : -1;   // partea luminată (stânga-sus)
@@ -120,10 +114,9 @@
             c.lineWidth = 0.12 * U; c.beginPath(); c.moveTo(cx + sg * 0.14 * U, cy + 0.48 * U); c.lineTo(cx + sg * 0.14 * U, cy + 0.9 * U); c.stroke();
             c.beginPath(); c.ellipse(cx + sg * 0.14 * U, cy + 0.97 * U, 0.06 * U, 0.06 * U, 0, 0, TAU); c.fill();
           }
-          /* colorare: gradient albăstrui ca o radiografie, cu margine luminoasă */
+          /* colorare: siluetă tăiată dintr-o singură hârtie, verde-albăstruie */
           c.globalCompositeOperation = 'source-in';
-          const g = c.createLinearGradient(0, cy - U, 0, cy + U); g.addColorStop(0, '#7fb2ff'); g.addColorStop(1, '#3c5fb8');
-          c.fillStyle = g; c.fillRect(0, 0, W, H);
+          c.fillStyle = '#3f8f94'; c.fillRect(0, 0, W, H);
         });
         ctx.save(); ctx.globalAlpha = 0.42; ctx.drawImage(tex, 0, 0); ctx.restore();
       }
@@ -154,7 +147,7 @@
       function spine(x, y1, y2, w) {
         const n = 17, step = (y2 - y1) / n;
         /* discuri intervertebrale */
-        ctx.save(); ctx.fillStyle = 'rgba(150,180,210,0.55)'; ctx.fillRect(x - w * 0.55, y1, w * 1.1, y2 - y1); ctx.restore();
+        ctx.save(); ctx.fillStyle = '#8fc6d8'; ctx.fillRect(x - w * 0.55, y1, w * 1.1, y2 - y1); ctx.restore();
         for (let i = 0; i < n; i++) {
           const yy = y1 + i * step + step * 0.12, h = step * 0.76, ww = w * (0.85 + 0.35 * i / n);
           solid(() => { A.roundRectPath(ctx, x - ww, yy, ww * 2, h, h * 0.35); ctx.moveTo(x - ww * 1.55 + h * 0.3, yy + h * 0.5); ctx.ellipse(x - ww * 1.25, yy + h * 0.45, ww * 0.42, h * 0.28, 0, 0, TAU); ctx.moveTo(x + ww * 1.67, yy + h * 0.45); ctx.ellipse(x + ww * 1.25, yy + h * 0.45, ww * 0.42, h * 0.28, 0, 0, TAU); }, x - ww, yy, x + ww, yy + h, 1.4);
@@ -172,7 +165,7 @@
         };
         for (const sg of [-1, 1]) solid(fn(sg), x - sg * rx * 0.2, y - ry, x + sg * rx, y + ry, 1.6);
         /* cartilaje costale (albăstrui) spre stern */
-        ctx.save(); ctx.strokeStyle = ON ? 'rgba(255,230,170,0.8)' : 'rgba(190,215,235,0.75)'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2, U * 0.012);
+        ctx.save(); ctx.strokeStyle = ON ? 'rgba(255,230,170,0.8)' : '#8fc6d8'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2, U * 0.012);
         for (let i = 0; i < 7; i++) { const yy = y - ry * 0.86 + i * ry * 0.19; for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sg * rx * 0.04, yy + ry * 0.02); ctx.lineTo(x + sg * rx * 0.14, yy); ctx.stroke(); } }
         ctx.restore();
       }

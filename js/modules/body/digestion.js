@@ -15,7 +15,14 @@
     return { pts: P, cum: cum, len: cum[cum.length - 1] };
   }
   /* mărul desenat (nu emoji): corp roșu cu volum, codiță, frunză */
-  function apple(ctx, x, y, r, bite) {
+  /* mâncarea e personajul care călătorește: înghițitura are față, iar expresia spune ce i se întâmplă */
+  function face(ctx, x, y, s, k) {
+    ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#3a1020'; ctx.lineWidth = Math.max(1, s * 0.3); ctx.lineCap = 'round';
+    for (const q of [-1, 1]) { ctx.beginPath(); if (k === 'ametit') { ctx.moveTo(x + q * s - s * 0.35, y - s * 0.3); ctx.lineTo(x + q * s + s * 0.35, y + s * 0.3); ctx.moveTo(x + q * s + s * 0.35, y - s * 0.3); ctx.lineTo(x + q * s - s * 0.35, y + s * 0.3); ctx.stroke(); } else { ctx.ellipse(x + q * s, y, s * 0.3, s * 0.42, 0, 0, Math.PI * 2); ctx.fill(); } }
+    ctx.beginPath(); if (k === 'uimit') { ctx.ellipse(x, y + s * 1.1, s * 0.34, s * 0.44, 0, 0, Math.PI * 2); ctx.fill(); } else if (k === 'ametit') { ctx.moveTo(x - s * 0.7, y + s * 1.1); ctx.quadraticCurveTo(x - s * 0.3, y + s * 0.7, x, y + s * 1.1); ctx.quadraticCurveTo(x + s * 0.3, y + s * 1.5, x + s * 0.7, y + s * 1.1); ctx.stroke(); } else { ctx.arc(x, y + s * 0.5, s * 0.65, 0.3, Math.PI - 0.3); ctx.stroke(); } ctx.restore();
+  }
+  function bite(ctx, x, y, r, col, k) { A.cut(ctx, (c) => c.arc(x, y, r, 0, Math.PI * 2), col, { box: [x - r, y - r, x + r * 0.8, y + r], dark: 0.4, light: 0.4, line: '#4a1526', lw: Math.max(1.6, r * 0.12) }); if (k) face(ctx, x, y - r * 0.12, r * 0.34, k); }
+  function apple(ctx, x, y, r, _b) {
     ctx.save(); ctx.translate(x, y);
     ctx.beginPath();
     ctx.moveTo(0, -r * 0.62);
@@ -24,7 +31,7 @@
     ctx.quadraticCurveTo(0, r * 0.84, -r * 0.12, r * 0.9);
     ctx.bezierCurveTo(-r * 0.45, r * 1.02, -r * 0.95, r * 0.65, -r * 1.0, -r * 0.05);
     ctx.bezierCurveTo(-r * 1.08, -r * 0.8, -r * 0.35, -r * 1.05, 0, -r * 0.62); ctx.closePath();
-    ctx.fillStyle = '#e03a34'; ctx.fill(); A.grainFill(ctx, -r * 0.7, -r * 0.8, r * 0.9, r, { dark: 0.5, light: 0.35 }); ctx.strokeStyle = '#5e0e12'; ctx.lineWidth = Math.max(1, r * 0.06); ctx.stroke();
+    ctx.fillStyle = '#e03a34'; ctx.fill(); A.grainFill(ctx, -r * 0.7, -r * 0.8, r * 0.9, r, { dark: 0.5, light: 0.35 }); ctx.strokeStyle = '#4a1526'; ctx.lineWidth = Math.max(1.6, r * 0.1); ctx.stroke(); face(ctx, 0, r * 0.05, r * 0.3, 'vesel');
     ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(-r * 0.45, -r * 0.35, r * 0.18, r * 0.1, -0.7, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, -r * 0.6); ctx.quadraticCurveTo(r * 0.05, -r * 0.95, r * 0.2, -r * 1.15); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(r * 0.12, -r * 0.92); ctx.quadraticCurveTo(r * 0.55, -r * 1.35, r * 0.85, -r * 1.0); ctx.quadraticCurveTo(r * 0.45, -r * 0.8, r * 0.12, -r * 0.92); ctx.fillStyle = '#4e9a3a'; ctx.fill();
@@ -85,7 +92,7 @@
             const a = P[i], b = P[i + 1], ww = (a[2] + b[2]) / 2;
             ctx.beginPath();
             if (pass === 2) { ctx.moveTo(a[0] + ww * 0.2, a[1] + ww * 0.24); ctx.lineTo(b[0] + ww * 0.2, b[1] + ww * 0.24); ctx.strokeStyle = 'rgba(110,30,60,0.2)'; ctx.lineWidth = ww * 0.42; }
-            else { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.strokeStyle = pass === 0 ? A.ink(col) : col; ctx.lineWidth = pass === 0 ? ww + A.lineW(U) * 2 : ww; }
+            else { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.strokeStyle = pass === 0 ? '#4a1526' : col; ctx.lineWidth = pass === 0 ? ww + A.lineW(U) * 2.8 : ww; }
             ctx.stroke();
           }
           /* inelele haustrelor (intestinul gros) */
@@ -171,16 +178,16 @@
 
         /* mâncarea */
         const foodCol = si === 0 ? '#e83a3a' : si === 1 ? '#d9563a' : si === 2 ? '#d8b88a' : si === 3 ? '#e8d4a8' : '#9a6a3a';
-        if (si === 3) for (let i = 0; i < 6; i++) { const q = polyAt(poly, clamp(u - i * 0.012, 0, 1)); A.sphere(ctx, X(q.x), Y(q.y), U * 0.025 * (1 - i * 0.1), foodCol, { rim: false, gloss: false }); }
+        if (si === 3) for (let i = 0; i < 6; i++) { const q = polyAt(poly, clamp(u - i * 0.012, 0, 1)); bite(ctx, X(q.x), Y(q.y), U * 0.026 * (1 - i * 0.1), foodCol, ''); }
         if (si === 0) apple(ctx, X(p.x), Y(p.y) + U * 0.07 * (1 - clamp(u / 0.03, 0, 1)), U * 0.05 * (1 - 0.35 * clamp(u / 0.05, 0, 1)));
-        else if (si === 1) { A.sphere(ctx, X(p.x), Y(p.y), U * 0.038, '#d26a4a', { rim: false }); }
-        else if (si !== 2) { A.sphere(ctx, X(p.x), Y(p.y), U * 0.035, foodCol, { rim: false }); }
+        else if (si === 1) { bite(ctx, X(p.x), Y(p.y), U * 0.04, '#e8654f', 'uimit'); }
+        else if (si !== 2) { bite(ctx, X(p.x), Y(p.y), U * 0.038, foodCol, 'vesel'); }
         else {
           /* în stomac mărul se sparge în bucăți, se amestecă cu acid și devine pastă */
           const k = clamp((u - ST[2].a) / (ST[2].b - ST[2].a), 0, 1), ent = polyAt(poly, ST[2].a + 0.008);
           const cs = Math.cos(0.6), sn = Math.sin(0.6);
           ctx.save(); ctx.fillStyle = 'rgba(190,220,80,' + 0.28 * k + ')'; ctx.beginPath(); ctx.ellipse(scx, scy, U * 0.19, U * 0.12, 0.6, 0, TAU); ctx.fill(); ctx.restore();
-          if (k < 0.12) { A.sphere(ctx, lerp(X(ent.x), scx, k / 0.12 * 0.5), lerp(Y(ent.y), scy, k / 0.12 * 0.5), U * 0.045, '#d24a3a', { rim: false }); }
+          if (k < 0.12) { bite(ctx, lerp(X(ent.x), scx, k / 0.12 * 0.5), lerp(Y(ent.y), scy, k / 0.12 * 0.5), U * 0.046, '#e8553c', 'uimit'); }
           else {
             const m = clamp((k - 0.12) / 0.5, 0, 1);                          // 0 → bucăți mari, 1 → împrăștiate și mici
             for (let i = 0; i < FR.length; i++) {
@@ -191,15 +198,15 @@
               const mush = clamp((k - 0.25) / 0.6, 0, 1);
               const col = 'rgb(' + Math.round(lerp(f.k > 0.5 ? 222 : 245, 214, mush)) + ',' + Math.round(lerp(f.k > 0.5 ? 60 : 226, 184, mush)) + ',' + Math.round(lerp(f.k > 0.5 ? 55 : 190, 138, mush)) + ')';
               const fx = lerp(px0, tx, e), fy = lerp(py0, ty, e);
-              ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(fx, fy, sz, sz * 0.8, f.a, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(90,40,30,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+              ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(fx, fy, sz, sz * 0.8, f.a, 0, TAU); ctx.fill(); ctx.strokeStyle = '#4a1526'; ctx.lineWidth = Math.max(1.3, sz * 0.14); ctx.stroke(); if (i < 3 && sz > U * 0.02) face(ctx, fx, fy - sz * 0.1, sz * 0.32, mush > 0.35 ? 'ametit' : 'uimit');
             }
             /* bule de acid (explică amestecul cu acidul gastric) */
-            for (let i = 0; i < 7; i++) { const ph = ((t * 0.5 + i / 7) % 1), bx = scx + Math.sin(i * 5.1) * U * 0.12, by = scy + U * 0.06 - ph * U * 0.14; ctx.strokeStyle = 'rgba(200,235,100,' + 0.7 * (1 - ph) * clamp(k * 2, 0, 1) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, TAU); ctx.stroke(); }
+            for (let i = 0; i < 7; i++) { const ph = ((t * 0.5 + i / 7) % 1), bx = scx + Math.sin(i * 5.1) * U * 0.12, by = scy + U * 0.06 - ph * U * 0.14; ctx.strokeStyle = 'rgba(200,235,100,' + 0.7 * (1 - ph) * clamp(k * 2, 0, 1) + ')'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, TAU); ctx.stroke(); }
             if (k > 0.2) A.label(ctx, 'acid + mișcări → pastă (chim)', X(0.36), Y(-0.37), { size: A.labelSize(U), align: 'left', color: '#e2f5a0', bg: A.LABEL_BG });
           }
         }
         /* nutrienți care trec în sânge (intestinul subțire) */
-        if (si === 3) for (let i = 0; i < 10; i++) { const k = ((t * 0.8 + i / 10) % 1); ctx.fillStyle = 'rgba(220,60,70,' + (1 - k) + ')'; ctx.beginPath(); ctx.arc(X(p.x) + 0.12 * U * k * (i % 2 ? 1 : -1), Y(p.y) - 0.02 * U * k, Math.max(2.5, U * 0.01), 0, TAU); ctx.fill(); }
+        if (si === 3) for (let i = 0; i < 10; i++) { const k = ((t * 0.8 + i / 10) % 1); ctx.fillStyle = 'rgba(220,60,70,' + (1 - k) + ')'; ctx.beginPath(); ctx.arc(X(p.x) + 0.14 * U * k * (i % 2 ? 1 : -1), Y(p.y) - 0.02 * U * k, Math.max(3.5, U * 0.014), 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(74,21,38,' + (1 - k) + ')'; ctx.lineWidth = 1.5; ctx.stroke(); }
         const fsm = A.labelSize(U), LW = A.lineW(U);
         if (si === 3) A.label(ctx, 'nutrienți → sânge', X(0.42), Y(p.y), { size: fsm, align: 'left', color: '#ffc2c8', bg: A.LABEL_BG });
         if (si === 4) A.label(ctx, 'apa → sânge', X(0.42), Y(-0.1), { size: fsm, align: 'left', color: '#bfe6ff', bg: A.LABEL_BG });

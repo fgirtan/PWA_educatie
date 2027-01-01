@@ -37,30 +37,24 @@
       c.putImageData(d, 0, 0);
     });
   }
+  const INK = '#2f2140';
   /* interiorul: mantaua (rocă fierbinte cu pene de căldură) + nucleul extern (metal topit) — la jumătate de rezoluție */
   function innerTex(R, which) {
     const S = Math.max(64, Math.ceil(R));
-    return A.cached('ly-' + which, S, S, (c, w) => {
-      const d = c.createImageData(w, w), h = w / 2;
-      for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) {
-        const x = (i + 0.5 - h) / h, y = (j + 0.5 - h) / h, rr = Math.hypot(x, y), o = (j * w + i) * 4;
-        if (rr > 1.01) continue;
-        let col;
-        if (which === 'mantle') {
-          const f = clamp((1 - rr) / 0.455, 0, 1), n = fbm(x * 4.2, y * 4.2), n2 = N2(x * 11 + 3, y * 11);
-          const a = Math.atan2(y, x), plume = Math.pow(Math.max(0, Math.sin(a * 7 + n * 2.6)), 6) * (0.4 + 0.6 * f);
-          col = f < 0.5 ? mixc([118, 40, 22], [214, 84, 30], f / 0.5) : mixc([214, 84, 30], [255, 150, 54], (f - 0.5) / 0.5);
-          const k = 0.82 + 0.3 * n + 0.08 * n2;
-          col = [col[0] * k, col[1] * k, col[2] * k];
-          col = mixc(col, [255, 196, 96], plume * 0.55);
-          if (f < 0.06) col = mixc(col, [96, 40, 26], (0.06 - f) / 0.06 * 0.6);
-        } else {
-          const n = fbm(x * 3 + Math.sin(rr * 9) * 0.6, y * 3 + Math.cos(rr * 9) * 0.6), sw = Math.sin(Math.atan2(y, x) * 3 + rr * 14 + n * 3) * 0.5 + 0.5;
-          col = mixc([238, 128, 24], [255, 206, 84], clamp(0.35 + n * 0.8 + sw * 0.25, 0, 1));
-        }
-        d.data[o] = clamp(col[0], 0, 255); d.data[o + 1] = clamp(col[1], 0, 255); d.data[o + 2] = clamp(col[2], 0, 255); d.data[o + 3] = 255;
+    return A.cached('ly2-' + which, S * 2, S * 2, (c, w) => {
+      const h = w / 2; c.translate(h, h);
+      /* inel cu margine vălurită, tăiat din hârtie */
+      const ring = (r, col, n, am, ph) => { c.beginPath(); for (let i = 0; i <= 180; i++) { const a = i / 180 * TAU, q = r * h + Math.sin(a * n + ph) * am * h; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fillStyle = col; c.fill(); A.grainFill(c, -r * h * 0.7, -r * h * 0.7, r * h * 0.8, r * h * 0.8, { dark: 0.2, light: 0.26 }); };
+      const curl = (x, y, r, sd) => { c.beginPath(); for (let a = 0; a < 10; a += 0.35) c.lineTo(x + Math.cos(a * sd) * r * (1 - a / 12), y + Math.sin(a * sd) * r * (1 - a / 12)); c.stroke(); };
+      c.lineCap = 'round';
+      if (which === 'mantle') {
+        [[1.02, '#a8321f', 1, 0, 0], [0.95, '#c9431f', 26, 0.012, 0], [0.84, '#e8553c', 20, 0.016, 1], [0.72, '#f0752e', 16, 0.018, 2], [0.61, '#f59a34', 14, 0.016, 3]].forEach((q) => ring.apply(null, q));
+        c.strokeStyle = 'rgba(255,236,180,0.6)'; c.lineWidth = h * 0.011;
+        for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + 0.1, q = (i % 2 ? 0.88 : 0.69) * h; curl(Math.cos(a) * q, Math.sin(a) * q, h * (i % 2 ? 0.045 : 0.036), i % 4 < 2 ? 1 : -1); }
+      } else {
+        [[1.02, '#f08a2e', 1, 0, 0], [0.88, '#f8a83a', 12, 0.03, 0], [0.7, '#ffc23d', 9, 0.03, 1], [0.52, '#ffd86a', 7, 0.025, 2]].forEach((q) => ring.apply(null, q));
+        c.strokeStyle = 'rgba(200,84,24,0.55)'; c.lineWidth = h * 0.022; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; curl(Math.cos(a) * h * 0.78, Math.sin(a) * h * 0.78, h * 0.085, 1); }
       }
-      c.putImageData(d, 0, 0);
     });
   }
 
@@ -148,19 +142,17 @@
         /* nucleul extern: metal lichid care se rotește */
         ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rOC, 0, TAU); ctx.clip();
         ctx.translate(cx, cy); ctx.rotate(-t * 0.08); ctx.drawImage(innerTex(R, 'core'), -rOC, -rOC, rOC * 2, rOC * 2); ctx.restore();
-        const cg = ctx.createRadialGradient(cx, cy, rOC * 0.85, cx, cy, rOC); cg.addColorStop(0, 'rgba(255,240,180,0)'); cg.addColorStop(1, 'rgba(120,30,10,0.55)'); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, rOC, 0, TAU); ctx.fill();
-        /* nucleul intern: incandescent, cu halou care pulsează */
-        const ig = ctx.createRadialGradient(cx - rIC * 0.3, cy - rIC * 0.35, rIC * 0.05, cx, cy, rIC);
-        ig.addColorStop(0, '#ffffff'); ig.addColorStop(0.5, '#fff3c0'); ig.addColorStop(1, '#ffc850');
-        ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(cx, cy, rIC, 0, TAU); ctx.fill();
+        /* nucleul intern: o minge fierbinte de fier, care zâmbește */
+        ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(cx, cy, rIC, 0, TAU); ctx.fill(); A.grainFill(ctx, cx - rIC, cy - rIC, cx + rIC, cy + rIC, { dark: 0.14, light: 0.3 });
         /* granițele dintre straturi */
-        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(60,10,0,0.45)';
+        ctx.lineWidth = Math.max(2, R * 0.011); ctx.strokeStyle = INK;
         for (const r of [rOC, rIC]) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); }
-        /* scoarța: bandă de rocă stratificată (exagerată puțin ca să se vadă) */
-        const cw = Math.max(4, px(35) * 1.6);
-        ctx.lineWidth = cw; ctx.strokeStyle = '#7a5a3c'; ctx.beginPath(); ctx.arc(cx, cy, R - cw / 2, 0, TAU); ctx.stroke();
-        ctx.lineWidth = Math.max(1, cw * 0.25); ctx.strokeStyle = '#a8865c'; ctx.beginPath(); ctx.arc(cx, cy, R - cw * 0.3, 0, TAU); ctx.stroke();
-        ctx.strokeStyle = '#4caf50'; ctx.lineWidth = Math.max(1.2, cw * 0.18); ctx.beginPath(); ctx.arc(cx, cy, R - 0.5, 0, TAU); ctx.stroke();
+        A.face(ctx, cx + rIC * 0.42, cy - rIC * 0.46, rIC * 0.17, quake ? 'wow' : 'smile', INK, 'rgba(244,138,168,0.8)');
+        /* scoarța: pământ, rocă și iarbă (exagerată puțin ca să se vadă) */
+        const cw = Math.max(5, px(35) * 2.2);
+        ctx.lineWidth = cw + 3; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(cx, cy, R - cw / 2, 0, TAU); ctx.stroke();
+        ctx.lineWidth = cw; ctx.strokeStyle = '#7a4a60'; ctx.stroke(); ctx.lineWidth = cw * 0.5; ctx.strokeStyle = '#eab86e'; ctx.setLineDash([R * 0.05, R * 0.02]); ctx.beginPath(); ctx.arc(cx, cy, R - cw * 0.55, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = '#5fa64a'; ctx.lineWidth = Math.max(2, cw * 0.34); ctx.beginPath(); ctx.arc(cx, cy, R - cw * 0.1, 0, TAU); ctx.stroke();
         /* stratul selectat */
         if (selLayer >= 0 && selGlow > 0) {
           const ro = R - px(LAY[selLayer].a), ri = R - px(LAY[selLayer].b);
@@ -173,7 +165,7 @@
           ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
         }
         ctx.restore();
-        ctx.strokeStyle = 'rgba(30,10,5,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(wa0) * R, cy + Math.sin(wa0) * R); ctx.lineTo(cx, cy); ctx.lineTo(cx + Math.cos(wa1) * R, cy + Math.sin(wa1) * R); ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2.4, R * 0.013); ctx.beginPath(); ctx.moveTo(cx + Math.cos(wa0) * R, cy + Math.sin(wa0) * R); ctx.lineTo(cx, cy); ctx.lineTo(cx + Math.cos(wa1) * R, cy + Math.sin(wa1) * R); ctx.stroke();
 
         /* atmosfera, în afara tăieturii */
         ctx.save(); ctx.lineCap = 'round';
@@ -185,19 +177,16 @@
         const top = cy - R, by = top + px(depth), sw = Math.max(4, U * 0.022), th = U * 0.16;
         if (depth > 0.5) { ctx.strokeStyle = 'rgba(20,8,4,0.7)'; ctx.lineWidth = sw * 1.6; ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx, by); ctx.stroke(); }
         ctx.save(); ctx.lineCap = 'round';
-        const lg = ctx.createLinearGradient(cx - th * 0.4, 0, cx + th * 0.4, 0); lg.addColorStop(0, '#e8eef7'); lg.addColorStop(1, '#6a7688');
-        ctx.strokeStyle = lg; ctx.lineWidth = Math.max(2, sw * 0.45);
-        ctx.beginPath(); ctx.moveTo(cx - th * 0.38, top + 1); ctx.lineTo(cx, top - th); ctx.lineTo(cx + th * 0.38, top + 1); ctx.stroke();
-        ctx.lineWidth = Math.max(1, sw * 0.25);
-        for (let k = 1; k <= 3; k++) { const yy = top - th * k / 4, hw = th * 0.38 * (1 - k / 4); ctx.beginPath(); ctx.moveTo(cx - hw, yy); ctx.lineTo(cx + hw, yy); ctx.stroke(); }
+        for (const [c, w] of [[INK, sw * 0.5 + 4], ['#e8553c', sw * 0.5 + 1]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(cx - th * 0.38, top + 1); ctx.lineTo(cx, top - th); ctx.lineTo(cx + th * 0.38, top + 1);
+          for (let k = 1; k <= 3; k++) { const yy = top - th * k / 4, hw = th * 0.38 * (1 - k / 4), h2 = th * 0.38 * (1 - (k - 1) / 4), y2 = top - th * (k - 1) / 4; ctx.moveTo(cx - hw, yy); ctx.lineTo(cx + hw, yy); if (k < 3) { ctx.moveTo(cx - h2, y2); ctx.lineTo(cx + hw, yy); ctx.moveTo(cx + h2, y2); ctx.lineTo(cx - hw, yy); } } ctx.stroke(); }
         ctx.restore();
-        A.cylinder(ctx, cx - sw / 2, top - th * 0.9, sw, Math.max(1, by - (top - th * 0.9) - sw * 1.2), '#b8c4d4', true);
+        { const ph = Math.max(1, by - (top - th * 0.9) - sw * 1.2); ctx.fillStyle = '#fff3d6'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(cx - sw / 2, top - th * 0.9, sw, ph); ctx.fill(); ctx.stroke(); ctx.save(); ctx.clip(); ctx.strokeStyle = '#3f9a94'; ctx.lineWidth = sw * 0.45; const so = (bitSpin * 3) % 1 * sw * 2; for (let y = top - th - sw * 2 + so; y < by; y += sw * 2) { ctx.beginPath(); ctx.moveTo(cx - sw, y + sw); ctx.lineTo(cx + sw, y); ctx.stroke(); } ctx.restore(); }
         const moving = Math.abs(depth - lastDepth) > 0.01; lastDepth = depth;
         if (moving) bitSpin += dt * 18;
         ctx.save(); ctx.translate(cx, by);
         ctx.beginPath(); ctx.moveTo(-sw * 1.05, -sw * 1.4); ctx.lineTo(sw * 1.05, -sw * 1.4); ctx.lineTo(0, sw * 1.2); ctx.closePath();
         A.volumeFill(ctx, -sw, -sw, sw, sw, '#ffc94a');
-        ctx.strokeStyle = A.ink('#ffc94a'); ctx.lineWidth = A.lineW(U) * 1.2;
+        ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineWidth = 2; ctx.stroke();
         for (let k = 0; k < 3; k++) { const ph = ((bitSpin + k / 3) % 1); const yy = -sw * 1.4 + ph * sw * 2.4, hw = sw * 1.05 * (1 - ph); ctx.beginPath(); ctx.moveTo(-hw, yy); ctx.lineTo(hw, yy + sw * 0.25); ctx.stroke(); }
         ctx.restore();
         const li = layerOf(depth);

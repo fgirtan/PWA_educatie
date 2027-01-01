@@ -10,12 +10,13 @@
     const k = Math.cos(e * Math.PI / 180), wax = e < 180;
     ctx.fillStyle = lit; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2, !wax); ctx.closePath(); ctx.fill();
     ctx.fillStyle = k > 0 ? dark : lit; ctx.beginPath(); ctx.ellipse(x, y, r * Math.abs(k) + 0.3, r + 0.3, 0, 0, TAU); ctx.fill();
-    /* cratere (se văd mai ales pe partea luminată) */
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip();
-    ctx.fillStyle = 'rgba(120,115,100,0.28)';
-    [[-0.3, -0.25, 0.22], [0.25, -0.35, 0.14], [0.1, 0.2, 0.26], [-0.35, 0.35, 0.12], [0.45, 0.1, 0.1], [-0.05, -0.55, 0.08]].forEach(([a, b, c]) => { ctx.beginPath(); ctx.arc(x + a * r, y + b * r, c * r, 0, TAU); ctx.fill(); });
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip(); A.grainFill(ctx, x - r, y - r, x + r * 0.9, y + r, { dark: 0.2, light: 0.24 });
+    /* cratere: gropițe cu buză */
+    [[-0.5, -0.42, 0.17], [0.34, -0.55, 0.13], [0.58, 0.42, 0.17], [-0.55, 0.45, 0.13], [0.72, -0.12, 0.09], [-0.08, -0.72, 0.08], [0.02, 0.74, 0.11]].forEach(([a, b, c]) => { ctx.fillStyle = 'rgba(122,112,140,0.42)'; ctx.beginPath(); ctx.arc(x + a * r, y + b * r, c * r, 0, TAU); ctx.fill(); if (r > 14) { ctx.strokeStyle = 'rgba(122,112,140,0.85)'; ctx.lineWidth = Math.max(0.8, r * 0.02); ctx.beginPath(); ctx.arc(x + a * r, y + b * r, c * r, 2.4, 5.2); ctx.stroke(); } });
+    /* chipul: doarme la lună nouă, zâmbește când e luminată */
+    if (r > 15) A.face(ctx, x, y - r * 0.06, r * 0.26, e < 40 || e > 320 ? 'sleep' : 'smile', '#857a9c', 'rgba(244,138,168,0.55)');
     if (o.tint) { ctx.fillStyle = o.tint; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
-    ctx.restore();
+    ctx.restore(); if (r > 4) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.strokeStyle = '#8d93b8'; ctx.lineWidth = Math.max(1, Math.min(3, r * 0.045)); ctx.stroke(); }
   }
   window.MoonFace = moonFace;
   const NAMES = [[0.9, 'Lună nouă', 'nu se vede: partea luminată e întoarsă spre Soare'], [6.5, 'Semilună în creștere', 'o felie subțire, ca o banană'], [8.3, 'Primul pătrar', 'jumătate de Lună'], [14, 'Luna crește', 'aproape plină'], [15.8, 'Lună plină', 'toată fața e luminată'], [21.3, 'Luna scade', 'începe să se micșoreze'], [23.2, 'Ultimul pătrar', 'cealaltă jumătate'], [28.6, 'Semilună în scădere', 'o felie subțire'], [29.6, 'Lună nouă', 'și o luăm de la capăt']];
@@ -43,24 +44,25 @@
         if (play) { day = (day + dt * 1.6) % 29.53; ds.set(day); }
         A.scene(ctx, api.W, api.H, 'space'); A.stars(ctx, api.W, api.H, t, { alpha: 0.7 });
         const U = api.unit, W = api.freeW, wide = W > 700;
-        const ex = wide ? padL() + (W - padL()) * 0.36 : W / 2, ey = wide ? api.cy : api.cy - U * 0.32;
-        const ro = wide ? Math.min(U * 0.8, (W - padL()) * 0.24) : Math.min(W * 0.33, U * 0.6), er = ro * 0.24, mr = ro * 0.11;
+        const ex = wide ? padL() + (W - padL()) * 0.36 : W / 2, h2 = api.H - (api.panel ? api.panel.offsetHeight : 0) - api.cy, ro0 = Math.min(W * 0.33, h2 * 0.4), ey = wide ? api.cy : api.cy - h2 + ro0 * 1.42;
+        const ro = wide ? Math.min(U * 0.8, (W - padL()) * 0.24) : ro0, er = ro * 0.24, mr = ro * 0.11;
         /* lumina Soarelui din stânga */
-        A.glow(ctx, 0, ey, ro * 1.3, '#ffcc55', 0.5);
-        for (let i = 0; i < 7; i++) { const yy = ey + (i - 3) * ro * 0.33, ph = (t * 0.5 + i * 0.13) % 1; A.arrow(ctx, padL() + 6, yy, padL() + 6 + ro * 0.5 * (0.5 + ph * 0.5), yy, { color: 'rgba(255,220,120,0.45)', width: 2 }); }
-        A.text(ctx, 'lumina Soarelui →', padL() + 70, ey - ro * 1.25, { size: A.fs(U, 0.034, 11), color: '#ffe08a' });
-        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.arc(ex, ey, ro, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+        A.star(ctx, -ro * 0.16, ey, ro * 0.56, t, ['#ffdc5e', '#ffc23d', '#ffab3d', '#ee6f34'], { len: 0.42 }); A.face(ctx, ro * 0.1, ey - ro * 0.06, ro * 0.085, 'smile', '#7a3420', 'rgba(232,85,60,0.5)');
+        const ax = ro * 0.66;
+        for (let i = 0; i < 7; i++) { const yy = ey + (i - 3) * ro * 0.33, ph = (t * 0.5 + i * 0.13) % 1; A.arrow(ctx, ax, yy, ax + ro * 0.26 * (0.4 + ph * 0.6), yy, { color: '#ffc23d', width: 3.4 }); }
+        A.text(ctx, 'lumina Soarelui →', Math.max(70, padL() + 70), ey - ro * 1.25, { size: A.fs(U, 0.034, 11), color: '#ffe08a' });
+        ctx.strokeStyle = 'rgba(255,243,214,0.45)'; ctx.lineWidth = 2; ctx.setLineDash([6, 7]); ctx.beginPath(); ctx.arc(ex, ey, ro, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
         window.EarthGlobe(ctx, ex, ey, er, t * 30, [-1, 0], 0, { pole: true });
         /* Luna pe orbită (văzută de sus): jumătatea dinspre Soare e luminată */
         const phi = Math.PI + day / 29.53 * TAU, mx = ex + Math.cos(phi) * ro, my = ey - Math.sin(phi) * ro;
         ctx.fillStyle = '#1d2236'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();
         ctx.fillStyle = '#f3efd9'; ctx.beginPath(); ctx.arc(mx, my, mr, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(mx, my); ctx.stroke();
+        ctx.strokeStyle = '#8d93b8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.stroke(); A.face(ctx, mx, my, mr * 0.28, 'smile', '#857a9c'); ctx.strokeStyle = 'rgba(255,243,214,0.4)'; ctx.lineWidth = 2; ctx.setLineDash([2, 7]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(mx, my); ctx.stroke(); ctx.setLineDash([]);
         A.arrow(ctx, ex + Math.cos(phi + 0.35) * ro * 1.12, ey - Math.sin(phi + 0.35) * ro * 1.12, ex + Math.cos(phi + 0.6) * ro * 1.12, ey - Math.sin(phi + 0.6) * ro * 1.12, { color: 'rgba(255,255,255,0.5)', width: 2, bend: 0.1 });
         /* 8 faze mici pe cerc, ca o hartă */
-        for (let i = 0; i < 8; i++) { const d = i * 29.53 / 8, a = Math.PI + d / 29.53 * TAU, rr = ro * 1.38; moonFace(ctx, ex + Math.cos(a) * rr, ey - Math.sin(a) * rr, mr * 0.72, d / 29.53 * 360, { dark: '#2a3048' }); }
+        for (let i = 0; i < 8; i++) { const d = i * 29.53 / 8, a = Math.PI + d / 29.53 * TAU, rr = ro * 1.24; moonFace(ctx, ex + Math.cos(a) * rr, ey - Math.sin(a) * rr, mr * 0.72, d / 29.53 * 360, { dark: '#2a3048' }); }
         /* cum se vede de pe Pământ */
-        const fr = wide ? Math.min(U * 0.55, (W - ex - ro * 1.5) * 0.34) : U * 0.32, fx = wide ? W - fr - 50 : W / 2, fy = wide ? api.cy - fr * 0.15 : ey + ro * 1.55 + fr + 14;
+        const fr = wide ? Math.min(U * 0.55, (W - ex - ro * 1.5) * 0.34) : h2 * 0.2, fx = wide ? W - fr - 50 : W / 2, fy = wide ? api.cy - fr * 0.15 : ey + ro * 1.36 + fr + 34;
         A.glow(ctx, fx, fy, fr * 1.6, '#e8e4ff', 0.18);
         moonFace(ctx, fx, fy, fr, day / 29.53 * 360);
         const nm = NAMES.find((n) => day < n[0]) || NAMES[0];

@@ -4,22 +4,25 @@
 
   /* balon: centrul în (0,0) după translate, gura în jos (+y); air = 0…1 */
   function balloon(ctx, x, y, rot, air, col) {
-    const R = 60 * (0.4 + Math.max(0, air) * 0.6), limp = 1 - clamp(air * 1.6, 0, 1), sx = 1 - 0.22 * limp, lw = 1.8;
+    const R = 60 * (0.4 + Math.max(0, air) * 0.6), limp = 1 - clamp(air * 1.6, 0, 1), sx = 1 - 0.22 * limp, lw = 3, INK = '#2f2140';
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
     ctx.beginPath(); ctx.moveTo(0, R * 1.12);
     ctx.bezierCurveTo(-R * 0.3 * sx, R * 0.95, -R * 1.02 * sx, R * 0.55, -R * sx, -R * 0.08);
     ctx.bezierCurveTo(-R * 0.98 * sx, -R * 0.68, -R * 0.52 * sx, -R * 1.02, 0, -R * 1.02);
     ctx.bezierCurveTo(R * 0.52 * sx, -R * 1.02, R * 0.98 * sx, -R * 0.68, R * sx, -R * 0.08);
     ctx.bezierCurveTo(R * 1.02 * sx, R * 0.55, R * 0.3 * sx, R * 0.95, 0, R * 1.12); ctx.closePath();
-    const g = ctx.createRadialGradient(-R * 0.36, -R * 0.42, R * 0.06, 0, 0, R * 1.2); g.addColorStop(0, A.shade(col, 0.5)); g.addColorStop(0.4, col); g.addColorStop(1, A.shade(col, -0.45));
-    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = A.ink(col); ctx.lineWidth = lw; ctx.stroke();
+    ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, -R * 0.5, -R * 0.9, R * 0.6, R, { dark: 0.45, light: 0.4 }); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke();
     /* cutele cauciucului, când e aproape gol */
     if (limp > 0.1) { ctx.strokeStyle = A.rgba('#5a0f1e', 0.35 * limp); ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = -1; i <= 1; i++) { ctx.moveTo(i * R * 0.12, R * 0.95); ctx.quadraticCurveTo(i * R * 0.4, R * 0.4, i * R * 0.34, -R * 0.2); } ctx.stroke(); }
     /* luciul */
     ctx.fillStyle = 'rgba(255,255,255,' + (0.55 - 0.3 * limp) + ')'; ctx.beginPath(); ctx.ellipse(-R * 0.4 * sx, -R * 0.45, R * 0.13, R * 0.28, 0.55, 0, TAU); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(-R * 0.6 * sx, -R * 0.02, R * 0.05, R * 0.1, 0.2, 0, TAU); ctx.fill();
+    /* fața: obrajii umflați când e plin, uimită când se golește */
+    { const fy = -R * 0.06, e = R * (0.11 + 0.04 * limp); ctx.fillStyle = A.shade(col, -0.16); for (const q of [-1, 1]) { ctx.beginPath(); ctx.ellipse(q * R * 0.5 * sx, fy + R * 0.24, R * 0.16, R * 0.11, 0, 0, TAU); ctx.fill(); }
+      for (const q of [-1, 1]) { ctx.beginPath(); ctx.ellipse(q * R * 0.28 * sx, fy, e, e * 1.25, 0, 0, TAU); ctx.fillStyle = '#fff8e6'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.4, R * 0.035); ctx.stroke(); ctx.beginPath(); ctx.arc(q * R * 0.28 * sx + e * 0.2, fy + e * 0.15, e * 0.55, 0, TAU); ctx.fillStyle = INK; ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(0, fy + R * 0.34, R * (0.07 + 0.07 * limp), R * (0.08 + 0.08 * limp), 0, 0, TAU); ctx.fillStyle = INK; ctx.fill(); }
     /* gura balonului */
-    ctx.beginPath(); ctx.moveTo(-R * 0.07, R * 1.08); ctx.lineTo(R * 0.07, R * 1.08); ctx.lineTo(R * 0.13 + 3, R * 1.08 + 13); ctx.lineTo(-R * 0.13 - 3, R * 1.08 + 13); ctx.closePath(); ctx.fillStyle = A.shade(col, -0.2); ctx.fill(); ctx.strokeStyle = A.ink(col); ctx.lineWidth = lw; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-R * 0.07, R * 1.08); ctx.lineTo(R * 0.07, R * 1.08); ctx.lineTo(R * 0.13 + 3, R * 1.08 + 13); ctx.lineTo(-R * 0.13 - 3, R * 1.08 + 13); ctx.closePath(); ctx.fillStyle = A.shade(col, -0.2); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(0, R * 1.08 + 13, R * 0.13 + 4, 2.6, 0, 0, TAU); ctx.fillStyle = A.shade(col, -0.35); ctx.fill(); ctx.stroke();
     ctx.restore();
     return R;
@@ -27,22 +30,23 @@
   /* racheta (ca în „Drumul spre Lună”): trei trepte, capsulă, turn de salvare; (x, y) = mijlocul, h = înălțimea */
   function rocket(ctx, x, y, h, flame, t) { window.Fig.rocket(ctx, x, y + h * 0.045, h * 0.98, flame, t); }
   function ball(ctx, x, y, r, rot) {
-    A.sphere(ctx, x, y, r, '#e8792e', { rim: false });
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = 'rgba(70,30,10,0.75)'; ctx.lineWidth = Math.max(1, r * 0.09);
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r);
+    const INK = '#2f2140'; A.cut(ctx, (c) => c.arc(x, y, r, 0, TAU), '#f08a2e', { box: [x - r, y - r, x + r * 0.8, y + r], line: INK, lw: Math.max(1.6, r * 0.14) });
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.2, r * 0.1);
+    ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r);
     ctx.moveTo(-r * 0.72, -r * 0.7); ctx.quadraticCurveTo(-r * 0.3, 0, -r * 0.72, r * 0.7); ctx.moveTo(r * 0.72, -r * 0.7); ctx.quadraticCurveTo(r * 0.3, 0, r * 0.72, r * 0.7); ctx.stroke(); ctx.restore();
   }
   function skateboard(ctx, x, y, spin) {
-    /* (x, y) = mijlocul plăcii, sus */
+    /* (x, y) = mijlocul plăcii, sus; roți mari, galbene, cu o stea care arată rotația */
+    const INK = '#2f2140';
     for (const s of [-1, 1]) {
-      const wx = x + s * 46;
-      ctx.fillStyle = '#9aa3b1'; ctx.beginPath(); ctx.moveTo(wx - 10, y + 9); ctx.lineTo(wx + 10, y + 9); ctx.lineTo(wx + 5, y + 18); ctx.lineTo(wx - 5, y + 18); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#555c69'; ctx.lineWidth = 1; ctx.stroke();
-      A.sphere(ctx, wx, y + 22, 10.5, '#f0e2b8', { rim: false }); ctx.strokeStyle = '#8a7a4a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(wx, y + 22, 10.5, 0, TAU); ctx.stroke();
-      ctx.save(); ctx.translate(wx, y + 22); ctx.rotate(spin); ctx.fillStyle = '#6b7380'; ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(120,100,50,0.7)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-4.5, 0); ctx.moveTo(8, 0); ctx.lineTo(4.5, 0); ctx.moveTo(0, -8); ctx.lineTo(0, -4.5); ctx.moveTo(0, 8); ctx.lineTo(0, 4.5); ctx.stroke(); ctx.restore();
+      const wx = x + s * 46, wy = y + 22;
+      A.cut(ctx, [[wx - 11, y + 8], [wx + 11, y + 8], [wx + 6, y + 19], [wx - 6, y + 19]], '#fff3d6', { t: 0, line: INK, lw: 2 });
+      A.cut(ctx, (c) => c.arc(wx, wy, 11.5, 0, TAU), '#ffc23d', { box: [wx - 11, wy - 11, wx + 9, wy + 11], line: INK, lw: 2.4 });
+      ctx.save(); ctx.translate(wx, wy); ctx.rotate(spin); ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * PI / 5, q = i % 2 ? 2.8 : 7; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); } ctx.closePath(); ctx.fillStyle = '#e8553c'; ctx.fill(); ctx.restore();
     }
-    ctx.beginPath(); ctx.moveTo(x - 84, y - 8); ctx.quadraticCurveTo(x - 70, y + 1, x - 56, y + 1); ctx.lineTo(x + 56, y + 1); ctx.quadraticCurveTo(x + 70, y + 1, x + 84, y - 8); ctx.lineTo(x + 86, y - 2); ctx.quadraticCurveTo(x + 72, y + 10, x + 56, y + 10); ctx.lineTo(x - 56, y + 10); ctx.quadraticCurveTo(x - 72, y + 10, x - 86, y - 2); ctx.closePath();
-    const g = ctx.createLinearGradient(0, y - 6, 0, y + 10); g.addColorStop(0, '#e2604a'); g.addColorStop(1, '#a8382a'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#6e2218'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.strokeStyle = '#33363d'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 82, y - 7); ctx.quadraticCurveTo(x - 70, y + 1.5, x - 56, y + 1.5); ctx.lineTo(x + 56, y + 1.5); ctx.quadraticCurveTo(x + 70, y + 1.5, x + 82, y - 7); ctx.stroke();
+    const deck = (c) => { c.moveTo(x - 86, y - 10); c.quadraticCurveTo(x - 70, y - 1, x - 56, y - 1); c.lineTo(x + 56, y - 1); c.quadraticCurveTo(x + 70, y - 1, x + 86, y - 10); c.quadraticCurveTo(x + 92, y - 4, x + 86, y); c.quadraticCurveTo(x + 72, y + 11, x + 56, y + 11); c.lineTo(x - 56, y + 11); c.quadraticCurveTo(x - 72, y + 11, x - 86, y); c.quadraticCurveTo(x - 92, y - 4, x - 86, y - 10); c.closePath(); };
+    A.cut(ctx, deck, '#3f9a94', { box: [x, y - 8, x + 4, y + 12], line: INK, lw: 2.6 });
+    ctx.save(); ctx.beginPath(); deck(ctx); ctx.clip(); ctx.fillStyle = '#e8553c'; for (let i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(x + i * 20 - 5, y + 11); ctx.lineTo(x + i * 20 + 1, y + 1); ctx.lineTo(x + i * 20 + 7, y + 11); ctx.fill(); } ctx.restore();
   }
   /* etichetă cu textul în culoarea săgeții */
   const tag = (ctx, s, x, y, col, size, o) => A.label(ctx, s, x, y, Object.assign({ size: size, bg: A.LABEL_BG, color: col }, o || {}));

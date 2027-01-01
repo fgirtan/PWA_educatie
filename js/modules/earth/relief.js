@@ -8,7 +8,7 @@
   const N1 = A.noise1, N2 = A.noise2;
 
   /* straturi sedimentare: gresie, șist, calcar, gresie roșie, marnă, bazalt */
-  const STRATA = ['#c9a878', '#8e8274', '#d8cdb2', '#a8664a', '#b4a088', '#6e6660', '#5a4c44'];
+  const STRATA = ['#eab86e', '#b56a5a', '#f6e2b4', '#e07f4e', '#8f9f8a', '#7a5a78', '#553f62'];
   /* textură de rocă (granule, crăpături fine) — o singură dată */
   function rockTex() {
     return A.cached('rf-rock', 128, 128, (c, w, h) => {
@@ -21,16 +21,13 @@
     });
   }
   /* manta: rocă fierbinte, cu dungi de curgere */
+  const INK = '#2f2140';
   function mantleTex() {
-    return A.cached('rf-mantle', 256, 128, (c, w, h) => {
-      const d = c.createImageData(w, h);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        const o = (j * w + i) * 4, u = i / w * TAU;
-        const n = N2(Math.cos(u) * 2 + 5, Math.sin(u) * 2 + j * 0.03) * 0.6 + N2(Math.cos(u) * 5, Math.sin(u) * 5 + j * 0.08) * 0.3;
-        const f = j / h, k = 0.85 + n * 0.35;
-        d.data[o] = clamp((200 + 50 * f) * k, 0, 255); d.data[o + 1] = clamp((70 + 40 * f) * k, 0, 255); d.data[o + 2] = clamp((28 + 10 * f) * k, 0, 255); d.data[o + 3] = 255;
-      }
-      c.putImageData(d, 0, 0);
+    return A.cached('rf-mantle2', 512, 256, (c, w, h) => {
+      /* fâșii de hârtie fierbinte, tot mai deschise spre adânc, cu vârtejuri */
+      const C = ['#a8321f', '#c9431f', '#e8553c', '#f0752e', '#f59a34', '#ffc04a'];
+      C.forEach((col, i) => { const y = h * i / C.length; c.beginPath(); c.moveTo(0, h + 4); for (let x = 0; x <= w; x += 8) c.lineTo(x, i ? y + Math.sin(x / w * TAU * 2 + i * 1.9) * 9 + Math.sin(x / w * TAU * 5 + i) * 3 : -2); c.lineTo(w, h + 4); c.closePath(); c.fillStyle = col; c.fill(); A.grainFill(c, 0, y, 0, y + h / 4, { dark: 0.24, light: 0.24 }); });
+      c.lineCap = 'round'; c.lineWidth = 3; for (let i = 0; i < 9; i++) { const x = 40 + (i * 167) % (w - 80), y = 34 + (i * 71) % (h - 60), r = 8 + (i % 3) * 3; c.strokeStyle = 'rgba(255,236,180,0.5)'; c.beginPath(); for (let a = 0; a < 9; a += 0.4) c.lineTo(x + Math.cos(a) * r * (1 - a / 11), y + Math.sin(a) * r * 0.7 * (1 - a / 11)); c.stroke(); }
     });
   }
 
@@ -113,12 +110,18 @@
           for (let i = 1; i <= NN; i++) ctx.lineTo(top[i][0], by(b, i) - (b === 0 ? 4 : 0));
           for (let i = NN; i >= 0; i--) ctx.lineTo(top[i][0], by(b + 1, i) + 0.5);
           ctx.closePath(); ctx.fillStyle = STRATA[b]; ctx.fill();
-          ctx.strokeStyle = 'rgba(40,28,20,0.25)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.strokeStyle = 'rgba(47,33,64,0.5)'; ctx.lineWidth = 1.6; ctx.stroke();
         }
         /* granulele rocii se mișcă odată cu plăcile */
         const pat = ctx.createPattern(rockTex(), 'repeat'), sp = U * 0.004;
         const halves = mode === 'collision' ? [[x0, x0 + cw / 2, 1], [x0 + cw / 2, xe1, -1]] : mode === 'rift' ? [[x0, x0 + cw / 2, -1], [x0 + cw / 2, xe1, 1]] : mode === 'subduction' ? [[x0, x0 + cw * 0.42, 1], [x0 + cw * 0.42, xe1, 0]] : [[x0, xe1, 0]];
-        for (const [a, b, dir] of halves) { ctx.save(); ctx.beginPath(); ctx.rect(a, 0, b - a, H); ctx.clip(); ctx.translate(dir * T * sp * 10, 0); ctx.fillStyle = pat; ctx.globalAlpha = 0.8; ctx.fillRect(-U * 3, 0, W + U * 6, H); ctx.restore(); }
+        for (const [a, b, dir] of halves) { ctx.save(); ctx.beginPath(); ctx.rect(a, 0, b - a, H); ctx.clip(); ctx.translate(dir * T * sp * 10, 0); ctx.fillStyle = pat; ctx.globalAlpha = 0.45; ctx.fillRect(-U * 3, 0, W + U * 6, H); ctx.restore(); }
+        /* fosile în straturi: melc, pește, frunză — se ridică odată cu muntele */
+        const fos = (k, x, b, s) => { const i = clamp(Math.round((x - x0) / cw * N), 0, N), y = (by(b, i) + by(b + 1, i)) / 2, r = Math.min(s, Math.abs(by(b + 1, i) - by(b, i)) * 0.36); if (r < 3) return; ctx.save(); ctx.translate(x, y); ctx.scale(r, r); ctx.strokeStyle = INK; ctx.lineWidth = 0.2; ctx.lineCap = 'round'; ctx.beginPath();
+          if (k === 0) { for (let a = 0; a < 13; a += 0.4) ctx.lineTo(Math.cos(a) * (1 - a / 14), Math.sin(a) * (1 - a / 14)); ctx.stroke(); }
+          else if (k === 1) { ctx.moveTo(-1.7, 0); ctx.lineTo(1.1, 0); for (let q = -2; q <= 2; q++) { ctx.moveTo(q * 0.45 - 0.2, -0.55 + Math.abs(q) * 0.1); ctx.lineTo(q * 0.45, 0); ctx.lineTo(q * 0.45 - 0.2, 0.55 - Math.abs(q) * 0.1); } ctx.moveTo(-2.1, -0.5); ctx.lineTo(-1.7, 0); ctx.lineTo(-2.1, 0.5); ctx.stroke(); ctx.beginPath(); ctx.arc(1.5, 0, 0.45, 0, TAU); ctx.stroke(); }
+          else { ctx.moveTo(-1.4, 0.4); ctx.quadraticCurveTo(0, 0, 1.4, -0.4); for (let q = -2; q <= 2; q++) { ctx.moveTo(q * 0.5, -q * 0.13); ctx.lineTo(q * 0.5 + 0.25, -0.75 - q * 0.05); ctx.moveTo(q * 0.5, -q * 0.13); ctx.lineTo(q * 0.5 + 0.4, 0.6 - q * 0.2); } ctx.stroke(); } ctx.restore(); };
+        for (const [k, u, b] of [[0, 0.14, 2], [1, 0.3, 4], [2, 0.44, 2], [0, 0.56, 3], [1, 0.7, 2], [2, 0.86, 4]]) fos(k, x0 + cw * u, b, U * 0.04);
         /* lumină din stânga pe versanți + vegetație, rocă, zăpadă */
         const sd = Math.max(5, U * 0.035);
         for (let i = 0; i < NN; i++) {
@@ -134,8 +137,8 @@
         /* umbra versanților din dreapta (lumina vine din stânga) */
         const sh = ctx.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(255,240,210,0.06)'); sh.addColorStop(1, 'rgba(20,10,30,0.12)'); ctx.fillStyle = sh; ctx.fillRect(x0, 0, xe1 - x0, H);
         ctx.restore();
-        ctx.strokeStyle = A.ink(STRATA[0]); ctx.lineWidth = A.lineW(U) * 1.2; ctx.beginPath(); ctx.moveTo(top[0][0], top[0][1]); for (let i = 1; i <= NN; i++) ctx.lineTo(top[i][0], top[i][1]); ctx.stroke();
-        ctx.strokeStyle = 'rgba(70,20,10,0.6)'; ctx.beginPath(); ctx.moveTo(bot[0][0], bot[0][1]); for (let i = 1; i <= NN; i++) ctx.lineTo(bot[i][0], bot[i][1]); ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2.2, U * 0.008); ctx.beginPath(); ctx.moveTo(top[0][0], top[0][1]); for (let i = 1; i <= NN; i++) ctx.lineTo(top[i][0], top[i][1]); ctx.stroke();
+        ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(bot[0][0], bot[0][1]); for (let i = 1; i <= NN; i++) ctx.lineTo(bot[i][0], bot[i][1]); ctx.stroke();
 
         /* subducție: placa oceanică (bazalt) coboară în manta */
         if (mode === 'subduction') {
@@ -151,7 +154,7 @@
           if (k > 0.15) for (let i = 0; i < 5; i++) {
             const a = ((t * 0.12 + i / 5) % 1), vx0 = x0 + cw * (0.66 + (i % 3) * 0.035), vy0 = base + 140, vy1 = base - surf(0.62 + (i % 3) * 0.07, T) * km + 10;
             const yy = lerp(vy0, vy1, a), xx = lerp(vx0, x0 + cw * (0.62 + (i % 3) * 0.07), a);
-            ctx.fillStyle = A.rgba('#ff7a2f', 0.85 * (1 - a * 0.3)); A.blob(ctx, xx, yy, U * 0.018 * (1 - a * 0.4), t, { amp: 0.2, seed: i }); ctx.fill();
+            ctx.fillStyle = '#ffc23d'; A.blob(ctx, xx, yy, U * 0.026 * (1 - a * 0.4), t, { amp: 0.2, seed: i }); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
           }
         }
         if (mode === 'rift' && T > 8) {
@@ -179,7 +182,7 @@
             const u = 0.62 + i * 0.07, vx = x0 + cw * u, vy = base - surf(u, T) * km;
             if (k > 0.25) {
               const a = Math.min(1, (k - 0.25) * 4);
-              for (let j = 0; j < 4; j++) { const ph = (t * 0.15 + j / 4 + i * 0.3) % 1; ctx.fillStyle = A.rgba('#8a8690', 0.45 * a * (1 - ph)); ctx.beginPath(); ctx.arc(vx + ph * U * 0.12, vy - 6 - ph * U * 0.3, U * (0.02 + 0.05 * ph), 0, TAU); ctx.fill(); }
+              for (let j = 0; j < 4; j++) { const ph = (t * 0.15 + j / 4 + i * 0.3) % 1; ctx.save(); ctx.globalAlpha = a * clamp((1 - ph) * 2.5, 0, 1); A.smoke(ctx, vx + ph * U * 0.12, vy - 6 - ph * U * 0.3, U * (0.02 + 0.045 * ph), j % 2 ? '#a79db4' : '#d8cfda', ph * 2 + j); ctx.restore(); }
               ctx.fillStyle = A.rgba('#ff6a1f', a); ctx.beginPath(); ctx.ellipse(vx, vy + 1, U * 0.016, U * 0.007, 0, 0, TAU); ctx.fill();
               ctx.strokeStyle = A.rgba('#e8501c', 0.9 * a); ctx.lineWidth = Math.max(2, U * 0.008); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(vx + 2, vy + 2); ctx.quadraticCurveTo(vx + U * 0.03, vy + U * 0.04, vx + U * 0.05, vy + U * 0.06 * a); ctx.stroke();
             }
@@ -194,7 +197,7 @@
         /* eroziune: nori de ploaie și ploaie */
         if (mode === 'erosion') {
           const cyc = base - surf(0.5, T) * km - U * 0.45;
-          ctx.strokeStyle = 'rgba(120,150,190,0.7)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+          ctx.strokeStyle = '#2f6fd6'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
           for (let i = 0; i < 30; i++) { const rx = x0 + cw * 0.25 + ((i * 53.7 + t * 30) % (cw * 0.5)), ry = cyc + ((i * 37 + t * 260) % (base - cyc)); ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 2, ry + 10); ctx.stroke(); }
           for (const [dx, s] of [[-0.12, 0.13], [0.02, 0.16], [0.15, 0.12]]) { A.cloud(ctx, x0 + cw * (0.5 + dx), cyc, U * s, 0.95); }
           ctx.fillStyle = 'rgba(70,80,100,0.25)'; ctx.beginPath(); ctx.ellipse(x0 + cw * 0.5, cyc + U * 0.04, U * 0.35, U * 0.06, 0, 0, TAU); ctx.fill();
@@ -235,11 +238,11 @@
             for (let s = steps - 1; s >= 0; s--) { const y0 = base - H * 0.82 * s / steps, y1 = base - H * 0.82 * (s + 1) / steps, ww = w0 * (1 - s / steps * 0.85); ctx.lineTo(p.x + ww, y1); ctx.lineTo(p.x + ww, y0); }
             ctx.closePath();
             const g = ctx.createLinearGradient(p.x - w0, 0, p.x + w0, 0); g.addColorStop(0, '#dfe8f2'); g.addColorStop(0.45, '#9fb2c8'); g.addColorStop(1, '#5a6a80'); ctx.fillStyle = g; ctx.fill();
-            ctx.strokeStyle = A.ink('#9fb2c8'); ctx.lineWidth = A.lineW(U); ctx.stroke();
+            ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
           } else {
             const pts = []; const n = 40; for (let k = 0; k <= n; k++) { const x = -1 + 2 * k / n; pts.push([p.x + x * hw, base - profile(i, x) * H]); }
             const outline = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], base); pts.forEach((q) => ctx.lineTo(q[0], q[1])); ctx.lineTo(pts[n][0], base); ctx.closePath(); };
-            const rock = i === 5 ? ['#c9805a', '#8a4a30'] : i === 4 ? ['#6e5a4e', '#3e322c'] : ['#9a8e82', '#5a5048'];
+            const rock = i === 5 ? ['#f0855a', '#d8603c'] : i === 4 ? ['#8c6a86', '#6b4a70'] : [['#a79bc4', '#8a7cac'], ['#a79bc4', '#8a7cac'], ['#8fa6cc', '#6f86b4'], ['#7f8fc4', '#5f6ea8']][i];
             outline(); const g = ctx.createLinearGradient(p.x - hw, 0, p.x + hw, 0); g.addColorStop(0, rock[0]); g.addColorStop(0.5, A.mix(rock[0], rock[1], 0.45)); g.addColorStop(1, rock[1]); ctx.fillStyle = g; ctx.fill();
             ctx.save(); outline(); ctx.clip();
             /* fața din umbră (dreapta vârfului) */
@@ -248,7 +251,7 @@
             for (let k = 0; k <= 8; k++) ctx.lineTo(pts[top][0] + hw * 0.05 * Math.sin(k * 1.3) + hw * 0.12 * k / 8, pts[top][1] + H * k / 8);
             ctx.lineTo(p.x + hw * 1.2, base); ctx.lineTo(p.x + hw * 1.2, p.y - 5); ctx.closePath(); ctx.fill();
             /* pădure la poale (pe Pământ) */
-            if (i >= 1 && i <= 3) { ctx.fillStyle = 'rgba(60,96,52,0.85)'; ctx.beginPath(); ctx.moveTo(p.x - hw * 1.1, base); for (let k = 0; k <= 20; k++) { const x = p.x - hw * 1.1 + hw * 2.2 * k / 20; ctx.lineTo(x, base - Math.min(H * 0.35, U * 0.09) * (0.7 + 0.3 * N1(k * 1.7 + i))); } ctx.lineTo(p.x + hw * 1.1, base); ctx.closePath(); ctx.fill(); }
+            if (i >= 1 && i <= 3) { ctx.fillStyle = '#4f9a46'; ctx.beginPath(); ctx.moveTo(p.x - hw * 1.1, base); for (let k = 0; k <= 20; k++) { const x = p.x - hw * 1.1 + hw * 2.2 * k / 20; ctx.lineTo(x, base - Math.min(H * 0.35, U * 0.09) * (0.7 + 0.3 * N1(k * 1.7 + i))); } ctx.lineTo(p.x + hw * 1.1, base); ctx.closePath(); ctx.fill(); }
             /* zăpadă pe vârf */
             const snow = [0, 0.82, 0.55, 0.42, 2, 2][i];
             if (snow < 1) {
@@ -261,7 +264,8 @@
             if (i === 4) { const wl = base - H * (5.993 / 10.2); const wg = ctx.createLinearGradient(0, wl, 0, base); wg.addColorStop(0, 'rgba(60,140,200,0.7)'); wg.addColorStop(1, 'rgba(14,52,110,0.85)'); ctx.fillStyle = wg; ctx.fillRect(p.x - hw - 4, wl, hw * 2 + 8, base - wl); }
             ctx.restore();
             if (i === 4) { const wl = base - H * (5.993 / 10.2); ctx.strokeStyle = 'rgba(230,245,255,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let x = p.x - hw - 6; x <= p.x + hw + 6; x += 4) { const y = wl + Math.sin(x * 0.2 + t * 1.5) * 1.2; x === p.x - hw - 6 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
-            ctx.strokeStyle = A.ink(rock[0]); ctx.lineWidth = A.lineW(U); outline(); ctx.stroke();
+            ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2.2, U * 0.008); outline(); ctx.stroke();
+            { const fs = clamp(hw * 0.13, 3, U * 0.035), fy = i === 5 ? p.y + H * 0.34 : i === 4 ? p.y + H * 0.2 : base - H * 0.34; A.face(ctx, p.x, fy, fs, i === compPick ? 'wow' : i === 1 ? 'sleep' : 'smile', INK, 'rgba(244,138,168,0.7)'); }
           }
           if (i === compPick) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p.x - p.w * 0.5, base + 3); ctx.lineTo(p.x + p.w * 0.5, base + 3); ctx.stroke(); A.arrow(ctx, p.x, Math.max(api.cy - U + fsz * 3, p.y - fsz * 3.2), p.x, p.y - fsz * 1.6, { color: '#ffd166', width: 3 }); }
           ctx.restore();

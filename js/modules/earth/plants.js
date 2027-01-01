@@ -16,18 +16,19 @@
     for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, w = lerp(w0, w1, i / (n - 1)) / 2; L.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); R.push([pts[i][0] - nx * w, pts[i][1] - ny * w]); }
     return L.concat(R.reverse());
   }
+  const INK = '#2f2140';
   /* tub care se subțiază (tulpină, rădăcină), cu lumină din stânga */
   function tube(ctx, pts, w0, w1, col, lw) {
     const O = taper(pts, w0, w1); let x0 = 1e9, x1 = -1e9; for (const p of O) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; }
-    ctx.beginPath(); A.smoothPath(ctx, O, true, 0.4); const g = ctx.createLinearGradient(x0, 0, x1 + 0.01, 0); g.addColorStop(0, sh(col, 0.22)); g.addColorStop(1, sh(col, -0.22)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = sh(col, -0.45); ctx.lineWidth = lw || 1.3; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.beginPath(); A.smoothPath(ctx, O, true, 0.4); ctx.fillStyle = col; ctx.fill(); if (x1 - x0 > 8) A.grainFill(ctx, x0, O[0][1], x1, O[0][1], { dark: 0.3, light: 0.3 }); ctx.strokeStyle = col === '#f6e2b4' ? '#8a5f4a' : INK; ctx.lineWidth = lw || 2; ctx.lineJoin = 'round'; ctx.stroke();
   }
   /* frunză ovală cu vârf, pețiol și nervuri; pornește din (x, y) în direcția ang */
   function leaf(ctx, x, y, ang, L, col) {
     if (L < 1.5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const p = L * 0.14, w = L * 0.3;
     ctx.strokeStyle = sh(col, -0.3); ctx.lineWidth = Math.max(1.2, L * 0.045); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(p + 1, 0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(p, 0); ctx.bezierCurveTo(p + L * 0.16, -w * 1.25, L * 0.68, -w * 1.05, L, 0); ctx.bezierCurveTo(L * 0.68, w * 1.05, p + L * 0.16, w * 1.25, p, 0);
-    const g = ctx.createLinearGradient(0, -w, 0, w); g.addColorStop(0, sh(col, 0.2)); g.addColorStop(0.5, col); g.addColorStop(1, sh(col, -0.24)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = sh(col, -0.48); ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.strokeStyle = rgba(sh(col, 0.5), 0.8); ctx.lineWidth = Math.max(0.8, L * 0.022); ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(L * 0.94, 0); ctx.stroke();
+    ctx.fillStyle = col; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = sh(col, -0.2); ctx.fillRect(0, 0, L, w * 1.4); ctx.restore(); A.grainFill(ctx, 0, -w, L * 0.3, w, { dark: 0.22, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = Math.min(2.2, L * 0.07); ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle = rgba(sh(col, 0.55), 0.95); ctx.lineWidth = Math.max(0.9, L * 0.03); ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(L * 0.9, 0); ctx.stroke();
     ctx.lineWidth = Math.max(0.6, L * 0.013); ctx.strokeStyle = rgba(sh(col, 0.45), 0.6);
     for (let i = 1; i <= 4; i++) { const bx = p + (L - p) * i * 0.18, k = 1 - i * 0.12; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(bx, 0); ctx.quadraticCurveTo(bx + L * 0.09, sd * w * 0.36, bx + L * 0.17, sd * w * 0.78 * k); ctx.stroke(); } }
     ctx.restore();
@@ -36,24 +37,23 @@
   function seed(ctx, x, y, s, crack, a) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(0.35); ctx.globalAlpha = a;
     ctx.beginPath(); ctx.moveTo(-15 * s, 0); ctx.bezierCurveTo(-13 * s, -11 * s, 9 * s, -10 * s, 15 * s, -1 * s); ctx.bezierCurveTo(9 * s, 10 * s, -13 * s, 10 * s, -15 * s, 0);
-    const g = ctx.createRadialGradient(-5 * s, -4 * s, 1, 0, 0, 16 * s); g.addColorStop(0, '#e6cfa0'); g.addColorStop(0.7, '#c29a5e'); g.addColorStop(1, '#93703c'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#6a4c22'; ctx.lineWidth = 1.3; ctx.stroke();
-    ctx.strokeStyle = 'rgba(110,80,36,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-11 * s, 1); ctx.quadraticCurveTo(0, 4 * s, 11 * s, 0); ctx.stroke();
-    if (crack > 0) { ctx.strokeStyle = rgba('#3a260e', crack); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-4 * s, -8 * s); ctx.lineTo(-1 * s, -3 * s); ctx.lineTo(-5 * s, 1 * s); ctx.lineTo(-2 * s, 8 * s * crack); ctx.stroke(); }
+    ctx.fillStyle = '#eab86e'; ctx.fill(); A.grainFill(ctx, -12 * s, -10 * s, 10 * s, 12 * s, { dark: 0.3, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+    if (a > 0.6) A.face(ctx, 2 * s, -1 * s, 3.4 * s, crack > 0.4 ? 'wow' : 'sleep', INK, 'rgba(232,85,60,0.55)');
+    if (crack > 0) { ctx.strokeStyle = rgba(INK, crack); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-4 * s, -8 * s); ctx.lineTo(-1 * s, -3 * s); ctx.lineTo(-5 * s, 1 * s); ctx.lineTo(-2 * s, 8 * s * crack); ctx.stroke(); }
     ctx.restore();
   }
   /* floarea galbenă (ca la roșii): sepale verzi, petale ascuțite, con de stamine la mijloc */
   function flower(ctx, x, y, bud, open, wilt, t) {
     if (bud <= 0) return; ctx.save(); ctx.translate(x, y + wilt * 7); ctx.scale(1, 1 - wilt * 0.35);
-    const R = 30 * (0.25 + 0.75 * open) * (1 - wilt * 0.55), pc = mix('#f6d42c', '#a88a44', wilt);
-    ctx.fillStyle = '#4f9a46'; ctx.strokeStyle = '#2e6a30'; ctx.lineWidth = 1;
+    const R = 38 * (0.25 + 0.75 * open) * (1 - wilt * 0.55), pc = mix('#f6d42c', '#a88a44', wilt);
+    ctx.fillStyle = '#4f9a46'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
     for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.3, r = (11 + 6 * open) * bud; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, -3 * bud); ctx.quadraticCurveTo(r * 0.6, -4 * bud, r, 0); ctx.quadraticCurveTo(r * 0.6, 4 * bud, 0, 3 * bud); ctx.fill(); ctx.stroke(); ctx.restore(); }
     if (wilt < 0.98) {
       ctx.globalAlpha = 1 - wilt * wilt;
-      if (open < 0.05) { ctx.beginPath(); ctx.ellipse(0, 0, 7 * bud, 9 * bud, 0, 0, TAU); ctx.fillStyle = mix('#6faa48', '#e9cf3a', bud * 0.6); ctx.fill(); ctx.strokeStyle = '#3e7a34'; ctx.stroke(); }
+      if (open < 0.05) { ctx.beginPath(); ctx.ellipse(0, 0, 7 * bud, 9 * bud, 0, 0, TAU); ctx.fillStyle = mix('#6faa48', '#e9cf3a', bud * 0.6); ctx.fill(); ctx.strokeStyle = INK; ctx.stroke(); }
       else {
-        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.sin(t * 0.8) * 0.03; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(2, 0); ctx.bezierCurveTo(R * 0.3, -R * 0.36, R * 0.74, -R * 0.26, R, 0); ctx.bezierCurveTo(R * 0.74, R * 0.26, R * 0.3, R * 0.36, 2, 0); const g = ctx.createLinearGradient(0, 0, R, 0); g.addColorStop(0, sh(pc, -0.12)); g.addColorStop(1, sh(pc, 0.18)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = sh(pc, -0.45); ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = rgba(sh(pc, -0.3), 0.5); ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(R * 0.8, 0); ctx.stroke(); ctx.restore(); }
-        const cr = R * 0.3; ctx.beginPath(); ctx.arc(0, 0, cr, 0, TAU); const cg = ctx.createRadialGradient(-cr * 0.3, -cr * 0.3, 0.5, 0, 0, cr); cg.addColorStop(0, '#ffcf5a'); cg.addColorStop(1, mix('#e08a1c', '#8a6a34', wilt)); ctx.fillStyle = cg; ctx.fill(); ctx.strokeStyle = '#9a5e12'; ctx.stroke();
-        ctx.fillStyle = 'rgba(150,90,20,0.6)'; for (let i = 0; i < 7; i++) { const a = i * 2.4, d = Math.sqrt(i) * cr * 0.3; ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, Math.max(0.6, cr * 0.09), 0, TAU); ctx.fill(); }
+        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.sin(t * 0.8) * 0.03; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(2, 0); ctx.bezierCurveTo(R * 0.3, -R * 0.36, R * 0.74, -R * 0.26, R, 0); ctx.bezierCurveTo(R * 0.74, R * 0.26, R * 0.3, R * 0.36, 2, 0); ctx.fillStyle = pc; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke(); ctx.strokeStyle = rgba(sh(pc, -0.3), 0.5); ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(R * 0.8, 0); ctx.stroke(); ctx.restore(); }
+        const cr = R * 0.36; ctx.beginPath(); ctx.arc(0, 0, cr, 0, TAU); ctx.fillStyle = mix('#f08a2e', '#8a6a34', wilt); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke(); if (open > 0.4) A.face(ctx, 0, -cr * 0.1, cr * 0.34, wilt > 0.3 ? 'sleep' : 'smile', INK);
       }
     }
     ctx.restore();
@@ -61,16 +61,16 @@
   /* fructul: crește verde, apoi se coace și se înroșește */
   function tomato(ctx, x, y, r, ripe) {
     const col = mix('#86bf4c', '#e03a2c', ripe);
-    ctx.fillStyle = '#4f9a46'; ctx.strokeStyle = '#2e6a30'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - r - 8); ctx.lineTo(x, y - r * 0.86); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(x, y, r * 1.08, r, 0, 0, TAU); const g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.08, x, y, r * 1.12); g.addColorStop(0, sh(col, 0.42)); g.addColorStop(0.5, col); g.addColorStop(1, sh(col, -0.36)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = sh(col, -0.5); ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.fillStyle = '#4f9a46'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - r - 8); ctx.lineTo(x, y - r * 0.86); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, y, r * 1.08, r, 0, 0, TAU); ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, x - r, y - r, x + r * 0.7, y + r, { dark: 0.32, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke(); if (r > 14) A.face(ctx, x, y + r * 0.12, r * 0.26, ripe > 0.7 ? 'smile' : 'sleep', INK, 'rgba(255,190,120,0.55)');
     ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.ellipse(x - r * 0.42, y - r * 0.46, r * 0.2, r * 0.11, -0.6, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#4f9a46'; ctx.strokeStyle = '#2e6a30'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#4f9a46'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
     for (let i = 0; i < 5; i++) { const a = -PI / 2 + (i - 2) * 0.62, l = r * 0.5 + 5; ctx.save(); ctx.translate(x, y - r * 0.9); ctx.rotate(a + PI / 2 + (i - 2) * 0.5); ctx.beginPath(); ctx.moveTo(-2.4, 0); ctx.quadraticCurveTo(-1.4, l * 0.6, 0, l); ctx.quadraticCurveTo(1.4, l * 0.6, 2.4, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   }
   /* fructul tăiat: pulpă, camere cu zeamă și semințe */
   function tomatoCut(ctx, x, y, R) {
-    ctx.beginPath(); ctx.arc(x, y, R * 1.16, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill(); ctx.strokeStyle = 'rgba(20,40,70,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fillStyle = '#d83a2c'; ctx.fill(); ctx.strokeStyle = '#8a1c14'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, R * 1.16, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fillStyle = '#d83a2c'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.beginPath(); ctx.arc(x, y, R * 0.88, 0, TAU); ctx.fillStyle = '#f08e74'; ctx.fill();
     for (let i = 0; i < 3; i++) { const a = -PI / 2 + i * TAU / 3, cx = x + Math.cos(a) * R * 0.46, cy = y + Math.sin(a) * R * 0.46; ctx.save(); ctx.translate(cx, cy); ctx.rotate(a + PI / 2); ctx.beginPath(); ctx.ellipse(0, 0, R * 0.38, R * 0.27, 0, 0, TAU); ctx.fillStyle = '#f2b46a'; ctx.fill(); ctx.strokeStyle = 'rgba(170,60,40,0.5)'; ctx.lineWidth = 1; ctx.stroke(); for (const [sx, sy, r] of [[-R * 0.18, 0, 0.3], [R * 0.02, -R * 0.07, -0.2], [R * 0.2, R * 0.03, 0.5]]) { ctx.beginPath(); ctx.ellipse(sx, sy, R * 0.085, R * 0.055, r, 0, TAU); ctx.fillStyle = '#f7e9bf'; ctx.fill(); ctx.strokeStyle = '#a8843c'; ctx.lineWidth = 0.8; ctx.stroke(); } ctx.restore(); }
     ctx.beginPath(); ctx.arc(x, y, R * 0.13, 0, TAU); ctx.fillStyle = '#f7c4ae'; ctx.fill();
@@ -80,10 +80,10 @@
   /* săgeată curbă prin puncte, cu liniuțe care „curg” în sensul ei */
   function flow(ctx, pts, col, w, a, t, speed) {
     if (a <= 0.02) return; ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); A.smoothPath(ctx, pts, false); ctx.strokeStyle = sh(col, -0.45); ctx.lineWidth = w + 3; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+    ctx.beginPath(); A.smoothPath(ctx, pts, false); ctx.strokeStyle = INK; ctx.lineWidth = w + 3.6; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
     ctx.setLineDash([w * 1.6, w * 3.4]); ctx.lineDashOffset = -t * speed; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = w * 0.4; ctx.stroke(); ctx.setLineDash([]);
     const n = pts.length, e = pts[n - 1], q = pts[n - 2], an = Math.atan2(e[1] - q[1], e[0] - q[0]), h = w * 2.6;
-    ctx.translate(e[0], e[1]); ctx.rotate(an); ctx.beginPath(); ctx.moveTo(h * 1.1, 0); ctx.lineTo(-h * 0.5, -h); ctx.lineTo(-h * 0.1, 0); ctx.lineTo(-h * 0.5, h); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = sh(col, -0.45); ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.translate(e[0], e[1]); ctx.rotate(an); ctx.beginPath(); ctx.moveTo(h * 1.1, 0); ctx.lineTo(-h * 0.5, -h); ctx.lineTo(-h * 0.1, 0); ctx.lineTo(-h * 0.5, h); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
   }
   function sun(ctx, x, y, r, k) {
@@ -143,7 +143,7 @@ A.star(ctx, x, y, r, performance.now() / 1000, [mix('#b9b6a4', '#ffd65a', k), mi
       function plant(cx, gy, k, t, health) {
         const col = mix('#b7a24c', '#4fa848', health), droop = (1 - health) * 0.6;
         const rk = smooth((k - 0.05) / 0.6), sk = smooth((k - 0.12) / 0.62), H = 255 * sk, sw = (Math.sin(t * 1.1) * 4 + A.noise1(t * 0.4) * 3) * sk;
-        const sy = gy + 26, TL = 150 * rk, tap = (u) => [cx + Math.sin(u * 5) * 6 * rk + u * 8 * rk, sy + 3 + u * TL], rc = '#e6d8ba';
+        const sy = gy + 26, TL = 150 * rk, tap = (u) => [cx + Math.sin(u * 5) * 6 * rk + u * 8 * rk, sy + 3 + u * TL], rc = '#f6e2b4';
         /* rădăcinile: întâi cea principală, apoi cele laterale și perișorii */
         if (rk > 0.01) {
           for (let i = 0; i < 9; i++) {
@@ -151,9 +151,9 @@ A.star(ctx, x, y, r, performance.now() / 1000, [mix('#b9b6a4', '#ffd65a', k), mi
             const sd = i % 2 ? 1 : -1, p = tap(a), L = (48 + rnd(i, 1) * 56) * lk * (1 - a * 0.3), an = 0.3 + rnd(i, 2) * 0.5, ex = p[0] + sd * L * Math.cos(an), ey = p[1] + L * Math.sin(an), mx = p[0] + sd * L * 0.5 * Math.cos(an), my = p[1] + L * 0.5 * Math.sin(an) - L * 0.08;
             ctx.strokeStyle = 'rgba(232,220,192,0.75)'; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
             for (let h = 0; h < 5; h++) { const u = 0.35 + h * 0.15, hx = lerp(mx, ex, (u - 0.35) / 0.6), hy = lerp(my, ey, (u - 0.35) / 0.6), hlen = (5 + rnd(i * 7 + h, 3) * 6) * lk; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + (h % 2 ? 1 : -1) * hlen * 0.6, hy + hlen); ctx.stroke(); }
-            tube(ctx, [p, [mx, my], [ex, ey]], 3.4 * lk + 0.8, 0.9, rc, 1);
+            tube(ctx, [p, [mx, my], [ex, ey]], 3.4 * lk + 0.8, 0.9, rc, 1.3);
           }
-          const TP = []; for (let i = 0; i <= 8; i++) TP.push(tap(i / 8)); tube(ctx, TP, 6.5 * rk + 2, 1.1, rc, 1.1);
+          const TP = []; for (let i = 0; i <= 8; i++) TP.push(tap(i / 8)); tube(ctx, TP, 6.5 * rk + 2, 1.1, rc, 1.8);
         }
         let out = { top: null, tips: [], tap: tap, rk: rk };
         if (sk > 0.005) {
@@ -167,8 +167,8 @@ A.star(ctx, x, y, r, performance.now() / 1000, [mix('#b9b6a4', '#ffd65a', k), mi
           }
           /* primele două frunzulițe (cotiledoane) */
           const ck = smooth((k - 0.15) / 0.1) * (1 - 0.55 * smooth((k - 0.5) / 0.3));
-          if (ck > 0.01 && H > 6) { const p = at(Math.min(H, 30)), op = smooth((k - 0.17) / 0.12); for (const sd of [-1, 1]) { ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(-PI / 2 + sd * (0.15 + op * 1.15)); ctx.beginPath(); ctx.ellipse(13 * ck, 0, 13 * ck, 5.2 * ck, 0, 0, TAU); ctx.fillStyle = sh(col, 0.12); ctx.fill(); ctx.strokeStyle = sh(col, -0.45); ctx.lineWidth = 1.1; ctx.stroke(); ctx.strokeStyle = rgba(sh(col, 0.5), 0.7); ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(22 * ck, 0); ctx.stroke(); ctx.restore(); } }
-          tube(ctx, SP, 3.5 + 7.5 * sk, 3.2, mix(sh(col, -0.1), '#e9e2b8', 1 - smooth(sk * 6)), 1.3);
+          if (ck > 0.01 && H > 6) { const p = at(Math.min(H, 30)), op = smooth((k - 0.17) / 0.12); for (const sd of [-1, 1]) { ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(-PI / 2 + sd * (0.15 + op * 1.15)); ctx.beginPath(); ctx.ellipse(13 * ck, 0, 13 * ck, 5.2 * ck, 0, 0, TAU); ctx.fillStyle = sh(col, 0.12); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke(); ctx.strokeStyle = rgba(sh(col, 0.5), 0.7); ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(22 * ck, 0); ctx.stroke(); ctx.restore(); } }
+          tube(ctx, SP, 3.5 + 7.5 * sk, 3.2, mix(sh(col, -0.1), '#e9e2b8', 1 - smooth(sk * 6)), 2.2);
           out.top = SP[8]; out.SP = SP;
         }
         /* sămânța: se umflă, crapă, apoi rămâne doar coaja */
@@ -180,7 +180,7 @@ A.star(ctx, x, y, r, performance.now() / 1000, [mix('#b9b6a4', '#ffd65a', k), mi
         if (!P.top) return null; const tx = P.top[0], ty = P.top[1];
         const bud = smooth((k - 0.47) / 0.08), open = smooth((k - 0.55) / 0.08), wilt = smooth((k - 0.84) / 0.06), fr = smooth((k - 0.86) / 0.13);
         let fruit = null;
-        if (fr > 0.01) { const r = 6 + 31 * fr; fruit = [tx + 6 + r * 0.62, ty + 10 + r * 0.8, r, fr]; ctx.strokeStyle = '#2e6a30'; ctx.lineWidth = 4.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(fruit[0], ty - 6, fruit[0], fruit[1] - r - 6); ctx.stroke(); ctx.strokeStyle = '#4f9a46'; ctx.lineWidth = 2.6; ctx.stroke(); tomato(ctx, fruit[0], fruit[1], r, smooth((fr - 0.3) / 0.6)); }
+        if (fr > 0.01) { const r = 6 + 31 * fr; fruit = [tx + 6 + r * 0.62, ty + 10 + r * 0.8, r, fr]; ctx.strokeStyle = INK; ctx.lineWidth = 4.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(fruit[0], ty - 6, fruit[0], fruit[1] - r - 6); ctx.stroke(); ctx.strokeStyle = '#4f9a46'; ctx.lineWidth = 2.6; ctx.stroke(); tomato(ctx, fruit[0], fruit[1], r, smooth((fr - 0.3) / 0.6)); }
         flower(ctx, tx, ty - 3, bud, open, wilt, t);
         return { x: tx, y: ty - 3, open: open, wilt: wilt, fruit: fruit };
       }

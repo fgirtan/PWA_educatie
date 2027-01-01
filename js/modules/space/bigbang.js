@@ -105,7 +105,8 @@ defineModule({
     /* ---------- texturi și sprite-uri (desenate o singură dată) ---------- */
     const SPR = 64;
     const ball = (hex) => Art.cached('bb-ball-' + hex, SPR, SPR, (c, w) => Art.sphere(c, w / 2, w / 2, w * 0.44, hex, { rimColor: hex }));
-    const puff = (rgb) => Art.cached('bb-puff-' + rgb, SPR, SPR, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(' + rgb + ',0.5)'); g.addColorStop(0.5, 'rgba(' + rgb + ',0.2)'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
+    const BINK = '#1a1230';
+    const puff = (rgb) => Art.cached('bb-puff2-' + rgb, 128, 128, (c, w) => Art.smoke(c, w / 2, w / 2, w * 0.38, '#7a5a9a', 0.5, BINK));
     const helium = () => Art.cached('bb-he', SPR, SPR, (c, w) => { const r = w * 0.2; [[-0.4, -0.35, '#c9ced9'], [0.4, -0.3, '#e0525a'], [-0.35, 0.4, '#e0525a'], [0.38, 0.38, '#c9ced9']].forEach(([dx, dy, col]) => Art.sphere(c, w / 2 + dx * r * 1.5, w / 2 + dy * r * 1.5, r, col, { gloss: false })); });
     function noiseTex(key, size, colorAt) {
       return Art.cached(key, size, size, (c, w) => {
@@ -120,50 +121,23 @@ defineModule({
     }
     const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
     /* plasmă fierbinte, turbulentă */
-    const plasmaTex = () => noiseTex('bb-plasma', 200, (u, v) => { const n = clamp(0.5 + 0.45 * fbm(u * 3, v * 3), 0, 1); const c = n < 0.5 ? lerp3([150, 120, 255], [215, 225, 255], n / 0.5) : lerp3([215, 225, 255], [255, 255, 255], (n - 0.5) / 0.5); return [c[0], c[1], c[2], 255]; });
+    const stp = (v, a) => a[Math.min(a.length - 1, Math.max(0, Math.floor(v * a.length)))];
+    const plasmaTex = () => noiseTex('bb-plasma2', 420, (u, v) => { const c = stp(clamp(0.5 + 0.5 * fbm(u * 2.4, v * 2.4), 0, 1), [[138, 95, 192], [170, 130, 215], [244, 138, 168], [255, 194, 61], [255, 226, 150], [255, 246, 220]]); return [c[0], c[1], c[2], 255]; });
     /* radiația de fond (CMB): pete calde și reci, ca în harta Planck */
-    const cmbTex = () => noiseTex('bb-cmb', 200, (u, v) => { const n = clamp(0.5 + 0.5 * fbm(u * 5 + 11, v * 5 + 4), 0, 1); const c = n < 0.5 ? lerp3([40, 70, 170], [235, 200, 90], n / 0.5) : lerp3([235, 200, 90], [215, 70, 40], (n - 0.5) / 0.5); return [c[0], c[1], c[2], 255]; });
+    const cmbTex = () => noiseTex('bb-cmb2', 420, (u, v) => { const c = stp(clamp(0.5 + 0.5 * fbm(u * 4 + 11, v * 4 + 4), 0, 1), [[40, 74, 150], [47, 111, 214], [63, 154, 148], [255, 226, 150], [255, 194, 61], [240, 138, 46], [232, 85, 60]]); return [c[0], c[1], c[2], 255]; });
     /* gaz întunecat, adunat în filamente */
-    const webTex = (blue) => noiseTex(blue ? 'bb-web-b' : 'bb-web', 220, (u, v) => { const w = web(u, v), g = clamp(0.5 + 0.4 * fbm(u * 6, v * 6), 0, 1); return blue ? [120, 150, 230, Math.round(255 * w * 0.55)] : [110 + 40 * g, 80 + 25 * g, 120 + 30 * g, Math.round(255 * Math.min(1, w * 0.8 + 0.12 * g))]; });
+    const webTex = (blue) => noiseTex(blue ? 'bb-web-b2' : 'bb-web2', 460, (u, v) => { const w = web(u, v), q = w > 0.62 ? 3 : w > 0.3 ? 2 : w > 0.1 ? 1 : 0; const c = blue ? [[28, 26, 66], [44, 46, 104], [62, 78, 150], [92, 122, 196]][q] : [[40, 24, 62], [66, 40, 92], [98, 60, 124], [138, 86, 150]][q]; return [c[0], c[1], c[2], 255]; });
     /* galaxie spirală (brațe, praf, nucleu) sau eliptică — ca în imaginile Hubble */
+    const GCOL = [['#2f6fd6', '#a9ccff', '#ffc23d', '#fff3c8'], ['#c8508a', '#ffc4d8', '#f08a2e', '#ffe9b0'], ['#3f9a94', '#b8ece0', '#ffc23d', '#fff3c8']];
     function galaxyTex(kind) {
-      return Art.cached('bb-gal-' + kind, 128, 128, (c, w) => {
-        const R = w / 2; let s = 31 + kind * 17; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-        if (kind === 3) {
-          c.translate(R, R); c.scale(1, 0.72);
-          const g = c.createRadialGradient(0, 0, 0, 0, 0, R * 0.9); g.addColorStop(0, 'rgba(255,240,205,1)'); g.addColorStop(0.15, 'rgba(250,215,160,0.85)'); g.addColorStop(0.5, 'rgba(220,175,130,0.35)'); g.addColorStop(1, 'rgba(200,160,120,0)');
-          c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * 0.9, 0, TAU); c.fill(); return;
-        }
-        const arms = kind === 2 ? 3 : 2, wind = kind === 1 ? 0.3 : 0.22;
-        const disk = c.createRadialGradient(R, R, 0, R, R, R * 0.95); disk.addColorStop(0, 'rgba(255,235,200,0.9)'); disk.addColorStop(0.25, 'rgba(230,215,200,0.35)'); disk.addColorStop(0.7, 'rgba(150,175,230,0.12)'); disk.addColorStop(1, 'rgba(120,150,220,0)');
-        c.fillStyle = disk; c.fillRect(0, 0, w, w);
-        for (let a = 0; a < arms; a++) {
-          const off = a / arms * TAU;
-          /* brațul: lumină difuză albăstruie */
-          c.lineCap = 'round';
-          for (let pass = 0; pass < 2; pass++) {
-            c.beginPath();
-            for (let th = 0.3; th < 3.4 * Math.PI; th += 0.08) { const r = 5 * Math.exp(wind * th); if (r > R * 0.95) break; const x = R + Math.cos(th + off) * r, y = R + Math.sin(th + off) * r; th === 0.3 ? c.moveTo(x, y) : c.lineTo(x, y); }
-            c.strokeStyle = pass ? 'rgba(190,210,255,0.22)' : 'rgba(150,180,255,0.12)'; c.lineWidth = pass ? 4 : 10; c.stroke();
-          }
-          /* banda de praf, pe marginea interioară a brațului */
-          c.beginPath();
-          for (let th = 0.6; th < 3.4 * Math.PI; th += 0.08) { const r = 5 * Math.exp(wind * th) * 0.9; if (r > R * 0.85) break; const x = R + Math.cos(th + off - 0.12) * r, y = R + Math.sin(th + off - 0.12) * r; th === 0.6 ? c.moveTo(x, y) : c.lineTo(x, y); }
-          c.strokeStyle = 'rgba(60,30,20,0.35)'; c.lineWidth = 1.6; c.stroke();
-          /* stele și roiuri tinere (roz = nori de hidrogen) */
-          for (let i = 0; i < 170; i++) {
-            const th = 0.3 + rnd() * 3.3 * Math.PI, r = 5 * Math.exp(wind * th); if (r > R * 0.95) continue;
-            const sp = (rnd() - 0.5) * (2 + r * 0.16), x = R + Math.cos(th + off) * r + Math.cos(th + off + 1.57) * sp, y = R + Math.sin(th + off) * r + Math.sin(th + off + 1.57) * sp;
-            const q = rnd(); c.fillStyle = q < 0.12 ? 'rgba(255,150,190,0.8)' : q < 0.7 ? 'rgba(215,228,255,0.75)' : 'rgba(255,240,215,0.6)';
-            c.beginPath(); c.arc(x, y, 0.5 + rnd() * 1.1, 0, TAU); c.fill();
-          }
-        }
-        const core = c.createRadialGradient(R, R, 0, R, R, R * 0.22); core.addColorStop(0, 'rgba(255,250,230,1)'); core.addColorStop(0.5, 'rgba(255,225,170,0.6)'); core.addColorStop(1, 'rgba(255,210,150,0)');
-        c.fillStyle = core; c.beginPath(); c.arc(R, R, R * 0.22, 0, TAU); c.fill();
+      return Art.cached('bb-gal2-' + kind, 300, 300, (c, w) => {
+        const R = w / 2; c.translate(R, R);
+        if (kind === 3) { [[0.92, '#f08a2e'], [0.66, '#ffc23d'], [0.4, '#fff3c8']].forEach(([k, col], i) => { c.beginPath(); c.ellipse(0, 0, R * k, R * k * 0.72, 0, 0, TAU); c.fillStyle = col; c.fill(); Art.grainFill(c, -R, -R, R, R, { dark: 0.2, light: 0.24 }); c.strokeStyle = BINK; c.lineWidth = i ? 2 : 4; if (!i) c.stroke(); }); return; }
+        Art.galaxy(c, R, GCOL[kind], { arms: kind === 2 ? 3 : 4, ink: BINK });
       });
     }
-    /* stea tânără: punct alb-albăstrui cu un halou mic (lumina ei ionizează gazul din jur) */
-    const starSpr = () => Art.cached('bb-star', SPR, SPR, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, 'rgba(215,230,255,0.95)'); g.addColorStop(0.3, 'rgba(150,185,255,0.25)'); g.addColorStop(1, 'rgba(120,160,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
+    /* stea tânără: stea de hârtie în patru colțuri */
+    const starSpr = () => Art.cached('bb-star2', SPR, SPR, (c, w) => { const R = w / 2; c.translate(R, R); [[0.96, '#6f9fe8'], [0.66, '#fff8e6']].forEach(([k, col]) => { c.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, q = R * k * (i % 4 === 0 ? 1 : i % 2 ? 0.34 : 0.55); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fillStyle = col; c.fill(); }); });
     /* harta Pământului (continente, nori) — 2 emisfere pe lățime, se derulează ca rotație */
     const earthMap = () => Art.cached('bb-earth', 256, 128, (c, w, h) => {
       c.fillStyle = '#1f5fa8'; c.fillRect(0, 0, w, h);
@@ -364,6 +338,7 @@ defineModule({
           const g = GAL[i], sz = (g.hero ? R * (i === 0 ? 0.13 : 0.075 + g.sz * 0.035) : R * 0.012 + g.sz * 5 * sk) * (0.5 + 0.5 * galOn);
           ctx.save(); ctx.globalAlpha = galOn; ctx.translate(cx + g.x * R, cy + g.y * R); ctx.rotate(g.ph + tm * g.rot); ctx.scale(1, g.tilt);
           ctx.drawImage(galaxyTex(g.kind), -sz, -sz, sz * 2, sz * 2); ctx.restore();
+          if (g.hero && sz > 26) { ctx.save(); ctx.globalAlpha = galOn; Art.face(ctx, cx + g.x * R, cy + g.y * R, sz * 0.085, i % 3 === 1 ? 'sleep' : 'smile', BINK); ctx.restore(); }
         }
       }
       heroes(x, R, tm);

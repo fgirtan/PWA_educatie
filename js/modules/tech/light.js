@@ -239,9 +239,21 @@
 
       /* ---------- amestecul de lumini ---------- */
       function drawMix(t, LS) {
+        /* trei reflectoare de scenă trimit petele colorate pe cortină */
+        const INK = '#2f2140', SP = [[150, 100, '#e8553c'], [850, 100, '#3f9a94'], [150, 560, '#2f6fd6']];
+        SP.forEach(([sx, sy, col], i) => {
+          const q = rgb[i], a = Math.atan2(q[1] - sy, q[0] - sx), d = Math.hypot(q[0] - sx, q[1] - sy);
+          ctx.save(); ctx.translate(sx, sy); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16; ctx.fillStyle = ['#ff3020', '#20ff40', '#3050ff'][i]; if (d > 160) { ctx.beginPath(); ctx.moveTo(30, -18); ctx.lineTo(d, -148); ctx.lineTo(d, 148); ctx.lineTo(30, 18); ctx.fill(); } ctx.restore();
+        });
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        ['#ff0000', '#00ff00', '#0000ff'].forEach((c, i) => { const g = ctx.createRadialGradient(rgb[i][0], rgb[i][1], 0, rgb[i][0], rgb[i][1], 150); g.addColorStop(0, c); g.addColorStop(0.93, c); g.addColorStop(1, A.rgba(c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(rgb[i][0], rgb[i][1], 150, 0, TAU); ctx.fill(); });
+        ['#ff0000', '#00ff00', '#0000ff'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); for (let k = 0; k <= 96; k++) { const a = k / 96 * TAU, r = 150; ctx.lineTo(rgb[i][0] + Math.cos(a) * r, rgb[i][1] + Math.sin(a) * r); } ctx.fill(); });
         ctx.restore();
+        SP.forEach(([sx, sy, col], i) => {
+          const q = rgb[i], a = Math.atan2(q[1] - sy, q[0] - sx);
+          ctx.save(); ctx.translate(sx, sy); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-46, i === 2 ? 34 : -34); ctx.stroke(); ctx.rotate(a);
+          A.cut(ctx, [[-34, -17], [14, -22], [14, 22], [-34, 17]], col, { t: 0, line: INK, lw: 3.4 }); A.cut(ctx, [[14, -27], [32, -30], [32, 30], [14, 27]], '#ffc23d', { t: 0, line: INK, lw: 3.4 });
+          ctx.rotate(-a); for (const e of [-1, 1]) { ctx.beginPath(); ctx.ellipse(-6 + e * 7, -2, 4.4, 5.4, 0, 0, TAU); ctx.fillStyle = '#fff8e6'; ctx.fill(); ctx.lineWidth = 1.8; ctx.stroke(); ctx.beginPath(); ctx.arc(-6 + e * 7 + Math.cos(a) * 1.8, -2 + Math.sin(a) * 1.8, 2.2, 0, TAU); ctx.fillStyle = INK; ctx.fill(); } ctx.restore();
+        });
         ['roșu', 'verde', 'albastru'].forEach((n, i) => LB(n, rgb[i][0], i === 2 ? rgb[i][1] + 150 - LS * 1.5 : rgb[i][1] - 150 + LS * 1.5, LS, { color: ['#ffb0b0', '#b6ffbe', '#b6c8ff'][i] }));
         const R = { c: '#ff2020' }, G = { c: '#20e040' }, B = { c: '#2a50ff' };
         const F = [[R, '+', G, '=', { c: '#ffee22' }, 'galben'], [G, '+', B, '=', { c: '#22e8e8' }, 'cyan'], [R, '+', B, '=', { c: '#f03af0' }, 'mov'], ['toate', '=', { c: '#ffffff' }, 'alb']];

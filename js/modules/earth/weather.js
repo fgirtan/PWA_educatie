@@ -30,13 +30,16 @@
   const KEYS = ['dark', 'cover', 'cd', 'sun', 'wind', 'rain', 'snow', 'hail', 'torn', 'fog'];
   const LOBES = [[-1.05, 0.12, 0.42], [-0.55, -0.22, 0.6], [0.1, -0.4, 0.72], [0.7, -0.12, 0.56], [1.1, 0.14, 0.4], [0.1, 0.16, 0.6], [-0.5, 0.2, 0.5], [0.6, 0.2, 0.5]];
   /* nor cu volum: lumină sus-stânga, umbră dedesubt; „dark” îl face nor de ploaie */
-  function cloudV(ctx, x, y, s, dark, a, lit) {
-    if (a <= 0.01) return; ctx.save(); ctx.globalAlpha *= a;
-    const g = ctx.createLinearGradient(0, y - s * 1.1, 0, y + s * 0.7); g.addColorStop(0, M('#ffffff', '#99a1af', dark)); g.addColorStop(0.55, M('#f1f6fc', '#6e7685', dark)); g.addColorStop(1, M('#b9cbe0', '#3f4654', dark));
-    ctx.beginPath(); for (const l of LOBES) { ctx.moveTo(x + l[0] * s + l[2] * s, y + l[1] * s); ctx.arc(x + l[0] * s, y + l[1] * s, l[2] * s, 0, TAU); } ctx.fillStyle = g; ctx.fill();
-    ctx.clip(); const h = ctx.createRadialGradient(x - s * 0.45, y - s * 0.55, s * 0.1, x - s * 0.3, y - s * 0.4, s * 1.2); h.addColorStop(0, 'rgba(255,255,255,' + (0.7 - dark * 0.45) + ')'); h.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = h; ctx.fillRect(x - s * 2, y - s * 1.3, s * 4, s * 2.4);
-    if (lit > 0.01) { ctx.fillStyle = 'rgba(235,240,255,' + lit * 0.55 + ')'; ctx.fillRect(x - s * 2, y - s * 1.3, s * 4, s * 2.4); }
-    ctx.restore();
+  function cloudV(ctx, x, y, s, dark, a, lit, mood) {
+    if (a <= 0.01) return; ctx.save(); ctx.globalAlpha *= a; const ink = M('#4a5f86', '#1f2238', dark);
+    /* conturul = aceeași formă, puțin mai mare, în tuș */
+    const path = (e, dx, dy, k) => { ctx.beginPath(); for (const l of LOBES) { const r = l[2] * s * (k || 1) + e, X = x + l[0] * s + (dx || 0), Y = y + l[1] * s + (dy || 0); ctx.moveTo(X + r, Y); ctx.arc(X, Y, r, 0, TAU); } };
+    path(Math.max(1.6, s * 0.035)); ctx.fillStyle = ink; ctx.fill();
+    path(0); ctx.fillStyle = M('#a9c3da', '#454e66', dark); ctx.fill(); ctx.save(); ctx.clip();
+    path(0, 0, -s * 0.2); ctx.fillStyle = M('#eaf3fa', '#68738e', dark); ctx.fill(); path(0, -s * 0.1, -s * 0.26, 0.72); ctx.fillStyle = M('#ffffff', '#8d98b0', dark); ctx.fill();
+    path(0); A.grainFill(ctx, x - s, y - s, x + s, y + s * 0.8, { dark: 0.24, light: 0.26 });
+    if (lit > 0.01) { ctx.fillStyle = 'rgba(255,246,200,' + lit * 0.6 + ')'; ctx.fillRect(x - s * 2, y - s * 1.3, s * 4, s * 2.4); }
+    ctx.restore(); if (mood) A.face(ctx, x + s * 0.06, y - s * 0.1, s * 0.15, mood, ink, 'rgba(244,138,168,0.45)'); ctx.restore();
   }
   /* fulger: drum frânt natural (deplasarea mijlocului), cu ramuri */
   function jag(x0, y0, x1, y1, n, amp) { let p = [[x0, y0], [x1, y1]]; for (let k = 0; k < n; k++) { const q = [p[0]]; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, o = (Math.random() - 0.5) * amp; q.push([(a[0] + b[0]) / 2 - dy / d * o, (a[1] + b[1]) / 2 + dx / d * o], b); } p = q; amp *= 0.55; } return p; }
@@ -82,7 +85,7 @@
           { const pal = (p, al) => { if (al > 0.02) { ctx.save(); ctx.globalAlpha = Math.min(1, al); A.land(ctx, xa, xb, 492, 0.86, 0, { kind: 'sat', pal: p, shift: 300 }); ctx.restore(); } }; pal('vara', 1); pal('furtuna', dark); pal('iarna', snowG); }
           /* norii */
           const lit = flash * 0.9;
-          CL.forEach((c, i) => { const a = clamp(S.cover * 10.5 - c[3], 0, 1); if (a <= 0.01) return; const x = ((c[0] + drift * (0.7 + (i % 3) * 0.2) - xa + 200) % (XW + 400)) + xa - 200; cloudV(ctx, x, c[1] + Math.sin(t * 0.3 + i) * 3, c[2] * (0.72 + S.cover * 0.4), S.cd * (0.8 + (i % 4) * 0.07), a * 0.97, lit); });
+          CL.forEach((c, i) => { const a = clamp(S.cover * 10.5 - c[3], 0, 1); if (a <= 0.01) return; const x = ((c[0] + drift * (0.7 + (i % 3) * 0.2) - xa + 200) % (XW + 400)) + xa - 200; cloudV(ctx, x, c[1] + Math.sin(t * 0.3 + i) * 3, c[2] * (0.72 + S.cover * 0.4), S.cd * (0.8 + (i % 4) * 0.07), a * 0.97, lit, i % 3 === 1 ? (w === 'storm' ? (flash > 0.2 ? 'wow' : 'strain') : w === 'fog' ? 'sleep' : 'smile') : 0); });
 
           /* câmpul */
           const field = () => { ctx.beginPath(); ctx.moveTo(xa, yb); for (let x = xa; x <= xb + 20; x += 20) ctx.lineTo(x, gy(x)); ctx.lineTo(xb + 20, yb); ctx.closePath(); };
@@ -99,30 +102,30 @@
           ctx.restore();
 
           /* ---------- casa (văzută ușor din lateral) ---------- */
-          const litK = sstep(0.3, 0.5, dark), wallF = dk('#efe2c6', 0.45), wallS = dk('#cdbd9c', 0.45), roofC = dk('#b5492f', 0.45);
+          const litK = sstep(0.3, 0.5, dark), wallF = dk('#fff3d6', 0.45), wallS = dk('#e6cfa2', 0.45), roofC = dk('#e8553c', 0.45), HI = '#2f2140', HL = 2.6;
           A.groundShadow(ctx, 270, 486, 130, 12, 0.22 * (1 - dark * 0.5));
           /* peretele lateral */
-          ctx.beginPath(); ctx.moveTo(290, 484); ctx.lineTo(290, 400); ctx.lineTo(352, 386); ctx.lineTo(352, 470); ctx.closePath(); const wg2 = ctx.createLinearGradient(290, 0, 352, 0); wg2.addColorStop(0, wallS); wg2.addColorStop(1, SHD(wallS, -0.14)); ctx.fillStyle = wg2; ctx.fill(); ctx.strokeStyle = INK(wallS); ctx.lineWidth = LWu; ctx.lineJoin = 'round'; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(290, 484); ctx.lineTo(290, 400); ctx.lineTo(352, 386); ctx.lineTo(352, 470); ctx.closePath(); const wg2 = ctx.createLinearGradient(290, 0, 352, 0); wg2.addColorStop(0, wallS); wg2.addColorStop(1, SHD(wallS, -0.14)); ctx.fillStyle = wg2; ctx.fill(); ctx.strokeStyle = HI; ctx.lineWidth = HL; ctx.lineJoin = 'round'; ctx.stroke();
           /* fațada cu fronton */
-          ctx.beginPath(); ctx.moveTo(160, 484); ctx.lineTo(160, 402); ctx.lineTo(225, 340); ctx.lineTo(290, 400); ctx.lineTo(290, 484); ctx.closePath(); const wg1 = ctx.createLinearGradient(160, 340, 290, 484); wg1.addColorStop(0, SHD(wallF, 0.12)); wg1.addColorStop(1, SHD(wallF, -0.08)); ctx.fillStyle = wg1; ctx.fill(); ctx.strokeStyle = INK(wallF); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(160, 484); ctx.lineTo(160, 402); ctx.lineTo(225, 340); ctx.lineTo(290, 400); ctx.lineTo(290, 484); ctx.closePath(); const wg1 = ctx.createLinearGradient(160, 340, 290, 484); wg1.addColorStop(0, SHD(wallF, 0.12)); wg1.addColorStop(1, SHD(wallF, -0.08)); ctx.fillStyle = wg1; ctx.fill(); ctx.strokeStyle = HI; ctx.stroke();
           /* soclul de piatră */
-          ctx.fillStyle = dk('#9a9488', 0.45); ctx.beginPath(); ctx.moveTo(160, 484); ctx.lineTo(160, 472); ctx.lineTo(290, 472); ctx.lineTo(352, 458); ctx.lineTo(352, 470); ctx.lineTo(290, 484); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(60,56,50,0.5)'; ctx.stroke();
+          ctx.fillStyle = dk('#9a9488', 0.45); ctx.beginPath(); ctx.moveTo(160, 484); ctx.lineTo(160, 472); ctx.lineTo(290, 472); ctx.lineTo(352, 458); ctx.lineTo(352, 470); ctx.lineTo(290, 484); ctx.closePath(); ctx.fill(); ctx.strokeStyle = HI; ctx.stroke();
           /* hornul */
-          ctx.fillStyle = dk('#9c5a44', 0.45); ctx.beginPath(); ctx.rect(296, 322, 20, 40); ctx.fill(); ctx.strokeStyle = INK('#9c5a44'); ctx.stroke(); ctx.fillStyle = dk('#7c4636', 0.45); ctx.fillRect(293, 318, 26, 7);
+          ctx.fillStyle = dk('#9c5a44', 0.45); ctx.beginPath(); ctx.rect(296, 322, 20, 40); ctx.fill(); ctx.strokeStyle = HI; ctx.stroke(); ctx.fillStyle = dk('#7c4636', 0.45); ctx.fillRect(293, 318, 26, 7);
           /* acoperișul: panta din dreapta, cu țigle */
           const RP = [[225, 336], [287, 322], [362, 388], [296, 406]];
-          ctx.beginPath(); RP.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); const rg = ctx.createLinearGradient(225, 330, 330, 400); rg.addColorStop(0, SHD(roofC, 0.14)); rg.addColorStop(1, SHD(roofC, -0.2)); ctx.fillStyle = rg; ctx.fill(); ctx.strokeStyle = INK(roofC); ctx.stroke();
+          ctx.beginPath(); RP.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); const rg = ctx.createLinearGradient(225, 330, 330, 400); rg.addColorStop(0, SHD(roofC, 0.14)); rg.addColorStop(1, SHD(roofC, -0.2)); ctx.fillStyle = rg; ctx.fill(); ctx.strokeStyle = HI; ctx.lineWidth = HL; ctx.stroke();
           ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(70,24,14,0.35)'; ctx.lineWidth = LWu * 0.8; for (let i = 1; i < 7; i++) { const u = i / 7; ctx.beginPath(); ctx.moveTo(lerp(225, 296, u), lerp(336, 406, u)); ctx.lineTo(lerp(287, 362, u), lerp(322, 388, u)); ctx.stroke(); } for (let i = 1; i < 8; i++) { const u = i / 8; ctx.beginPath(); ctx.moveTo(lerp(225, 287, u), lerp(336, 322, u)); ctx.lineTo(lerp(296, 362, u), lerp(406, 388, u)); ctx.stroke(); }
           if (snowG > 0.02) { ctx.globalAlpha = snowG; ctx.fillStyle = '#f6f9fc'; ctx.beginPath(); ctx.moveTo(225, 336); ctx.lineTo(287, 322); ctx.lineTo(362, 388); ctx.lineTo(352, 390); ctx.quadraticCurveTo(320, 372, 300, 378); ctx.quadraticCurveTo(280, 384, 262, 372); ctx.closePath(); ctx.fill(); }
           ctx.restore();
           /* streașina din față */
-          ctx.strokeStyle = SHD(roofC, -0.25); ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(152, 410); ctx.lineTo(225, 338); ctx.lineTo(298, 408); ctx.stroke(); ctx.strokeStyle = SHD(roofC, 0.1); ctx.lineWidth = 5; ctx.stroke();
+          ctx.strokeStyle = HI; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(152, 410); ctx.lineTo(225, 338); ctx.lineTo(298, 408); ctx.stroke(); ctx.strokeStyle = SHD(roofC, 0.06); ctx.lineWidth = 7; ctx.stroke();
           if (snowG > 0.02) { ctx.save(); ctx.globalAlpha = snowG; ctx.strokeStyle = '#f6f9fc'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(152, 405); ctx.lineTo(225, 333); ctx.lineTo(298, 403); ctx.stroke(); ctx.fillStyle = '#f6f9fc'; ctx.fillRect(292, 313, 28, 7); ctx.restore(); }
           /* ferestre (se aprind când se întunecă) și ușa */
-          const glass = (pts) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); const gg = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[2][0], pts[2][1]); gg.addColorStop(0, M(dk('#a9d4f2', 0.5), '#ffe9a0', litK)); gg.addColorStop(1, M(dk('#5f9fd0', 0.5), '#f6b84a', litK)); ctx.fillStyle = gg; ctx.fill(); ctx.strokeStyle = dk('#f7f3ea', 0.3); ctx.lineWidth = 3.5; ctx.stroke(); ctx.strokeStyle = 'rgba(70,60,48,0.6)'; ctx.lineWidth = LWu * 0.8; ctx.stroke(); ctx.strokeStyle = dk('#f7f3ea', 0.3); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2); ctx.lineTo((pts[2][0] + pts[3][0]) / 2, (pts[2][1] + pts[3][1]) / 2); ctx.moveTo((pts[0][0] + pts[3][0]) / 2, (pts[0][1] + pts[3][1]) / 2); ctx.lineTo((pts[1][0] + pts[2][0]) / 2, (pts[1][1] + pts[2][1]) / 2); ctx.stroke(); };
+          const glass = (pts) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); const gg = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[2][0], pts[2][1]); gg.addColorStop(0, M(dk('#a9d4f2', 0.5), '#ffe9a0', litK)); gg.addColorStop(1, M(dk('#5f9fd0', 0.5), '#f6b84a', litK)); ctx.fillStyle = gg; ctx.fill(); ctx.strokeStyle = dk('#f7f3ea', 0.3); ctx.lineWidth = 3.5; ctx.stroke(); ctx.lineWidth = 6; ctx.strokeStyle = HI; ctx.stroke(); ctx.strokeStyle = dk('#fff8e6', 0.3); ctx.lineWidth = 3; ctx.stroke(); ctx.beginPath(); ctx.moveTo((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2); ctx.lineTo((pts[2][0] + pts[3][0]) / 2, (pts[2][1] + pts[3][1]) / 2); ctx.moveTo((pts[0][0] + pts[3][0]) / 2, (pts[0][1] + pts[3][1]) / 2); ctx.lineTo((pts[1][0] + pts[2][0]) / 2, (pts[1][1] + pts[2][1]) / 2); ctx.stroke(); };
           glass([[174, 420], [204, 420], [204, 454], [174, 454]]); glass([[306, 414], [334, 408], [334, 440], [306, 446]]);
           ctx.beginPath(); ctx.arc(225, 378, 11, 0, TAU); ctx.fillStyle = M(dk('#8fc0e6', 0.5), '#ffd98a', litK); ctx.fill(); ctx.strokeStyle = dk('#f7f3ea', 0.3); ctx.lineWidth = 3; ctx.stroke();
-          const dg = ctx.createLinearGradient(228, 0, 264, 0); dg.addColorStop(0, dk('#8a5a34', 0.45)); dg.addColorStop(1, dk('#6a4226', 0.45)); ctx.fillStyle = dg; A.roundRectPath(ctx, 230, 426, 34, 58, 3); ctx.fill(); ctx.strokeStyle = 'rgba(50,30,16,0.7)'; ctx.lineWidth = LWu; ctx.stroke(); ctx.strokeStyle = 'rgba(50,30,16,0.35)'; ctx.strokeRect(235, 432, 24, 20); ctx.strokeRect(235, 456, 24, 22); ctx.fillStyle = '#e8c46a'; ctx.beginPath(); ctx.arc(258, 456, 2.2, 0, TAU); ctx.fill();
+          const dg = ctx.createLinearGradient(228, 0, 264, 0); dg.addColorStop(0, dk('#3f9a94', 0.45)); dg.addColorStop(1, dk('#33857f', 0.45)); ctx.fillStyle = dg; A.roundRectPath(ctx, 230, 426, 34, 58, 3); ctx.fill(); ctx.strokeStyle = HI; ctx.lineWidth = HL; ctx.stroke(); ctx.strokeStyle = 'rgba(50,30,16,0.35)'; ctx.strokeRect(235, 432, 24, 20); ctx.strokeRect(235, 456, 24, 22); ctx.fillStyle = '#e8c46a'; ctx.beginPath(); ctx.arc(258, 456, 2.2, 0, TAU); ctx.fill();
           ctx.fillStyle = dk('#aaa498', 0.45); ctx.fillRect(224, 484, 46, 5);
           if (litK > 0.05) { ctx.save(); ctx.globalAlpha = litK * 0.22; ctx.fillStyle = '#ffd98a'; ctx.beginPath(); ctx.ellipse(189, 500, 34, 9, 0, 0, TAU); ctx.fill(); ctx.restore(); }
 

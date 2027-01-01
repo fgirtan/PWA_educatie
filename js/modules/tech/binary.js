@@ -162,19 +162,21 @@
           const sx = W / 2, sy = L.y0 + 3 * L.rh + 10, sw = Math.min(W - 40, 280), sh = Math.max(46, L.cell * 0.95);
           /* pixelul de ecran văzut cu lupa: 3 sub-pixeli R, G, B */
           const px = sx - sw / 2, pw = sh * 0.95;
-          A.roundRectPath(ctx, px - 4, sy - 4, pw + 8, sh + 8, 10); ctx.fillStyle = '#05070d'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; ctx.stroke();
-          [[cr, '#ff3030'], [cg, '#30ff60'], [cb, '#3070ff']].forEach(([vv, col], k) => {
-            const bw = pw / 3 - 3, bxx = px + k * (pw / 3) + 1.5, a = vv / 255;
-            A.roundRectPath(ctx, bxx, sy, bw, sh, 4); ctx.fillStyle = A.rgba(col, 0.08 + 0.92 * a); ctx.fill();
-            if (a > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = A.rgba('#ffffff', 0.25 * a); A.roundRectPath(ctx, bxx + bw * 0.25, sy + 3, bw * 0.3, sh - 6, 3); ctx.fill(); ctx.restore(); }
+          const INK = '#2f2140', lw = Math.max(2, sh * 0.05);
+          A.cut(ctx, (c) => A.roundRectPath(c, px - 6, sy - 6, pw + 12, sh + 12, 9), '#fff3d6', { box: [px, sy, px + pw, sy + sh], dark: 0.3, light: 0.2, line: INK, lw: lw });
+          /* trei felinare: se umplu de jos în sus, cât spune numărul */
+          [[cr, '#ff4a3a'], [cg, '#3fc85a'], [cb, '#3f78ff']].forEach(([vv, col], k) => {
+            const bw = pw / 3 - 4, bxx = px + k * (pw / 3) + 2, a = vv / 255;
+            A.roundRectPath(ctx, bxx, sy, bw, sh, 4); ctx.fillStyle = A.mix('#2f2140', col, 0.12); ctx.fill();
+            ctx.save(); ctx.clip(); ctx.fillStyle = col; ctx.fillRect(bxx, sy + sh * (1 - a), bw, sh * a); ctx.restore(); A.roundRectPath(ctx, bxx, sy, bw, sh, 4); ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.8; ctx.stroke();
           });
-          A.arrow(ctx, px + pw + 10, sy + sh / 2, px + pw + 34, sy + sh / 2, { color: 'rgba(255,255,255,0.7)', width: 3 });
+          A.arrow(ctx, px + pw + 10, sy + sh / 2, px + pw + 34, sy + sh / 2, { color: '#ffc23d', width: 4 });
           const qx = px + pw + 44, qw = sx + sw / 2 - qx, col = 'rgb(' + cr + ',' + cg + ',' + cb + ')';
           const lum = (cr * 0.3 + cg * 0.59 + cb * 0.11) / 255;
-          if (false) { const hx = '#' + [cr, cg, cb].map((c) => c.toString(16).padStart(2, '0')).join(''); A.glow(ctx, qx + qw / 2, sy + sh / 2, qw * 0.8, hx, 0.35 * lum); }
-          A.softShadow(ctx, () => { A.roundRectPath(ctx, qx, sy, qw, sh, 12); ctx.fillStyle = col; ctx.fill(); }, { blur: 14, dy: 4 });
-          A.roundRectPath(ctx, qx, sy, qw, sh, 12); const gl = ctx.createLinearGradient(0, sy, 0, sy + sh); gl.addColorStop(0, 'rgba(255,255,255,0.28)'); gl.addColorStop(0.45, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,0,0,0.18)'); ctx.fillStyle = gl; ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+          /* rezultatul: o pată de vopsea cu față, întinsă pe o etichetă de hârtie */
+          A.cut(ctx, (c) => A.roundRectPath(c, qx, sy - 6, qw, sh + 12, 9), '#fff3d6', { box: [qx, sy, qx + sh, sy + sh], dark: 0.24, light: 0.2, line: INK, lw: lw });
+          { const mx = qx + qw / 2, my = sy + sh / 2, rx = qw * 0.44, ry = sh * 0.42, pts = []; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, q = 0.92 + 0.08 * Math.sin(a * 3 + 1 + Math.sin(t) * 0.3); pts.push([mx + Math.cos(a) * rx * q, my + Math.sin(a) * ry * q]); }
+            A.cut(ctx, pts, col, { dark: 0.2, light: 0.2, line: INK, lw: lw }); const fc = lum > 0.45 ? INK : '#fff3d6', fs = sh * 0.12; ctx.fillStyle = ctx.strokeStyle = fc; ctx.lineWidth = fs * 0.35; ctx.lineCap = 'round'; for (const q of [-1, 1]) { ctx.beginPath(); ctx.ellipse(mx + q * fs * 1.3, my - fs * 0.3, fs * 0.38, fs * 0.5, 0, 0, Math.PI * 2); ctx.fill(); } ctx.beginPath(); ctx.arc(mx, my + fs * 0.3, fs * 0.8, 0.3, Math.PI - 0.3); ctx.stroke(); }
           info.innerHTML = 'Culoare: <b>rgb(' + R + ', ' + G + ', ' + B + ')</b> · #' + [R, G, B].map((c) => c.toString(16).toUpperCase().padStart(2, '0')).join('');
         }
       }

@@ -5,38 +5,34 @@
   /* geometria bicicletei (unități de desen; solul la y = 0, mersul spre dreapta) */
   const R = 100, HR = [-178, -100], HF = [168, -100], BB = [-14, -88], CRANK = 50, TR = 0.95;
   const SC = [-54, -188], SAD = [-60, -208], HT = [114, -222], HB = [126, -180], BAR = [128, -264];
-  const FRAME = '#2f6fd0', STEEL = '#c3c9d3';
+  const FRAME = '#e8553c', STEEL = '#e9e2cf', INK = '#2f2140';
 
-  /* țeavă cu volum (contur, culoare, luciu sus) */
+  /* țeavă: bandă de hârtie colorată, cu contur de cerneală și o dungă deschisă */
   function pipe(ctx, x0, y0, x1, y1, w, col) {
     const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L; if (ny > 0) { nx = -nx; ny = -ny; }
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = A.ink(col); ctx.lineWidth = w + 2.4; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-    ctx.strokeStyle = A.shade(col, -0.22); ctx.lineWidth = w * 0.34; ctx.beginPath(); ctx.moveTo(x0 - nx * w * 0.3, y0 - ny * w * 0.3); ctx.lineTo(x1 - nx * w * 0.3, y1 - ny * w * 0.3); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = w * 0.22; ctx.beginPath(); ctx.moveTo(x0 + nx * w * 0.24, y0 + ny * w * 0.24); ctx.lineTo(x1 + nx * w * 0.24, y1 + ny * w * 0.24); ctx.stroke();
+    const ln = (c, lw, o) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x0 + nx * o, y0 + ny * o); ctx.lineTo(x1 + nx * o, y1 + ny * o); ctx.stroke(); };
+    ctx.lineCap = 'round'; ln(INK, w + 5, 0); ln(col, w, 0);
+    ctx.lineCap = 'butt'; if (w > 6) { ln(A.shade(col, -0.2), w * 0.3, -w * 0.33); ln(A.shade(col, 0.35), w * 0.2, w * 0.24); } ctx.lineCap = 'round';
   }
+  /* roată: cauciuc cu flanc crem, jantă galbenă, spițe și o floare care se învârte odată cu ea */
   function drawWheel(ctx, cx, cy, ang, blur) {
-    /* cauciucul */
-    ctx.strokeStyle = '#15171b'; ctx.lineWidth = 15; ctx.beginPath(); ctx.arc(cx, cy, R - 7.5, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = '#2b2f36'; ctx.lineWidth = 11; ctx.beginPath(); ctx.arc(cx, cy, R - 7.5, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R - 4, PI * 1.05, PI * 1.6); ctx.stroke();
-    /* janta */
-    ctx.strokeStyle = '#6a7280'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(cx, cy, R - 19, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = '#d9dee6'; ctx.lineWidth = 5.4; ctx.beginPath(); ctx.arc(cx, cy, R - 19, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, R - 18, PI * 1.0, PI * 1.65); ctx.stroke();
-    /* spițele (încrucișate) */
+    const ring = (r, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); };
+    ring(R - 8, 17, INK); ring(R - 11, 6, '#fff3d6');
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
-    ctx.strokeStyle = 'rgba(205,212,224,' + (0.95 - 0.7 * blur) + ')'; ctx.lineWidth = 1.2; ctx.beginPath();
-    for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, b = a + (i % 2 ? 0.62 : -0.62); ctx.moveTo(Math.cos(a) * 7, Math.sin(a) * 7); ctx.lineTo(Math.cos(b) * (R - 22), Math.sin(b) * (R - 22)); }
-    ctx.stroke();
-    /* ventilul și un catadioptru (se vede cum se învârte roata) */
-    ctx.fillStyle = '#3a3f48'; ctx.fillRect(-1.6, -(R - 22), 3.2, 11);
-    ctx.globalAlpha = 1 - 0.55 * blur; A.roundRectPath(ctx, 44, -6, 22, 12, 3); ctx.fillStyle = '#f08a2a'; ctx.fill(); ctx.strokeStyle = '#a85a14'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = '#6b5a78'; ctx.lineWidth = 3; ctx.globalAlpha = 1 - 0.75 * blur; ctx.beginPath(); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; ctx.moveTo(Math.cos(a) * (R - 5), Math.sin(a) * (R - 5)); ctx.lineTo(Math.cos(a + 0.05) * (R - 1), Math.sin(a + 0.05) * (R - 1)); } ctx.stroke(); ctx.globalAlpha = 1;
     ctx.restore();
-    if (blur > 0.02) { ctx.fillStyle = 'rgba(200,208,220,' + 0.2 * blur + ')'; ctx.beginPath(); ctx.arc(cx, cy, R - 22, 0, TAU); ctx.fill(); }
-    A.sphere(ctx, cx, cy, 8.5, '#aab2c0', { rim: false });
-    ctx.strokeStyle = '#555c69'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, 8.5, 0, TAU); ctx.stroke();
+    ring(R - 20, 9, INK); ring(R - 20, 5, '#ffc23d');
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+    ctx.strokeStyle = INK; ctx.globalAlpha = 0.85 - 0.6 * blur; ctx.lineWidth = 1.8; ctx.beginPath();
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, b = a + (i % 2 ? 0.5 : -0.5); ctx.moveTo(Math.cos(a) * 7, Math.sin(a) * 7); ctx.lineTo(Math.cos(b) * (R - 24), Math.sin(b) * (R - 24)); }
+    ctx.stroke();
+    /* floarea prinsă de spițe: se vede cum se învârte roata */
+    ctx.globalAlpha = 1 - 0.5 * blur; ctx.fillStyle = '#3f9a94'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ctx.beginPath(); ctx.arc(52 + Math.cos(a) * 7.4, Math.sin(a) * 7.4, 5, 0, TAU); ctx.stroke(); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(52, 0, 5, 0, TAU); ctx.fillStyle = '#ffc23d'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+    if (blur > 0.02) { ctx.fillStyle = 'rgba(255,243,214,' + 0.22 * blur + ')'; ctx.beginPath(); ctx.arc(cx, cy, R - 24, 0, TAU); ctx.fill(); }
+    A.cut(ctx, (c) => c.arc(cx, cy, 9, 0, TAU), '#e8553c', { box: [cx - 9, cy - 9, cx + 8, cy + 9], line: INK, lw: 2.4 });
   }
   /* conturul unei roți dințate cu n dinți */
   function teeth(ctx, cx, cy, n, r, a) {
@@ -45,21 +41,19 @@
     ctx.closePath();
   }
   function sprocket(ctx, n, a, on) {
-    const r = n * TR, col = on ? '#f0b23c' : '#9aa3b1';
+    const r = n * TR, col = on ? '#ffc23d' : '#d9cfe0';
     teeth(ctx, HR[0], HR[1], n, r, a);
-    const g = ctx.createLinearGradient(HR[0] - r, HR[1] - r, HR[0] + r, HR[1] + r); g.addColorStop(0, A.shade(col, 0.3)); g.addColorStop(1, A.shade(col, -0.3));
-    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = A.ink(col); ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = on ? 2 : 1.4; ctx.stroke();
   }
   function chainring(ctx, n, a, on) {
-    const r = n * TR, col = on ? '#f0703c' : '#a7afbc', x = BB[0], y = BB[1];
+    const r = n * TR, col = on ? '#f08a2e' : '#d9cfe0', x = BB[0], y = BB[1];
     ctx.save();
     teeth(ctx, x, y, n, r, a); ctx.moveTo(x + r - 8.5, y); ctx.arc(x, y, r - 8.5, 0, TAU, true);
-    const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, A.shade(col, 0.32)); g.addColorStop(1, A.shade(col, -0.3));
-    ctx.fillStyle = g; ctx.fill('evenodd'); ctx.strokeStyle = A.ink(col); ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = col; ctx.fill('evenodd'); ctx.strokeStyle = INK; ctx.lineWidth = on ? 2 : 1.4; ctx.stroke();
     /* brațele „păianjenului” care țin foaia */
-    ctx.strokeStyle = A.shade(col, -0.12); ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath();
+    ctx.lineCap = 'round'; ctx.beginPath();
     for (let i = 0; i < 5; i++) { const q = a + 0.63 + i * TAU / 5; ctx.moveTo(x + Math.cos(q) * 6, y + Math.sin(q) * 6); ctx.lineTo(x + Math.cos(q) * (r - 6), y + Math.sin(q) * (r - 6)); }
-    ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 7.5; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 4.4; ctx.stroke(); ctx.restore();
   }
   /* lanțul: sus întins între pinion și foaie, jos trece prin schimbător (două rotițe) */
   function chainGeom(fr, rr) {
@@ -76,26 +70,25 @@
       ctx.arc(j1[0], j1[1], 6.5, PI * 0.15, -PI * 0.45, true); ctx.closePath();
     };
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
-    path(); ctx.strokeStyle = '#23262c'; ctx.lineWidth = 5; ctx.stroke();
-    path(); ctx.strokeStyle = '#5d6572'; ctx.lineWidth = 3.4; ctx.stroke();
-    ctx.setLineDash([3, 3]); ctx.lineDashOffset = travel % 6; path(); ctx.strokeStyle = '#d5dae2'; ctx.lineWidth = 2.2; ctx.stroke();
+    path(); ctx.strokeStyle = INK; ctx.lineWidth = 6.4; ctx.stroke();
+    ctx.setLineDash([3, 3]); ctx.lineDashOffset = travel % 6; path(); ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 3; ctx.stroke();
     ctx.restore();
     return G;
   }
   function derailleur(ctx, G, a) {
     const j1 = G.j1, j2 = G.j2;
-    pipe(ctx, HR[0] + 4, HR[1] + 6, j1[0], j1[1], 5, '#3c424d');
-    pipe(ctx, j1[0], j1[1], j2[0], j2[1], 6, '#59616e');
-    for (const j of [j1, j2]) { teeth(ctx, j[0], j[1], 9, 5.2, a * 3); ctx.fillStyle = '#e04a3a'; ctx.fill(); ctx.strokeStyle = '#7a2218'; ctx.lineWidth = 0.8; ctx.stroke(); ctx.fillStyle = '#d5dae2'; ctx.beginPath(); ctx.arc(j[0], j[1], 1.8, 0, TAU); ctx.fill(); }
+    pipe(ctx, HR[0] + 4, HR[1] + 6, j1[0], j1[1], 4, '#3f9a94');
+    pipe(ctx, j1[0], j1[1], j2[0], j2[1], 5, '#3f9a94');
+    for (const j of [j1, j2]) { teeth(ctx, j[0], j[1], 9, 5.2, a * 3); ctx.fillStyle = '#ffc23d'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke(); ctx.fillStyle = '#d5dae2'; ctx.beginPath(); ctx.arc(j[0], j[1], 1.8, 0, TAU); ctx.fill(); }
   }
   function pedal(ctx, p, far) {
-    const c = far ? '#2a2d34' : '#3a3f48';
-    A.roundRectPath(ctx, p[0] - 17, p[1] - 4.5, 34, 9, 3); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = '#111317'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.fillStyle = far ? '#8a5a1e' : '#f0a030'; ctx.fillRect(p[0] - 14, p[1] - 2, 5, 4); ctx.fillRect(p[0] + 9, p[1] - 2, 5, 4);
+    const c = far ? '#2c6c68' : '#3f9a94';
+    A.roundRectPath(ctx, p[0] - 17, p[1] - 4.5, 34, 9, 3); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.fillStyle = far ? '#a8863a' : '#ffc23d'; ctx.fillRect(p[0] - 14, p[1] - 2, 5, 4); ctx.fillRect(p[0] + 9, p[1] - 2, 5, 4);
     ctx.fillStyle = '#c3c9d3'; ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, TAU); ctx.fill();
   }
   function crankArm(ctx, p, far) {
-    pipe(ctx, BB[0], BB[1], p[0], p[1], 9, far ? '#6d7582' : '#b9c0cb');
+    pipe(ctx, BB[0], BB[1], p[0], p[1], 9, far ? '#a89a8c' : '#e9e2cf');
   }
   /* cadrul, furca, șaua, ghidonul */
   function frame(ctx) {
@@ -106,19 +99,24 @@
     pipe(ctx, BB[0], BB[1], HB[0] - 2, HB[1] - 4, 12.5, FRAME);         // țeava de jos
     /* furca din față, ușor curbată */
     ctx.save(); ctx.lineCap = 'round'; const fk = () => { ctx.beginPath(); ctx.moveTo(HB[0], HB[1]); ctx.quadraticCurveTo(HB[0] + 20, HB[1] + 62, HF[0], HF[1]); };
-    fk(); ctx.strokeStyle = A.ink(STEEL); ctx.lineWidth = 10.4; ctx.stroke(); fk(); ctx.strokeStyle = '#3b424e'; ctx.lineWidth = 8; ctx.stroke();
-    ctx.translate(-1.6, -1); fk(); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    fk(); ctx.strokeStyle = INK; ctx.lineWidth = 13; ctx.stroke(); fk(); ctx.strokeStyle = '#ffc23d'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.translate(-1.6, -1); fk(); ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
     pipe(ctx, HT[0] - 1, HT[1] - 4, HB[0], HB[1], 14, FRAME);           // țeava de direcție
-    A.sphere(ctx, BB[0], BB[1], 9, '#8f98a6', { rim: false });
+    A.cut(ctx, (c) => c.arc(BB[0], BB[1], 9.5, 0, TAU), '#ffc23d', { box: [BB[0] - 9, BB[1] - 9, BB[0] + 8, BB[1] + 9], line: INK, lw: 2.4 });
     /* tija și șaua */
     pipe(ctx, SC[0] - 2, SC[1] - 6, SAD[0] + 3, SAD[1] + 7, 6, STEEL);
     ctx.beginPath(); ctx.moveTo(SAD[0] - 36, SAD[1] + 1); ctx.bezierCurveTo(SAD[0] - 36, SAD[1] - 9, SAD[0] - 6, SAD[1] - 4, SAD[0] + 10, SAD[1] - 2); ctx.quadraticCurveTo(SAD[0] + 36, SAD[1] - 1, SAD[0] + 38, SAD[1] + 4); ctx.quadraticCurveTo(SAD[0] + 14, SAD[1] + 9, SAD[0] - 8, SAD[1] + 10); ctx.quadraticCurveTo(SAD[0] - 34, SAD[1] + 12, SAD[0] - 36, SAD[1] + 1); ctx.closePath();
-    const sg = ctx.createLinearGradient(0, SAD[1] - 8, 0, SAD[1] + 11); sg.addColorStop(0, '#4a4f59'); sg.addColorStop(1, '#17191d'); ctx.fillStyle = sg; ctx.fill(); ctx.strokeStyle = '#0d0e11'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = '#9a5a34'; ctx.fill(); A.grainFill(ctx, SAD[0], SAD[1] - 9, SAD[0] + 8, SAD[1] + 12, { dark: 0.45, light: 0.35 }); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = '#ffd9a0'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(SAD[0] - 30, SAD[1] + 4); ctx.quadraticCurveTo(SAD[0] - 4, SAD[1] + 2, SAD[0] + 28, SAD[1] + 2); ctx.stroke(); ctx.setLineDash([]);
+    /* stegulețul din spate, ca să fie văzut de la distanță */
+    { const fx = HR[0] + 2, fy = HR[1] - 168; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(HR[0], HR[1] - 8); ctx.quadraticCurveTo(HR[0] - 10, HR[1] - 90, fx, fy); ctx.stroke(); A.cut(ctx, [[fx, fy - 2], [fx - 44, fy + 9], [fx - 2, fy + 24]], '#ffc23d', { t: 0, line: INK, lw: 2.2 }); ctx.fillStyle = '#e8553c'; ctx.beginPath(); ctx.arc(fx - 13, fy + 11, 4.6, 0, TAU); ctx.fill(); }
     /* pipa și ghidonul cu manșon și manetă de frână */
     pipe(ctx, HT[0] - 1, HT[1] - 4, HT[0] - 6, HT[1] - 30, 7, STEEL);
-    pipe(ctx, HT[0] - 6, HT[1] - 32, BAR[0] - 2, BAR[1] + 1, 7, '#3b424e');
-    ctx.strokeStyle = '#8f98a6'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(BAR[0] + 3, BAR[1] + 4); ctx.quadraticCurveTo(BAR[0] + 20, BAR[1] + 8, BAR[0] + 24, BAR[1] + 20); ctx.stroke();
-    A.sphere(ctx, BAR[0], BAR[1], 7.5, '#22252b', { rim: false });
+    pipe(ctx, HT[0] - 6, HT[1] - 32, BAR[0] - 2, BAR[1] + 1, 7, '#3f9a94');
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(BAR[0] + 3, BAR[1] + 4); ctx.quadraticCurveTo(BAR[0] + 20, BAR[1] + 8, BAR[0] + 24, BAR[1] + 20); ctx.stroke();
+    A.cut(ctx, (c) => c.arc(BAR[0], BAR[1], 8, 0, TAU), '#9a5a34', { box: [BAR[0] - 8, BAR[1] - 8, BAR[0] + 6, BAR[1] + 8], line: INK, lw: 2.2 });
+    /* soneria */
+    A.cut(ctx, (c) => c.arc(BAR[0] - 16, BAR[1] - 9, 8, PI, 0), '#ffc23d', { box: [BAR[0] - 24, BAR[1] - 17, BAR[0] - 10, BAR[1] - 7], line: INK, lw: 2 });
     /* cablul de frână și sonerie */
     ctx.strokeStyle = 'rgba(30,32,38,0.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(BAR[0] + 6, BAR[1] + 6); ctx.bezierCurveTo(BAR[0] + 26, BAR[1] + 50, HB[0] + 22, HB[1] - 6, HB[0] + 8, HB[1] + 22); ctx.stroke();
   }

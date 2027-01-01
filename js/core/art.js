@@ -409,7 +409,49 @@
   const ink = (color) => shade(color, -0.45);
   const lineW = (U) => Math.max(1, U * 0.006);
 
-  window.Art = { cut: cut, star: star, band: band,
+  /* chip mic: s = jumătatea distanței dintre ochi; mood: 'smile' | 'sleep' | 'wow' | 'strain' */
+  function face(ctx, x, y, s, mood, ink, cheek) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = ctx.strokeStyle = ink || '#2f2140'; ctx.lineWidth = 0.24; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const bl = mood !== 'wow' && (performance.now() / 1000 + x * 0.013) % 4.6 < 0.14;
+    for (const d of [-1, 1]) {
+      ctx.beginPath();
+      if (mood === 'sleep' || bl) { ctx.arc(d, -0.08, 0.32, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); }
+      else if (mood === 'strain') { ctx.moveTo(d * 1.3, -0.34); ctx.lineTo(d * 0.78, 0); ctx.lineTo(d * 1.3, 0.3); ctx.stroke(); }
+      else { ctx.ellipse(d, 0, 0.27, 0.38, 0, 0, TAU); ctx.fill(); ctx.save(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(d - 0.08, -0.14, 0.11, 0, TAU); ctx.fill(); ctx.restore(); }
+      if (cheek) { ctx.save(); ctx.fillStyle = cheek; ctx.beginPath(); ctx.ellipse(d * 1.75, 0.55, 0.42, 0.27, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+    }
+    ctx.beginPath();
+    if (mood === 'wow') { ctx.ellipse(0, 0.95, 0.34, 0.46, 0, 0, TAU); ctx.fill(); }
+    else if (mood === 'strain') { ctx.moveTo(-0.5, 0.95); ctx.lineTo(-0.2, 0.75); ctx.lineTo(0.1, 0.98); ctx.lineTo(0.5, 0.78); ctx.stroke(); }
+    else { ctx.arc(0, 0.38, 0.55, 0.16 * Math.PI, 0.84 * Math.PI); ctx.stroke(); }
+    ctx.restore();
+  }
+  /* rotocol de fum tăiat din hârtie: margine ondulată, contur de tuș și un cârlionț */
+  function smoke(ctx, x, y, r, col, rot, ink) {
+    const n = 7; ctx.beginPath();
+    for (let i = 0; i < n; i++) { const a = rot + i / n * TAU, b = TAU / n; if (!i) ctx.moveTo(x + Math.cos(a) * r * 0.82, y + Math.sin(a) * r * 0.82); ctx.quadraticCurveTo(x + Math.cos(a + b / 2) * r * 1.32, y + Math.sin(a + b / 2) * r * 1.32, x + Math.cos(a + b) * r * 0.82, y + Math.sin(a + b) * r * 0.82); }
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill(); grainFill(ctx, x - r, y - r, x + r, y + r, { dark: 0.24, light: 0.24 });
+    ctx.strokeStyle = ink || '#2f2140'; ctx.lineWidth = Math.max(1.2, Math.min(3, r * 0.08)); ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, r * 0.42, rot, rot + 3.6); ctx.stroke();
+  }
+  /* galaxie spirală din hârtie, centrată în (0,0): discuri suprapuse, brațe-virgulă, miez cu chip (o.face) */
+  function galaxy(c, R, cols, o) {
+    o = o || {}; const ink = o.ink || '#2f2140', lw = Math.max(1, R * 0.018), n = o.arms || 4; c.lineJoin = c.lineCap = 'round';
+    const wob = (r, k, am, ph) => { c.beginPath(); for (let i = 0; i <= 90; i++) { const a = i / 90 * TAU, q = r * (1 + am * Math.sin(a * k + ph)); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); };
+    const arm = (a0, r0, r1, sw, w, col) => { const L = [], Q = []; for (let i = 0; i <= 26; i++) { const u = i / 26, a = a0 + u * sw, r = r0 + (r1 - r0) * Math.pow(u, 0.9), h = w * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.14)), 0.8); L.push([Math.cos(a) * (r + h), Math.sin(a) * (r + h)]); Q.push([Math.cos(a) * (r - h), Math.sin(a) * (r - h)]); } cut(c, L.concat(Q.reverse()), col, { box: [-R, -R, R, R], dark: 0.24, light: 0.3, line: ink, lw: lw, t: 0.4 }); };
+    for (let i = 0; i < n; i++) arm(i / n * TAU + 0.5, R * 0.16, R * 0.95, 2.7, R * 0.15, cols[0]);
+    for (let i = 0; i < n; i++) arm(i / n * TAU + 0.62, R * 0.16, R * 0.84, 2.5, R * 0.065, cols[1]);
+    wob(R * 0.36, 9, 0.05, 0); c.fillStyle = cols[2]; c.fill(); grainFill(c, -R * 0.3, -R * 0.3, R * 0.3, R * 0.3, { dark: 0.24, light: 0.3 }); c.strokeStyle = ink; c.lineWidth = lw; c.stroke();
+    wob(R * 0.25, 1, 0, 0); c.fillStyle = cols[3]; c.fill(); c.stroke();
+    for (let i = 0; i < (o.dots === undefined ? 26 : o.dots); i++) { const a = i * 2.4, r = R * (0.42 + ((i * 37) % 53) / 100), x = Math.cos(a) * r, y = Math.sin(a) * r, s = R * (0.012 + (i % 3) * 0.007); c.beginPath(); for (let k = 0; k < 8; k++) { const q = k % 2 ? s * 0.45 : s * 1.6, b = k * Math.PI / 4; c.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); } c.closePath(); c.fillStyle = '#fff8e6'; c.fill(); }
+    if (o.face) face(c, 0, -R * 0.03, R * 0.085, o.face, ink, 'rgba(232,85,60,0.5)');
+  }
+  /* explozie tăiată din hârtie: stea cu n colțuri inegale */
+  function burst(ctx, x, y, r, col, n, rot, ink, lw) {
+    ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i / n * Math.PI, q = i % 2 ? r * 0.72 : r * (0.94 + 0.12 * Math.sin(i * 2.7)); ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    ctx.closePath(); if (col) { ctx.fillStyle = col; ctx.fill(); grainFill(ctx, x - r, y - r, x + r, y + r, { dark: 0.2, light: 0.26 }); } if (ink) { ctx.strokeStyle = ink; ctx.lineWidth = lw || 2.4; ctx.lineJoin = 'round'; ctx.stroke(); }
+  }
+  window.Art = { cut: cut, face: face, galaxy: galaxy, burst: burst, smoke: smoke, star: star, band: band,
     WORLDS, world, inkOf, grainFill, flush,
     SCENE, scene, labelSize, LABEL_BG, ink, lineW,
     TAU, C, clamp, lerp, ease, damp, spring, noise1, noise2, wobble,

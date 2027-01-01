@@ -25,23 +25,30 @@
   function heartIcon(ctx, x, y, s, col) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     ctx.beginPath(); ctx.moveTo(0, 0.75); ctx.bezierCurveTo(-1.25, -0.05, -0.75, -1.05, 0, -0.42); ctx.bezierCurveTo(0.75, -1.05, 1.25, -0.05, 0, 0.75); ctx.closePath();
-    const g = ctx.createLinearGradient(-1, -1, 1, 0.8); g.addColorStop(0, A.shade(col, 0.3)); g.addColorStop(1, A.shade(col, -0.3)); ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = A.ink(col); ctx.lineWidth = 0.1; ctx.stroke(); ctx.restore();
+    ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 0.16; ctx.stroke(); ctx.restore();
   }
   function apple(ctx, x, y, r) {
     ctx.save(); ctx.translate(x, y);
     ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.bezierCurveTo(r * 0.5, -r * 1.1, r * 1.15, -r * 0.6, r * 1.0, r * 0.1); ctx.bezierCurveTo(r * 0.9, r * 0.75, r * 0.4, r * 1.08, 0, r * 0.9); ctx.bezierCurveTo(-r * 0.4, r * 1.08, -r * 0.9, r * 0.75, -r * 1.0, r * 0.1); ctx.bezierCurveTo(-r * 1.15, -r * 0.6, -r * 0.5, -r * 1.1, 0, -r * 0.62); ctx.closePath();
-    const g = ctx.createRadialGradient(-r * 0.4, -r * 0.35, r * 0.1, 0, 0, r * 1.2); g.addColorStop(0, '#ff8a6a'); g.addColorStop(0.5, '#d9382f'); g.addColorStop(1, '#8f1a1c'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#6e1416'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#e8453c'; ctx.fill(); A.grainFill(ctx, -r * 0.7, -r * 0.8, r * 0.8, r, { dark: 0.4, light: 0.35 }); ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 3; ctx.stroke(); face(ctx, 0, 0, r * 0.28, 0);
     ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.ellipse(-r * 0.42, -r * 0.3, r * 0.16, r * 0.3, 0.5, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = r * 0.12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, -r * 0.6); ctx.quadraticCurveTo(r * 0.05, -r * 0.95, r * 0.2, -r * 1.12); ctx.stroke();
-    ctx.fillStyle = '#5aa63c'; ctx.strokeStyle = '#2f6a22'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(r * 0.12, -r * 0.92); ctx.quadraticCurveTo(r * 0.55, -r * 1.4, r * 0.95, -r * 1.05); ctx.quadraticCurveTo(r * 0.5, -r * 0.8, r * 0.12, -r * 0.92); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5aa63c'; ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r * 0.12, -r * 0.92); ctx.quadraticCurveTo(r * 0.55, -r * 1.4, r * 0.95, -r * 1.05); ctx.quadraticCurveTo(r * 0.5, -r * 0.8, r * 0.12, -r * 0.92); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  /* fața mușchiului: f = 0 doarme/se relaxează, 1 = trage din greu */
+  function face(ctx, x, y, s, f) {
+    ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#3a1020'; ctx.lineWidth = Math.max(1.4, s * 0.3); ctx.lineCap = 'round';
+    for (const q of [-1, 1]) { ctx.beginPath(); if (f > 0.5) { ctx.moveTo(x + q * s * 1.45, y - s * 0.45); ctx.lineTo(x + q * s * 0.6, y); ctx.lineTo(x + q * s * 1.45, y + s * 0.4); } else ctx.arc(x + q * s, y, s * 0.42, 0.25, Math.PI - 0.25); ctx.stroke(); }
+    if (f > 0.5) { A.roundRectPath(ctx, x - s * 0.75, y + s * 0.7, s * 1.5, s * 0.75, s * 0.2); ctx.fillStyle = '#fff8e6'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - s * 0.25, y + s * 0.7); ctx.lineTo(x - s * 0.25, y + s * 1.45); ctx.moveTo(x + s * 0.25, y + s * 0.7); ctx.lineTo(x + s * 0.25, y + s * 1.45); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x, y + s * 0.5, s * 0.55, 0.3, Math.PI - 0.3); ctx.stroke(); }
     ctx.restore();
   }
   /* disc de ganteră văzut pieziș */
   function plate(ctx, x, y, r, ang, dark) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const col = dark ? '#3c4454' : '#566074';
-    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.42, r, 0, 0, TAU); const g = ctx.createLinearGradient(-r * 0.4, -r, r * 0.4, r); g.addColorStop(0, A.shade(col, 0.4)); g.addColorStop(0.5, col); g.addColorStop(1, A.shade(col, -0.45)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = A.ink(col); ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.3, r * 0.74, 0, 0, TAU); ctx.stroke();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const col = dark ? '#2c6c68' : '#3f9a94';
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.42, r, 0, 0, TAU); ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, -r * 0.4, -r, r * 0.4, r, { dark: 0.4, light: 0.35 }); ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 3.4; ctx.stroke();
+    ctx.strokeStyle = '#ffc23d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.3, r * 0.74, 0, 0, TAU); ctx.stroke();
     ctx.fillStyle = A.shade(col, -0.3); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.12, r * 0.28, 0, 0, TAU); ctx.fill();
     ctx.restore();
   }
@@ -63,7 +70,7 @@
 
       /* ---------- ajutoare de desen ---------- */
       const lab = (s, x, y, o) => A.label(ctx, s, x, y, Object.assign({ size: V.ls, bg: A.LABEL_BG }, o || {}));
-      function boneGrad(x0, y0, x1, y1) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#fffaf0'); g.addColorStop(0.45, C.bone); g.addColorStop(1, C.boneShade); return g; }
+      function boneGrad() { return '#fff3d6'; }
       /* os lung: corp cu „talie” și capete îngroșate; ra/rb = raza capetelor */
       function longBone(ax, ay, bx, by, w, ra, rb) {
         const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, ux = dx / L, uy = dy / L, mx = (ax + bx) / 2, my = (ay + by) / 2;
@@ -106,7 +113,7 @@
       function hand(wx, wy, d, p, g) {
         const L2 = (u, v) => [wx + d[0] * u + p[0] * v, wy + d[1] * u + p[1] * v];
         const mixP = (A0, B0) => A0.map((q, i) => L2(lerp(q[0], B0[i][0], g), lerp(q[1], B0[i][1], g)));
-        const skinFill = () => { ctx.fillStyle = '#f0b48a'; ctx.fill(); A.grainFill(ctx, wx - 20, wy - 30, wx + 40, wy + 40, { dark: 0.3, light: 0.3 }); ctx.strokeStyle = '#a8623f'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(); };
+        const skinFill = () => { ctx.fillStyle = '#f0b48a'; ctx.fill(); A.grainFill(ctx, wx - 20, wy - 30, wx + 40, wy + 40, { dark: 0.3, light: 0.3 }); ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke(); };
         ctx.save(); ctx.beginPath(); A.smoothPath(ctx, mixP(HAND_OPEN, HAND_FIST), true, 0.42); skinFill();
         /* degetele (se văd unul în spatele celuilalt) și cuta încheieturii */
         ctx.strokeStyle = 'rgba(140,80,60,0.45)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath();
@@ -140,28 +147,30 @@
         ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = SKIN_LINE; ctx.lineWidth = 6; for (const f of parts) { ctx.beginPath(); f(); ctx.stroke(); } ctx.fillStyle = SKIN; for (const f of parts) { ctx.beginPath(); f(); ctx.fill(); } ctx.restore();
         /* omoplatul (în spate) */
         ctx.save(); ctx.beginPath(); A.smoothPath(ctx, [[-60, -34], [-22, -46], [8, -32], [10, -6], [-8, 14], [-32, 44], [-56, 30]].map((q) => [sh[0] + q[0], sh[1] + q[1]]), true, 0.4);
-        ctx.fillStyle = boneGrad(sh[0] - 60, sh[1] - 50, sh[0] + 10, sh[1] + 50); ctx.globalAlpha = 0.6; ctx.fill(); ctx.strokeStyle = A.ink(C.boneShade); ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+        ctx.fillStyle = boneGrad(sh[0] - 60, sh[1] - 50, sh[0] + 10, sh[1] + 50); ctx.fill(); A.grainFill(ctx, sh[0] - 50, sh[1] - 40, sh[0] + 10, sh[1] + 50, { skin: true, dark: 0.4, light: 0.2 }); ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
         /* oasele: humerusul, apoi ulna (cu vârful cotului) și radiusul */
         const olec = at(-17, -11), bIns = at(48, 9);
         { const u0 = at(-4, -7), u1 = at(fl - 2, -8), r0 = at(14, 8), r1 = at(fl - 2, 8); longBone(u1[0], u1[1], u0[0], u0[1], 6, 8, 0); longBone(r0[0], r0[1], r1[0], r1[1], 6, 8, 0);
-          ctx.save(); ctx.beginPath(); ctx.arc(olec[0], olec[1], 11, 0, TAU); ctx.strokeStyle = A.ink(C.boneShade); ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = boneGrad(olec[0] - 10, olec[1] - 10, olec[0] + 10, olec[1] + 10); ctx.fill(); ctx.restore(); }
-        longBone(elbow[0], elbow[1], sh[0], sh[1], 11, 15, 0); ctx.save(); ctx.beginPath(); ctx.arc(sh[0], sh[1], 21, 0, TAU); ctx.strokeStyle = A.ink(C.boneShade); ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = boneGrad(sh[0] - 20, sh[1] - 20, sh[0] + 20, sh[1] + 20); ctx.fill(); ctx.restore();
+          ctx.save(); ctx.beginPath(); ctx.arc(olec[0], olec[1], 11, 0, TAU); ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = boneGrad(olec[0] - 10, olec[1] - 10, olec[0] + 10, olec[1] + 10); ctx.fill(); ctx.restore(); }
+        longBone(elbow[0], elbow[1], sh[0], sh[1], 11, 15, 0); ctx.save(); ctx.beginPath(); ctx.arc(sh[0], sh[1], 21, 0, TAU); ctx.strokeStyle = '#4a1f30'; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = boneGrad(sh[0] - 20, sh[1] - 20, sh[0] + 20, sh[1] + 20); ctx.fill(); ctx.restore();
         /* mușchii antebrațului, estompați */
         ctx.save(); ctx.globalAlpha = 0.5; muscle(at(8, 20), at(fl - 26, 12), { bow: -6, thick: 30, col: '#9a4a56', tw: 4, b0: 0.02, b1: 0.8 }); muscle(at(4, -22), at(fl - 30, -13), { bow: 5, thick: 22, col: '#8f4450', tw: 4, b0: 0.02, b1: 0.78 }); ctx.restore();
         /* tricepsul (în spate) și bicepsul (în față) */
         const tri = muscle([sh[0] - 22, sh[1] + 20], olec, { bow: 19 + tOn * 5, thick: lerp(34, 50, tOn), on: tOn, col: '#a8343e', b0: 0.06, b1: lerp(0.86, 0.8, tOn) });
         const bi = muscle([sh[0] + 16, sh[1] + 4], bIns, { bow: -(17 + ang * 10), thick: lerp(32, 56, ang) + wt * 6, on: bOn, b0: lerp(0.08, 0.14, ang), b1: lerp(0.84, 0.7, ang) });
+        /* fețele: cel care trage se încruntă și strânge din dinți, celălalt se odihnește */
+        for (const [m, on, s0] of [[bi, bOn, 6.4], [tri, tOn, 5.4]]) { ctx.save(); ctx.translate(m.mid[0], m.mid[1]); ctx.rotate(-ROT); face(ctx, 0, -s0 * 0.5, s0 * (1.35 + on * 0.5), on); ctx.restore(); }
         /* greutatea și mâna */
         const hc = [wx + d[0] * 40 + p[0] * 6, wy + d[1] * 40 + p[1] * 6], ex = 0.93, ey = 0.36, pa = Math.atan2(ey, ex);
-        if (wt === 2) { plate(ctx, hc[0] - ex * 30, hc[1] - ey * 30, 34, pa, true); ctx.save(); ctx.strokeStyle = '#2b313d'; ctx.lineCap = 'round'; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(hc[0] - ex * 30, hc[1] - ey * 30); ctx.lineTo(hc[0] + ex * 30, hc[1] + ey * 30); ctx.stroke(); ctx.strokeStyle = '#8f9ab0'; ctx.lineWidth = 7; ctx.stroke(); ctx.restore(); }
+        if (wt === 2) { plate(ctx, hc[0] - ex * 30, hc[1] - ey * 30, 34, pa, true); ctx.save(); ctx.strokeStyle = '#4a1f30'; ctx.lineCap = 'round'; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(hc[0] - ex * 30, hc[1] - ey * 30); ctx.lineTo(hc[0] + ex * 30, hc[1] + ey * 30); ctx.stroke(); ctx.strokeStyle = '#ffc23d'; ctx.lineWidth = 7; ctx.stroke(); ctx.restore(); }
         hand(wx, wy, d, p, grip);
         if (wt === 1) { const ac = [wx + d[0] * 50 + p[0] * 26, wy + d[1] * 50 + p[1] * 26]; apple(ctx, ac[0], ac[1], 22); }
         if (wt === 2) plate(ctx, hc[0] + ex * 30, hc[1] + ey * 30, 36, pa, false);
         ctx.restore();
         /* etichete */
         const hot = '#ffb0b8', bm = T(bi.mid), tm = T(tri.mid), shT = T(sh), elT = T(elbow);
-        lab('Bicepsul ' + (bOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 610 : 760, N ? -12 : 110, { tx: bm[0] + 6, ty: bm[1], color: bOn > 0.5 ? hot : '#fff' });
-        lab('Tricepsul ' + (tOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 270 : 150, N ? -12 : 250, { tx: tm[0] - 6, ty: tm[1], color: tOn > 0.5 ? hot : '#fff' });
+        lab('Bicepsul ' + (bOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 610 : 760, N ? -12 : 110, { tx: bm[0] + 24, ty: bm[1] - 26, color: bOn > 0.5 ? hot : '#fff' });
+        lab('Tricepsul ' + (tOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 270 : 150, N ? -12 : 250, { tx: tm[0] - 14, ty: tm[1] - 46, color: tOn > 0.5 ? hot : '#fff' });
         lab('Osul brațului', N ? 210 : 150, N ? 52 : 130, { tx: shT[0] - 6, ty: shT[1] });
         lab('Cotul (încheietura)', N ? 250 : 160, N ? 440 : 400, { tx: elT[0] - 10, ty: elT[1] + 6 });
         { const tp = T([lerp(bIns[0], bi.mid[0], 0.25), lerp(bIns[1], bi.mid[1], 0.25)]); lab('Tendonul', N ? 200 : 170, N ? 505 : 480, { tx: tp[0], ty: tp[1] }); }

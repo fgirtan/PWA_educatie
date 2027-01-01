@@ -77,10 +77,9 @@
         for (let i = 0; i <= 40; i++) { const x = chord / 2 - chord * i / 40, y = -foilT(x, chord) - foilCamber(x, chord); i ? ctx.lineTo(wingX + x, wingY + y) : ctx.moveTo(wingX + x, wingY + y); }
         for (let i = 0; i <= 40; i++) { const x = -chord / 2 + chord * i / 40, y = foilT(x, chord) * 0.55 - foilCamber(x, chord); ctx.lineTo(wingX + x, wingY + y); }
         ctx.closePath();
-        const ag = ctx.createLinearGradient(0, wingY - chord * 0.1, 0, wingY + chord * 0.06); ag.addColorStop(0, stall ? '#ffd2c8' : '#fff8e6'); ag.addColorStop(0.6, stall ? '#f0a090' : '#ffd98a'); ag.addColorStop(1, stall ? '#b06050' : '#c7923a');
-        ctx.fillStyle = ag; ctx.fill(); ctx.strokeStyle = Art.ink(stall ? '#f0a090' : '#ffd98a'); ctx.lineWidth = Art.lineW(api.unit) * 1.3; ctx.stroke();
-        ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(120,80,30,0.35)'; ctx.lineWidth = 1; for (let k = 1; k < 6; k++) { const x = wingX + chord / 2 - chord * k / 6; ctx.beginPath(); ctx.moveTo(x, wingY - chord * 0.12); ctx.lineTo(x, wingY + chord * 0.1); ctx.stroke(); } ctx.restore();
-        ctx.fillStyle = 'rgba(120,80,30,0.55)'; ctx.beginPath(); ctx.arc(wingX + chord * 0.2, wingY - foilCamber(chord * 0.2, chord) - foilT(chord * 0.2, chord) * 0.2, chord * 0.025, 0, TAU); ctx.fill();
+        ctx.fillStyle = stall ? '#ff8a6a' : '#ffc23d'; ctx.fill(); Art.grainFill(ctx, wingX, wingY - chord * 0.1, wingX, wingY + chord * 0.06, { dark: 0.4, light: 0.4 }); ctx.strokeStyle = Fig.INK; ctx.lineWidth = LW * 1.15; ctx.lineJoin = 'round'; ctx.stroke();
+        ctx.save(); ctx.clip(); ctx.fillStyle = stall ? '#e8553c' : '#e8553c'; ctx.fillRect(wingX - chord * 0.5, wingY - chord * 0.2, chord * 0.14, chord * 0.4); ctx.strokeStyle = 'rgba(47,33,64,0.45)'; ctx.lineWidth = 1.6; for (let k = 1; k < 6; k++) { const x = wingX + chord / 2 - chord * k / 6; ctx.beginPath(); ctx.moveTo(x, wingY - chord * 0.12); ctx.lineTo(x, wingY + chord * 0.1); ctx.stroke(); } ctx.restore();
+        ctx.fillStyle = Fig.INK; ctx.beginPath(); ctx.arc(wingX + chord * 0.2, wingY - foilCamber(chord * 0.2, chord) - foilT(chord * 0.2, chord) * 0.2, chord * 0.025, 0, TAU); ctx.fill();
       }
 
       function frame(dt, t) {

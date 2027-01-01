@@ -273,8 +273,9 @@
             if (lk.lava) {
               const v = Math.abs(pn(lon, lat, 0.045, 3) + 0.45 * pn(lon, lat, 0.12, 9));
               const q = v / seamW, w = 1 - sstep(0.7, 1.25, q), cq = pn(lon, lat, 0.2, 5) * 0.5 + 0.5;
-              const mol = mixc([255, 222, 120], [222, 70, 20], Math.min(1, q)), cr = mixc([46, 26, 22], [96, 52, 36], cq);
-              c = mixc(cr, mol, w); e = Math.round(lerp(40 * (1 - crust), 255 * (1 - Math.min(1, q) * 0.55), w));
+              /* plăci de crustă decupate, cu lava în benzi plate: crem, galben, portocaliu, roșu */
+              c = q < 0.1 ? [255, 243, 200] : q < 0.36 ? [255, 204, 80] : q < 0.68 ? [240, 138, 46] : q < 1.05 ? [226, 78, 52] : cq > 0.55 ? [124, 62, 84] : [92, 46, 74];
+              e = q < 0.95 ? Math.round(lerp(8, 46, crust)) : 0;
               MR[o] = c[0]; MG[o] = c[1]; MB[o] = c[2]; ME[o] = e; MS[o] = 0; MN[o] = 0; continue;
             }
             let minE = 9, mt = 0;
@@ -288,28 +289,29 @@
             let land = minE < 1 || (lat < -77 && m < 540);
             if (RE) { const k = Math.floor((90 - lat) / 180 * RE.h) * RE.w + Math.min(RE.w - 1, Math.floor((lon + 180) / 360 * RE.w)), bb = RE.b[k]; land = RE.m[k] > 0 || lat < -77; minE = land ? 1 - bb * 0.55 : 1 + (1 - Math.min(1, bb * 1.8)) * 0.75; mt = N2(lon * 0.11 + 9.1, lat * 0.11 + 4.3); }
             if (land) {
-              const el = clamp(1 - minE, 0, 1), nz = N2(lon * 0.13 + 7, lat * 0.13);
-              let barren = mixc([122, 104, 86], [156, 124, 94], nz * 0.5 + 0.5);
-              if (hot) barren = mixc([66, 58, 54], [96, 82, 72], nz * 0.5 + 0.5);
-              if (rust) barren = mixc(barren, [168, 92, 58], rust);
+              const el = clamp(1 - minE, 0, 1), nq = N2(lon * 0.045 + 7, lat * 0.055), nz = clamp(nq * 16, -0.8, 0.8); mt = clamp((mt - 0.3) * 12, 0, 0.6);   /* trepte, ca bucăți de hârtie */
+              let barren = mixc([150, 112, 110], [196, 146, 104], nz * 0.5 + 0.5);
+              if (hot) barren = mixc([88, 62, 92], [122, 84, 108], nz * 0.5 + 0.5);
+              if (rust) barren = mixc(barren, [216, 104, 60], rust);
               barren = mixc(barren, [92, 80, 72], clamp((mt - 0.15) * 2.5, 0, 0.6) * clamp(el * 3, 0, 1));
               c = barren;
               if (lk.veg > 0) {
                 let v;
-                if (al > 62) v = [128, 132, 108];
-                else if (al > 14 && al < 36 && nz > -0.15) v = mixc([214, 184, 126], [196, 160, 104], nz);
-                else if (al < 12) v = [38, 104, 46];
-                else v = mixc([64, 122, 56], [92, 140, 70], nz * 0.5 + 0.5);
+                if (al > 62) v = [158, 176, 138];
+                else if (al > 14 && al < 36 && nz > -0.15) v = mixc([232, 180, 96], [246, 206, 120], nz * 0.5 + 0.5);
+                else if (al < 12) v = [46, 138, 74];
+                else v = mixc([84, 156, 74], [124, 182, 78], nz * 0.5 + 0.5);
                 if (el < 0.08 && al < 50) v = mixc(v, [214, 196, 140], 0.5);
-                if (el > 0.25) v = mixc(v, [122, 108, 94], clamp((mt - 0.2) * 3, 0, 1) * clamp((el - 0.25) * 4, 0, 1));
+                if (el > 0.25) v = mixc(v, [150, 122, 156], clamp((mt - 0.2) * 3, 0, 1) * clamp((el - 0.25) * 4, 0, 1));
                 if (el > 0.35 && al > 25) v = mixc(v, [236, 240, 246], clamp((mt - 0.5) * 5, 0, 1));
                 c = mixc(barren, v, lk.veg);
               }
+              c = mixc([60, 42, 84], c, clamp((el - 0.02) * 30, 0, 1));   /* conturul de tuș al țărmului */
               if (hot && mt > 0.5 && el > 0.2) { c = [255, 120, 40]; e = 160; }
               if (m < 0.1 && al > 8 && al < 60 && el > 0.05 && N2(lon * 0.4, lat * 0.4) > 0.22) nl = Math.round(clamp((N2(lon * 0.9 + 3, lat * 0.9) + 0.5) * 255, 60, 255));
             } else {
               const sh = minE < 1.7 ? 1 - (minE - 1) / 0.7 : 0, nz = N2(lon * 0.08 + 21, lat * 0.08) * 0.08;
-              c = mixc(lk.deep, lk.shallow, clamp(sh * sh + nz, 0, 1)); sp = 1;
+              const sv = sh * sh + nz; c = mixc(lk.deep, lk.shallow, clamp((sv - 0.1) * 14, 0, 1) * 0.28 + clamp((sv - 0.34) * 14, 0, 1) * 0.32 + clamp((sv - 0.7) * 14, 0, 1) * 0.4); sp = 0.4;
             }
             const capEdge = capLat + 5 * N2(lon * 0.07, lat * 0.02 + 40);
             if (al > capEdge) { c = mixc([226, 236, 246], [244, 248, 255], N2(lon * 0.2, lat * 0.2) * 0.5 + 0.5); sp = 0; e = 0; }
@@ -524,7 +526,7 @@
         /* Theia, chiar înainte de impact */
         if (m > 4588) {
           const k = clamp((m - 4588) / 12, 0, 1), tr = R * 0.52, tx = Math.max(tr * 0.75, cx - R * (0.95 + 0.35 * k)), ty = Math.max(cy - U + tr * 0.9, cy - R * (0.55 + 0.25 * k));
-          A.sphere(ctx, tx, ty, tr, '#8a6a58', { lx: -0.5, ly: -0.5, rimColor: '#ffb070' });
+          A.sphere(ctx, tx, ty, tr, '#8a6a58', { lx: -0.5, ly: -0.5, rimColor: '#ffb070' }); A.face(ctx, tx, ty, tr * 0.2, 'wow', '#3a1a2a', 'rgba(232,85,60,0.5)');
           A.label(ctx, 'Theia', tx, ty - tr - A.fs(U, 0.05, 14), { size: A.labelSize(U), bg: A.LABEL_BG, color: '#ffd9b0' });
         }
         /* bombardamentul timpuriu: meteoriți cu dâre */

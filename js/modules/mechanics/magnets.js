@@ -1,7 +1,7 @@
 /* Modul: Magneții */
 (function () {
   const A = window.Art, TAU = Math.PI * 2, clamp = A.clamp, lerp = A.lerp;
-  const LW = 1.5, RED = '#d8323f', BLUE = '#2f62c8', STEEL = '#aeb8c8';
+  const LW = 2.4, RED = '#d8323f', BLUE = '#2f62c8', STEEL = '#aeb8c8';
   const rr = (c, x, y, w, h, r) => A.roundRectPath(c, x, y, w, h, r);
   const poly = (c, pts) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
   function vol(c, col, x0, y0, x1, y1, o) {
@@ -31,71 +31,71 @@ const INKM = '#2f2140';
   }
 
   /* ---------- obiectele (centrul în (0,0), ~50 de unități) ---------- */
-  const metal = (c, x0, x1, col) => { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, A.shade(col, -0.25)); g.addColorStop(0.3, A.shade(col, 0.5)); g.addColorStop(0.6, col); g.addColorStop(1, A.shade(col, -0.45)); return g; };
+  const metal = (c, x0, x1, col) => col;
   const DRAW = {
     'agrafă': (c) => {
       c.rotate(0.5); c.lineCap = 'round'; c.lineJoin = 'round';
       const path = () => { c.beginPath(); c.moveTo(-13, -10); c.lineTo(-13, 14); c.arc(-2, 14, 11, Math.PI, 0, true); c.lineTo(9, -14); c.arc(1, -14, 8, 0, Math.PI, true); c.lineTo(-7, 10); c.arc(-2, 10, 5, Math.PI, 0, true); c.lineTo(3, -8); };
-      path(); c.strokeStyle = A.ink(STEEL); c.lineWidth = 5; c.stroke(); path(); c.strokeStyle = STEEL; c.lineWidth = 3; c.stroke();
+      path(); c.strokeStyle = INKM; c.lineWidth = 7.4; c.stroke(); path(); c.strokeStyle = '#3f9a94'; c.lineWidth = 3.4; c.stroke();
       c.save(); c.translate(-0.8, -0.8); path(); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1; c.stroke(); c.restore();
     },
     'șurub': (c) => {
       c.rotate(0.55);
-      poly(c, [[-5, -14], [5, -14], [5, 14], [0, 25], [-5, 14]]); c.fillStyle = metal(c, -5, 5, '#98a2b4'); c.fill(); c.strokeStyle = A.ink('#98a2b4'); c.lineWidth = LW; c.stroke();
-      c.strokeStyle = 'rgba(40,48,64,0.75)'; c.lineWidth = 1.4; for (let y = -11; y < 20; y += 4.5) { c.beginPath(); c.moveTo(-5.5, y + 2.4); c.lineTo(5.5, y - 1); c.stroke(); }
-      c.beginPath(); c.moveTo(-13, -14); c.lineTo(-13, -19); c.quadraticCurveTo(0, -29, 13, -19); c.lineTo(13, -14); c.closePath(); c.fillStyle = metal(c, -13, 13, '#a8b2c4'); c.fill(); c.strokeStyle = A.ink('#98a2b4'); c.lineWidth = LW; c.stroke();
-      c.strokeStyle = 'rgba(40,48,64,0.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -24); c.lineTo(0, -16); c.stroke();
+      poly(c, [[-5, -14], [5, -14], [5, 14], [0, 25], [-5, 14]]); c.fillStyle = metal(c, -5, 5, '#ffc23d'); c.fill(); c.strokeStyle = INKM; c.lineWidth = LW; c.stroke();
+      c.strokeStyle = INKM; c.lineWidth = 1.4; for (let y = -11; y < 20; y += 4.5) { c.beginPath(); c.moveTo(-5.5, y + 2.4); c.lineTo(5.5, y - 1); c.stroke(); }
+      c.beginPath(); c.moveTo(-13, -14); c.lineTo(-13, -19); c.quadraticCurveTo(0, -29, 13, -19); c.lineTo(13, -14); c.closePath(); c.fillStyle = metal(c, -13, 13, '#f08a2e'); c.fill(); c.strokeStyle = INKM; c.lineWidth = LW; c.stroke();
+      c.strokeStyle = INKM; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -24); c.lineTo(0, -16); c.stroke();
     },
     'monedă': (c) => {
       const col = '#d9b24a';
       c.beginPath(); c.ellipse(0, 4, 21, 19, 0, 0, TAU); c.fillStyle = A.shade(col, -0.4); c.fill();
-      c.beginPath(); c.ellipse(0, 0, 21, 19, 0, 0, TAU); const g = c.createRadialGradient(-8, -8, 2, 0, 0, 24); g.addColorStop(0, '#fbe9a4'); g.addColorStop(0.55, col); g.addColorStop(1, '#a37a22'); c.fillStyle = g; c.fill(); c.strokeStyle = A.ink(col); c.lineWidth = LW; c.stroke();
+      c.beginPath(); c.ellipse(0, 0, 21, 19, 0, 0, TAU); c.fillStyle = '#ffc23d'; c.fill(); A.grainFill(c, -16, -16, 14, 18, { dark: 0.36, light: 0.4 }); c.strokeStyle = INKM; c.lineWidth = LW; c.stroke();
       c.beginPath(); c.ellipse(0, 0, 16, 14.4, 0, 0, TAU); c.strokeStyle = 'rgba(120,84,16,0.6)'; c.lineWidth = 1.3; c.stroke();
       c.strokeStyle = 'rgba(120,84,16,0.75)'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-3, -5); c.lineTo(1, -8); c.lineTo(1, 8); c.moveTo(-4, 8); c.lineTo(6, 8); c.stroke();
       c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(0, 0, 18.5, 16.6, 0, 3.5, 4.6); c.stroke();
     },
     'lingură de oțel': (c) => {
       c.rotate(-0.6);
-      poly(c, [[-2.2, -2], [2.2, -2], [4.4, 26], [3, 30], [-3, 30], [-4.4, 26]]); c.fillStyle = metal(c, -4.4, 4.4, '#b4bece'); c.fill(); c.strokeStyle = A.ink('#b4bece'); c.lineWidth = LW; c.stroke();
-      c.beginPath(); c.ellipse(0, -15, 11.5, 16, 0, 0, TAU); const g = c.createRadialGradient(-4, -21, 1, 0, -15, 18); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#c2cbd8'); g.addColorStop(1, '#6f7a8c'); c.fillStyle = g; c.fill(); c.strokeStyle = A.ink('#b4bece'); c.stroke();
+      poly(c, [[-2.2, -2], [2.2, -2], [4.4, 26], [3, 30], [-3, 30], [-4.4, 26]]); c.fillStyle = metal(c, -4.4, 4.4, '#d9cfe0'); c.fill(); c.strokeStyle = INKM; c.lineWidth = LW; c.stroke();
+      c.beginPath(); c.ellipse(0, -15, 11.5, 16, 0, 0, TAU); c.fillStyle = '#d9cfe0'; c.fill(); A.grainFill(c, -8, -28, 8, 0, { dark: 0.36, light: 0.4 }); c.strokeStyle = INKM; c.stroke();
       c.beginPath(); c.ellipse(1, -14, 7.5, 11.5, 0, 0, TAU); c.fillStyle = 'rgba(70,84,104,0.22)'; c.fill();
     },
     'creion': (c) => {
       c.rotate(-0.55);
-      rr(c, -22, -5, 40, 10, 1); const g = c.createLinearGradient(0, -5, 0, 5); g.addColorStop(0, '#fbe07a'); g.addColorStop(0.45, '#f0bf28'); g.addColorStop(1, '#b8860e'); c.fillStyle = g; c.fill(); c.strokeStyle = A.ink('#f0bf28'); c.lineWidth = LW; c.stroke();
+      rr(c, -22, -5, 40, 10, 1); c.fillStyle = '#e8553c'; c.fill(); c.strokeStyle = INKM; c.lineWidth = LW; c.stroke();
       c.strokeStyle = 'rgba(150,104,8,0.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-22, -1.6); c.lineTo(18, -1.6); c.stroke();
-      poly(c, [[18, -5], [30, 0], [18, 5]]); c.fillStyle = '#e9cba0'; c.fill(); c.strokeStyle = A.ink('#e9cba0'); c.lineWidth = LW; c.stroke();
+      poly(c, [[18, -5], [30, 0], [18, 5]]); c.fillStyle = '#e9cba0'; c.fill(); c.strokeStyle = INKM; c.lineWidth = LW; c.stroke();
       poly(c, [[26, -1.7], [30.5, 0], [26, 1.7]]); c.fillStyle = '#2a2c34'; c.fill();
-      rr(c, -27, -5.3, 6, 10.6, 1); c.fillStyle = metal(c, -27, -21, '#aab4c4'); c.fill(); c.strokeStyle = A.ink('#aab4c4'); c.stroke();
+      rr(c, -27, -5.3, 6, 10.6, 1); c.fillStyle = metal(c, -27, -21, '#ffc23d'); c.fill(); c.strokeStyle = INKM; c.stroke();
       rr(c, -33, -5, 7, 10, 3); vol(c, '#ee8f9e', 0, -5, 0, 5);
     },
     'ursuleț': (c) => {
-      const col = '#b17b48', pad = '#e7c79c', part = (x, y, rx, ry, a) => { c.beginPath(); c.ellipse(x, y, rx, ry, a || 0, 0, TAU); const g = c.createRadialGradient(x - rx * 0.35, y - ry * 0.4, 1, x, y, Math.max(rx, ry) * 1.15); g.addColorStop(0, A.shade(col, 0.28)); g.addColorStop(0.6, col); g.addColorStop(1, A.shade(col, -0.35)); c.fillStyle = g; c.fill(); c.strokeStyle = A.ink(col); c.lineWidth = LW; c.stroke(); };
+      const col = '#c98a4a', pad = '#e7c79c', part = (x, y, rx, ry, a) => { c.beginPath(); c.ellipse(x, y, rx, ry, a || 0, 0, TAU); c.fillStyle = col; c.fill(); A.grainFill(c, x - rx, y - ry, x + rx * 0.8, y + ry, { dark: 0.4, light: 0.35 }); c.strokeStyle = INKM; c.lineWidth = LW; c.stroke(); };
       part(-12, -24, 6.5, 6.5); part(12, -24, 6.5, 6.5); c.fillStyle = pad; for (const x of [-12, 12]) { c.beginPath(); c.arc(x, -24, 3.2, 0, TAU); c.fill(); }
       part(-13, 18, 7.5, 9, 0.5); part(13, 18, 7.5, 9, -0.5); part(0, 8, 15, 16);
       part(-15, 3, 5.5, 9.5, 0.7); part(15, 3, 5.5, 9.5, -0.7);
       c.fillStyle = pad; c.beginPath(); c.ellipse(0, 10, 8.5, 9.5, 0, 0, TAU); c.fill(); for (const x of [-14.5, 14.5]) { c.beginPath(); c.ellipse(x, 21, 4, 5, 0, 0, TAU); c.fill(); }
       part(0, -13, 14.5, 13);
       c.fillStyle = pad; c.beginPath(); c.ellipse(0, -8.5, 6.8, 5.4, 0, 0, TAU); c.fill();
-      c.fillStyle = '#2a1c14'; c.beginPath(); c.ellipse(0, -10.6, 2.6, 1.9, 0, 0, TAU); c.fill(); for (const x of [-5.6, 5.6]) { c.beginPath(); c.arc(x, -16, 1.9, 0, TAU); c.fill(); }
+      c.fillStyle = INKM; c.beginPath(); c.ellipse(0, -10.6, 2.6, 1.9, 0, 0, TAU); c.fill(); for (const x of [-5.6, 5.6]) { c.beginPath(); c.arc(x, -16, 1.9, 0, TAU); c.fill(); }
       c.fillStyle = 'rgba(255,255,255,0.8)'; for (const x of [-6.2, 5]) { c.beginPath(); c.arc(x, -16.6, 0.6, 0, TAU); c.fill(); }
-      c.strokeStyle = '#2a1c14'; c.lineWidth = 1; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -8.8); c.lineTo(0, -6.6); c.moveTo(-2.6, -5.6); c.quadraticCurveTo(0, -4.4, 2.6, -5.6); c.stroke();
+      c.strokeStyle = INKM; c.lineWidth = 1; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -8.8); c.lineTo(0, -6.6); c.moveTo(-2.6, -5.6); c.quadraticCurveTo(0, -4.4, 2.6, -5.6); c.stroke();
     },
     'cheie': (c) => {
-      c.rotate(0.6); const col = '#a2acbc';
+      c.rotate(0.6); const col = '#3f9a94';
       c.beginPath(); c.arc(0, -15, 11, 0, TAU); c.moveTo(4.5, -17); c.arc(0, -17, 4.5, 0, TAU, true);
       c.moveTo(-3, -5); c.lineTo(3, -5); c.lineTo(3, 26); c.lineTo(0, 29); c.lineTo(-3, 26); c.closePath();
       poly2(c, [[3, 8], [9, 8], [9, 12], [6, 12], [6, 15], [10, 15], [10, 21], [3, 21]]);
-      c.fillStyle = metal(c, -11, 11, col); c.fill(); c.strokeStyle = A.ink(col); c.lineWidth = LW; c.lineJoin = 'round'; c.stroke();
+      c.fillStyle = metal(c, -11, 11, col); c.fill(); c.strokeStyle = INKM; c.lineWidth = LW; c.lineJoin = 'round'; c.stroke();
       c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 1.4; c.beginPath(); c.arc(0, -15, 8.6, 3.4, 4.6); c.stroke();
     },
     'șosetă': (c) => {
-      const col = '#4f9ad8';
+      const col = '#2f6fd6';
       const path = () => { c.beginPath(); c.moveTo(-10, -26); c.lineTo(8, -26); c.lineTo(9, 2); c.bezierCurveTo(16, 6, 27, 10, 27, 18); c.bezierCurveTo(27, 27, 14, 27, 4, 24); c.bezierCurveTo(-8, 21, -12, 14, -11, 2); c.closePath(); };
       path(); vol(c, col, -12, 0, 27, 0, { hi: 0.25, lo: 0.25 });
-      c.save(); path(); c.clip(); c.fillStyle = '#f3f5f8'; c.fillRect(-14, -27, 28, 7); c.fillStyle = '#e8515c'; c.fillRect(-14, -17, 28, 4); c.fillRect(-14, -9, 28, 4);
+      c.save(); path(); c.clip(); c.fillStyle = '#f3f5f8'; c.fillRect(-14, -27, 28, 7); c.fillStyle = '#ffc23d'; c.fillRect(-14, -17, 28, 4); c.fillRect(-14, -9, 28, 4);
       c.beginPath(); c.ellipse(-9, 12, 8, 9, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(26, 20, 8, 9, 0, 0, TAU); c.fill(); c.restore();
-      path(); c.strokeStyle = A.ink(col); c.lineWidth = LW; c.stroke();
+      path(); c.strokeStyle = INKM; c.lineWidth = LW; c.stroke();
     }
   };
   function poly2(c, pts) { pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }

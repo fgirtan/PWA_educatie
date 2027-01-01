@@ -6,28 +6,19 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const N1 = A.noise1, N2 = A.noise2;
 
-  /* norișor de cenușă / fum (sprite pre-randat, umbrit natural: lumină sus-stânga) */
+  const INK = '#2f2140';
+  /* fum tăiat din hârtie: trei rotocoale suprapuse, pre-desenate o singură dată */
   function puff(dark) {
-    return A.cached(dark ? 'vo-puff-d' : 'vo-puff', 96, 96, (c, w) => {
-      const h = w / 2;
-      for (const [dx, dy, r] of [[0, 0, 0.62], [-0.3, 0.1, 0.42], [0.28, 0.08, 0.45], [0.05, -0.25, 0.42]]) {
-        const g = c.createRadialGradient(h + (dx - 0.12) * h, h + (dy - 0.15) * h, 0, h + dx * h, h + dy * h, r * h);
-        if (dark) { g.addColorStop(0, 'rgba(120,112,112,0.95)'); g.addColorStop(0.6, 'rgba(70,64,66,0.85)'); g.addColorStop(1, 'rgba(50,46,48,0)'); }
-        else { g.addColorStop(0, 'rgba(206,202,200,0.95)'); g.addColorStop(0.6, 'rgba(150,144,146,0.8)'); g.addColorStop(1, 'rgba(120,116,118,0)'); }
-        c.fillStyle = g; c.beginPath(); c.arc(h + dx * h, h + dy * h, r * h, 0, TAU); c.fill();
-      }
+    return A.cached(dark ? 'vo-puff-d2' : 'vo-puff2', 128, 128, (c, w) => {
+      const h = w / 2, col = dark ? ['#4a4058', '#5d5270', '#77698a'] : ['#8f86a0', '#b6adc0', '#ddd5dc'];
+      A.smoke(c, h - 16, h + 12, 32, col[0], 0.4); A.smoke(c, h + 18, h + 8, 30, col[1], 1.1); A.smoke(c, h - 2, h - 12, 34, col[2], 0.2);
     });
   }
-  /* magmă: textură de rocă topită care curge */
+  /* magma: fâșii ondulate de hârtie (se repetă pe verticală, ca să poată curge) */
   function magmaTex() {
-    return A.cached('vo-magma', 128, 64, (c, w, h) => {
-      const d = c.createImageData(w, h);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        const u = i / w * TAU, n = N2(Math.cos(u) * 1.5 + 3, Math.sin(u) * 1.5 + j * 0.06) * 0.6 + N2(Math.cos(u) * 4, Math.sin(u) * 4 + j * 0.15) * 0.35, o = (j * w + i) * 4;
-        const k = clamp(0.55 + n, 0, 1);
-        d.data[o] = 255; d.data[o + 1] = Math.round(lerp(70, 200, k)); d.data[o + 2] = Math.round(lerp(20, 70, k)); d.data[o + 3] = 255;
-      }
-      c.putImageData(d, 0, 0);
+    return A.cached('vo-magma2', 256, 192, (c, w, h) => {
+      c.fillStyle = '#e8553c'; c.fillRect(0, 0, w, h); const cols = ['#f08a2e', '#ffc23d', '#f08a2e', '#d8402c'];
+      for (let i = 0; i < 4; i++) { const y = (i + 0.5) * h / 4; for (const o of [-h, 0, h]) { c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, y + o + Math.sin(x / w * TAU * 2 + i * 1.7) * 9); for (let x = w; x >= 0; x -= 8) c.lineTo(x, y + o + 15 + Math.sin(x / w * TAU * 2 + i * 1.7 + 0.8) * 11); c.closePath(); c.fillStyle = cols[i]; c.fill(); } }
     });
   }
 
@@ -113,25 +104,26 @@
         const prof = (x) => { const d = clamp((Math.abs(x - cx) - craterW) / (vw - craterW), 0, 1); return gy - vh * Math.pow(1 - d, 1.55); };
         const conePath = () => { ctx.beginPath(); ctx.moveTo(cx - vw - 4, gy + 2); for (let k = 0; k <= 40; k++) { const x = cx - vw + (vw - craterW) * k / 40; ctx.lineTo(x, prof(x) + (k < 40 ? N1(k * 0.9) * U * 0.006 : 0)); } ctx.quadraticCurveTo(cx, topY + U * 0.05, cx + craterW, topY); for (let k = 40; k >= 0; k--) { const x = cx + vw - (vw - craterW) * k / 40; ctx.lineTo(x, prof(x) + (k < 40 ? N1(k * 0.9 + 9) * U * 0.006 : 0)); } ctx.lineTo(cx + vw + 4, gy + 2); ctx.closePath(); };
         conePath();
-        const cg = ctx.createLinearGradient(cx - vw, 0, cx + vw, 0); cg.addColorStop(0, '#8a7666'); cg.addColorStop(0.45, '#6e5c50'); cg.addColorStop(1, '#3e322e'); ctx.fillStyle = cg; ctx.fill();
+        ctx.fillStyle = '#8c6a86'; ctx.fill(); A.grainFill(ctx, cx - vw * 0.7, topY, cx + vw * 0.8, gy, { dark: 0.42, light: 0.3 });
         ctx.save(); conePath(); ctx.clip();
         /* vegetație la poale */
-        const vg = ctx.createLinearGradient(0, gy - vh * 0.35, 0, gy); vg.addColorStop(0, 'rgba(90,120,60,0)'); vg.addColorStop(1, 'rgba(90,120,60,0.75)'); ctx.fillStyle = vg; ctx.fillRect(cx - vw, gy - vh * 0.35, vw * 2, vh * 0.35);
+        for (const [q, c] of [[0.3, '#7fae4e'], [0.17, '#4f8a42']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx - vw - 6, gy + 4); for (let k = 0; k <= 60; k++) { const x = cx - vw + 2 * vw * k / 60; ctx.lineTo(x, gy - vh * q * (0.72 + 0.28 * Math.sin(k * 1.9 + q * 30)) - (k % 2 ? U * 0.018 : 0)); } ctx.lineTo(cx + vw + 6, gy + 4); ctx.closePath(); ctx.fill(); }
         /* ravene (dâre radiale) */
         ctx.lineCap = 'round';
-        for (let i = 0; i < 18; i++) { const s = (i / 17) * 2 - 1, xs = cx + s * craterW * 1.2, xe = cx + s * vw * 0.95 + N1(i * 3.1) * U * 0.04; ctx.strokeStyle = i % 3 ? 'rgba(30,22,20,0.22)' : 'rgba(255,240,220,0.12)'; ctx.lineWidth = 1 + (i % 2); ctx.beginPath(); ctx.moveTo(xs, topY + 4); ctx.quadraticCurveTo(lerp(xs, xe, 0.4) + N1(i) * 6, lerp(topY, gy, 0.45), xe, gy); ctx.stroke(); }
+        for (let i = 0; i < 18; i++) { const s = (i / 17) * 2 - 1, xs = cx + s * craterW * 1.2, xe = cx + s * vw * 0.95 + N1(i * 3.1) * U * 0.04; ctx.strokeStyle = i % 3 ? 'rgba(47,33,64,0.3)' : 'rgba(255,240,220,0.22)'; ctx.lineWidth = 1 + (i % 2); ctx.beginPath(); ctx.moveTo(xs, topY + 4); ctx.quadraticCurveTo(lerp(xs, xe, 0.4) + N1(i) * 6, lerp(topY, gy, 0.45), xe, gy); ctx.stroke(); }
         /* secțiune prin con: straturi alternante de lavă și cenușă */
         ctx.beginPath(); ctx.moveTo(cx - craterW * 1.4, topY); ctx.lineTo(cx + craterW * 1.4, topY); ctx.lineTo(cx + U * 0.55, gy); ctx.lineTo(cx - U * 0.55, gy); ctx.closePath(); ctx.clip();
-        const lc = ['#5a4238', '#8a7060', '#4a3a34', '#9a8270', '#3e302c', '#7a6052'];
-        for (let k = 0; k <= 16; k++) { const off = k * U * 0.045; ctx.fillStyle = lc[k % lc.length]; ctx.beginPath(); ctx.moveTo(cx - vw * 1.2, prof(cx - vw * 1.2) + off); for (let q = 0; q <= 30; q++) { const x = cx - vw + 2 * vw * q / 30; ctx.lineTo(x, prof(x) + off + N1(q * 0.7 + k) * 2); } ctx.lineTo(cx + vw * 1.2, gy + 10); ctx.lineTo(cx - vw * 1.2, gy + 10); ctx.closePath(); ctx.fill(); }
+        const lc = ['#5b3a5c', '#e0a86a', '#7a4a60', '#f0cf96', '#45304e', '#c9785a'];
+        for (let k = 0; k <= 16; k++) { const off = k * U * 0.045; ctx.fillStyle = lc[k % lc.length]; ctx.beginPath(); ctx.moveTo(cx - vw * 1.2, prof(cx - vw * 1.2) + off); for (let q = 0; q <= 30; q++) { const x = cx - vw + 2 * vw * q / 30; ctx.lineTo(x, prof(x) + off + N1(q * 0.7 + k) * 2); } ctx.lineTo(cx + vw * 1.2, gy + 10); ctx.lineTo(cx - vw * 1.2, gy + 10); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(47,33,64,0.55)'; ctx.lineWidth = 1.4; ctx.stroke(); }
         ctx.restore();
-        ctx.strokeStyle = A.ink('#6e5c50'); ctx.lineWidth = A.lineW(U) * 1.2; ctx.beginPath(); ctx.moveTo(cx - craterW * 1.4, topY + 2); ctx.lineTo(cx - U * 0.55, gy); ctx.moveTo(cx + craterW * 1.4, topY + 2); ctx.lineTo(cx + U * 0.55, gy); ctx.stroke();
+        conePath(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.4, U * 0.009); ctx.lineJoin = 'round'; ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.2, U * 0.008); ctx.beginPath(); ctx.moveTo(cx - craterW * 1.4, topY + 2); ctx.lineTo(cx - U * 0.55, gy); ctx.moveTo(cx + craterW * 1.4, topY + 2); ctx.lineTo(cx + U * 0.55, gy); ctx.stroke();
 
         /* camera magmatică și coșul */
         const chY = gy + U * 0.5, chR = U * 0.3, erx = chR * 1.8 * (0.92 + press * 0.08), ery = chR * 0.78 * (0.92 + press * 0.08);
-        ctx.fillStyle = '#2e1e1a'; ctx.beginPath(); ctx.ellipse(cx, chY, erx + 6, ery + 5, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#2f2140'; ctx.beginPath(); ctx.ellipse(cx, chY, erx + 6, ery + 5, 0, 0, TAU); ctx.fill();
         const cwid = Math.max(4, U * (0.032 + press * 0.014));
-        ctx.beginPath(); ctx.moveTo(cx - cwid - 5, chY - ery * 0.6); ctx.bezierCurveTo(cx - cwid - 6, gy, cx - cwid * 0.6 - 4, topY + vh * 0.5, cx - cwid * 0.8 - 3, topY); ctx.lineTo(cx + cwid * 0.8 + 3, topY); ctx.bezierCurveTo(cx + cwid * 0.6 + 4, topY + vh * 0.5, cx + cwid + 6, gy, cx + cwid + 5, chY - ery * 0.6); ctx.closePath(); ctx.fillStyle = '#2e1e1a'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx - cwid - 5, chY - ery * 0.6); ctx.bezierCurveTo(cx - cwid - 6, gy, cx - cwid * 0.6 - 4, topY + vh * 0.5, cx - cwid * 0.8 - 3, topY); ctx.lineTo(cx + cwid * 0.8 + 3, topY); ctx.bezierCurveTo(cx + cwid * 0.6 + 4, topY + vh * 0.5, cx + cwid + 6, gy, cx + cwid + 5, chY - ery * 0.6); ctx.closePath(); ctx.fillStyle = '#2f2140'; ctx.fill();
         const mt = magmaTex();
         const surf = (y) => { ctx.beginPath(); ctx.moveTo(cx - erx - 4, y); for (let k = 0; k <= 24; k++) { const x = cx - erx - 4 + (erx * 2 + 8) * k / 24; ctx.lineTo(x, y + Math.sin(k * 0.9 + t * 2.2) * U * 0.006); } ctx.lineTo(cx + erx + 4, chY + ery + 4); ctx.lineTo(cx - erx - 4, chY + ery + 4); ctx.closePath(); };
         const magmaFill = (path, scroll, top) => { ctx.save(); path(); ctx.clip(); if (top !== undefined) { surf(top); ctx.clip(); } const hh = (chY + ery) - topY, oy = (scroll % hh); for (let y = chY + ery - oy - hh; y < chY + ery + hh; y += hh - 1) ctx.drawImage(mt, cx - erx, y, erx * 2, hh); ctx.restore(); };
@@ -145,8 +137,9 @@
         }
         const chamber = () => { ctx.beginPath(); ctx.ellipse(cx, chY, erx, ery, 0, 0, TAU); };
         magmaFill(chamber, t * 8, mTop);
-        const sh = ctx.createRadialGradient(cx - erx * 0.2, chY - ery * 0.3, ery * 0.2, cx, chY, erx); sh.addColorStop(0, A.rgba('#fff2b0', 0.35 + press * 0.3)); sh.addColorStop(0.6, 'rgba(255,140,40,0)'); sh.addColorStop(1, 'rgba(120,20,6,0.65)');
-        ctx.save(); surf(mTop); ctx.clip(); ctx.fillStyle = sh; chamber(); ctx.fill(); ctx.restore();
+        /* camera are chip: doarme când e liniște, se umflă și se încruntă când crește presiunea */
+        if (mag > 0.55) A.face(ctx, cx, Math.max(chY - ery * 0.1, mTop + ery * 0.35), Math.max(7, erx * 0.13), erupt ? 'wow' : press > 0.6 ? 'strain' : press > 0.2 ? 'smile' : 'sleep', '#4a1526', 'rgba(232,85,60,0.7)');
+        chamber(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2.4, U * 0.009); ctx.stroke();
         /* pereții camerei goale: rocă întunecată, încă fierbinte */
         if (mag < 0.98) { ctx.save(); chamber(); ctx.clip(); const eg = ctx.createLinearGradient(0, chY - ery, 0, mTop); eg.addColorStop(0, 'rgba(20,12,10,0.55)'); eg.addColorStop(1, 'rgba(120,40,14,0.35)'); ctx.fillStyle = eg; ctx.fillRect(cx - erx, chY - ery, erx * 2, Math.max(0, mTop - (chY - ery))); ctx.strokeStyle = 'rgba(255,214,120,0.8)'; ctx.lineWidth = Math.max(1.5, U * 0.006); ctx.beginPath(); for (let k = 0; k <= 24; k++) { const x = cx - erx + erx * 2 * k / 24, y = mTop + Math.sin(k * 0.9 + t * 2.2) * U * 0.006; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.restore(); }
         /* rocă încălzită în jurul camerei (fenomenul: căldura magmei) */
@@ -154,7 +147,7 @@
         /* bule de gaz care urcă */
         for (let i = 0; i < 6 + gas * 18; i++) { const a = ((t * (0.25 + visc * -0.15 + 0.15) + i * 0.173) % 1), bx = cx + Math.sin(i * 9.1 + t) * cwid * 0.45, byy = chY - a * (chY - topY), br0 = (byy < cTop || (byy > cBase && byy < mTop)) ? 0 : 1, br = Math.max(1, cwid * (0.12 + (i % 3) * 0.06)); if (!br0) continue; ctx.fillStyle = 'rgba(255,244,200,0.75)'; ctx.beginPath(); ctx.arc(bx, byy, br, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(160,60,10,0.5)'; ctx.lineWidth = 0.8; ctx.stroke(); }
         /* craterul */
-        ctx.fillStyle = '#2a201c'; ctx.beginPath(); ctx.ellipse(cx, topY + 1, craterW + 3, U * 0.018, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(cx, topY + 1, craterW + 3, U * 0.018, 0, 0, TAU); ctx.fill();
         if (erupt || press > 0.4) { ctx.fillStyle = A.rgba('#ff8a2a', clamp(press * 1.4, 0.3, 1)); ctx.beginPath(); ctx.ellipse(cx, topY + 1, craterW * 0.8, U * 0.012, 0, 0, TAU); ctx.fill(); }
 
         /* râuri de lavă pe pantă (efuziv) */
@@ -164,11 +157,11 @@
             for (let k = 0; k <= n; k++) { const f = k / n * L, x = cx + side * (craterW + (vw - craterW) * f + Math.sin(f * 9 + side) * U * 0.025 * f); pts.push([x, prof(x) - 1]); }
             if (pts.length < 2) continue;
             ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-            ctx.beginPath(); A.smoothPath(ctx, pts); ctx.strokeStyle = '#4a2014'; ctx.lineWidth = Math.max(6, U * 0.035); ctx.stroke();
-            ctx.strokeStyle = '#d8401a'; ctx.lineWidth = Math.max(4, U * 0.024); ctx.stroke();
+            ctx.beginPath(); A.smoothPath(ctx, pts); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(9, U * 0.05); ctx.stroke();
+            ctx.strokeStyle = '#e8553c'; ctx.lineWidth = Math.max(6, U * 0.034); ctx.stroke();
             ctx.setLineDash([U * 0.03, U * 0.05]); ctx.lineDashOffset = -t * U * 0.08; ctx.strokeStyle = '#ffb040'; ctx.lineWidth = Math.max(2, U * 0.01); ctx.stroke(); ctx.setLineDash([]);
             ctx.restore();
-            const e = pts[pts.length - 1]; ctx.fillStyle = '#ff7a2f'; A.blob(ctx, e[0], e[1] + 1, Math.max(4, U * 0.02), t, { amp: 0.25, seed: side + 3, sy: 0.6 }); ctx.fill();
+            const e = pts[pts.length - 1]; ctx.fillStyle = '#f08a2e'; A.blob(ctx, e[0], e[1] + 1, Math.max(6, U * 0.032), t, { amp: 0.25, seed: side + 3, sy: 0.7 }); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); A.face(ctx, e[0], e[1], Math.max(2, U * 0.008), 'smile', INK);
           }
         }
         /* curgeri piroclastice (nori fierbinți pe pantă) */
@@ -185,8 +178,8 @@
         for (let i = parts.length - 1; i >= 0; i--) {
           const p = parts[i]; p.vy += 420 * dt * U / 300; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.45;
           if (p.life <= 0 || p.y > prof(p.x) + 2) { parts.splice(i, 1); continue; }
-          ctx.strokeStyle = 'rgba(255,' + Math.round(90 + 120 * p.life) + ',40,' + (p.life * 0.8).toFixed(2) + ')'; ctx.lineWidth = 1.5 + p.life * 2; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.025, p.y - p.vy * 0.025); ctx.stroke();
+          const pa = Math.atan2(p.vy, p.vx), pr = (1.6 + p.life * 2.6) * Math.max(0.8, U / 300), c0 = Math.cos(pa), s0 = Math.sin(pa);
+          ctx.fillStyle = ['#ffc23d', '#f08a2e', '#e8553c'][Math.min(2, Math.floor((1 - p.life) * 3.2))]; ctx.beginPath(); ctx.moveTo(p.x - c0 * pr * 3.4, p.y - s0 * pr * 3.4); ctx.quadraticCurveTo(p.x - s0 * pr * 1.3, p.y + c0 * pr * 1.3, p.x + c0 * pr, p.y + s0 * pr); ctx.quadraticCurveTo(p.x + s0 * pr * 1.3, p.y - c0 * pr * 1.3, p.x - c0 * pr * 3.4, p.y - s0 * pr * 3.4); ctx.fill();
         }
         if (parts.length > 500) parts.splice(0, 150);
         /* bombe vulcanice cu traiectorie */
@@ -194,20 +187,20 @@
           const b = bombs[i]; b.vy += 420 * dt * U / 300; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += dt * 4; b.trail.push([b.x, b.y]); if (b.trail.length > 18) b.trail.shift();
           if (b.y > Math.max(prof(b.x), b.x < cx - vw || b.x > cx + vw ? gy : 0) || b.y > H) { bombs.splice(i, 1); continue; }
           ctx.strokeStyle = 'rgba(80,70,70,0.45)'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 4]); ctx.beginPath(); b.trail.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.setLineDash([]);
-          ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); A.blob(ctx, 0, 0, b.r, 0, { amp: 0.3, seed: i % 5 }); ctx.fillStyle = '#3a302c'; ctx.fill(); ctx.fillStyle = '#ff7a2f'; ctx.beginPath(); ctx.arc(b.r * 0.2, b.r * 0.1, b.r * 0.35, 0, TAU); ctx.fill(); ctx.restore();
+          ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); A.blob(ctx, 0, 0, b.r, 0, { amp: 0.3, seed: i % 5 }); ctx.fillStyle = '#7a4a60'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke(); ctx.fillStyle = '#ffc23d'; ctx.beginPath(); ctx.arc(b.r * 0.2, b.r * 0.1, b.r * 0.35, 0, TAU); ctx.fill(); ctx.restore();
         }
         ctx.restore();
 
         /* manometru */
         const mr = Math.max(30, U * 0.11), mx = mr + 18, my = api.cy - U * 0.3;
-        ctx.fillStyle = 'rgba(14,20,40,0.88)'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(200,210,230,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#e8553c'; ctx.beginPath(); ctx.arc(mx, my, mr * 1.1, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke(); ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(mx, my, mr * 0.94, 0, TAU); ctx.fill(); ctx.lineWidth = 1.8; ctx.stroke();
         const a0 = Math.PI * 0.8, span = Math.PI * 1.4;
-        for (const [f0, f1, col] of [[0, 0.55, '#4ade80'], [0.55, 0.8, '#ffcf4a'], [0.8, 1, '#ff5a6a']]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, mr * 0.12); ctx.beginPath(); ctx.arc(mx, my, mr * 0.78, a0 + span * f0, a0 + span * f1); ctx.stroke(); }
-        const ang = a0 + clamp(needle, 0, 1) * span; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(ang) * mr * 0.7, my + Math.sin(ang) * mr * 0.7); ctx.stroke();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, TAU); ctx.fill();
+        for (const [f0, f1, col] of [[0, 0.55, '#3f9a94'], [0.55, 0.8, '#ffc23d'], [0.8, 1, '#e8553c']]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, mr * 0.12); ctx.beginPath(); ctx.arc(mx, my, mr * 0.78, a0 + span * f0, a0 + span * f1); ctx.stroke(); }
+        const ang = a0 + clamp(needle, 0, 1) * span; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(ang) * mr * 0.7, my + Math.sin(ang) * mr * 0.7); ctx.stroke();
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(mx, my, 4, 0, TAU); ctx.fill();
         const fsz = A.labelSize(U), LB = A.LABEL_BG;
         A.text(ctx, 'presiune', mx, my + mr + fsz, { size: fsz });
-        A.label(ctx, 'cameră magmatică', cx, chY + ery + fsz * 1.4 > api.cy + U - fsz ? chY : chY + ery + fsz * 1.4, { size: fsz, bg: LB });
+        A.label(ctx, 'cameră magmatică', cx + U * 0.2, gy + U * 0.3, { size: fsz, bg: LB, align: 'left', tx: cx + erx * 0.45, ty: chY - ery * 0.72 });
         A.label(ctx, 'coș', cx + U * 0.2, gy + U * 0.16, { size: fsz, bg: LB, align: 'left', tx: cx + cwid, ty: gy + U * 0.16 });
         A.label(ctx, 'crater', cx, topY - fsz * 1.6, { size: fsz, bg: LB });
       }

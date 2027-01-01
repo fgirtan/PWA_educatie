@@ -70,39 +70,37 @@
   function dotIcon(ctx, x, y, r, col) { const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); g.addColorStop(0, A.shade(col, 0.45)); g.addColorStop(1, A.shade(col, -0.2)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
   /* globulă roșie estompată, pentru fundalul din sânge */
   function rbcBg() {
-    return A.cached('immune-rbc', 96, 96, (c, w) => { const m = w / 2, r = w * 0.46, g = c.createRadialGradient(m, m, 0, m, m, r); g.addColorStop(0, '#7a1c30'); g.addColorStop(0.35, '#9a2a40'); g.addColorStop(0.62, '#c03c52'); g.addColorStop(0.85, '#a83046'); g.addColorStop(1, '#701a2c'); c.fillStyle = g; c.beginPath(); c.arc(m, m, r, 0, TAU); c.fill(); });
+    return A.cached('immune-rbc', 96, 96, (c, w) => { const m = w / 2; c.fillStyle = '#c03c52'; c.strokeStyle = '#3a0c1a'; c.lineWidth = 6; c.beginPath(); c.arc(m, m, w * 0.43, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#8f2a40'; c.beginPath(); c.arc(m, m, w * 0.24, 0, TAU); c.fill(); });
   }
   /* o mână cu palma spre noi: s = -1 mâna din stânga, +1 cea din dreapta (degetul mare e spre exterior) */
   const SKIN = '#f2c09a';
   function hand(ctx, cx, cy, s) {
-    const P = (x, y) => [cx + s * x, cy + y], ink = A.ink(SKIN), LW = 2;
-    const lit = (x0, x1) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, A.shade(SKIN, -0.1)); g.addColorStop(0.32, A.shade(SKIN, 0.12)); g.addColorStop(0.7, SKIN); g.addColorStop(1, A.shade(SKIN, -0.24)); return g; };
+    const P = (x, y) => [cx + s * x, cy + y], ink = '#4a2c3a', LW = 3.6;
+    const lit = () => SKIN, skin = (x0, y0, x1, y1) => A.grainFill(ctx, x0, y0, x1, y1, { skin: true, dark: 0.5, light: 0.3 });
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     /* încheietura și antebrațul */
-    { const a = P(-52, 110), b = P(52, 110), c = P(58, 200), d = P(-58, 200); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fillStyle = lit(cx - 60, cx + 60); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(d[0], d[1]); ctx.moveTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
+    { const a = P(-52, 110), b = P(52, 110), c = P(58, 200), d = P(-58, 200); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fillStyle = lit(); ctx.fill(); skin(cx, cy + 210, cx, cy + 100); ctx.strokeStyle = ink; ctx.lineWidth = LW; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(d[0], d[1]); ctx.moveTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
     /* manșeta mânecii */
-    { const SL = '#4f7fc0', pts = [[-66, 172], [0, 166], [66, 172], [72, 226], [0, 232], [-72, 226]].map((q2) => P(q2[0], q2[1])); ctx.beginPath(); A.smoothPath(ctx, pts, true, 0.3); const g = ctx.createLinearGradient(cx - 72, 0, cx + 72, 0); g.addColorStop(0, A.shade(SL, 0.05)); g.addColorStop(0.3, A.shade(SL, 0.25)); g.addColorStop(1, A.shade(SL, -0.35)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = A.ink(SL); ctx.lineWidth = LW; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.5; const e0 = P(-60, 184), e1 = P(0, 178), e2 = P(60, 184); ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.quadraticCurveTo(e1[0], e1[1], e2[0], e2[1]); ctx.stroke(); }
+    { const SL = '#4f7fc0', pts = [[-66, 172], [0, 166], [66, 172], [72, 226], [0, 232], [-72, 226]].map((q2) => P(q2[0], q2[1])); ctx.beginPath(); A.smoothPath(ctx, pts, true, 0.3); ctx.fillStyle = s < 0 ? '#3f9a94' : '#3f9a94'; ctx.fill(); A.grainFill(ctx, cx - 60, cy + 160, cx + 30, cy + 250, { dark: 0.4, light: 0.3 }); ctx.strokeStyle = ink; ctx.lineWidth = LW; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.5; const e0 = P(-60, 184), e1 = P(0, 178), e2 = P(60, 184); ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.quadraticCurveTo(e1[0], e1[1], e2[0], e2[1]); ctx.stroke(); }
     /* degetele: bază, vârf, grosime */
     const F = [[-58, -34, -86, -126, 28], [-24, -50, -36, -176, 30], [12, -54, 12, -196, 31], [46, -48, 60, -174, 30], [66, 44, 132, -44, 35]];
     for (const f of F) {
       const b = P(f[0], f[1]), tp = P(f[2], f[3]), w = f[4], dx = tp[0] - b[0], dy = tp[1] - b[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, ang = Math.atan2(dy, dx), rt = w * 0.43;
       ctx.beginPath(); ctx.moveTo(b[0] + nx * w / 2, b[1] + ny * w / 2); ctx.lineTo(tp[0] + nx * rt, tp[1] + ny * rt); ctx.arc(tp[0], tp[1], rt, ang + Math.PI / 2, ang - Math.PI / 2, true); ctx.lineTo(b[0] - nx * w / 2, b[1] - ny * w / 2); ctx.closePath();
-      const sg = nx < 0 ? 1 : -1, g = ctx.createLinearGradient(b[0] + nx * sg * w / 2, b[1] + ny * sg * w / 2, b[0] - nx * sg * w / 2, b[1] - ny * sg * w / 2); g.addColorStop(0, A.shade(SKIN, -0.1)); g.addColorStop(0.35, A.shade(SKIN, 0.14)); g.addColorStop(0.72, SKIN); g.addColorStop(1, A.shade(SKIN, -0.26));
-      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = LW; ctx.stroke();
+      ctx.fillStyle = SKIN; ctx.fill(); skin(tp[0], tp[1] - w, b[0], b[1] + w * 0.6); ctx.strokeStyle = ink; ctx.lineWidth = LW; ctx.stroke();
       /* cutele de la încheieturile degetului și perna din vârf */
-      ctx.strokeStyle = 'rgba(170,100,70,0.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); for (const k of (f === F[4] ? [0.5] : [0.36, 0.66])) { const qx = b[0] + dx * k, qy = b[1] + dy * k, hw = w * 0.36; ctx.moveTo(qx + nx * hw, qy + ny * hw); ctx.quadraticCurveTo(qx + ux * 3, qy + uy * 3, qx - nx * hw, qy - ny * hw); } ctx.stroke();
-      ctx.fillStyle = 'rgba(255,236,220,0.35)'; ctx.beginPath(); ctx.ellipse(tp[0] - ux * rt * 0.4, tp[1] - uy * rt * 0.4, rt * 0.55, rt * 0.8, ang + Math.PI / 2, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#c07a58'; ctx.lineWidth = 2.6; ctx.beginPath(); for (const k of (f === F[4] ? [0.5] : [0.36, 0.66])) { const qx = b[0] + dx * k, qy = b[1] + dy * k, hw = w * 0.36; ctx.moveTo(qx + nx * hw, qy + ny * hw); ctx.quadraticCurveTo(qx + ux * 3, qy + uy * 3, qx - nx * hw, qy - ny * hw); } ctx.stroke();
+      ctx.fillStyle = '#ffd0b4'; ctx.beginPath(); ctx.ellipse(tp[0] - ux * rt * 0.4, tp[1] - uy * rt * 0.4, rt * 0.55, rt * 0.8, ang + Math.PI / 2, 0, TAU); ctx.fill();
     }
     /* palma */
     const palm = [[-80, -30], [-44, -52], [10, -58], [58, -50], [80, -16], [88, 34], [76, 86], [54, 122], [-54, 122], [-74, 84], [-84, 26]].map((q) => P(q[0], q[1]));
-    ctx.beginPath(); A.smoothPath(ctx, palm, true, 0.45); ctx.fillStyle = lit(cx - 90, cx + 90); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = LW; ctx.stroke();
+    ctx.beginPath(); A.smoothPath(ctx, palm, true, 0.45); ctx.fillStyle = lit(); ctx.fill(); skin(cx - 50, cy - 50, cx + 50, cy + 150); ctx.strokeStyle = ink; ctx.lineWidth = LW; ctx.stroke();
     ctx.save(); ctx.clip();
     /* pernițele palmei (lumină) și adâncitura din mijloc (umbră) */
-    let q = P(46, 50); ctx.fillStyle = 'rgba(255,236,220,0.17)'; ctx.beginPath(); ctx.ellipse(q[0], q[1], 30, 46, s * 0.35, 0, TAU); ctx.fill(); q = P(-52, 62); ctx.beginPath(); ctx.ellipse(q[0], q[1], 24, 44, s * -0.15, 0, TAU); ctx.fill();
-    q = P(-4, 30); const hg = ctx.createRadialGradient(q[0], q[1], 4, q[0], q[1], 50); hg.addColorStop(0, 'rgba(150,84,60,0.22)'); hg.addColorStop(1, 'rgba(150,84,60,0)'); ctx.fillStyle = hg; ctx.fillRect(cx - 100, cy - 70, 200, 200);
+    let q = P(46, 50); ctx.fillStyle = 'rgba(255,208,180,0.75)'; ctx.beginPath(); ctx.ellipse(q[0], q[1], 30, 46, s * 0.35, 0, TAU); ctx.fill(); q = P(-52, 62); ctx.beginPath(); ctx.ellipse(q[0], q[1], 24, 44, s * -0.15, 0, TAU); ctx.fill();
     ctx.restore();
     /* liniile din palmă */
-    ctx.strokeStyle = 'rgba(170,100,70,0.55)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = '#c07a58'; ctx.lineWidth = 3;
     const crease = (a, c, b) => { const pa = P(a[0], a[1]), pc = P(c[0], c[1]), pb = P(b[0], b[1]); ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.quadraticCurveTo(pc[0], pc[1], pb[0], pb[1]); ctx.stroke(); };
     crease([-66, -6], [-10, -24], [50, -34]); crease([-58, 26], [0, 22], [62, -14]); crease([58, -18], [4, 20], [10, 104]);
     ctx.lineWidth = 1.5; crease([-46, 116], [0, 110], [46, 116]);
@@ -146,7 +144,7 @@
             if (washing > 0) {
               washing += dt / 6;
               /* clăbucii de săpun */
-              for (let i = 0; i < 26; i++) { const a = i * 2.3 + t * 0.5, r = 30 + (i % 5) * 40; const x = 500 + Math.cos(a) * r * 1.8, y = 330 + Math.sin(a * 1.3) * r, br = 8 + (i % 4) * 6; ctx.fillStyle = 'rgba(214,236,255,0.22)'; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, br, 0, TAU); ctx.fill(); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, br * 0.62, Math.PI * 1.05, Math.PI * 1.4); ctx.stroke(); }
+              for (let i = 0; i < 26; i++) { const a = i * 2.3 + t * 0.5, r = 30 + (i % 5) * 40; const x = 500 + Math.cos(a) * r * 1.8, y = 330 + Math.sin(a * 1.3) * r, br = 8 + (i % 4) * 6; ctx.fillStyle = 'rgba(226,244,250,0.62)'; ctx.strokeStyle = '#3f7f94'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(x, y, br, 0, TAU); ctx.fill(); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, br * 0.62, Math.PI * 1.05, Math.PI * 1.4); ctx.stroke(); }
               /* apa care clătește */
               if (washing > 0.5) for (let i = 0; i < 30; i++) { const u = ((t * 0.9 + i / 30 + (i * 0.37) % 1) % 1), x = 300 + (i * 37) % 400; drop(ctx, x, 40 + u * 540, 4 + (i % 3), 'rgba(130,196,255,' + 0.6 * Math.sin(u * Math.PI) + ')'); }
               for (const g of hg) { if (washing > 0.3) { g.a = Math.max(0, g.a - dt * 0.3); g.vy += dt * 60; g.y += g.vy * dt * (washing > 0.5 ? 1 : 0.2); } }

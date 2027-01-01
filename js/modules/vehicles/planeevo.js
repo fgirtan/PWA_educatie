@@ -21,7 +21,19 @@
       draw(c, W, Hh, k, t, gy, cx) {
         H.sky(c, W, Hh, '#6aa4e0', '#f4e4c8'); H.clouds(c, W, k, t, 4, 14 * k, gy - 70 * k, 5);
         /* acoperișurile Parisului */
-        for (let i = 0; i < 16; i++) { const x = (i / 15) * W, w = W / 13, h = (18 + ((i * 37) % 22)) * k; c.fillStyle = i % 2 ? '#d8c8a8' : '#cbb894'; c.fillRect(x - w / 2, gy + 20 * k - h, w, h + 30 * k); c.fillStyle = '#5a6a7a'; c.beginPath(); c.moveTo(x - w / 2 - 2, gy + 20 * k - h); c.lineTo(x, gy + 20 * k - h - 12 * k); c.lineTo(x + w / 2 + 2, gy + 20 * k - h); c.fill(); c.fillStyle = '#3a4a5a'; for (let j = 0; j < 2; j++) c.fillRect(x - w * 0.3 + j * w * 0.36, gy + 26 * k - h, w * 0.16, 8 * k); }
+        const INK = '#2f2140', GL = gy + 50 * k, R2 = (x, y, w, h, col, lw) => { c.beginPath(); c.rect(x, y, w, h); c.fillStyle = col; c.fill(); if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(); } };
+        /* turnurile Catedralei Notre-Dame, în depărtare */
+        { const nx = cx + 128 * k, s = 0.9 * k; for (const d of [-1, 1]) { R2(nx + d * 20 * s - 12 * s, gy - 44 * s, 24 * s, 90 * s, '#e9cfa0', 1.8 * k); c.fillStyle = INK; for (const q of [-5, 4]) { c.beginPath(); c.moveTo(nx + d * 20 * s + q * s - 2.5 * s, gy - 12 * s); c.lineTo(nx + d * 20 * s + q * s - 2.5 * s, gy - 30 * s); c.arc(nx + d * 20 * s + q * s, gy - 30 * s, 2.5 * s, Math.PI, 0); c.lineTo(nx + d * 20 * s + q * s + 2.5 * s, gy - 12 * s); c.fill(); } } R2(nx - 9 * s, gy - 12 * s, 18 * s, 60 * s, '#e9cfa0', 1.8 * k); c.beginPath(); c.arc(nx, gy + 2 * s, 7 * s, 0, 7); c.fillStyle = '#3f9a94'; c.fill(); c.strokeStyle = INK; c.stroke(); c.beginPath(); for (let q = 0; q < 8; q++) { c.moveTo(nx, gy + 2 * s); c.lineTo(nx + Math.cos(q * 0.785) * 7 * s, gy + 2 * s + Math.sin(q * 0.785) * 7 * s); } c.lineWidth = 0.9 * k; c.stroke(); }
+        /* casele: fațade colorate, mansarde albastre, hornuri, obloane și balcoane cu flori */
+        const FC = ['#f6e2b4', '#f4b8a0', '#fff3d6', '#f2cf8e', '#e9c7d0'], RC = ['#5f7fb0', '#4a6a9c', '#7a8fc0'], SC = ['#3f9a94', '#e8553c', '#2f6fd6'];
+        let px = -6 * k; for (let i = 0; px < W + 10 * k; i++) {
+          const w = (30 + (i * 17) % 15) * k, h = (40 + (i * 37) % 26) * k, y = GL - h, rh = (13 + (i * 7) % 6) * k, x = px; px += w;
+          R2(x + w * 0.66, y - rh - 8 * k, 6 * k, 14 * k, '#d8705a', 1.5 * k);
+          c.beginPath(); c.moveTo(x - 1.5 * k, y); c.lineTo(x + 4 * k, y - rh); c.lineTo(x + w - 4 * k, y - rh); c.lineTo(x + w + 1.5 * k, y); c.closePath(); c.fillStyle = RC[i % 3]; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.7 * k; c.lineJoin = 'round'; c.stroke();
+          c.beginPath(); c.arc(x + w * 0.38, y - rh * 0.42, 3.6 * k, 0, 7); c.fillStyle = '#ffdc8a'; c.fill(); c.lineWidth = 1.3 * k; c.stroke();
+          R2(x, y, w, h + 30 * k, FC[i % 5], 1.7 * k); window.Art.grainFill(c, x, y, x + w * 0.5, GL, { dark: 0.24, light: 0.2 });
+          const nw = w > 38 * k ? 3 : 2; for (let r = 0; r < 3; r++) for (let j = 0; j < nw; j++) { const wx = x + w * (j + 0.5) / nw, wy = y + (6 + r * 17) * k; if (wy > Hh) break; R2(wx - 5.4 * k, wy, 10.8 * k, 9 * k, SC[i % 3], 0); R2(wx - 2.9 * k, wy, 5.8 * k, 9 * k, (i + j * 2 + r) % 4 ? '#3a4a7a' : '#ffdc8a', 1 * k); if (r === 1) { c.fillStyle = '#5fa64a'; c.fillRect(wx - 5 * k, wy + 9 * k, 10 * k, 2.2 * k); c.fillStyle = j % 2 ? '#f48aa8' : '#e8553c'; for (const q of [-3.4, 0, 3.4]) { c.beginPath(); c.arc(wx + q * k, wy + 9 * k, 1.3 * k, 0, 7); c.fill(); } } }
+        }
         const bob = Math.sin(t * 0.5) * 5 * k, dx = Math.sin(t * 0.13) * 30 * k;
         at(c, cx + dx, gy - 22 * k + bob, k * 0.95, (c) => { window.Planes.balloon(c, t); });
         c.strokeStyle = 'rgba(40,40,50,0.7)'; c.lineWidth = 1.2; for (const [bx, by] of [[cx - 140 * k, gy - 90 * k], [cx - 126 * k, gy - 84 * k]]) { const fl = Math.sin(t * 6 + bx) * 3 * k; c.beginPath(); c.moveTo(bx - 6 * k, by + fl); c.quadraticCurveTo(bx - 3 * k, by - 3 * k, bx, by); c.quadraticCurveTo(bx + 3 * k, by - 3 * k, bx + 6 * k, by + fl); c.stroke(); }
