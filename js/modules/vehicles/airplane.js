@@ -101,7 +101,7 @@
         flowT += dt * (0.3 + v * 1.3); scroll += dt * v;
 
         /* ---------- cerul (se închide la culoare cu altitudinea) ---------- */
-        const top = Art.mix(Art.SCENE.day[0], '#123068', clamp((alt - 0.3) / 0.7, 0, 1)), bot = Art.mix(Art.SCENE.day[1], '#5b8fd0', clamp((alt - 0.3) / 0.7, 0, 1));
+        const top = Art.mix(Art.DAY.airplane[0], '#123a78', clamp((alt - 0.3) / 0.7, 0, 1)), bot = Art.mix(Art.DAY.airplane[1], '#7fb0dc', clamp((alt - 0.3) / 0.7, 0, 1));
         Art.daySky(ctx, api.W, api.H, { top: top, bottom: bot });
 
         /* ---------- nori în parallax (3 straturi) ---------- */
@@ -115,13 +115,9 @@
         /* ---------- solul (vizibil la altitudine mică), în parallax ---------- */
         const gy = cy + U * 0.75 + alt * U * 2.2;
         if (gy < api.H + U * 0.3) {
-          const hills = (y0, amp, f, par, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, api.H); for (let x = 0; x <= api.W + 20; x += 20) ctx.lineTo(x, y0 - amp * (0.6 + 0.4 * Math.sin((x + scroll * par * 600) * f) * Math.sin((x + scroll * par * 600) * f * 0.37 + 1))); ctx.lineTo(api.W, api.H); ctx.closePath(); ctx.fill(); };
-          hills(gy - U * 0.05, U * 0.22, 0.006, 0.15, '#86a9c9');
-          hills(gy, U * 0.12, 0.011, 0.4, '#5f9a58');
-          ctx.fillStyle = '#4c8a3c'; ctx.fillRect(0, gy + U * 0.04, api.W, api.H);
+          Art.land(ctx, 0, api.W, gy + U * 0.05, U / 380, scroll * 900, { kind: 'sat' }); Art.field(ctx, 0, api.W, gy + U * 0.04, api.H, U / 380, scroll * 900);
           ctx.fillStyle = '#545a64'; ctx.fillRect(0, gy + U * 0.1, api.W, U * 0.08);
           ctx.fillStyle = 'rgba(255,255,255,0.85)'; const per = U * 0.6; for (let x = -((scroll * 900) % per); x < api.W; x += per) ctx.fillRect(x, gy + U * 0.135, per * 0.45, U * 0.012);
-          for (let i = 0; i < 9; i++) { const px = ((i * 173 - scroll * 520) % (api.W + 120) + api.W + 120) % (api.W + 120) - 60, ty = gy + U * 0.06; ctx.fillStyle = '#5a3d27'; ctx.fillRect(px - 2, ty - U * 0.05, 4, U * 0.05); Art.sphere(ctx, px, ty - U * 0.08, U * 0.05, '#3f8a45', { rim: false }); }
         }
 
         /* ---------- geometria avionului ---------- */

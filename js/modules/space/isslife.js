@@ -225,14 +225,10 @@
         ctx.save(); ctx.beginPath(); ctx.arc(cx, ey, ER, 0, TAU); ctx.clip();
         const og = ctx.createLinearGradient(0, hz, 0, cy + R); og.addColorStop(0, A.mix('#0a1a36', '#6db4ee', day)); og.addColorStop(0.12, A.mix('#081630', '#2f7fd0', day)); og.addColorStop(1, A.mix('#050e22', '#16559e', day)); ctx.fillStyle = og; ctx.fillRect(cx - R, hz, R * 2, R * 1.5);
         const xOf = (u) => cx - R * 1.3 + (((u + at * 0.045) % 1.75 + 1.75) % 1.75) / 1.75 * R * 2.9, persp = (v) => 0.16 + v * 0.62;
-        for (let i = 0; i < LANDS.length; i++) {
-          const [u, v, sz, kind] = LANDS[i], x = xOf(u), y = hz + R * (0.14 + v * 1.0), rr = R * sz, col = kind ? '#c9ad72' : '#5e9a52';
-          ctx.save(); ctx.translate(x, y); ctx.scale(1, persp(v));
-          A.blob(ctx, 0, 0, rr, 0, { seed: i * 3.7 + 1, amp: 0.4, points: 11, sx: 1.5 }); ctx.fillStyle = A.mix(kind ? '#2b2519' : '#15251a', col, day); ctx.fill();
-          A.blob(ctx, rr * 0.15, -rr * 0.05, rr * 0.5, 0, { seed: i * 2.1 + 5, amp: 0.35, points: 8, sx: 1.4 }); ctx.fillStyle = A.mix(kind ? '#241f15' : '#1a2a1c', kind ? '#b8935a' : '#7a9a56', day); ctx.fill();
-          if (day < 0.4) { ctx.fillStyle = 'rgba(255,214,130,' + (0.9 - day * 2) + ')'; for (let j = 0; j < 12; j++) { const a = j * 2.4 + i, d = rr * (0.2 + (j * 0.29) % 0.7); ctx.beginPath(); ctx.arc(Math.cos(a) * d * 1.4, Math.sin(a) * d, Math.max(1, R * 0.008) / (j % 3 + 1) * 2, 0, TAU); ctx.fill(); } }
-          ctx.restore();
-        }
+        { const WM = window.WorldMap, im = WM && WM.land(2), n = 46, sp = (at * 0.012 + 0.44) % 1;      // stația trece peste Africa, Europa, Asia…
+          if (im) { ctx.save(); for (let i = 0; i < n; i++) { const v = i / n, v2 = (i + 1) / n, y = hz + R * 1.5 * v, hh = R * 1.5 / n + 1, lat = 0.17 + 0.52 * Math.pow(v, 0.72), lat2 = 0.17 + 0.52 * Math.pow(v2, 0.72), span = 0.46 - 0.2 * v, sw = im.width * span, sy = im.height * lat, sh = Math.max(1, im.height * (lat2 - lat)); let sx = ((sp - span / 2 + 1) % 1) * im.width; const x0 = cx - R * 1.05, dw = R * 2.1, p1 = Math.min(1, (im.width - sx) / sw); ctx.drawImage(im, sx, sy, sw * p1, sh, x0, y, dw * p1 + 0.5, hh); if (p1 < 1) ctx.drawImage(im, 0, sy, sw * (1 - p1), sh, x0 + dw * p1, y, dw * (1 - p1), hh); }
+            ctx.restore(); if (day < 0.98) { ctx.fillStyle = 'rgba(5,12,34,' + 0.78 * (1 - day) + ')'; ctx.fillRect(cx - R, hz, R * 2, R * 1.5); }
+            if (day < 0.4) { ctx.fillStyle = 'rgba(255,214,130,' + (0.9 - day * 2) + ')'; for (let i = 0; i < 40; i++) { const v = (i * 0.37) % 1, x = xOf(i * 0.173), y = hz + R * (0.12 + v); ctx.fillRect(x, y, Math.max(1.4, R * 0.008), Math.max(1.4, R * 0.008)); } } } }
         ctx.fillStyle = 'rgba(255,255,255,' + (0.1 + 0.55 * day) + ')';
         for (let i = 0; i < 11; i++) { const v = (i * 0.37) % 1, x = xOf(i * 0.173 + 0.07) + Math.sin(i) * R * 0.1, y = hz + R * (0.1 + v * 1.05), s = R * (0.055 + (i % 3) * 0.022); ctx.save(); ctx.translate(x, y); ctx.scale(1, persp(v) * 0.8); A.blob(ctx, 0, 0, s, 0, { seed: i * 1.9 + 20, amp: 0.45, points: 9, sx: 2.2 }); ctx.fill(); A.blob(ctx, s * 1.6, s * 0.5, s * 0.55, 0, { seed: i + 40, amp: 0.4, points: 8, sx: 2 }); ctx.fill(); ctx.restore(); }
         ctx.restore();

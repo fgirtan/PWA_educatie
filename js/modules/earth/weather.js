@@ -69,7 +69,7 @@
           const dark = S.dark, flash = boltT > 0 ? (boltT > 0.24 ? 1 : boltT > 0.17 ? 0.2 : boltT > 0.07 ? 0.85 : boltT / 0.07) : 0;
           const dk = (c, amt) => M(c, '#232a38', dark * (amt === undefined ? 0.6 : amt)), sn = (c) => M(c, '#f3f7fb', snowG);
           /* cerul */
-          const g = ctx.createLinearGradient(0, 0, 0, api.H); g.addColorStop(0, M(M(A.SCENE.day[0], '#9fb0c6', S.snow), '#262c3a', dark)); g.addColorStop(1, M(M(A.SCENE.day[1], '#e8eef4', S.snow), '#5d6472', dark)); ctx.fillStyle = g; ctx.fillRect(0, 0, api.W, api.H);
+          const g = ctx.createLinearGradient(0, 0, 0, api.H); g.addColorStop(0, M(M(A.DAY.weather[0], '#8fa6bd', S.snow), '#262c3a', dark)); g.addColorStop(1, M(M(A.DAY.weather[1], '#eef2f3', S.snow), '#5d6472', dark)); ctx.fillStyle = g; ctx.fillRect(0, 0, api.W, api.H);
           ctx.save(); v.apply(ctx);
           const xa = -v.ox / k - 4, xb = (api.W - v.ox) / k + 4, ya = -v.oy / k - 4, yb = (api.H - v.oy) / k + 4, XW = xb - xa;
           /* Soarele */
@@ -79,10 +79,7 @@
             const sg = ctx.createRadialGradient(sx - 16, sy - 16, 3, sx, sy, 50); sg.addColorStop(0, '#fffad8'); sg.addColorStop(0.7, '#ffe066'); sg.addColorStop(1, '#ffc93a'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 50, 0, TAU); ctx.fill(); ctx.restore();
           }
           /* dealuri îndepărtate */
-          const hill = (y0, amp, f1, f2, ph, col) => { ctx.beginPath(); ctx.moveTo(xa, 520); for (let x = xa; x <= xb + 16; x += 16) ctx.lineTo(x, y0 - Math.sin(x * f1 + ph) * amp - Math.sin(x * f2 + ph * 2) * amp * 0.45); ctx.lineTo(xb + 16, 520); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
-          hill(450, 8, 0.0075, 0.019, 3, sn(dk('#8fb890', 0.7)));
-          /* un șir de copaci la poalele dealului */
-          ctx.fillStyle = sn(dk('#5f8f62', 0.7)); ctx.beginPath(); ctx.moveTo(xa, 500); for (let x = xa; x <= xb + 10; x += 10) ctx.lineTo(x, 458 - Math.sin(x * 0.0075 + 3) * 10 - (Math.floor(x / 10) % 3 ? 9 : 2) - Math.sin(x * 0.27) * 3); ctx.lineTo(xb + 10, 500); ctx.closePath(); ctx.fill();
+          { const pal = (p, al) => { if (al > 0.02) { ctx.save(); ctx.globalAlpha = Math.min(1, al); A.land(ctx, xa, xb, 492, 0.86, 0, { kind: 'sat', pal: p, shift: 300 }); ctx.restore(); } }; pal('vara', 1); pal('furtuna', dark); pal('iarna', snowG); }
           /* norii */
           const lit = flash * 0.9;
           CL.forEach((c, i) => { const a = clamp(S.cover * 10.5 - c[3], 0, 1); if (a <= 0.01) return; const x = ((c[0] + drift * (0.7 + (i % 3) * 0.2) - xa + 200) % (XW + 400)) + xa - 200; cloudV(ctx, x, c[1] + Math.sin(t * 0.3 + i) * 3, c[2] * (0.72 + S.cover * 0.4), S.cd * (0.8 + (i % 4) * 0.07), a * 0.97, lit); });

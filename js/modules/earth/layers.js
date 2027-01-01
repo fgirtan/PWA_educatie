@@ -13,10 +13,10 @@
   /* exteriorul globului: ocean, continente organice, nori, lumină din stânga-sus */
   function globeTex(R) {
     const S = Math.ceil(R * 2 + 4);
-    return A.cached('ly-globe3', S, S, (c, w) => {
+    return A.cached('ly-globe4', S, S, (c, w) => {
       const d = c.createImageData(w, w), h = w / 2;
       let lx = -0.55, ly = 0.5, lz = 0.67; const ln = Math.hypot(lx, ly, lz); lx /= ln; ly /= ln; lz /= ln;
-      const tilt = 0.35, ct = Math.cos(tilt), st = Math.sin(tilt);
+      const EM = A.earthMap(), tilt = 0.35, ct = Math.cos(tilt), st = Math.sin(tilt);
       for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) {
         const nx = (i + 0.5 - h) / R, ny = (j + 0.5 - h) / R, r2 = nx * nx + ny * ny, o = (j * w + i) * 4;
         const r = Math.sqrt(r2), al = clamp((1 - r) * R + 0.5, 0, 1); if (al <= 0) continue;
@@ -25,22 +25,10 @@
         const lat = Math.asin(clamp(y1, -1, 1)) * 57.3, lon = Math.atan2(nx, z1) * 57.3, alat = Math.abs(lat);
         /* coordonate 3D pentru zgomot fără cusătură */
         const X = nx * 1.6, Y = y1 * 1.6, Z = z1 * 1.6;
-        const land = fbm(X * 1.3 + Z * 0.7, Y * 1.3 - Z * 0.5) + 0.35 * N2(Z * 2 + 7, X * 2 - Y) + 0.02;
-        let col;
-        if (land > 0.08) {
-          const e = land - 0.08, nz = N2(X * 6, Y * 6 + Z * 3);
-          if (alat > 62) col = [150, 150, 128];
-          else if (alat > 14 && alat < 34 && nz > -0.2) col = mixc([206, 178, 124], [180, 146, 98], nz + 0.4);
-          else if (alat < 12) col = [46, 104, 50];
-          else col = mixc([70, 124, 60], [104, 140, 76], nz * 0.5 + 0.5);
-          if (e > 0.18) col = mixc(col, [128, 112, 96], clamp((e - 0.18) * 5, 0, 1));
-          if (e < 0.02) col = mixc(col, [200, 188, 140], 0.4);
-        } else {
-          const sh = clamp((land + 0.12) / 0.2, 0, 1);
-          col = mixc([16, 62, 132], [48, 140, 186], sh * sh);
-        }
-        if (alat > 74 + 4 * N2(X * 3, Z * 3)) col = [238, 244, 250];
-        const cl = clamp((fbm(X * 2.2 + 11, Y * 4.5 + Z * 1.5) - 0.12) * 2.6, 0, 1) * 0.8;
+        /* continentele adevărate, cu Europa și Africa în față */
+        const u = ((lon + 8 + 540) % 360) / 360, q = EM.d[clamp(Math.floor((90 - lat) / 180 * EM.h), 0, EM.h - 1) * EM.w + Math.floor(u * EM.w) % EM.w];
+        let col = [q & 255, (q >> 8) & 255, (q >> 16) & 255];
+        const cl = clamp((fbm(X * 2.2 + 11, Y * 4.5 + Z * 1.5) - 0.2) * 2.4, 0, 1) * 0.7;
         col = mixc(col, [250, 252, 255], cl);
         const lam = nx * lx + y * ly + z * lz, day = clamp((lam + 0.15) / 0.55, 0, 1), sh = 0.12 + 0.9 * day * day * (3 - 2 * day);
         const f = Math.pow(1 - z, 2.5) * 0.7 * (0.3 + day);

@@ -161,7 +161,7 @@
         lab('Cotul (încheietura)', N ? 250 : 160, N ? 440 : 400, { tx: elT[0] - 10, ty: elT[1] + 6 });
         { const tp = T([lerp(bIns[0], bi.mid[0], 0.25), lerp(bIns[1], bi.mid[1], 0.25)]); lab('Tendonul', N ? 200 : 170, N ? 505 : 480, { tx: tp[0], ty: tp[1] }); }
         /* indicator de efort */
-        const mx0 = N ? 500 : 720, my0 = N ? 620 : 420;
+        const mx0 = N ? 400 : 720, my0 = N ? 590 : 420;
         A.text(ctx, 'Efortul bicepsului', mx0 + 100, my0 - ls * 1.1, { size: ls * 0.94 }); A.meter(ctx, mx0, my0, 200, 16, bOn, '#ff4a5a');
       }
 

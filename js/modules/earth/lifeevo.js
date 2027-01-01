@@ -100,10 +100,9 @@
         ctx.fillStyle = P.pre ? 'rgba(255,214,170,0.85)' : 'rgba(255,248,225,0.9)'; ctx.beginPath(); ctx.arc(sx + sw * 0.82, sy + sh * 0.16, sh * 0.05, 0, 7); ctx.fill();
         /* dealuri / munți în depărtare */
         const far = Creatures.mix(P.hz, P.snow ? '#b8c8d8' : P.pre ? '#5a4040' : '#5a7a8a', 0.45);
-        ctx.fillStyle = far; ctx.beginPath(); ctx.moveTo(sx, gy + 1);
-        for (let i = 0; i <= 24; i++) { const u = i / 24, x = lerp(sx, sx + sw, u); const h = (P.pre || P.snow ? 0.22 : 0.12) * sh * (0.45 + 0.55 * Math.abs(Art.noise1(u * 3.2 + idx * 1.3))); ctx.lineTo(x, gy - h); }
-        ctx.lineTo(sx + sw, gy + 1); ctx.closePath(); ctx.fill();
-        if (P.snow) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.moveTo(sx, gy + 1); for (let i = 0; i <= 24; i++) { const u = i / 24, x = lerp(sx, sx + sw, u); const h = 0.22 * sh * (0.45 + 0.55 * Math.abs(Art.noise1(u * 3.2 + idx * 1.3))); ctx.lineTo(x, gy - h + (u * 37 % 1) * 2); } ctx.lineTo(sx + sw, gy - sh * 0.06); ctx.lineTo(sx, gy - sh * 0.05); ctx.closePath(); ctx.fill(); }
+        ctx.beginPath(); ctx.rect(sx, sy, sw, gy - sy + 2); Art.grainFill(ctx, 0, gy, 0, sy - sh * 0.4, { dark: 0.12, light: 0 });
+        /* creasta există mereu; pădurile de conifere apar abia din Permian */
+        Art.land(ctx, sx, sx + sw, gy + sh * 0.02, sh / 470, idx * 233, { kind: 'wild', only: idx < 9 ? 'ridge' : null, pal: P.pre ? 'vulcan' : P.snow ? 'iarna' : idx < 9 ? 'litoral' : 'vara' });
         if (P.hot) {
           /* Luna abia formată, foarte aproape de Pământ */
           const mx = sx + sw * 0.2, my = sy + sh * 0.2, mr = sh * 0.13;
@@ -119,13 +118,13 @@
         /* sol pe uscat */
         const gnd = P.pl.length && !P.snow ? Creatures.mix(P.bot, '#4a8a3a', 0.25) : P.bot;
         const gg = ctx.createLinearGradient(0, gy, 0, sy + sh); gg.addColorStop(0, Creatures.shade(gnd, 0.12)); gg.addColorStop(1, Creatures.shade(gnd, -0.25));
-        ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(sx + seaW - sh * 0.04, gy); ctx.lineTo(sx + sw, gy); ctx.lineTo(sx + sw, sy + sh); ctx.lineTo(sx + seaW + sh * 0.1, sy + sh); ctx.quadraticCurveTo(sx + seaW - sh * 0.02, gy + sh * 0.2, sx + seaW - sh * 0.04, gy); ctx.fill();
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(sx + seaW - sh * 0.04, gy); ctx.lineTo(sx + sw, gy); ctx.lineTo(sx + sw, sy + sh); ctx.lineTo(sx + seaW + sh * 0.1, sy + sh); ctx.quadraticCurveTo(sx + seaW - sh * 0.02, gy + sh * 0.2, sx + seaW - sh * 0.04, gy); ctx.fill(); Art.grainFill(ctx, 0, gy - sh * 0.1, 0, sy + sh * 1.1, { dark: 0.34, light: 0.16 });
         /* apă: secțiune prin mare, lumina scade cu adâncimea */
         const wt = gy - sh * 0.02;
         const wg = ctx.createLinearGradient(0, wt, 0, sy + sh); wg.addColorStop(0, P.hot ? '#ff9a3a' : P.pre ? '#3a7a8a' : '#3a8cc0'); if (P.hot) wg.addColorStop(0.25, '#c8421a'); wg.addColorStop(1, P.hot ? '#3a120c' : '#0c2c58');
         ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(sx, wt);
         for (let x = 0; x <= seaW; x += 8) ctx.lineTo(sx + x, wt + Math.sin(x * 0.045 + t * 1.2) * 1.6);
-        ctx.lineTo(sx + seaW - sh * 0.04 + 2, wt); ctx.quadraticCurveTo(sx + seaW - sh * 0.02, gy + sh * 0.2, sx + seaW + sh * 0.1, sy + sh); ctx.lineTo(sx, sy + sh); ctx.closePath(); ctx.fill();
+        ctx.lineTo(sx + seaW - sh * 0.04 + 2, wt); ctx.quadraticCurveTo(sx + seaW - sh * 0.02, gy + sh * 0.2, sx + seaW + sh * 0.1, sy + sh); ctx.lineTo(sx, sy + sh); ctx.closePath(); ctx.fill(); Art.grainFill(ctx, 0, wt, 0, sy + sh * 1.1, { dark: 0.3, light: 0.14 });
         ctx.strokeStyle = P.hot ? 'rgba(255,230,150,0.9)' : 'rgba(230,246,255,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let x = 0; x <= seaW - sh * 0.04; x += 8) ctx.lineTo(sx + x, wt + Math.sin(x * 0.045 + t * 1.2) * 1.6); ctx.stroke();
         /* fundul mării */
         const fb = sy + sh - sh * 0.07;
@@ -146,7 +145,7 @@
         const chipsH = hfs * 1.6 + LF.rows * (LF.h + 6) + 8 + hfs * 1.6 + LA.rows * (LA.h + 6);
         const sh = clamp(avail - chipsH - 14, U * 0.7, Math.min(U * 1.5, 620)), sy = top;
         Art.scene(ctx, api.W, api.H, 'lab');
-        ctx.save(); Art.roundRectPath(ctx, sx, sy, sw, sh, 14); ctx.clip();
+        Art.mat(ctx, sx, sy, sw, sh); ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
         const gy = sy + sh * 0.5, seaW = sw * 0.42;
         const fb = scene(P, sx, sy, sw, sh, gy, seaW, t);
         /* plante marine */
@@ -176,7 +175,7 @@
         for (const p of plants) { const d = PL[p.k], py = p.back ? gy + sh * 0.03 : sy + sh - sh * 0.02; Creatures[d[0]](ctx, sx + sw * p.x, py, sh * d[2] * (p.back ? 0.85 : 0.75), t, Object.assign({ seed: p.seed, alpha: fade }, d[1])); }
         ctx.restore();
         /* contur fin al scenei */
-        Art.roundRectPath(ctx, sx, sy, sw, sh, 14); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
+        
         /* eticheta perioadei */
         const lfs = Art.labelSize(U);
         const lb = Art.label(ctx, P.n + ' · ' + fmt(P.a, P.a < 10 ? 1 : 0) + '–' + fmt(P.b, P.b < 10 ? 1 : 0) + ' mil. ani', sx + 10, sy + 10 + lfs, { size: lfs, align: 'left', bg: Art.LABEL_BG });

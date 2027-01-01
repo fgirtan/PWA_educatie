@@ -116,8 +116,11 @@
     const W = b.x1 - b.x0, SK = A.SCENE.day;
     const sky = c.createLinearGradient(0, Math.min(b.y0, -100), 0, GY); sky.addColorStop(0, SK[0]); sky.addColorStop(1, SK[1]); c.fillStyle = sky; c.fillRect(b.x0, b.y0, W, GY - b.y0 + 4);
     A.cloud(c, 250, 110, 38, 0.8); A.cloud(c, 640, 70, 28, 0.7);
-    const hill = (base, amp, f, sd, c0, c1) => { c.beginPath(); c.moveTo(b.x0, GY + 2); for (let x = b.x0; x <= b.x1 + 10; x += 10) c.lineTo(x, base - amp * (0.5 + 0.5 * A.noise1(x * f + sd))); c.lineTo(b.x1 + 10, GY + 2); c.closePath(); const g = c.createLinearGradient(0, base - amp, 0, GY); g.addColorStop(0, c0); g.addColorStop(1, c1); c.fillStyle = g; c.fill(); };
-    hill(GY - 34, 62, 0.004, 3, '#a9c4d6', '#bdd3d6'); hill(GY - 18, 40, 0.007, 8, '#93b99a', '#a5c79a'); hill(GY - 4, 20, 0.011, 5, '#7fb56a', '#8fc274');
+    A.land(c, b.x0, b.x1, GY + 4, 0.8, 0, { kind: 'sat', shift: 940, pal: 'primavara' });
+    /* gardul grădinii, strâns din șipci văruite, cu floarea-soarelui după el */
+    for (let x = Math.ceil(b.x0 / 190) * 190 + 40, i = 0; x < b.x1; x += 190, i++) { const h = 128 + (i * 37) % 34; c.strokeStyle = '#4f8a4a'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, GY); c.quadraticCurveTo(x + 5, GY - h * 0.5, x, GY - h); c.stroke(); for (let k = 0; k < 14; k++) { c.save(); c.translate(x, GY - h); c.rotate(k / 14 * TAU); c.beginPath(); c.ellipse(15, 0, 9, 3.6, 0, 0, TAU); c.fillStyle = k % 2 ? '#f2b22c' : '#e59a1f'; c.fill(); c.restore(); } c.beginPath(); c.arc(x, GY - h, 9, 0, TAU); c.fillStyle = '#6a3d22'; c.fill(); }
+    c.fillStyle = '#d9d3bd'; c.fillRect(b.x0, GY - 62, b.x1 - b.x0, 7); c.fillRect(b.x0, GY - 24, b.x1 - b.x0, 7);
+    for (let x = Math.ceil(b.x0 / 27) * 27, i = 0; x < b.x1; x += 27, i++) { const h = 82 + (i * 13 % 7); c.beginPath(); c.moveTo(x, GY); c.lineTo(x, GY - h + 9); c.lineTo(x + 8, GY - h); c.lineTo(x + 16, GY - h + 9); c.lineTo(x + 16, GY); c.closePath(); c.fillStyle = i % 3 ? '#f4efdd' : '#e9e2cb'; c.fill(); A.grainFill(c, x, 0, x + 24, 0, { dark: 0.16, light: 0 }); }
     /* straturile solului */
     const wav = (y, a, f, sd) => (x) => y + a * A.noise1(x * f + sd);
     const layer = (f, cols, y0, y1) => { c.beginPath(); c.moveTo(b.x0, b.y1 + 2); for (let x = b.x0; x <= b.x1 + 10; x += 10) c.lineTo(x, f(x)); c.lineTo(b.x1 + 10, b.y1 + 2); c.closePath(); const g = c.createLinearGradient(0, y0, 0, y1); cols.forEach((q, i) => g.addColorStop(i / (cols.length - 1), q)); c.fillStyle = g; c.fill(); };

@@ -46,7 +46,7 @@
       const PADC = ['#e8453a', '#3ac55a', '#3a7be8', '#e8c53a'], PADN = ['roșu', 'verde', 'albastru', 'galben'];
       const padLit = [0, 0, 0, 0];
       function memNext() { mem.seq.push(Math.floor(Math.random() * 4)); mem.state = 'show'; mem.pos = 0; mem.flashT = -0.6; mem.flash = -1; }
-      function padRect(i) { const U = api.unit, s = Math.min(U * 0.95, api.freeW * 0.42), gx = s * 0.08; const x0 = api.cx - s - gx / 2, y0 = api.cy - s - gx / 2; return { x: x0 + (i % 2) * (s + gx), y: y0 + Math.floor(i / 2) * (s + gx), s: s }; }
+      function padRect(i) { const U = api.unit, s = Math.min(U * 0.84, api.freeW * 0.42), gx = s * 0.08; const x0 = api.cx - s - gx / 2, y0 = api.cy - s - gx / 2; return { x: x0 + (i % 2) * (s + gx), y: y0 + Math.floor(i / 2) * (s + gx), s: s }; }
       api.pointer({
         down: (x, y) => {
           if (mode === 'zones') {
@@ -188,13 +188,16 @@
           info.innerHTML = sel ? '<b>' + REG[sel].n + '</b>' : 'Atinge o zonă a creierului.';
         } else if (mode === 'reflex') {
           if (rf.s === 'wait') { rf.w = (rf.w || 0) + dt; if (rf.w > rf.delay) { rf.s = 'go'; rf.t0 = performance.now(); } }   // așteptarea urmează timpul modulului (pauză/încetinire); reacția se măsoară în timp real
-          const col = rf.s === 'go' ? '#2fae57' : rf.s === 'wait' ? '#c9443c' : rf.s === 'early' ? '#d39a36' : '#3a5aa8';
-          const w = Math.min(api.freeW - 32, U * 2), h = U * 1.2;
-          A.roundRectPath(ctx, cx - w / 2, cy - h / 2, w, h, 24); A.volumeFill(ctx, 0, cy - h / 2, 0, cy + h / 2, col, { hi: 0.12, lo: 0.18 });
-          ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5; ctx.stroke();
-          const txt = { idle: 'Atinge ca să începi', wait: 'Așteaptă verdele…', go: 'ACUM! Atinge!', early: 'Prea devreme! Atinge pentru încă o încercare', result: Math.round(rf.ms) + ' ms · atinge pentru încă o încercare' }[rf.s];
-          A.text(ctx, txt, cx, cy, { size: Math.round(clamp(w * 0.06, 18, 34)), weight: 800, halo: false });
-          A.text(ctx, rf.best ? 'Cel mai bun timp: ' + Math.round(rf.best) + ' ms' : 'Media oamenilor: ~250 ms', cx, cy + h / 2 - 26, { size: A.fs(U, 0.045, 14), weight: 600, halo: false, color: 'rgba(255,255,255,0.85)' });
+          /* semaforul: roșu = așteaptă, verde = atinge */
+          const H0 = Math.min(U * 1.34, api.freeW * 1.1), W0 = H0 * 0.42, X0 = cx - W0 / 2, Y0 = cy - U * 0.94, lr = H0 * 0.125, now = rf.s;
+          ctx.fillStyle = '#39443f'; ctx.fillRect(cx - W0 * 0.1, Y0 + H0 * 0.9, W0 * 0.2, api.H); ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(cx - W0 * 0.1, Y0 + H0 * 0.9, W0 * 0.05, api.H);
+          A.roundRectPath(ctx, X0 - 8, Y0 - 8, W0 + 16, H0 + 16, W0 * 0.2); ctx.fillStyle = '#f6f2e0'; ctx.fill(); ctx.strokeStyle = '#1d332d'; ctx.lineWidth = 2; ctx.stroke();
+          A.roundRectPath(ctx, X0, Y0, W0, H0, W0 * 0.16); A.volumeFill(ctx, X0, 0, X0 + W0, 0, '#2c4a42', { hi: 0.14, lo: 0.2 });
+          const eyes = (x, y, r, k) => { ctx.fillStyle = '#1d1420'; ctx.strokeStyle = '#1d1420'; ctx.lineWidth = r * 0.1; ctx.lineCap = 'round'; for (const q of [-1, 1]) { ctx.beginPath(); if (k === 'sleep') { ctx.arc(x + q * r * 0.36, y - r * 0.12, r * 0.14, 0.2, Math.PI - 0.2); ctx.stroke(); } else { ctx.arc(x + q * r * 0.36, y - r * 0.14, r * (k === 'go' ? 0.14 : 0.1), 0, 7); ctx.fill(); } } ctx.beginPath(); if (k === 'go') { ctx.arc(x, y + r * 0.12, r * 0.4, 0.1, Math.PI - 0.1); ctx.fill(); } else if (k === 'early') { ctx.arc(x, y + r * 0.44, r * 0.2, 0, 7); ctx.stroke(); } else { ctx.moveTo(x - r * 0.2, y + r * 0.3); ctx.lineTo(x + r * 0.2, y + r * 0.3); ctx.stroke(); } };
+          [['#e2352f', now === 'wait', 'wait'], ['#f2a922', now === 'early', 'early'], ['#35b558', now === 'go' || now === 'result', 'go']].forEach(([c, on, k], i) => { const y = Y0 + H0 * (0.19 + i * 0.31); ctx.beginPath(); ctx.arc(cx, y, lr * 1.14, 0, 7); ctx.fillStyle = '#16241f'; ctx.fill(); if (on) A.glow(ctx, cx, y, lr * 2.2, c, 0.55); ctx.beginPath(); ctx.arc(cx, y, lr, 0, 7); ctx.fillStyle = on ? c : A.mix(c, '#22302b', 0.72); ctx.fill(); A.grainFill(ctx, cx - lr, y - lr, cx + lr, y + lr, { dark: 0.3, light: on ? 0.3 : 0.06 }); if (on) eyes(cx, y, lr, k); ctx.beginPath(); ctx.arc(cx, y, lr * 1.16, Math.PI * 1.06, Math.PI * 1.94); ctx.strokeStyle = '#1c302a'; ctx.lineWidth = lr * 0.26; ctx.stroke(); });
+          const txt = { idle: 'Atinge ca să începi', wait: 'Așteaptă verdele…', go: 'ACUM! Atinge!', early: 'Prea devreme!', result: Math.round(rf.ms) + ' ms' }[rf.s], big = Math.round(clamp(api.freeW * 0.05, 20, 34));
+          A.label(ctx, txt, cx, Y0 + H0 + big * 1.1, { size: big, weight: 800, color: now === 'go' ? '#1f7a3c' : now === 'early' ? '#b3261f' : '#ffffff' });
+          A.label(ctx, now === 'early' || now === 'result' ? 'atinge pentru încă o încercare' : rf.best ? 'cel mai bun timp: ' + Math.round(rf.best) + ' ms' : 'media oamenilor: ~250 ms', cx, Y0 + H0 + big * 2.7, { size: A.labelSize(U) });
           info.innerHTML = 'Semnalul de la ochi la mână: ~0,2 s. Câinii și pisicile reacționează mai repede de 100 ms!';
         } else {
           if (mem.flashT > 0) { mem.flashT -= dt; if (mem.flashT <= 0) { mem.flash = -1; if (mem.state === 'wait2') memNext(); } }
@@ -203,11 +206,19 @@
             const r = padRect(i), on = mem.flash === i;
             padLit[i] = A.damp(padLit[i], on ? 1 : 0, on ? 30 : 10, dt);
             const L = padLit[i];
-            A.roundRectPath(ctx, r.x, r.y, r.s, r.s, 20);
-            A.volumeFill(ctx, r.x, r.y, r.x + r.s * 0.4, r.y + r.s, A.mix(A.shade(PADC[i], -0.45), A.shade(PADC[i], 0.15), L), { hi: 0.12, lo: 0.2 });
-            ctx.strokeStyle = L > 0.5 ? '#ffffff' : 'rgba(255,255,255,0.12)'; ctx.lineWidth = L > 0.5 ? 4 : 1.5; ctx.stroke();
+            /* clapă de lemn vopsit, cu desen propriu (se recunoaște și fără culoare) */
+            const d = r.s * 0.05 * (1 - L), px = r.x, py = r.y + r.s * 0.05 - d, c0 = PADC[i], mx = px + r.s / 2, my = py + r.s / 2, q = r.s * 0.27;
+            ctx.fillStyle = A.shade(c0, -0.5); A.roundRectPath(ctx, px, r.y + r.s * 0.06, r.s, r.s * 0.96, r.s * 0.09); ctx.fill();
+            A.roundRectPath(ctx, px, py, r.s, r.s * 0.96, r.s * 0.09); ctx.fillStyle = A.mix(A.shade(c0, -0.12), A.shade(c0, 0.28), L); ctx.fill(); A.grainFill(ctx, 0, py, 0, py + r.s * 1.1, { dark: 0.3 * (1 - L), light: 0.2 });
+            ctx.strokeStyle = L > 0.5 ? '#fffdf0' : '#1d332d'; ctx.lineWidth = L > 0.5 ? 6 : 1.6; ctx.stroke();
+            ctx.save(); ctx.translate(mx, my); const gs = 1 + 0.16 * L; ctx.scale(gs, gs); ctx.fillStyle = '#fbf3dc'; ctx.strokeStyle = '#fbf3dc'; ctx.lineCap = 'round'; ctx.beginPath();
+            if (i === 0) { ctx.moveTo(0, q * 0.95); ctx.bezierCurveTo(-q * 1.7, -q * 0.15, -q * 0.75, -q * 1.25, 0, -q * 0.42); ctx.bezierCurveTo(q * 0.75, -q * 1.25, q * 1.7, -q * 0.15, 0, q * 0.95); ctx.fill(); }
+            else if (i === 1) { ctx.moveTo(-q * 0.8, q * 0.8); ctx.bezierCurveTo(-q * 1.1, -q * 0.6, 0, -q * 1.1, q * 0.9, -q * 0.9); ctx.bezierCurveTo(q * 1.1, q * 0.2, q * 0.4, q * 1.0, -q * 0.8, q * 0.8); ctx.fill(); ctx.strokeStyle = A.shade(c0, -0.25); ctx.lineWidth = q * 0.1; ctx.beginPath(); ctx.moveTo(-q * 0.95, q * 0.95); ctx.lineTo(q * 0.55, -q * 0.55); ctx.stroke(); }
+            else if (i === 2) { ctx.moveTo(0, -q * 1.15); ctx.bezierCurveTo(q * 0.3, -q * 0.4, q * 0.85, -q * 0.1, q * 0.8, q * 0.42); ctx.bezierCurveTo(q * 0.72, q * 1.2, -q * 0.72, q * 1.2, -q * 0.8, q * 0.42); ctx.bezierCurveTo(-q * 0.85, -q * 0.1, -q * 0.3, -q * 0.4, 0, -q * 1.15); ctx.fill(); }
+            else { ctx.arc(0, 0, q * 0.56, 0, 7); ctx.fill(); ctx.lineWidth = q * 0.17; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; ctx.moveTo(Math.cos(a) * q * 0.78, Math.sin(a) * q * 0.78); ctx.lineTo(Math.cos(a) * q * 1.08, Math.sin(a) * q * 1.08); } ctx.stroke(); }
+            ctx.restore();
           }
-          const ty = cy - api.unit * 1.0 - 4 < 90 ? 96 : cy - api.unit * 1.0 - 4;
+          const ty = cy;
           A.label(ctx, mem.state === 'idle' ? 'Atinge ecranul ca să începi' : mem.state === 'over' ? 'Joc terminat · atinge ca să reîncepi' : mem.state === 'show' ? 'Uită-te…' : mem.state === 'input' ? 'Acum tu!' : 'Bravo!', cx, ty, { size: A.labelSize(U), weight: 800, bg: A.LABEL_BG });
           info.innerHTML = 'Rundă: <b>' + (mem.seq.length || 0) + '</b> · scor: <b>' + mem.score + '</b> · cel mai bun: <b>' + mem.best + '</b>';
         }

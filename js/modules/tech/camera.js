@@ -151,19 +151,11 @@
 
       /* ---------- expunerea ---------- */
       const farScene = (w, h) => A.cached('cam-far', w, h, (c) => {
-        const sky = c.createLinearGradient(0, 0, 0, h * 0.66); sky.addColorStop(0, '#3f8fe0'); sky.addColorStop(1, '#cfe8f7'); c.fillStyle = sky; c.fillRect(0, 0, w, h);
+        const sky = c.createLinearGradient(0, 0, 0, h * 0.66); sky.addColorStop(0, '#4f9cc4'); sky.addColorStop(1, '#f4e6c6'); c.fillStyle = sky; c.fillRect(0, 0, w, h);
         const sx = w * 0.85, sy = h * 0.17, sr = h * 0.075; const sg = c.createRadialGradient(sx, sy, 0, sx, sy, sr * 5); sg.addColorStop(0, 'rgba(255,245,200,0.9)'); sg.addColorStop(0.2, 'rgba(255,230,150,0.35)'); sg.addColorStop(1, 'rgba(255,230,150,0)'); c.fillStyle = sg; c.fillRect(0, 0, w, h);
         c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill();
         A.cloud(c, w * 0.22, h * 0.16, h * 0.08, 0.9); A.cloud(c, w * 0.55, h * 0.1, h * 0.06, 0.8);
-        const ridge = (base, amp, f1, f2, ph, col1, col2) => { c.beginPath(); c.moveTo(0, h); const pts = []; for (let x = 0; x <= w; x += w / 14) pts.push([x, h * (base - amp * (0.6 * Math.sin(x / w * f1 + ph) + 0.4 * Math.sin(x / w * f2 + ph * 2)))]); c.lineTo(0, pts[0][1]); A.smoothPath(c, pts, false); c.lineTo(w, h); c.closePath(); const g = c.createLinearGradient(0, h * (base - amp), 0, h * 0.7); g.addColorStop(0, col1); g.addColorStop(1, col2); c.fillStyle = g; c.fill(); };
-        ridge(0.5, 0.13, 7, 17, 0.3, '#8aa4c4', '#6b88a8');
-        c.fillStyle = 'rgba(255,255,255,0.8)'; for (const [mx, my] of [[0.3, 0.38], [0.62, 0.4]]) { c.beginPath(); c.ellipse(w * mx, h * my, w * 0.025, h * 0.012, 0, 0, TAU); c.fill(); }
-        ridge(0.6, 0.06, 5, 13, 1.4, '#5f8a68', '#3e6a4a');
-        for (let i = 0; i < 11; i++) {
-          const tx = w * (i + 0.3 + 0.3 * Math.sin(i * 7.1)) / 11, base = h * 0.67, th = h * (0.2 + 0.06 * Math.sin(i * 3.3)), tw = th * 0.42;
-          c.fillStyle = '#4a3020'; c.fillRect(tx - tw * 0.07, base - th * 0.15, tw * 0.14, th * 0.15);
-          for (let k = 0; k < 3; k++) { const y0 = base - th * (0.15 + k * 0.27), y1 = y0 - th * 0.45, ww = tw * (1 - k * 0.22); c.beginPath(); c.moveTo(tx, y1); c.quadraticCurveTo(tx - ww * 0.2, y0 - th * 0.1, tx - ww / 2, y0); c.quadraticCurveTo(tx, y0 - th * 0.05, tx + ww / 2, y0); c.quadraticCurveTo(tx + ww * 0.2, y0 - th * 0.1, tx, y1); const g = c.createLinearGradient(tx - ww / 2, 0, tx + ww / 2, 0); g.addColorStop(0, '#4f9a52'); g.addColorStop(1, '#245a30'); c.fillStyle = g; c.fill(); }
-        }
+        A.land(c, 0, w, h * 0.69, h / 460, 0, { kind: 'sat', shift: 860, pal: 'toamna' });
       });
       const nearScene = (w, h) => A.cached('cam-near', w, h, (c) => {
         const g = c.createLinearGradient(0, h * 0.66, 0, h); g.addColorStop(0, '#5a9a48'); g.addColorStop(1, '#3a7a34'); c.fillStyle = g; c.fillRect(0, h * 0.66, w, h * 0.34);

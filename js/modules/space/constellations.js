@@ -19,6 +19,22 @@
       t: 'Un <b>scorpion</b> cu coada încârligată. În mijloc strălucește <b>Antares</b>, o stea roșie uriașă. Vara, la noi, se vede jos, aproape de orizont.' }
   ];
 
+  /* satul noaptea: dealuri, biserică, ferestre aprinse și un copil cu telescopul */
+  function horizon(ctx, W, H, hy, U, FW, t) {
+    const s = U / 380, top = (x) => hy + Math.sin(x / s * 0.011) * 9 * s + Math.sin(x / s * 0.027 + 1) * 5 * s;
+    { const g = ctx.createLinearGradient(0, hy - 150 * s, 0, hy + 10); g.addColorStop(0, 'rgba(92,110,190,0)'); g.addColorStop(1, 'rgba(120,120,190,0.3)'); ctx.fillStyle = g; ctx.fillRect(0, hy - 150 * s, W, 170 * s); }
+    ctx.fillStyle = '#1b2547'; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 30; x += 30) ctx.lineTo(x, hy - (30 + 26 * Math.sin(x / s * 0.006 + 0.6) + 14 * Math.sin(x / s * 0.017)) * s); ctx.lineTo(W, H); ctx.fill();
+    ctx.fillStyle = '#0c1228'; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, top(x)); ctx.lineTo(W, H); ctx.fill();
+    const fir = (x, h) => { const y = top(x) + 4; ctx.beginPath(); ctx.moveTo(x, y - h); for (const [a, b] of [[0.13, 0.62], [0.07, 0.62], [0.2, 0.3], [0.1, 0.3], [0.26, 0]]) ctx.lineTo(x + a * h, y - b * h); for (const [a, b] of [[0.26, 0], [0.1, 0.3], [0.2, 0.3], [0.07, 0.62], [0.13, 0.62]]) ctx.lineTo(x - a * h, y - b * h); ctx.fill(); };
+    for (let i = 0; i < 16; i++) { const x = (i * 211 + 30) * s % W; if (Math.abs(x - FW * 0.72) > 130 * s && Math.abs(x - FW * 0.24) > 70 * s) fir(x, (34 + (i * 37 % 30)) * s); }
+    const lit = (x, y, w, h, k) => { ctx.fillStyle = 'rgba(255,' + (196 + Math.round(8 * Math.sin(t * 1.3 + k))) + ',104,0.95)'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#0c1228'; ctx.fillRect(x + w * 0.44, y, w * 0.12, h); };
+    const house = (x, w, k) => { const y = top(x) + 6 * s; ctx.fillStyle = '#0c1228'; ctx.fillRect(x - w / 2, y - w * 0.5, w, w * 0.5); ctx.beginPath(); ctx.moveTo(x - w * 0.64, y - w * 0.46); ctx.lineTo(x - w * 0.3, y - w * 0.92); ctx.lineTo(x + w * 0.3, y - w * 0.92); ctx.lineTo(x + w * 0.64, y - w * 0.46); ctx.fill(); ctx.fillRect(x + w * 0.16, y - w * 1.06, w * 0.1, w * 0.3); lit(x - w * 0.3, y - w * 0.36, w * 0.2, w * 0.2, k); if (k % 2) lit(x + w * 0.1, y - w * 0.36, w * 0.2, w * 0.2, k + 2); };
+    const cx = FW * 0.72; house(cx - 84 * s, 42 * s, 1); house(cx - 34 * s, 36 * s, 2); house(cx + 72 * s, 44 * s, 3);
+    { const y = top(cx) + 6 * s, h = 92 * s; ctx.fillStyle = '#0c1228'; ctx.fillRect(cx + 6 * s, y - h * 0.62, h * 0.18, h * 0.62); ctx.fillRect(cx + 14 * s, y - h * 0.34, h * 0.4, h * 0.34); ctx.beginPath(); ctx.moveTo(cx + 2 * s, y - h * 0.6); ctx.lineTo(cx + 6 * s + h * 0.09, y - h); ctx.lineTo(cx + 10 * s + h * 0.18, y - h * 0.6); ctx.fill(); ctx.fillRect(cx + 5.4 * s + h * 0.09, y - h * 1.1, 1.6 * s, h * 0.14); ctx.fillRect(cx + 2.4 * s + h * 0.09, y - h * 1.07, 7.4 * s, 1.6 * s); lit(cx + 11 * s, y - h * 0.5, 6 * s, 9 * s, 5); }
+    /* copilul și telescopul */
+    { const x = FW * 0.24, y = top(x) + 5 * s, h = 62 * s; ctx.save(); ctx.translate(x, y); ctx.fillStyle = ctx.strokeStyle = '#0c1228'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -h * 0.84, h * 0.14, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(-h * 0.15, -h * 0.08); ctx.lineTo(-h * 0.1, -h * 0.68); ctx.lineTo(h * 0.1, -h * 0.68); ctx.lineTo(h * 0.17, -h * 0.08); ctx.fill(); ctx.lineWidth = h * 0.085; ctx.beginPath(); ctx.moveTo(-h * 0.07, -h * 0.1); ctx.lineTo(-h * 0.08, 0); ctx.moveTo(h * 0.08, -h * 0.1); ctx.lineTo(h * 0.08, 0); ctx.moveTo(h * 0.05, -h * 0.58); ctx.lineTo(h * 0.3, -h * 0.72); ctx.stroke(); ctx.beginPath(); ctx.arc(-h * 0.13, -h * 0.9, h * 0.06, 0, TAU); ctx.fill();
+      const q = h * 0.56; ctx.lineWidth = h * 0.035; ctx.beginPath(); ctx.moveTo(q, -h * 0.84); ctx.lineTo(q - h * 0.2, 0); ctx.moveTo(q, -h * 0.84); ctx.lineTo(q + h * 0.2, 0); ctx.moveTo(q, -h * 0.84); ctx.lineTo(q + h * 0.02, -h * 0.02); ctx.stroke(); ctx.translate(q, -h * 0.88); ctx.rotate(-0.72); ctx.fillRect(-h * 0.5, -h * 0.05, h * 0.3, h * 0.1); ctx.fillRect(-h * 0.24, -h * 0.07, h * 0.7, h * 0.15); ctx.fillStyle = '#7f92d6'; ctx.fillRect(h * 0.4, -h * 0.085, h * 0.05, h * 0.18); ctx.restore(); }
+  }
   defineModule({
     id: 'constellations', title: 'Constelațiile', sub: 'Desenele de pe cerul nopții',
     start: function (api) {
@@ -40,7 +56,7 @@
         frame: function (dt, t) {
           if (spin) ang -= dt * 0.08; glowT += dt;
           const W = api.freeW, H = api.H, U = api.unit, L = padL();
-          const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#040818'); g.addColorStop(0.75, '#0c1838'); g.addColorStop(1, '#1d2c5a'); ctx.fillStyle = g; ctx.fillRect(0, 0, api.W, H);
+          const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#060a1e'); g.addColorStop(0.6, '#141a45'); g.addColorStop(1, '#3d3a72'); ctx.fillStyle = g; ctx.fillRect(0, 0, api.W, H);
           const top = 70, bot = api.cy + U * 0.98; sky = { x: L, y: top, w: W - L - 10, h: bot - top };
           /* stele mărunte de fundal (se rotesc și ele) */
           if (!bgS) { let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; bgS = []; for (let i = 0; i < 380; i++) bgS.push([rnd() * 1.4 - 0.2, rnd() * 1.6 - 0.3, rnd()]); }
@@ -58,8 +74,7 @@
           /* stelele principale */
           for (const c of C) for (const s of c.s) { const p = P(s[0], s[1]), r = s[2] * 1.3 * (0.9 + 0.1 * Math.sin(t * 3 + s[0] * 40)), col = s[3] || '#ffffff'; A.glow(ctx, p[0], p[1], r * 5, col, 0.35); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill(); }
           /* orizontul cu dealuri și copaci */
-          const hy = api.cy + U * 0.8; ctx.fillStyle = '#05080f'; ctx.beginPath(); ctx.moveTo(0, H); for (let i = 0; i <= 30; i++) { const x = api.W * i / 30; ctx.lineTo(x, hy + Math.sin(i * 0.6) * 10 + Math.sin(i * 1.7) * 5); } ctx.lineTo(api.W, H); ctx.fill();
-          for (let i = 0; i < 9; i++) { const x = (i * 157 + 40) % api.W, y = hy + Math.sin(x / api.W * 30 * 0.6) * 10; ctx.beginPath(); ctx.moveTo(x - 9, y + 4); ctx.lineTo(x, y - 30 - (i % 3) * 10); ctx.lineTo(x + 9, y + 4); ctx.fill(); }
+          const hy = api.cy + U * 0.8; horizon(ctx, api.W, H, hy, U, api.freeW, t);
           A.text(ctx, 'N ↑ (spre Steaua Polară)', L + (W - L) * 0.49, hy + 22, { size: A.fs(U, 0.032, 10), color: 'rgba(255,255,255,0.5)' });
         }
       };

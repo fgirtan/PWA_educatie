@@ -29,7 +29,10 @@
     primavara: { '#8fb2b6': '#a9bccb', '#86ab78': '#a5c48b', '#6d9c58': '#8dbb66', '#4f8550': '#eba9b0', '#437650': '#f2c6c4', '#3c7256': '#6da35c', '#4b8054': '#86b665' },
     amurg: { '#8fb2b6': '#8d8fb4', '#86ab78': '#7f9a86', '#6d9c58': '#5f8768', '#4f8550': '#3f6a5c', '#437650': '#375d57', '#3c7256': '#2f5954', '#4b8054': '#3c6a5c' }
   };
-  let PX = PAL.vara; const pc = (k) => PX[k] || k;
+  const toward = (col, q) => (k) => { const a = A.hex(k), b = A.hex(col); return a ? '#' + a.slice(0, 3).map((v, i) => Math.round(v + (b[i] - v) * q).toString(16).padStart(2, '0')).join('') : k; };
+  PAL.iarna = toward('#eaf1f5', 0.66); PAL.furtuna = toward('#39485a', 0.6); PAL.vulcan = toward('#7d6a86', 0.55); PAL.lavanda = { '#8fb2b6': '#9a9cc4', '#86ab78': '#a58fc0', '#6d9c58': '#8a7fb4', '#4d7b62': '#4f7a66', '#4f8550': '#7c68ac', '#437650': '#6c5a9c', '#3c7256': '#4c7c5c', '#4b8054': '#5c8a60', '#c9bd6c': '#8f78b8', '#a7b964': '#a7b964', '#739b62': '#7a66a8', '#d9c98a': '#b39acb', '#94b06a': '#8f78b8', '#b89f58': '#c9b27a' };
+  PAL.litoral = { '#8fb2b6': '#9cc4cf', '#86ab78': '#9dbb8a', '#6d9c58': '#8fae5e' };
+  let PX = PAL.vara; const pc = (k) => typeof PX === 'function' ? PX(k) : PX[k] || k;
   const LAYER = {
     /* creasta: o siluetă cu fețe luminate */
     ridge(c) {
@@ -42,7 +45,7 @@
       const top = (x) => BASE - 62 - wave(x, [[2, 22, 0.6], [5, 9, 2], [3, 8, 4]]); const path = () => { c.beginPath(); c.moveTo(0, TH); for (let x = 0; x <= TW; x += 10) c.lineTo(x, top(x)); c.lineTo(TW, TH); c.closePath(); };
       path(); tone(c, pc('#86ab78'), BASE - 95, BASE, 0.24);
       const r = rng(41);
-      if (!wild) { c.save(); path(); c.clip(); const cols = ['#c9bd6c', '#a7b964', '#739b62', '#d9c98a', '#94b06a', '#b89f58'];
+      if (!wild) { c.save(); path(); c.clip(); const cols = ['#c9bd6c', '#a7b964', '#739b62', '#d9c98a', '#94b06a', '#b89f58'].map(pc);
         for (let i = 0; i < 9; i++) { const cx = 60 + i * 175 + r() * 60, n = 3 + Math.floor(r() * 3), w = 20 + r() * 15, y = top(cx) + 7; for (let j = 0; j < n; j++) { const x = cx + j * w; c.beginPath(); c.moveTo(x, y + j * 2); c.lineTo(x + w, y + j * 2 + 2); c.lineTo(x + w * 1.9 + j * 7, TH); c.lineTo(x + w * 0.7 + j * 7, TH); c.closePath(); c.fillStyle = cols[(i * 2 + j) % cols.length]; c.fill(); A.grainFill(c, 0, y, 0, BASE, { dark: 0.16, light: 0.08 }); } } c.restore(); }
       for (let i = 0; i < 46; i++) { const k = Math.floor(i / 6), x = (k * 215 + 130 + (i % 6) * (10 + r() * 6)) % (TW - 30) + 15; fir(c, x, top(x) + 5 + r() * 8, 15 + r() * 11, r() < 0.5 ? pc('#4d7b62') : pc('#3f6c59')); }
       if (!wild) { const vx = 1010; church(c, vx, top(vx) + 16, 54); [[-62, 19], [-34, 22], [52, 20], [84, 17], [112, 21], [-90, 16]].forEach(([d, w], i) => house(c, vx + d, top(vx + d) + 17 + (i % 3) * 5, w, i % 2 ? '#f1e4c6' : '#e7d3b2', i % 3 ? '#b4553c' : '#8f4337')); }
@@ -51,7 +54,7 @@
     near(c, wild) {
       const top = (x) => BASE - 20 - wave(x, [[3, 9, 1], [7, 3.5, 0], [2, 5, 3]]); c.beginPath(); c.moveTo(0, TH); for (let x = 0; x <= TW; x += 10) c.lineTo(x, top(x)); c.lineTo(TW, TH); c.closePath(); tone(c, pc('#6d9c58'), BASE - 38, BASE + 6, 0.3);
       const r = rng(wild ? 91 : 17);
-      if (wild) for (let i = 0; i < 74; i++) { const x = 20 + (i * 211.7 + r() * 30) % (TW - 40), g = Math.sin(x / 120) > -0.2; if (!g) continue; r() < 0.72 ? fir(c, x, top(x) + 8, 34 + r() * 34, r() < 0.5 ? '#2f6450' : '#3c7257') : bush(c, x, top(x) + 8, 11 + r() * 6, '#568a4c'); }
+      if (wild) for (let i = 0; i < 74; i++) { const x = 20 + (i * 211.7 + r() * 30) % (TW - 40), g = Math.sin(x / 120) > -0.2; if (!g) continue; r() < 0.72 ? fir(c, x, top(x) + 8, 34 + r() * 34, r() < 0.5 ? pc('#2f6450') : pc('#3c7256')) : bush(c, x, top(x) + 8, 11 + r() * 6, '#568a4c'); }
       else { for (let i = 0; i < 18; i++) { const x = 30 + i * 88 + r() * 30; bush(c, x, top(x) + 7, 6 + r() * 6, r() < 0.5 ? pc('#4f8550') : pc('#437650')); } [[140, 76], [166, 88], [191, 70], [760, 82], [786, 68], [1290, 74], [1316, 90], [1343, 78], [1368, 62]].forEach(([x, h]) => poplar(c, x, top(x) + 8, h, h % 4 ? pc('#3c7256') : pc('#4b8054'))); [[420, 30], [462, 25], [505, 28], [1010, 27], [1052, 31]].forEach(([x, h]) => hay(c, x, top(x) + 10, h)); }
     }
   };
@@ -59,7 +62,7 @@
   A.land = function (ctx, x0, x1, gy, s, scroll, o) {
     o = o || {}; const wild = o.kind === 'wild', T = ctx.getTransform(), res = Math.min(2.4, Math.max(0.25, Math.ceil(s * Math.hypot(T.a, T.b) * 4) / 4));
     for (const [nm, par] of [['ridge', 0.05], ['fields', 0.17], ['near', 0.45]]) {
-      if (o.skip === nm) continue; const im = tile(nm, wild, res, o.pal), w = TW * s, off = (((scroll || 0) * par + (o.shift || 0) * s) % w + w) % w;
+      if (o.skip === nm || (o.only && o.only !== nm)) continue; const im = tile(nm, wild, res, o.pal), w = TW * s, off = (((scroll || 0) * par + (o.shift || 0) * s) % w + w) % w;
       for (let x = x0 - off; x < x1; x += w) if (x + w > x0) ctx.drawImage(im, x, gy - BASE * s, w, TH * s);
     }
   };

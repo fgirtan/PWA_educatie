@@ -102,7 +102,7 @@
       api.pointer({ down: (x, y) => { if (mode !== 'mix' || !V) return; const p = V.inv(x, y); drag = rgb.findIndex((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 150); }, move: (x, y) => { if (drag < 0 || !V) return; const p = V.inv(x, y); rgb[drag] = [clamp(p[0], 100, 900), clamp(p[1], 100, 520)]; }, up: () => { drag = -1; } });
       setMode('prism');
 
-      const darkBg = () => { const g = ctx.createLinearGradient(0, 0, 0, api.H); g.addColorStop(0, A.mix(A.SCENE.lab[0], '#000000', 0.55)); g.addColorStop(1, A.mix(A.SCENE.lab[1], '#000000', 0.6)); ctx.fillStyle = g; ctx.fillRect(0, 0, api.W, api.H); };
+      const darkBg = () => A.scene(ctx, api.W, api.H, 'lab');
       const LB = (s, x, y, LS, o) => A.label(ctx, s, x, y, Object.assign({ size: LS, bg: A.LABEL_BG }, o || {}));
 
       /* ---------- prisma ---------- */
@@ -170,10 +170,7 @@
           g.addColorStop(0, A.rgba(RB[6], 0)); [6, 5, 4, 3, 2, 1, 0].forEach((c, i) => g.addColorStop(0.1 + i * 0.8 / 6, RB[c])); g.addColorStop(1, A.rgba(RB[0], 0));
           ctx.save(); ctx.globalAlpha = 0.72; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(rx, ry, r1, Math.PI, TAU); ctx.arc(rx, ry, r0, TAU, Math.PI, true); ctx.closePath(); ctx.fill(); ctx.restore(); }
         /* peisaj: dealuri îndepărtate, pajiște */
-        ridge(ctx, 500, 34, 0.0052, 0.013, 0.4, '#8ea3b8', '#7d96a6', 700);
-        ridge(ctx, 528, 22, 0.0071, 0.017, 1.9, '#6f927a', '#5c8a62', 700);
-        { ctx.beginPath(); ctx.moveTo(-900, 2800); for (let x = -900; x <= 1900; x += 100) ctx.lineTo(x, 546 + Math.sin(x * 0.006 + 1) * 6); ctx.lineTo(1900, 2800); ctx.closePath(); const g = ctx.createLinearGradient(0, 540, 0, 900); g.addColorStop(0, '#6aa652'); g.addColorStop(1, '#3f7c3a'); ctx.fillStyle = g; ctx.fill(); }
-        tufts(ctx, 'rgba(52,112,50,0.6)', 1, 260, 556, 700, 1); tufts(ctx, 'rgba(150,200,110,0.5)', 2, 160, 560, 700, 0.9); tufts(ctx, 'rgba(52,112,50,0.55)', 3, 200, 700, 1700, 2);
+        A.land(ctx, -900, 1900, 556, 0.62, 0, { kind: 'sat', shift: 500, pal: 'lavanda' }); A.field(ctx, -900, 1900, 552, 1700, 0.9, 0);
         /* ploaia (în față, unde e curcubeul) */
         ctx.save(); ctx.strokeStyle = 'rgba(214,230,250,0.6)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath();
         for (let i = 0; i < 230; i++) { const x = 250 + ((i * 83.7) % 1650), y = ((i * 147 + t * 560) % 1150) - 560; ctx.moveTo(x, y); ctx.lineTo(x - 4.5, y + 17); }
@@ -213,10 +210,7 @@
         const ac = [150, 900], ar = 750;
         ctx.save(); ctx.strokeStyle = 'rgba(190,220,255,0.5)'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ctx.beginPath(); ctx.arc(ac[0], ac[1], ar, -Math.PI / 2 - 0.5, -0.12); ctx.stroke(); ctx.restore();
         /* peisaj */
-        ridge(ctx, 512, 30, 0.0052, 0.013, 0.4, A.mix('#1b2238', '#8fa6c2', k), A.mix('#161c30', '#7b98ae', k), 700);
-        ridge(ctx, 536, 20, 0.0071, 0.017, 1.9, A.mix('#131d1a', '#6a947a', k), A.mix('#101a14', '#5a8a60', k), 700);
-        { ctx.beginPath(); ctx.moveTo(-900, 2800); for (let x = -900; x <= 1900; x += 100) ctx.lineTo(x, 552 + Math.sin(x * 0.006 + 1) * 6); ctx.lineTo(1900, 2800); ctx.closePath(); const g = ctx.createLinearGradient(0, 546, 0, 900); g.addColorStop(0, A.mix('#16261a', '#68a652', k)); g.addColorStop(1, A.mix('#0e1a12', '#3f7c3a', k)); ctx.fillStyle = g; ctx.fill(); }
-        tufts(ctx, A.rgba('#1c4a20', 0.3 + 0.25 * k), 1, 260, 562, 700, 1); tufts(ctx, A.rgba('#a8d080', 0.4 * k), 2, 160, 566, 700, 0.9); tufts(ctx, A.rgba('#1c4a20', 0.4), 3, 200, 700, 1700, 2);
+        { const lay = (pal, al) => { ctx.save(); ctx.globalAlpha = al; A.land(ctx, -900, 1900, 562, 0.62, 0, { kind: 'sat', shift: 500, pal }); ctx.restore(); }; lay('furtuna', 1); lay('lavanda', k); A.field(ctx, -900, 1900, 558, 1700, 0.9, 0, { top: A.mix('#2b3a44', '#7cab57', k), bot: A.mix('#16222c', '#3f6f45', k) }); }
         /* raza de la Soare la copil: albă în spațiu, apoi trece prin aer */
         const ox = 150, oy = 566, eye = [ox + 9, oy - 97];
         const L = Math.hypot(sx - eye[0], sy - eye[1]), d = [(sx - eye[0]) / L, (sy - eye[1]) / L], b = (eye[0] - ac[0]) * d[0] + (eye[1] - ac[1]) * d[1], c = Math.pow(eye[0] - ac[0], 2) + Math.pow(eye[1] - ac[1], 2) - ar * ar;

@@ -279,7 +279,7 @@ body.sky-mode #speed-ctrl, body.sky-mode #zoom-ctrl, body.sky-mode #btn-play, bo
 #module .pill { min-height: 42px; padding: 2px 15px; font-size: 16px; }
 
 @media (min-width: 900px) { #mod-info { left: auto; right: 16px; top: 82px; width: 340px; max-width: 340px; margin: 0; font-size: 17px; line-height: 1.5; padding: 16px 20px; } }
-@media (min-width: 861px) { #app:has(#info.open) .bar { right: min(430px, 92vw); } #app:has(#catalog.open) .bar { left: min(430px, 92vw); } #app:has(#info.open) .tool-group .pill .t { display: none; } .bar { transition: left .4s var(--ease), right .4s var(--ease); } }
+@media (min-width: 861px) { #app:has(#info.open) .bar { right: min(430px, 92vw); } #app:has(#catalog.open) .bar { left: min(430px, 92vw); } #app:has(#info.open) .tool-group .pill .t, #app:has(#catalog.open) .tool-group .pill .t { display: none; } #app:has(#catalog.open) .titles strong { white-space: nowrap; } .bar { transition: left .4s var(--ease), right .4s var(--ease); } }
 
 /* ================= ECRANE MAI MICI ================= */
 @media (max-width: 1100px) { .tool-group .pill .t { display: none; } .date-box .lbl { display: none; } #mod-full, .mod-titles small { display: none; } }
@@ -308,14 +308,16 @@ body.sky-mode #speed-ctrl, body.sky-mode #zoom-ctrl, body.sky-mode #btn-play, bo
   #mod-panel { padding: 10px 12px max(10px, env(safe-area-inset-bottom)); gap: 8px; } #module .pill { min-height: 42px; padding: 2px 12px; font-size: 15px; } #mod-info { font-size: 15.5px; padding: 10px 16px; }
 }
 @media (max-width: 560px) {
+  body[data-section="earth"] .mod-titles strong { font-size: 18px; } body[data-section="space"] .mod-titles strong, body[data-section="how"] .mod-titles strong { font-size: 18.5px; }
   .topnav { gap: 8px; padding-left: 10px; padding-right: 6px; } .brand-mark { width: 34px; height: 34px; } .sec-tab { font-size: 15.5px; } #btn-hub-full { display: none; } .sec-title { font-size: clamp(38px, 12vw, 56px); } .card h3 { font-size: 20px; } .card p { font-size: 15px; }
+  .quiz-main { flex: 1 1 200px; } #quiz-skip { flex: 1 1 100%; justify-content: center; }
   #sec-space .cards { grid-template-columns: 1fr 1fr; gap: 30px 16px; } #sec-space .card:nth-child(even) { transform: translateY(24px); } #sec-space .card p { display: none; } #sec-space .card-feature p { display: block; font-size: 15px; } #sec-space .card-feature { gap: 20px; } #sec-space .card-feature .card-art { flex-basis: 44%; } #sec-space .card-feature h3 { font-size: 27px; } #sec-space .card-feature .card-cta { padding: 9px 15px; font-size: 15px; }
   #sec-body .cards { grid-template-columns: 1fr 1fr; gap: 34px 24px; } #sec-body .card p { display: none; } #sec-body .card-art { margin: 14px 10px 0; } #sec-body .card-body { padding: 10px 11px 20px; }
   #sec-how .cards { grid-template-columns: 1fr 1fr; gap: 26px 16px; } #sec-how .card p { display: none; } #sec-how .card-art { border-width: 5px; } #sec-how .card h3 { font-size: 20px; }
   #sec-earth .card, #sec-earth .card:nth-child(n) { grid-column: 1 / -1; }
   #ux-bar { min-height: 130px; gap: 6px 14px; } .ux-search { flex-basis: 100%; max-width: none; } #ux-progress { flex: 1 1 130px; } .ux-tools { gap: 4px; } #ux-bright { padding: 2px 11px; font-size: 14px; } #ux-size-val { display: none; } #ux-resume { flex: 1 1 100%; max-width: none; }
 }
-@media (max-width: 480px) { .titles { display: none; } .bar.top .spacer { display: none; } .date-box { margin-left: auto; } #btn-full, #btn-home-view { display: none; } .toggles .pill span { display: none; } .toggles .pill { width: 44px; padding: 0; } }
+@media (max-width: 480px) { .titles { display: none; } .bar.top .tool-group .pill { width: 42px; min-width: 0; padding: 0; } .date-box span:last-child { font-size: 13.5px; } .bar.top .spacer { display: none; } .date-box { margin-left: auto; } #btn-full, #btn-home-view { display: none; } .toggles .pill span { display: none; } .toggles .pill { width: 44px; padding: 0; } }
 @media (max-height: 480px) { .bar.top, .bar.bottom { padding-top: 6px; padding-bottom: 6px; } .icon.big { width: 44px; height: 44px; flex-basis: 44px; } #info, #catalog { height: 94vh; } #tour { bottom: 74px; } .tablou { min-height: 440px; } }
 
 #ux-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60; transform: translate(-50%, 180%); max-width: min(92vw, 560px); padding: 14px 22px; background: #fdf0cf; color: #2b1a3a; font-weight: 700; font-size: 16.5px; line-height: 1.35; box-shadow: var(--shadow); transition: transform .4s var(--ease); pointer-events: none; --acc: #c8452f; border-radius: 3px; }

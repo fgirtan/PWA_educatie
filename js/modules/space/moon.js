@@ -95,7 +95,7 @@
         A.text(ctx, '(desenul nu e la scară: în realitate sunt mult mai departe)', W / 2 + L / 2, y0 + U * 0.55, { size: A.fs(U, 0.03, 10), color: 'rgba(255,255,255,0.55)' });
         /* ce vezi */
         const vw = Math.min(W - L - 24, U * 1.5), vh = U * 0.62, vx = L + (W - L - vw) / 2, vy = y0 + U * 0.68;
-        ctx.save(); A.roundRectPath(ctx, vx, vy, vw, vh, 14); ctx.clip();
+        A.mat(ctx, vx, vy, vw, vh); ctx.save(); ctx.beginPath(); ctx.rect(vx, vy, vw, vh); ctx.clip();
         if (ecl === 'solar') {
           const cov = clamp(1 - Math.abs(pass) * 1.15, 0, 1), dark = Math.pow(cov, 6);
           const g = ctx.createLinearGradient(0, vy, 0, vy + vh); g.addColorStop(0, A.mix('#4a9be8', '#060a1c', dark)); g.addColorStop(1, A.mix('#bfe3ff', '#1b1f3a', dark)); ctx.fillStyle = g; ctx.fillRect(vx, vy, vw, vh);
@@ -104,15 +104,15 @@
           if (dark > 0.85) { A.glow(ctx, cx, cy, r * 2.4, '#dfe8ff', 0.9 * (dark - 0.85) / 0.15); }
           A.glow(ctx, cx, cy, r * 2, '#ffe9a0', 0.6 * (1 - dark)); ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
           ctx.fillStyle = '#0a0d1a'; ctx.beginPath(); ctx.arc(cx + pass * r * 2.6, cy, r * 1.03, 0, TAU); ctx.fill();
-          ctx.fillStyle = A.mix('#3d7a3a', '#0c140c', dark); ctx.beginPath(); ctx.moveTo(vx, vy + vh); for (let i = 0; i <= 12; i++) ctx.lineTo(vx + vw * i / 12, vy + vh * (0.82 + 0.06 * Math.sin(i * 1.7))); ctx.lineTo(vx + vw, vy + vh); ctx.fill();
+          A.land(ctx, vx, vx + vw, vy + vh * 0.97, vh / 360, 0, { kind: 'sat', shift: 620, skip: 'ridge' }); A.field(ctx, vx, vx + vw, vy + vh * 0.94, vy + vh, vh / 330, 0); if (dark > 0.02) { ctx.fillStyle = 'rgba(8,10,34,' + 0.8 * dark + ')'; ctx.fillRect(vx, vy + vh * 0.42, vw, vh * 0.58); }
         } else {
           ctx.fillStyle = '#070b1f'; ctx.fillRect(vx, vy, vw, vh); A.stars(ctx, api.W, api.H, t, { alpha: 0.8 });
           const cx = vx + vw / 2, cy = vy + vh * 0.45, r = vh * 0.24;
           moonFace(ctx, cx, cy, r, 180, { tint: 'rgba(170,45,10,' + inSh * 0.85 + ')' });
           if (inSh < 0.95) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip(); ctx.fillStyle = 'rgba(10,8,15,' + (0.75 * (1 - inSh)) * clamp(1 - Math.abs(pass) * 1.2, 0, 1) + ')'; ctx.beginPath(); ctx.arc(cx - pass * r * 3, cy, r * 1.6, 0, TAU); ctx.fill(); ctx.restore(); }
-          ctx.fillStyle = '#0c140c'; ctx.beginPath(); ctx.moveTo(vx, vy + vh); for (let i = 0; i <= 12; i++) ctx.lineTo(vx + vw * i / 12, vy + vh * (0.84 + 0.05 * Math.sin(i * 1.3))); ctx.lineTo(vx + vw, vy + vh); ctx.fill();
+          A.land(ctx, vx, vx + vw, vy + vh, vh / 360, 0, { kind: 'sat', shift: 620, pal: 'furtuna', skip: 'ridge' }); ctx.fillStyle = 'rgba(8,10,34,0.5)'; ctx.fillRect(vx, vy + vh * 0.72, vw, vh * 0.28);
         }
-        ctx.restore(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; A.roundRectPath(ctx, vx, vy, vw, vh, 14); ctx.stroke();
+        ctx.restore();
         A.label(ctx, 'Ce vezi de pe Pământ', vx + vw / 2, vy - 4, { size: A.labelSize(U) });
       }
       setMode('phase');

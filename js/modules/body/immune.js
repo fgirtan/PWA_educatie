@@ -264,17 +264,21 @@
           } else {
             /* două „cronologii”: microbi în timp */
             const x0 = 120, x1 = 900, y0 = 140, y1 = 470;
-            ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0 - 20); ctx.lineTo(x0, y1); ctx.lineTo(x1 + 20, y1); ctx.stroke();
-            A.text(ctx, 'câți microbi', x0 + (N ? 60 : 0), y0 - 40, { size: ls * 0.94 }); A.text(ctx, 'zile', x1 + (N ? 0 : 44), y1 + (N ? ls * 2.2 : 26), { size: ls * 0.94 }); A.arrow(ctx, x1 + 4, y1, x1 + 24, y1, { color: 'rgba(255,255,255,0.5)', width: 2 });
+            A.card(ctx, 40, 62, 920, N ? 520 : 470);
+            ctx.strokeStyle = 'rgba(29,51,45,0.1)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i <= 20; i++) { const x = lerp(x0, x1, i / 20); ctx.moveTo(x, y0 - 10); ctx.lineTo(x, y1); } for (let i = 0; i < 9; i++) { const y = lerp(y1, y0, i / 8); ctx.moveTo(x0, y); ctx.lineTo(x1, y); } ctx.stroke();
+            { const ys = lerp(y1, y0, 0.35); ctx.fillStyle = 'rgba(226,90,70,0.14)'; ctx.fillRect(x0, y0 - 10, x1 - x0, ys - y0 + 10); ctx.fillStyle = 'rgba(80,170,110,0.13)'; ctx.fillRect(x0, ys, x1 - x0, y1 - ys); }
+            ctx.strokeStyle = '#1d332d'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, y0 - 20); ctx.lineTo(x0, y1); ctx.lineTo(x1 + 20, y1); ctx.stroke();
+            A.text(ctx, 'câți microbi', x0 + (N ? 60 : 0), y0 - 40, { size: ls * 0.94 }); A.text(ctx, 'zile', x1 + (N ? 0 : 44), y1 + (N ? ls * 2.2 : 26), { size: ls * 0.94 }); A.arrow(ctx, x1 + 4, y1, x1 + 24, y1, { color: '#1d332d', width: 2 });
             for (let d = 0; d <= 10; d += (N ? 2 : 1)) A.text(ctx, String(d), lerp(x0, x1, d / 10), y1 + (N ? ls * 0.9 : 26), { size: ls * 0.82, color: 'rgba(255,255,255,0.7)' });
             const curve = (k, vac) => { if (vac) return Math.exp(-Math.pow((k - 0.06) / 0.05, 2)) * 0.1 + (k < 0.06 ? k / 0.06 * 0.1 : 0) * 0; return Math.exp(-Math.pow((k - 0.45) / 0.18, 2)); };
             const dur = 8, k = round ? clamp(st / dur, 0, 1) : 0;
             const drawC = (vac, col, kk) => { ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.beginPath(); for (let i = 0; i <= 100 * kk; i++) { const u = i / 100, y = vac ? Math.min(0.12, Math.exp(-Math.pow((u - 0.08) / 0.05, 2)) * 0.12) : curve(u); ctx.lineTo(lerp(x0, x1, u), lerp(y1, y0, y)); } ctx.stroke(); };
-            if (round >= 1) drawC(false, '#ff5a6a', round === 1 ? k : 1);
-            if (round === 2) drawC(true, '#7dffb0', k);
-            ctx.strokeStyle = 'rgba(255,220,120,0.5)'; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(x0, lerp(y1, y0, 0.35)); ctx.lineTo(x1, lerp(y1, y0, 0.35)); ctx.stroke(); ctx.setLineDash([]); A.text(ctx, 'peste linie: ești bolnav', x1 - (N ? 150 : 90), lerp(y1, y0, 0.35) - ls * 0.9, { size: ls * 0.88, color: '#ffe08a' });
+            if (round >= 1) drawC(false, '#d8342f', round === 1 ? k : 1);
+            if (round === 2) drawC(true, '#2c8a55', k);
+            ctx.strokeStyle = '#c47a14'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(x0, lerp(y1, y0, 0.35)); ctx.lineTo(x1, lerp(y1, y0, 0.35)); ctx.stroke(); ctx.setLineDash([]); A.text(ctx, 'peste linie: ești bolnav', x1 - (N ? 150 : 90), lerp(y1, y0, 0.35) - ls * 0.9, { size: ls * 0.88, color: '#ffe08a' });
             if (round >= 1) { const b = lab('     fără vaccin', lerp(x0, x1, 0.45), y0 - 10, { size: ls * 0.94, color: '#ffb0b8' }); dotIcon(ctx, b.x + ls * 0.8, b.y + b.h / 2, ls * 0.36, '#ff5a6a'); }
             if (round === 2) { const b = lab('     cu vaccin: prins imediat!', lerp(x0, x1, N ? 0.34 : 0.25), lerp(y1, y0, 0.2) - 6, { size: ls * 0.94, color: '#b0ffcc' }); dotIcon(ctx, b.x + ls * 0.8, b.y + b.h / 2, ls * 0.36, '#4ade80'); }
+            if (!round) { const syr = [500, 205]; ctx.save(); ctx.translate(syr[0], syr[1]); ctx.rotate(-0.5); ctx.fillStyle = '#8fa39c'; ctx.fillRect(-150, -2, 52, 4); A.roundRectPath(ctx, -100, -20, 150, 40, 5); ctx.fillStyle = '#eaf4f1'; ctx.fill(); ctx.fillStyle = '#6cc39a'; ctx.fillRect(-96, -16, 84, 32); ctx.strokeStyle = '#1d332d'; ctx.lineWidth = 2.4; A.roundRectPath(ctx, -100, -20, 150, 40, 5); ctx.stroke(); ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 6; i++) { ctx.moveTo(-84 + i * 20, -20); ctx.lineTo(-84 + i * 20, -11); } ctx.stroke(); ctx.fillStyle = '#c5322d'; ctx.fillRect(-14, -16, 9, 32); ctx.fillStyle = '#7c8f88'; ctx.fillRect(-5, -4, 92, 8); ctx.fillStyle = '#c5322d'; ctx.fillRect(84, -24, 11, 48); ctx.restore(); }
             if (!round) { if (N) { A.text(ctx, 'Apasă „Prima întâlnire”,', 500, 280, { size: ls }); A.text(ctx, 'apoi „Cu vaccin”', 500, 280 + ls * 1.4, { size: ls }); } else A.text(ctx, 'Apasă „Prima întâlnire”, apoi „Cu vaccin”', 500, 300, { size: ls * 1.1 }); }
             /* scenă mică: microb + anticorpi */
             const bx = 760, by = 250; if (round) { const fast = round === 2, ready = fast ? 0.1 : 0.4; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t, kk = clamp((k - ready) / 0.2, 0, 1); antibody(ctx, bx + Math.cos(a) * lerp(90, 34, kk), by + Math.sin(a) * lerp(90, 34, kk), 13, a - Math.PI / 2); } germ(ctx, bx, by, 22, t * 2, '#5ac85a', true, k > ready + 0.25 ? clamp(1 - (k - ready - 0.25) * 3, 0, 1) : 1); }

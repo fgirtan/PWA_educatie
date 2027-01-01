@@ -81,9 +81,10 @@
      Art.grainFill(ctx, x0,y0, x1,y1, {dark, light}) umple DRUMUL CURENT cu puncte tot mai dese
      spre (x1,y1) — umbra — și puncte calde spre (x0,y0) — lumina. Fără decupaj, deci e ieftină. */
   const TH = [48, 128, 320], _gp = {};
-  function grainTile(h, rgb, flip) {
-    const c = document.createElement('canvas'); c.width = 97; c.height = h; const x = c.getContext('2d'), d = x.createImageData(97, h); let s = 4243 + h;
-    for (let j = 0; j < h; j++) { const u = flip ? 1 - j / h : j / h, p = Math.pow(Math.max(0, (u - 0.18) / 0.82), 1.7); for (let i = 0; i < 97; i++) { s = (s * 16807) % 2147483647; const o = (j * 97 + i) * 4; d.data[o] = rgb[0]; d.data[o + 1] = rgb[1]; d.data[o + 2] = rgb[2]; d.data[o + 3] = s / 2147483647 < p ? 255 : 0; } }
+  function grainTile(h0, rgb, flip) {
+    /* rampa [0,h0], apoi prelungiri constante: plin, respectiv gol (în ordinea cerută de repetare) */
+    const h = Math.round(h0 * 2.4), c = document.createElement('canvas'); c.width = 97; c.height = h; const x = c.getContext('2d'), d = x.createImageData(97, h); let s = 4243 + h;
+    for (let j = 0; j < h; j++) { const v = j / h0, w = v <= 1 ? v : v < 1.7 ? 1 : 0, u = flip ? 1 - w : w, p = Math.pow(Math.max(0, (u - 0.18) / 0.82), 1.7); for (let i = 0; i < 97; i++) { s = (s * 16807) % 2147483647; const o = (j * 97 + i) * 4; d.data[o] = rgb[0]; d.data[o + 1] = rgb[1]; d.data[o + 2] = rgb[2]; d.data[o + 3] = s / 2147483647 < p ? 255 : 0; } }
     x.putImageData(d, 0, 0); return c;
   }
   function grainFill(ctx, x0, y0, x1, y1, o) {
@@ -178,7 +179,7 @@
   function metalPlate(ctx, x, y, w, h, r, color) {
     ctx.save(); roundRectPath(ctx, x, y, w, h, r);
     const g = ctx.createLinearGradient(x, y, x + w * 0.3, y + h); const c = color || C.metal;
-    g.addColorStop(0, shade(c, 0.35)); g.addColorStop(0.5, c); g.addColorStop(1, shade(c, -0.45)); ctx.fillStyle = g; ctx.fill(); grainFill(ctx, x, y, x + w * 0.2, y + h);
+    g.addColorStop(0, shade(c, 0.35)); g.addColorStop(0.5, c); g.addColorStop(1, shade(c, -0.45)); ctx.fillStyle = g; ctx.fill(); grainFill(ctx, x, y, x, y + h * 1.5, { dark: 0.16, light: 0.1 });
     ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
   }
 

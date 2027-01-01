@@ -563,10 +563,10 @@
         if (!n) Art.label(ctx, 'Pe vremea aceea încă nu existau strămoși ai omului cunoscuți.', L.W / 2, L.groundY - sceneH * 0.45, { size: Art.labelSize(api.unit), bg: Art.LABEL_BG, border: false });
 
         /* ----- cronologia (panou de sticlă deasupra cerului) ----- */
-        ctx.fillStyle = '#17151f'; Art.roundRectPath(ctx, 6, L.top, L.W - 12, L.panelB - L.top, 14); ctx.fill();
+        Art.card(ctx, 6, L.top, L.W - 12, L.panelB - L.top);
         const fRow = clamp(L.rowH * 0.78, 12, 15);
         /* perioade */
-        Art.text(ctx, 'perioade', L.labelW, L.perY + L.perH / 2, { size: Math.max(12, fRow - 1), align: 'right', color: 'rgba(255,240,210,0.75)', halo: false, weight: 600 });
+        Art.text(ctx, 'perioade', L.labelW, L.perY + L.perH / 2, { size: Math.max(12, fRow - 1), align: 'right', color: '#5a4a2e', halo: false, weight: 700 });
         PER.forEach((p) => {
           const x0 = X(p[1]), x1 = X(p[2]), w = Math.max(2, x1 - x0 - 1.5);
           ctx.save(); Art.roundRectPath(ctx, x0, L.perY, w, L.perH, Math.min(7, w / 2));
@@ -575,29 +575,29 @@
           if (tw + 8 < w) Art.text(ctx, p[0], x0 + w / 2, L.perY + L.perH / 2 + 0.5, { size: Math.max(12, fRow - 2), halo: false, color: '#fff' });
         });
         /* grila de timp, foarte discretă */
-        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1; ctx.beginPath();
+        ctx.save(); ctx.strokeStyle = 'rgba(80,60,30,0.16)'; ctx.lineWidth = 1; ctx.beginPath();
         [6e6, 5e6, 4e6, 3e6, 2e6, 1e6, 5e5, 1e5].forEach((a) => { const xx = X(a); ctx.moveTo(xx, L.rowY); ctx.lineTo(xx, L.rowsEnd); }); ctx.stroke(); ctx.restore();
         /* rânduri: specii */
         SP.forEach((p, i) => {
           const y = L.rowY + i * L.rowH, on = alive.indexOf(p) >= 0, isSel = sel === p;
-          if (isSel || i % 2) { ctx.fillStyle = isSel ? 'rgba(255,209,102,0.14)' : 'rgba(255,255,255,0.035)'; Art.roundRectPath(ctx, 10, y + 1, L.W - 20, L.rowH - 2, 6); ctx.fill(); }
+          if (isSel || i % 2) { ctx.fillStyle = isSel ? 'rgba(240,164,58,0.34)' : 'rgba(90,70,30,0.07)'; Art.roundRectPath(ctx, 10, y + 1, L.W - 20, L.rowH - 2, 6); ctx.fill(); }
           const nm = L.narrow ? ST[i].short : p.n;
-          Art.text(ctx, nm, L.labelW, y + L.rowH / 2 + 0.5, { size: fRow, align: 'right', weight: on || isSel ? 800 : 600, color: isSel ? '#ffd166' : on ? '#fff' : 'rgba(255,255,255,0.6)', halo: false });
+          Art.text(ctx, nm, L.labelW, y + L.rowH / 2 + 0.5, { size: fRow, align: 'right', weight: on || isSel ? 800 : 600, color: isSel ? '#7a3a08' : on ? '#22301f' : '#6b6650', halo: false });
           const x0 = X(p.s), x1 = Math.max(X(p.e), x0 + 4), bh = L.rowH - 7;
-          ctx.save(); ctx.globalAlpha = on || isSel ? 1 : 0.62;
+          ctx.save(); ctx.globalAlpha = on || isSel ? 1 : 0.7;
           Art.roundRectPath(ctx, x0, y + 3.5, x1 - x0, bh, bh / 2);
           ctx.fillStyle = p.c; ctx.fill();
-          if (isSel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+          if (isSel) { ctx.strokeStyle = '#22301f'; ctx.lineWidth = 2; ctx.stroke(); }
           ctx.restore();
         });
         /* cursorul timpului */
         const cxp = L.cx0 + L.cw * x;
-        ctx.save(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
+        ctx.save(); ctx.strokeStyle = '#b3451f'; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.moveTo(cxp, L.perY - 3); ctx.lineTo(cxp, L.rowsEnd + 2); ctx.stroke(); ctx.restore();
-        ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(cxp, L.perY - 2, 4.5, 0, 7); ctx.fill();
+        ctx.fillStyle = '#b3451f'; ctx.beginPath(); ctx.arc(cxp, L.perY - 2, 5, 0, 7); ctx.fill();
         const fl = Art.labelSize(api.unit);
         ctx.save(); ctx.font = Art.font(fl, 800); const lw = ctx.measureText(ageText(age)).width + fl * 1.1; ctx.restore();
-        Art.label(ctx, ageText(age), clamp(cxp, 14 + lw / 2, L.W - 14 - lw / 2), L.rowsEnd + fl * 0.95 + 2, { size: fl, bg: 'rgba(255,209,102,0.95)', color: '#2a1a05', weight: 800, tx: cxp, ty: L.rowsEnd + 2, lineColor: '#ffd166' });
+        Art.label(ctx, ageText(age), clamp(cxp, 14 + lw / 2, L.W - 14 - lw / 2), L.rowsEnd + fl * 0.95 + 2, { size: fl, bg: 'rgba(255,209,102,0.95)', color: '#2a1a05', weight: 800, tx: cxp, ty: L.rowsEnd + 2, lineColor: '#b3451f' });
 
         const s2 = n ? '<b>' + ageText(age) + ':</b> ' + alive.map((p) => p.n.split(' (')[0]).join(', ') + (n > 1 ? ' — <b>' + n + ' specii trăiau în același timp</b>' : '') : 'Niciun strămoș cunoscut.';
         if (s2 !== lastInfo) { info.innerHTML = s2; lastInfo = s2; }

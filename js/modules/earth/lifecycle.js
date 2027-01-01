@@ -315,23 +315,24 @@
           const v = window.Fit(api, 1000, 600); ctx.save(); v.apply(ctx);
           const c = CYC[ck], n = c.st.length, cx = 285, cy = 292, R = 196, ls = Math.max(15, A.labelSize(api.unit) / v.k);
           /* cercul ciclului, cu săgeți între stadii */
-          ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+          ctx.strokeStyle = '#b3653a'; ctx.lineWidth = 4; ctx.setLineDash([2, 10]); ctx.lineCap = 'round';
           for (let i = 0; i < n; i++) {
             const gap = 74 / R, a0 = -PI / 2 + i / n * TAU + gap, a1 = -PI / 2 + (i + 1) / n * TAU - gap;
             ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1); ctx.stroke();
-            const hx = cx + Math.cos(a1) * R, hy = cy + Math.sin(a1) * R; ctx.save(); ctx.translate(hx, hy); ctx.rotate(a1 + PI / 2); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(-7, -10); ctx.lineTo(-3, 0); ctx.lineTo(-7, 10); ctx.closePath(); ctx.fill(); ctx.restore();
+            const hx = cx + Math.cos(a1) * R, hy = cy + Math.sin(a1) * R; ctx.save(); ctx.translate(hx, hy); ctx.rotate(a1 + PI / 2); ctx.fillStyle = '#b3653a'; ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(-7, -10); ctx.lineTo(-3, 0); ctx.lineTo(-7, 10); ctx.closePath(); ctx.fill(); ctx.restore();
           }
+          ctx.setLineDash([]);
           for (let i = 0; i < n; i++) {
             const a = -PI / 2 + i / n * TAU, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, on = i === si, key = ck + i;
             grow[key] = A.damp(grow[key] === undefined ? 0 : grow[key], on ? 1 : 0, 9, dt); const g = grow[key], rr = 55 + 13 * g;
             ctx.fillStyle = 'rgba(20,40,70,0.16)'; ctx.beginPath(); ctx.arc(x, y + 4, rr + 2, 0, TAU); ctx.fill();
             const bg = ctx.createLinearGradient(0, y - rr, 0, y + rr); bg.addColorStop(0, MED[ck][0]); bg.addColorStop(1, MED[ck][1]); ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill();
             ctx.save(); ctx.beginPath(); ctx.arc(x, y, rr - 1, 0, TAU); ctx.clip(); stage(ck, i, x, y + (ck === 'butterfly' && i === 2 ? rr * 0.3 : ck === 'chicken' ? -rr * 0.06 : 0), rr * (ck === 'chicken' && i === 3 ? 0.86 : 1.02), t, false); ctx.restore();
-            ctx.strokeStyle = A.mix('#ffffff', '#ffd45a', g); ctx.lineWidth = 3 + 3 * g; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.stroke();
+            ctx.strokeStyle = A.mix('#6a5a3a', '#e08a1e', g); ctx.lineWidth = 3 + 3 * g; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.stroke();
             const below = Math.sin(a) > -0.3;
             A.label(ctx, (i + 1) + '. ' + c.st[i][0], x, below ? y + rr + ls * 1.05 : y - rr - ls * 1.05, { size: ls * (0.9 + 0.1 * g), bg: A.LABEL_BG, color: on ? '#ffe08a' : '#ffffff' });
           }
-          A.text(ctx, c.n.replace(/^\S+\s/, ''), cx, cy, { size: Math.max(26, ls * 1.3), weight: 800, color: '#ffffff', haloColor: 'rgba(20,50,90,0.55)' });
+          A.text(ctx, c.n.replace(/^\S+\s/, ''), cx, cy, { size: Math.max(26, ls * 1.3), weight: 800, color: '#3a4a2a', halo: false });
           /* stadiul curent, mare */
           const px = 590, py = 60, pw = 385, ph = 430, dpr = Math.min(2, (api.DPR || 1)) * Math.max(1, Math.min(2, v.k * 1.4));
           ctx.fillStyle = 'rgba(20,40,70,0.2)'; A.roundRectPath(ctx, px + 2, py + 6, pw, ph, 30); ctx.fill();
@@ -344,7 +345,7 @@
           else { sy = py + ph * 0.66; ss = si === 3 ? 215 : 195; }
           ctx.globalAlpha = Math.min(1, st * 4); stage(ck, si, mx, sy, ss, t, true); ctx.globalAlpha = 1;
           ctx.restore();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; A.roundRectPath(ctx, px, py, pw, ph, 30); ctx.stroke();
+          ctx.strokeStyle = '#6a5a3a'; ctx.lineWidth = 2; A.roundRectPath(ctx, px, py, pw, ph, 4); ctx.stroke();
           A.label(ctx, (si + 1) + '. ' + c.st[si][0], mx, py + ph + ls * 1.5, { size: ls * 1.25, bg: A.LABEL_BG, color: '#ffe08a' });
           ctx.restore();
         }

@@ -250,7 +250,17 @@
         const cloudC = m > 2400 ? [236, 206, 160] : [250, 252, 255];
         return { lava, snow, deep, shallow, atm, cloudK, cloudC, veg: m < 470 ? clamp((470 - m) / 150, 0, 1) : 0 };
       }
+      /* „azi”: conturul adevărat al continentelor (masca + depărtarea de țărm) */
+      let RL = null;
+      function realLand() {
+        if (RL || !window.WorldMap) return RL; const w = 720, h = 360, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+        x.drawImage(window.WorldMap.land(1), 0, 5 / 180 * h, w, 170 / 180 * h); const d = x.getImageData(0, 0, w, h).data, m = new Float32Array(w * h); for (let i = 0; i < w * h; i++) m[i] = d[i * 4 + 3] > 120 ? 1 : 0;
+        const r = 9, t = new Float32Array(w * h), b = new Float32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let s = 0; for (let k = -r; k <= r; k++) s += m[j * w + (i + k + w) % w]; t[j * w + i] = s / (2 * r + 1); }
+        for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { let s = 0; for (let k = -r; k <= r; k++) s += t[clamp(j + k, 0, h - 1) * w + i]; b[j * w + i] = s / (2 * r + 1); }
+        return (RL = { w, h, m, b });
+      }
       function buildMap(M, end) {
+        const RE = M.m < 8 ? realLand() : null;
         const m = M.m, L = landNow(m), lk = eraLook(m), MW = M.w, MH = M.h, MR = M.R, MG = M.G, MB = M.B, ME = M.E, MS = M.S, MN = M.N;
         const crust = clamp((4600 - m) / 600, 0, 1), seamW = lerp(0.55, 0.07, Math.pow(crust, 0.7));
         const capLat = m < 3 ? 72 : 80, rust = m < 2400 && m > 470 ? clamp((2400 - m) / 800, 0, 1) * 0.6 : 0, hot = m < 4000 && m > 2600;
@@ -275,7 +285,8 @@
               const ee = dd + 0.5 * N2(dx * 0.06 + q * 5.1, dl * 0.06 + q * 2.7) + 0.22 * N2(dx * 0.17 + q * 3.3, dl * 0.17 - q);
               if (ee < minE) { minE = ee; mt = N2(dx * 0.11 + q * 9.1, dl * 0.11 + q * 4.3); }
             }
-            const land = minE < 1 || (lat < -77 && m < 540);
+            let land = minE < 1 || (lat < -77 && m < 540);
+            if (RE) { const k = Math.floor((90 - lat) / 180 * RE.h) * RE.w + Math.min(RE.w - 1, Math.floor((lon + 180) / 360 * RE.w)), bb = RE.b[k]; land = RE.m[k] > 0 || lat < -77; minE = land ? 1 - bb * 0.55 : 1 + (1 - Math.min(1, bb * 1.8)) * 0.75; mt = N2(lon * 0.11 + 9.1, lat * 0.11 + 4.3); }
             if (land) {
               const el = clamp(1 - minE, 0, 1), nz = N2(lon * 0.13 + 7, lat * 0.13);
               let barren = mixc([122, 104, 86], [156, 124, 94], nz * 0.5 + 0.5);

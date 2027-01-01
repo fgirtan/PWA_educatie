@@ -190,7 +190,7 @@
           ctx.fillStyle = 'rgba(200,225,245,0.35)'; ctx.beginPath(); ctx.moveTo(bx - 170, 450); ctx.quadraticCurveTo(bx, 640, bx + 170, 450); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(220,240,255,0.7)'; ctx.lineWidth = 3; ctx.stroke();
           ctx.save(); ctx.beginPath(); ctx.moveTo(bx - 150, 480); ctx.quadraticCurveTo(bx, 620, bx + 150, 480); ctx.closePath(); ctx.clip(); ctx.fillStyle = '#ffd34a'; ctx.fillRect(bx - 170, 480, 340, 120); ctx.strokeStyle = 'rgba(255,250,220,0.8)'; ctx.lineWidth = 3; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(bx, 520, 30 + k * 28, 10 + k * 6, 0, wa * 0.5 + k, wa * 0.5 + k + 2); ctx.stroke(); } ctx.restore();
           turnArrow(ax, ay, nA * m / 2 + 22, crank, Art.shade(COLS[0], 0.35), 220); turnArrow(bx, by, nB * m / 2 + 18, -crank * 4, Art.shade(COLS[1], 0.35), 220);
-          LBL('roata mare · 48 de dinți', ax, ay + nA * m / 2 + 40); LBL('roata mică · 12 dinți', bx + 140, by - 50, { tx: bx + 30, ty: by - 20 });
+          LBL('roata mare · 48 de dinți', ax, ay + nA * m / 2 + 40); LBL('roata mică · 12 dinți', bx + 118, by + 92, { tx: bx + 22, ty: by + 20 });
           Art.panel(ctx, 640, 120, 330, 170, { r: 14 });
           T('✋ manivela: ' + fmt(crank, 2) + ' ture/s', 805, 155, { color: '#ffe08a' }); T('🥚 telul: ' + fmt(crank * 4, 2) + ' ture/s', 805, 190, { color: '#9fd0ff' });
           T('48 ÷ 12 = 4', 805, 232, { size: 24, color: '#b0ffcc' }); T('telul merge de 4 ori mai repede', 805, 264, { size: 15 });

@@ -174,7 +174,7 @@
         if (!hold) A.text(ctx, inhaling ? 'inspiră…' : 'expiră…', X(-0.2), Y(-0.9), { size: A.fs(U, 0.04, 12), color: inhaling ? '#bfe6ff' : '#ffd0a0', align: 'right' });
 
         /* alveolă (mărită) într-un medalion */
-        const ar = clamp(U * 0.17, 40, 72), ax = api.freeW - ar - 26, ay = cy + 0.6 * U;
+        const ar = clamp(U * 0.17, 40, 72), ax = api.freeW - ar - (api.W < 700 ? 74 : 26), ay = cy + 0.6 * U;
         ctx.save();
         ctx.beginPath(); ctx.arc(ax, ay, ar + 10, 0, TAU); ctx.fillStyle = 'rgba(8,14,34,0.95)'; ctx.fill();
         ctx.strokeStyle = 'rgba(255,190,210,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax, ay, ar + 10, 0, TAU); ctx.stroke();

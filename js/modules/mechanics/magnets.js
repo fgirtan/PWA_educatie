@@ -218,6 +218,21 @@
         const yes = its.filter((i) => i.stuck).map((i) => i.q[1]); lab(yes.length ? 'A prins: ' + yes.join(', ') : 'Trage magnetul peste obiecte', 500, LS > 22 ? -LS : 40);
       }
 
+      /* marea noaptea: corabia se ține după steaua polară și după busolă */
+      function nightSea(t) {
+        const W = api.W, H = (document.getElementById('mod-panel').getBoundingClientRect().top || api.H), k = Math.min(1, W / 900) * 0.6 + 0.4, hz = H - Math.max(44, H * 0.1);
+        const sx = ((t * 5 + W * 0.72) % (W + 320 * k)) - 160 * k, bob = Math.sin(t * 0.8) * 2.5;
+        ctx.save(); ctx.fillStyle = '#12284c'; ctx.fillRect(0, hz, W, api.H - hz); ctx.beginPath(); ctx.rect(0, hz, W, H - hz); A.grainFill(ctx, 0, hz, 0, H, { dark: 0.5, light: 0.2 });
+        ctx.save(); ctx.translate(sx, hz + 10 * k + bob); ctx.scale(k, k); ctx.rotate(Math.sin(t * 0.7) * 0.025);
+        ctx.strokeStyle = '#3a2a24'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(-26, -92); ctx.moveTo(16, 0); ctx.lineTo(16, -104); ctx.moveTo(54, -12); ctx.lineTo(84, -26); ctx.stroke();
+        ctx.fillStyle = '#efe0ba'; for (const [x, y, w, h] of [[-26, -84, 40, 28], [-26, -50, 48, 32], [16, -96, 42, 32], [16, -58, 52, 38]]) { ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x + w / 2, y); ctx.quadraticCurveTo(x + w / 2 + 11, y + h * 0.5, x + w / 2, y + h); ctx.lineTo(x - w / 2, y + h); ctx.quadraticCurveTo(x - w / 2 + 11, y + h * 0.5, x - w / 2, y); ctx.fill(); }
+        ctx.fillStyle = '#c8453a'; ctx.beginPath(); ctx.moveTo(16, -104); ctx.lineTo(-4 + Math.sin(t * 4) * 2, -99); ctx.lineTo(16, -94); ctx.fill();
+        ctx.fillStyle = '#6e4430'; ctx.beginPath(); ctx.moveTo(-66, -20); ctx.lineTo(-44, -16); ctx.lineTo(-40, -7); ctx.lineTo(64, -12); ctx.quadraticCurveTo(54, 18, 32, 22); ctx.lineTo(-48, 22); ctx.quadraticCurveTo(-62, 6, -66, -20); ctx.fill();
+        ctx.fillStyle = '#d9a04a'; ctx.fillRect(-52, 0, 106, 3); ctx.fillStyle = '#ffd98a'; for (const x of [-46, -22, 2, 26]) ctx.fillRect(x, 7, 6, 6);
+        ctx.restore();
+        ctx.fillStyle = '#1b3a66'; for (let r = 0; r < 2; r++) { const y0 = hz + (r ? 34 : 16) * k; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, y0 + Math.sin(x * 0.035 + t * (r ? 0.9 : -0.6) + r * 2) * 4); ctx.lineTo(W, H); ctx.fill(); ctx.fillStyle = '#16305a'; }
+        ctx.restore();
+      }
       /* ---------- Pământul și busola ---------- */
       function viewEarth(dt, t) {
         const ex = 330, ey = 300, R = 150;
@@ -249,6 +264,7 @@
       return {
         frame: function (dt, t) {
           A.scene(ctx, api.W, api.H, mode === 'earth' ? 'space' : 'lab');
+          if (mode === 'earth') nightSea(t);
           V = window.Fit(api, 1000, 600); LS = clamp(12.5 / V.k, 15, 32);
           ctx.save(); V.apply(ctx);
           if (mode === 'two') viewTwo(dt, t); else if (mode === 'pick') viewPick(dt, t, V.k); else viewEarth(dt, t);

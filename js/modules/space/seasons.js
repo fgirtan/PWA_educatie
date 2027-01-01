@@ -18,6 +18,7 @@
     x.fillStyle = '#2f7fb4'; x.fillRect(0, 0, w, h); x.fillStyle = '#eef4f6'; x.fillRect(0, 0, w, 9); x.fillRect(0, h - 26, w, 26);
     const y0 = 5 / 180 * h, hh = 170 / 180 * h; x.drawImage(M.ocean(1, true), 0, y0, w, hh); x.drawImage(M.land(1), 0, y0, w, hh); MAP = { w, h, d: new Uint32Array(x.getImageData(0, 0, w, h).data.buffer) }; return MAP;
   }
+  A.earthMap = mapData;                       // folosit și de straturi / Pământul în timp
   function globeTex(ctx, R, rot) {
     if (R < 6) return false; const m = mapData(); if (!m) return false;
     const T = ctx.getTransform(), n = Math.round(Math.min(460, Math.max(24, R * 2 * Math.hypot(T.a, T.b))) / 12) * 12;
@@ -69,13 +70,13 @@
   }
   /* mic peisaj „la noi acasă” */
   function homeScene(ctx, x, y, w, h, o) {
-    ctx.save(); A.roundRectPath(ctx, x, y, w, h, 12); ctx.clip();
+    A.mat(ctx, x, y, w, h); ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     const sk = o.skyTop, g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, sk[0]); g.addColorStop(1, sk[1]); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
     const gy = y + h * 0.78;
     if (o.stars) { ctx.fillStyle = 'rgba(255,255,255,' + o.stars + ')'; for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc(x + ((i * 73) % 97) / 97 * w, y + ((i * 41) % 61) / 61 * h * 0.6, 1.1, 0, TAU); ctx.fill(); } }
     if (o.sunAlt !== undefined && o.sunAlt > -8) { const sx = x + w * (o.sunX === undefined ? 0.5 : o.sunX), sy = gy - (o.sunAlt / 90) * h * 0.95; sunDisk(ctx, sx, sy, h * 0.07); }
     if (o.moon) { ctx.fillStyle = '#f4f1dc'; ctx.beginPath(); ctx.arc(x + w * 0.78, y + h * 0.22, h * 0.06, 0, TAU); ctx.fill(); ctx.fillStyle = o.skyTop[0]; ctx.beginPath(); ctx.arc(x + w * 0.78 + h * 0.03, y + h * 0.2, h * 0.055, 0, TAU); ctx.fill(); }
-    ctx.fillStyle = o.ground; ctx.fillRect(x, gy, w, h);
+    A.land(ctx, x, x + w, gy + 2, h / 330, 0, { kind: 'sat', shift: 700, pal: o.snow ? 'iarna' : o.night ? 'furtuna' : o.tree === 'autumn' ? 'toamna' : o.tree === 'spring' ? 'primavara' : 'vara' }); ctx.fillStyle = o.ground; ctx.beginPath(); ctx.rect(x, gy, w, h); ctx.fill(); A.grainFill(ctx, 0, gy, 0, y + h * 1.1, { dark: 0.3, light: 0.14 });
     /* casa */
     const hx = x + w * 0.2, hw = w * 0.22, hh = h * 0.2;
     ctx.fillStyle = '#e9d8b8'; ctx.fillRect(hx, gy - hh, hw, hh); ctx.fillStyle = '#b5452f'; ctx.beginPath(); ctx.moveTo(hx - hw * 0.12, gy - hh); ctx.lineTo(hx + hw / 2, gy - hh - hh * 0.75); ctx.lineTo(hx + hw * 1.12, gy - hh); ctx.fill();
@@ -88,7 +89,7 @@
     }
     if (o.snow) { ctx.fillStyle = 'rgba(255,255,255,0.9)'; for (let i = 0; i < 30; i++) { const ft = (o.t * 0.15 + i * 0.137) % 1; ctx.beginPath(); ctx.arc(x + ((i * 61) % 100) / 100 * w + Math.sin(o.t + i) * 4, y + ft * h * 0.8, 1.6, 0, TAU); ctx.fill(); } }
     if (o.dim) { ctx.fillStyle = 'rgba(5,10,40,' + o.dim + ')'; ctx.fillRect(x, y, w, h); }
-    ctx.restore(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.5; A.roundRectPath(ctx, x, y, w, h, 12); ctx.stroke();
+    ctx.restore();
   }
 
   defineModule({

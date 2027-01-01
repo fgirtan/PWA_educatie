@@ -3,14 +3,14 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const fmt = (v, d) => v.toLocaleString('ro-RO', { maximumFractionDigits: d === undefined ? 0 : d });
-  function bg(api, c1, c2) { const g = api.ctx.createLinearGradient(0, 0, 0, api.H); g.addColorStop(0, c1); g.addColorStop(1, c2); api.ctx.fillStyle = g; api.ctx.fillRect(0, 0, api.W, api.H); }
+  const A = window.Art;
   const mixc = (a, b, t) => { const A = a.map((v, i) => Math.round(lerp(v, b[i], clamp(t, 0, 1)))); return 'rgb(' + A.join(',') + ')'; };
 
   defineModule({
     id: 'aeroengine', title: 'Motoarele avionului', sub: 'Motorul cu reacție și motorul cu elice',
     start: function (api) {
       const ctx = api.ctx;
-      let mode = 'jet', thr = 0.55, ph = 0, parts = [], rpm = 2200, pitch = 18, vkmh = 120, pph = 0, flow = [];
+      let mode = 'jet', thr = 0.55, ph = 0, parts = [], rpm = 2200, pitch = 18, vkmh = 120, pph = 0, flow = [], scr = 0;
       const bs = {};
       const rm = api.row('');
       [['jet', '✈️ Motorul cu reacție'], ['prop', '🛩️ Motorul cu elice']].forEach(([k, t]) => { bs[k] = api.button(rm, t, () => setMode(k)); });
@@ -56,7 +56,7 @@
       function drawJet(dt, t) {
         const g = geo(), on = thr > 0.02, n1 = on ? 0.2 + 0.8 * thr : 0;
         ph += dt * n1 * 26;
-        bg(api, '#0b1430', '#060a16');
+        A.scene(ctx, api.W, api.H, 'lab'); { const w = g.R * 0.16, y = 54; for (const f of [0.3, 0.6]) { ctx.fillStyle = '#3a474d'; ctx.fillRect(g.X(f) - w, y, w * 2, g.cy - g.R * 1.05 - y); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(g.X(f) - w, y, w * 0.5, g.cy - g.R * 1.05 - y); } ctx.fillStyle = '#f2b822'; ctx.fillRect(g.X(0.24), g.cy - g.R * 1.22, g.L * 0.42, g.R * 0.13); }
         /* contur nacelă (tăietură longitudinală) */
         const prof = (fn, f0, f1, s) => { for (let f = f0; f <= f1 + 1e-6; f += 0.01) ctx.lineTo(g.X(f), g.cy + s * fn(f) * g.R); };
         // fundal canal ocolitor (bypass)
@@ -66,8 +66,8 @@
         // pereți: nacela exterioară și carcasa miezului
         ctx.lineWidth = 6; ctx.strokeStyle = '#aab4c4';
         for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(g.X(0), g.cy + s * Ro(0) * g.R); prof(Ro, 0, 0.78, s); ctx.stroke(); }
-        const nac = ctx.createLinearGradient(0, g.cy - g.R * 1.1, 0, g.cy - g.R * 0.9); nac.addColorStop(0, '#dfe5ee'); nac.addColorStop(1, '#8a96a8');
-        for (const s of [-1, 1]) { ctx.fillStyle = nac; ctx.beginPath(); ctx.moveTo(g.X(0), g.cy + s * Ro(0) * g.R); prof(Ro, 0, 0.78, s); for (let f = 0.78; f >= 0; f -= 0.02) ctx.lineTo(g.X(f), g.cy + s * (Ro(f) + 0.09 + 0.05 * Math.sin(f * Math.PI)) * g.R); ctx.closePath(); ctx.fill(); }
+        const nac = ctx.createLinearGradient(0, g.cy - g.R * 1.1, 0, g.cy - g.R * 0.9); nac.addColorStop(0, '#f4f1e6'); nac.addColorStop(1, '#a9b6bb');
+        for (const s of [-1, 1]) { ctx.fillStyle = nac; ctx.beginPath(); ctx.moveTo(g.X(0), g.cy + s * Ro(0) * g.R); prof(Ro, 0, 0.78, s); for (let f = 0.78; f >= 0; f -= 0.02) ctx.lineTo(g.X(f), g.cy + s * (Ro(f) + 0.09 + 0.05 * Math.sin(f * Math.PI)) * g.R); ctx.closePath(); ctx.fill(); A.grainFill(ctx, 0, g.cy + s * g.R * 1.16, 0, g.cy + s * g.R * 0.86, { dark: 0.3, light: 0.1 }); ctx.strokeStyle = '#2c3a42'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.save(); ctx.clip(); ctx.fillStyle = '#d8452f'; ctx.fillRect(g.X(-0.02), g.cy - g.R * 1.3, g.L * 0.055, g.R * 2.6); ctx.fillStyle = '#24557f'; ctx.fillRect(g.X(0.6), g.cy - g.R * 1.3, g.L * 0.03, g.R * 2.6); ctx.restore(); }
         ctx.lineWidth = 4; ctx.strokeStyle = '#8a96a8';
         for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(g.X(0.15), g.cy + s * Rc(0.15) * g.R); prof(Rc, 0.15, 0.96, s); ctx.stroke(); }
         // ax și con
@@ -97,11 +97,11 @@
         ctx.globalAlpha = 1;
         // săgeți: împingerea (înainte) și gazele (înapoi)
         const thrust = on ? Math.pow(thr, 1.6) * 120 : 0;
-        if (thrust > 1) { const ax = g.X(0.3), ay = g.cy - g.R * 1.42, len = 30 + thrust * 1.3; ctx.strokeStyle = '#7dffb0'; ctx.fillStyle = '#7dffb0'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(ax + len, ay); ctx.lineTo(ax, ay); ctx.stroke(); ctx.beginPath(); ctx.moveTo(ax - 16, ay); ctx.lineTo(ax, ay - 10); ctx.lineTo(ax, ay + 10); ctx.fill(); ctx.font = '700 12px system-ui,sans-serif'; const lbl = 'împingere: avionul merge înainte'; if (ax + len + 8 + ctx.measureText(lbl).width > api.freeW - 6) { ctx.textAlign = 'center'; ctx.fillText(lbl, Math.min(ax + len / 2, api.freeW - ctx.measureText(lbl).width / 2 - 6), ay - 14); } else { ctx.textAlign = 'left'; ctx.fillText(lbl, ax + len + 8, ay + 4); } }
+        const LS = A.labelSize(api.unit);
+        if (thrust > 1) { const ax = g.X(0.3), ay = g.cy - g.R * 1.55, len = 30 + thrust * 1.3; A.arrow(ctx, ax + len, ay, ax - 16, ay, { color: '#9be15d', width: 7 }); A.label(ctx, 'împingere: avionul merge înainte', Math.min(ax + len * 0.5 + 40, api.freeW - LS * 9), ay - LS * 1.5, { size: LS, color: '#c8f59a' }); }
         // etichete
-        ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = 'center';
-        SEC.forEach((s, i) => { const xm = g.X((s.a + s.b) / 2), yb = g.cy + g.R * 1.28 + (i % 2) * 15; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xm, g.cy + g.R * (i === 0 || i === 1 ? 1.08 : 0.6)); ctx.lineTo(xm, yb - 10); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillText(s.n, xm, yb); });
-        ctx.fillStyle = '#9fd8ff'; ctx.fillText('aer ocolitor (bypass) →', g.X(0.45), g.cy - g.R * 0.78);
+        { const nar = api.freeW < 620, ls = nar ? 11.5 : LS * 0.95; SEC.forEach((q, i) => { const xm = g.X((q.a + q.b) / 2), yb = g.cy + g.R * (nar ? 0.98 : 1.34) + (nar ? i % 3 : i % 2) * ls * 2.1, r = i < 2 ? 1.08 : i === 2 ? 0.42 : 0.36; A.label(ctx, q.n, A.clamp(xm, padL() + ls * 4, api.freeW - ls * 5.2), yb + ls, { size: ls, tx: xm, ty: g.cy + g.R * r * 0.9 }); });
+          A.label(ctx, nar ? 'aer ocolitor' : 'aer ocolitor (bypass) →', g.X(0.5), g.cy - g.R * 0.66, { size: ls, color: '#9fd8ff' }); }
         const n1p = Math.round(n1 * 100);
         infoJ.innerHTML = on ? '<b>Turație ventilator:</b> ' + n1p + '% · <b>Împingere:</b> ~' + fmt(thrust) + ' kN · <b>Aer aspirat:</b> ~' + fmt(thr * 1100) + ' kg/s · <b>Temperatură în camera de ardere:</b> ~' + fmt(400 + thr * 1400) + '°C' : 'Motorul e oprit. Mută maneta ca să-l pornești.';
       }
@@ -113,21 +113,36 @@
         const v = vkmh / 3.6, rTip = 0.95, helix = Math.atan2(v, Math.max(1, om * rTip * 0.75)) * 180 / Math.PI;
         const aoa = pitch - helix, stall = aoa > 16, ct = rpm < 50 ? 0 : aoa < -2 ? 0 : stall ? Math.max(0.15, 1 - (aoa - 16) * 0.08) * 0.85 : (aoa + 2) / 18;
         const T = 3600 * Math.pow(rpm / 2700, 2) * clamp(ct, 0, 1.05) * (1 - v / 140 * 0.3);
-        bg(api, '#3d85c8', '#b9dcf5');
-        // nori care trec după viteză
-        for (let i = 0; i < 5; i++) { const xx = ((i * 260 + t * (12 + vkmh * 0.9)) % (W + 200)) - 100, yy = cy - U * 0.85 + (i % 3) * 30; ctx.fillStyle = 'rgba(255,255,255,0.65)'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(xx + k * 20, yy + (k % 2) * 5, 16 + (k % 3) * 5, 0, 6.3); ctx.fill(); } }
-        // fuzelaj și capotă (tăietură)
-        const fx = xp + 14, fw = W - fx + 20;
-        ctx.fillStyle = '#e8edf3'; ctx.beginPath(); ctx.moveTo(fx, cy - R * 0.32); ctx.quadraticCurveTo(fx + R * 0.4, cy - R * 0.5, fx + R * 1.6, cy - R * 0.48); ctx.lineTo(fx + fw, cy - R * 0.44); ctx.lineTo(fx + fw, cy + R * 0.4); ctx.lineTo(fx + R * 1.6, cy + R * 0.42); ctx.quadraticCurveTo(fx + R * 0.4, cy + R * 0.42, fx, cy + R * 0.26); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#7a8496'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = '#c0392b'; ctx.fillRect(fx + R * 1.7, cy - R * 0.08, fw, R * 0.07);
-        ctx.fillStyle = '#9fd6f0'; ctx.beginPath(); ctx.moveTo(fx + R * 1.75, cy - R * 0.48); ctx.quadraticCurveTo(fx + R * 2.1, cy - R * 0.9, fx + R * 2.6, cy - R * 0.9); ctx.lineTo(fx + R * 2.7, cy - R * 0.46); ctx.closePath(); ctx.fill();
-        // motorul cu pistoane (văzut prin capotă)
-        const ex0 = fx + R * 0.35, ew = R * 1.05;
-        ctx.fillStyle = 'rgba(40,46,60,0.92)'; ctx.fillRect(ex0, cy - R * 0.3, ew, R * 0.6);
-        const crank = pph * 0.5;
-        for (let i = 0; i < 3; i++) { const cxp = ex0 + ew * (0.2 + i * 0.3), ang = crank + i * 2.1, py = cy - R * 0.06 + Math.cos(ang) * R * 0.08; ctx.fillStyle = '#6a7488'; ctx.fillRect(cxp - R * 0.08, cy - R * 0.28, R * 0.16, R * 0.3); ctx.fillStyle = '#c8d0dc'; ctx.fillRect(cxp - R * 0.07, py - R * 0.12, R * 0.14, R * 0.08); ctx.strokeStyle = '#d2a14e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cxp, py - R * 0.04); ctx.lineTo(cxp + Math.sin(ang) * R * 0.05, cy + R * 0.16); ctx.stroke(); if (rpm > 50 && Math.cos(ang) > 0.92) { ctx.fillStyle = 'rgba(255,190,80,0.9)'; ctx.beginPath(); ctx.arc(cxp, cy - R * 0.24, 4, 0, 6.3); ctx.fill(); } }
-        ctx.strokeStyle = '#8a96a8'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(xp, cy); ctx.lineTo(ex0 + ew, cy + R * 0.16 * 0); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '600 10px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('motor cu pistoane', ex0 + ew / 2, cy + R * 0.42); ctx.fillText('ax', (xp + ex0) / 2, cy - 8);
+        /* cer, câmp și dealuri care trec după viteză */
+        scr += dt * (20 + vkmh * 2.4); const gy = api.cy + U * 0.72, LS = A.labelSize(U);
+        A.skyFill(ctx, 'aeroengine', api.W, gy, api.H); A.cloud(ctx, api.W - ((scr * 0.12 + 120) % (api.W + 300)) + 120, cy - U * 0.78, U * 0.16, 0.9); A.cloud(ctx, api.W - ((scr * 0.08 + 620) % (api.W + 300)) + 120, cy - U * 0.6, U * 0.11, 0.75);
+        ctx.save(); ctx.translate(api.W, 0); ctx.scale(-1, 1); A.land(ctx, 0, api.W, gy + 4, U / 420, -scr * 0.8, { kind: 'wild', pal: 'toamna', skip: 'near' }); A.field(ctx, 0, api.W, gy, api.H, U / 420, -scr * 0.8, { top: '#b9ab5e', bot: '#6f7a44' }); ctx.restore();
+        /* aerodromul: hangare, mâneca de vânt, balize */
+        { const s = U / 420, per = Math.max(api.W + 400 * s, 1700 * s), at = (o) => api.W + 200 * s - ((o * s - scr * 0.45) % per + per) % per, hang = (x, col) => { ctx.beginPath(); ctx.moveTo(x - 62 * s, gy + 6); ctx.lineTo(x - 62 * s, gy - 26 * s); ctx.quadraticCurveTo(x, gy - 78 * s, x + 62 * s, gy - 26 * s); ctx.lineTo(x + 62 * s, gy + 6); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, x - 62 * s, 0, x + 90 * s, 0, { dark: 0.3, light: 0.1 }); ctx.fillStyle = '#2c3a42'; ctx.fillRect(x - 42 * s, gy - 30 * s, 84 * s, 30 * s + 6); ctx.fillStyle = 'rgba(255,240,200,0.16)'; for (let i = 0; i < 6; i++) ctx.fillRect(x - 42 * s + i * 14 * s, gy - 30 * s, 1.5, 30 * s + 6); };
+          hang(at(200), '#c9634a'); hang(at(340), '#7fa0a6'); hang(at(1180), '#d9b25a');
+          const wx = at(760); ctx.strokeStyle = '#3a3a3a'; ctx.lineWidth = 2.5 * s; ctx.beginPath(); ctx.moveTo(wx, gy + 8); ctx.lineTo(wx, gy - 92 * s); ctx.stroke(); ctx.save(); ctx.translate(wx, gy - 88 * s); ctx.rotate(0.9 - Math.min(0.85, vkmh / 240) + Math.sin(t * 5) * 0.05); for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#f6ecd2' : '#e8553a'; ctx.beginPath(); ctx.moveTo(i * 15 * s, (-9 + i * 1.3) * s); ctx.lineTo((i + 1) * 15 * s, (-9 + (i + 1) * 1.3) * s); ctx.lineTo((i + 1) * 15 * s, (9 - (i + 1) * 1.3) * s); ctx.lineTo(i * 15 * s, (9 - i * 1.3) * s); ctx.fill(); } ctx.restore(); }
+        /* avionul de școală, văzut din lateral, cu botul spre stânga */
+        const P = (x, y) => [xp + x * R, cy + y * R], path = (d) => { ctx.beginPath(); d.forEach((q, k) => { const a = P(q[0], q[1]); if (!k) ctx.moveTo(a[0], a[1]); else if (q.length > 2) { const b = P(q[2], q[3]); ctx.quadraticCurveTo(a[0], a[1], b[0], b[1]); } else ctx.lineTo(a[0], a[1]); }); ctx.closePath(); };
+        const skin = (col, y0, y1) => { ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, 0, cy + y0 * R, 0, cy + y1 * R, { dark: 0.3, light: 0.14 }); ctx.strokeStyle = '#233039'; ctx.lineWidth = 1.8; ctx.stroke(); };
+        const len = Math.min(5.2, Math.max(3.6, (W - xp) / R * 0.94));
+        /* coada */
+        path([[len * 0.82, -0.3], [len * 0.9, -1.12], [len * 0.99, -1.14], [len, -0.16]]); skin('#d8452f', -1.1, 0.2);
+        /* trenul de aterizare */
+        ctx.strokeStyle = '#3a474d'; ctx.lineWidth = R * 0.07; ctx.lineCap = 'round'; for (const [a, b, c] of [[0.62, 0.3, 0.5], [1.75, 0.34, 1.95]]) { const p = P(a, b), q = P(c, 0.84); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.beginPath(); ctx.arc(q[0], q[1], R * 0.16, 0, 7); ctx.fillStyle = '#23282c'; ctx.fill(); ctx.beginPath(); ctx.arc(q[0], q[1], R * 0.07, 0, 7); ctx.fillStyle = '#c9d0cf'; ctx.fill(); }
+        /* fuzelajul */
+        path([[0.14, -0.26], [0.34, -0.47, 1.1, -0.46], [1.5, -0.47], [1.86, -0.98, 2.16, -0.98], [2.9, -1.0, 3.3, -0.44], [len, -0.2], [len + 0.04, 0.02], [len * 0.62, 0.3, 2.4, 0.42], [0.7, 0.46, 0.14, 0.24]]); skin('#f2ead2', -0.7, 0.6);
+        /* cabina */
+        path([[1.64, -0.48], [1.92, -0.88, 2.18, -0.88], [2.3, -0.88], [2.3, -0.45]]); ctx.fillStyle = '#8fc7d6'; ctx.fill(); ctx.stroke(); path([[2.38, -0.45], [2.38, -0.88], [2.86, -0.86, 3.08, -0.43]]); ctx.fillStyle = '#8fc7d6'; ctx.fill(); ctx.stroke();
+        { const h = P(2.06, -0.6); ctx.save(); path([[1.64, -0.48], [1.92, -0.88, 2.18, -0.88], [2.3, -0.88], [2.3, -0.45]]); ctx.clip(); ctx.fillStyle = '#e0aa7c'; ctx.beginPath(); ctx.arc(h[0], h[1], R * 0.115, 0, 7); ctx.fill(); ctx.fillStyle = '#7a4a2a'; ctx.beginPath(); ctx.arc(h[0] + R * 0.02, h[1] - R * 0.03, R * 0.125, 2.6, 6.6); ctx.fill(); ctx.fillStyle = '#2d6a86'; ctx.fillRect(h[0] - R * 0.14, h[1] + R * 0.1, R * 0.32, R * 0.2); ctx.restore(); }
+        /* dunga și aripa */
+        path([[1.55, -0.14], [len, -0.06], [len + 0.02, 0.0], [1.55, 0.02]]); ctx.fillStyle = '#d8452f'; ctx.fill();
+        path([[1.3, 0.3], [1.5, 0.16, 2.2, 0.2], [2.9, 0.3], [2.1, 0.4, 1.3, 0.3]]); skin('#d8452f', 0, 0.6);
+        /* motorul cu pistoane, văzut prin capotă */
+        const E0 = P(0.34, -0.34), ew = R * 1.06, eh = R * 0.68; A.roundRectPath(ctx, E0[0], E0[1], ew, eh, 5); ctx.fillStyle = '#26343c'; ctx.fill(); ctx.strokeStyle = '#f2b822'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+        const crank = pph * 0.5, ay0 = cy + R * 0.1;
+        for (let i = 0; i < 3; i++) { const x = E0[0] + ew * (0.2 + i * 0.3), ang = crank + i * 2.1, py = cy - R * 0.15 + Math.cos(ang) * R * 0.065, cw = R * 0.2; ctx.fillStyle = '#7c8b90'; for (let k = 0; k < 4; k++) ctx.fillRect(x - cw * 0.66, cy - R * 0.3 + k * R * 0.068, cw * 1.32, R * 0.036); ctx.fillStyle = '#4a5a61'; ctx.fillRect(x - cw / 2, cy - R * 0.31, cw, R * 0.29); ctx.fillStyle = '#e6e2d2'; ctx.fillRect(x - cw * 0.42, py, cw * 0.84, R * 0.09); const jx = x + Math.sin(ang) * R * 0.05, jy = ay0 + Math.cos(ang) * R * 0.05; ctx.strokeStyle = '#e0a23c'; ctx.lineWidth = Math.max(2.5, R * 0.032); ctx.beginPath(); ctx.moveTo(x, py + R * 0.06); ctx.lineTo(jx, jy); ctx.stroke(); ctx.fillStyle = '#c6d0d0'; ctx.beginPath(); ctx.arc(jx, jy, R * 0.035, 0, 7); ctx.fill(); if (rpm > 50 && Math.cos(ang) < -0.86) { ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(x, cy - R * 0.25, R * 0.06, 0, 7); ctx.fill(); ctx.fillStyle = '#ff7a2c'; ctx.beginPath(); ctx.arc(x, cy - R * 0.25, R * 0.032, 0, 7); ctx.fill(); } }
+        A.cylinder(ctx, xp, ay0 - R * 0.14, R * 0.36, R * 0.08, '#9aa7aa'); ctx.strokeStyle = '#9aa7aa'; ctx.lineWidth = R * 0.05; ctx.beginPath(); ctx.moveTo(E0[0], ay0); ctx.lineTo(E0[0] + ew * 0.94, ay0); ctx.stroke();
+        A.label(ctx, 'motor cu pistoane', E0[0] + ew * 0.62, cy + R * 0.66, { size: LS, tx: E0[0] + ew * 0.6, ty: cy + R * 0.26 });
         // fluxul de aer: încet înainte de elice, rapid după (suflul elicei)
         if (!flow.length) for (let i = 0; i < 90; i++) flow.push({ x: Math.random(), y: (Math.random() * 2 - 1) * 1.4, j: Math.random() });
         const v0 = 0.05 + v * 0.0012, vb = v0 + (T / 3600) * 0.35;
@@ -135,27 +150,22 @@
           const inDisc = Math.abs(p.y) < 0.95, ax = (lerp(-0.1, 1.1, p.x)), X = xp - W * 0.45 + ax * W * 0.95;
           const after = X > xp; p.x += dt * (inDisc && after ? vb : v0) * (0.8 + p.j * 0.4); if (p.x > 1) { p.x = 0; p.y = (Math.random() * 2 - 1) * 1.4; }
           const yy = inDisc && after ? p.y * lerp(1, 0.78, clamp((X - xp) / (W * 0.25), 0, 1)) : p.y;
-          ctx.fillStyle = inDisc ? 'rgba(255,255,255,' + (after ? 0.85 : 0.5) + ')' : 'rgba(255,255,255,0.35)'; ctx.fillRect(X, cy + yy * R, inDisc && after ? 9 : 4, 1.8);
+          ctx.fillStyle = inDisc ? 'rgba(255,255,255,' + (after ? 0.9 : 0.6) + ')' : 'rgba(255,255,255,0.45)'; ctx.fillRect(X, cy + yy * R, inDisc && after ? 14 : 6, 2.2);
         }
         // elicea: 2 pale, văzute din lateral (scurtate de perspectivă)
-        if (rpm > 600) { ctx.fillStyle = 'rgba(60,60,70,' + clamp((rpm - 600) / 3000, 0, 0.28) + ')'; ctx.beginPath(); ctx.ellipse(xp, cy, 7, R, 0, 0, 6.3); ctx.fill(); }
-        for (let i = 0; i < 2; i++) { const a = pph + i * Math.PI, ext = Math.cos(a) * R, chord = 6 + Math.abs(Math.sin(a)) * 12 * (pitch / 25); ctx.fillStyle = '#2a2f3d'; ctx.beginPath(); ctx.moveTo(xp - chord / 2, cy); ctx.quadraticCurveTo(xp - chord, cy + ext * 0.5, xp - chord * 0.3, cy + ext); ctx.lineTo(xp + chord * 0.3, cy + ext); ctx.quadraticCurveTo(xp + chord * 0.6, cy + ext * 0.5, xp + chord / 2, cy); ctx.fill(); ctx.fillStyle = '#ffd166'; ctx.fillRect(xp - chord * 0.3, cy + ext - Math.sign(ext || 1) * 6, chord * 0.6, Math.sign(ext || 1) * 6); }
-        ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(xp - 18, cy); ctx.quadraticCurveTo(xp - 8, cy - 14, xp + 8, cy - 14); ctx.lineTo(xp + 8, cy + 14); ctx.quadraticCurveTo(xp - 8, cy + 14, xp - 18, cy); ctx.fill();
+        if (rpm > 600) { ctx.fillStyle = 'rgba(40,46,52,' + clamp((rpm - 600) / 3000, 0, 0.3) + ')'; ctx.beginPath(); ctx.ellipse(xp, cy, R * 0.07, R, 0, 0, 6.3); ctx.fill(); }
+        for (let i = 0; i < 2; i++) { const a = pph + i * Math.PI, e = Math.cos(a) * R, ch = R * 0.055 + Math.abs(Math.sin(a)) * R * 0.12 * (pitch / 25); ctx.beginPath(); ctx.moveTo(xp - ch * 0.5, cy); ctx.quadraticCurveTo(xp - ch, cy + e * 0.5, xp - ch * 0.3, cy + e); ctx.lineTo(xp + ch * 0.3, cy + e); ctx.quadraticCurveTo(xp + ch * 0.6, cy + e * 0.5, xp + ch * 0.5, cy); ctx.closePath(); ctx.fillStyle = '#9a5a30'; ctx.fill(); A.grainFill(ctx, xp - ch, 0, xp + ch, 0, { dark: 0.3, light: 0.2 }); ctx.strokeStyle = '#3c2214'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = '#f2b822'; ctx.fillRect(xp - ch * 0.42, cy + e * 0.88, ch * 0.84, e * 0.12); }
+        ctx.beginPath(); ctx.moveTo(xp - R * 0.2, cy); ctx.quadraticCurveTo(xp - R * 0.1, cy - R * 0.17, xp + R * 0.12, cy - R * 0.2); ctx.lineTo(xp + R * 0.12, cy + R * 0.2); ctx.quadraticCurveTo(xp - R * 0.1, cy + R * 0.17, xp - R * 0.2, cy); skin('#d8452f', -0.2, 0.3);
         // săgeata de tracțiune
-        if (T > 20) { const ay = cy - R * 1.1, len = 20 + T / 3600 * 140; ctx.strokeStyle = '#7dffb0'; ctx.fillStyle = '#7dffb0'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(xp + len, ay); ctx.lineTo(xp, ay); ctx.stroke(); ctx.beginPath(); ctx.moveTo(xp - 16, ay); ctx.lineTo(xp, ay - 10); ctx.lineTo(xp, ay + 10); ctx.fill(); ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillText('tracțiune: ~' + fmt(T) + ' N', Math.min(xp + len + 8, api.freeW - 110), ay + (xp + len + 8 > api.freeW - 110 ? -14 : 4)); }
-        // desenul palei: „o aripă care se învârte”
-        const bxw = Math.min(230, W * 0.42), bxh = 132, bx = padL() + 8, by = cy + R * 0.55 > api.cy + U - bxh ? api.cy + U - bxh - 6 : cy + R * 0.55;
-        ctx.fillStyle = 'rgba(8,14,34,0.88)'; ctx.fillRect(bx, by, bxw, bxh); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.strokeRect(bx, by, bxw, bxh);
-        ctx.fillStyle = '#fff'; ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Pala văzută în secțiune', bx + 8, by + 15);
-        const ox = bx + bxw * 0.5, oy = by + bxh * 0.56;
-        ctx.save(); ctx.translate(ox, oy); ctx.rotate(-pitch * Math.PI / 180 + Math.PI / 2);
-        ctx.fillStyle = stall ? '#ff9a7a' : '#e8edf5'; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.quadraticCurveTo(-18, -9, 6, -6); ctx.quadraticCurveTo(24, -3, 30, 0); ctx.quadraticCurveTo(10, 3, -26, 0); ctx.fill();
-        ctx.restore();
-        const arr = (x1, y1, x2, y2, col, txt, tx, ty) => { ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); const an = Math.atan2(y2 - y1, x2 - x1); ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - Math.cos(an - 0.4) * 9, y2 - Math.sin(an - 0.4) * 9); ctx.lineTo(x2 - Math.cos(an + 0.4) * 9, y2 - Math.sin(an + 0.4) * 9); ctx.fill(); ctx.font = '600 10px system-ui,sans-serif'; ctx.fillText(txt, tx, ty); };
-        arr(ox + 50, oy - 30, ox + 50, oy + 26, '#ffd166', 'pala se mișcă ↓', ox + 56, oy + 20);
-        const ha = helix * Math.PI / 180; arr(ox - 54 * Math.sin(ha) - 30, oy - 54 * Math.cos(ha) * 0 + 34, ox - 30 + 54 * Math.sin(ha) * 0.1, oy - 30, '#9fd8ff', 'aerul', ox - 92, oy + 40);
-        const lf = clamp(ct, 0, 1) * 44; if (lf > 3) arr(ox, oy, ox - lf, oy - lf * 0.15, '#7dffb0', 'tracțiune', ox - lf - 30, oy - lf * 0.15 - 8);
-        ctx.fillStyle = stall ? '#ff9a7a' : '#fff'; ctx.font = '600 10px system-ui,sans-serif'; ctx.fillText('unghi de atac: ' + Math.round(aoa) + '°' + (stall ? ' → angajare!' : ''), bx + 8, by + bxh - 8);
+        if (T > 20) { const ay = cy - R * 1.24, len2 = 20 + T / 3600 * 140; A.arrow(ctx, xp + len2, ay, xp - 20, ay, { color: '#9be15d', width: 7 }); A.label(ctx, 'tracțiune: ~' + fmt(T) + ' N', Math.min(xp + len2 + 14, api.freeW - LS * 11), ay, { size: LS, align: 'left', color: '#c8f59a' }); }
+        // lupa: pala văzută în secțiune, o „aripă care se învârte”
+        const mr = Math.min(R * 0.86, W * 0.2, 104), ox = Math.max(padL() + mr + 12, xp - R * 0.3), oy = Math.min(cy + R * 1.05 + mr, api.cy + U - mr - 6);
+        ctx.strokeStyle = '#f2b822'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xp, cy + R * 0.72); ctx.lineTo(ox, oy - mr); ctx.stroke(); ctx.beginPath(); ctx.arc(ox, oy, mr + 6, 0, 7); ctx.fillStyle = '#f2b822'; ctx.fill(); ctx.beginPath(); ctx.arc(ox, oy, mr, 0, 7); ctx.fillStyle = '#163247'; ctx.fill(); ctx.save(); ctx.clip();
+        { const ha = (90 - helix) * Math.PI / 180, dx = Math.sin(helix * Math.PI / 180), dy = -Math.cos(helix * Math.PI / 180); ctx.strokeStyle = 'rgba(159,216,255,0.75)'; ctx.lineWidth = 2.4; const o = (t * 46) % 34; for (let k = -4; k <= 4; k++) { ctx.beginPath(); for (let u = -mr * 1.3 + o; u < mr * 1.3; u += 34) { const x = ox + dx * u + k * mr * 0.3, y = oy + dy * u; ctx.moveTo(x, y); ctx.lineTo(x + dx * 15, y + dy * 15); } ctx.stroke(); } }
+        ctx.restore(); ctx.save(); ctx.translate(ox, oy); ctx.rotate(-pitch * Math.PI / 180 + Math.PI / 2); const q = mr / 62; ctx.scale(q, q);
+        ctx.beginPath(); ctx.moveTo(-32, 0); ctx.quadraticCurveTo(-22, -12, 8, -8); ctx.quadraticCurveTo(28, -4, 36, 0); ctx.quadraticCurveTo(12, 4, -32, 0); ctx.fillStyle = stall ? '#f0785a' : '#c98a50'; ctx.fill(); ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+        { const lf = clamp(ct, 0, 1) * mr * 0.66; if (lf > 4) A.arrow(ctx, ox, oy, ox - lf, oy, { color: '#9be15d', width: 6 }); A.arrow(ctx, ox + mr * 0.62, oy - mr * 0.34, ox + mr * 0.62, oy + mr * 0.42, { color: '#ffc52e', width: 5 });
+          A.label(ctx, 'unghi de atac: ' + Math.round(aoa) + '°' + (stall ? ' → angajare!' : ''), ox + mr + 16, oy + mr * 0.5, { size: LS, align: 'left', color: stall ? '#ffb09a' : '#ffffff' }); A.label(ctx, 'pala, tăiată în două', ox + mr + 16, oy + mr * 0.5 - LS * 2, { size: LS, align: 'left', color: '#ffe08a' }); }
         infoP.innerHTML = '<b>Tracțiune:</b> ~' + fmt(T) + ' N · <b>Unghi de atac al palei:</b> ' + Math.round(aoa) + '°' + (stall ? ' · <b style="color:#ff9a7a">pala e în angajare: împinge puțin!</b>' : aoa < 0 ? ' · <i>pasul e prea mic pentru viteza asta</i>' : '') + ' · <i>Pas mic = bun la decolare, pas mare = bun în croazieră</i>';
       }
       api.pointer({ down: (x, y) => { if (mode !== 'jet') return; const g = geo(), f = (x - g.x0) / g.L; if (Math.abs(y - g.cy) > g.R * 1.5) return; const s = SEC.find((q) => f >= q.a && f <= q.b); if (s) api.say('<b>' + s.n + '.</b> ' + s.t, 14000); } });

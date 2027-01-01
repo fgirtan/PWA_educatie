@@ -76,14 +76,14 @@
       const surfV = (u, t) => surf(u, t) + 0.12 * N1(u * 38 + 3) * Math.min(1, Math.max(0, surf(u, t)) * 0.5 + 0.2);
 
       function sky(W, H) {
-        return A.cached('rf-sky', W, H, (c, w, h) => A.scene(c, w, h, 'day'));
+        return A.cached('rf-sky', W, H, (c, w, h) => { A.scene(c, w, h, 'day'); const g = api.cy + api.unit * 0.3; A.land(c, 0, w, g, api.unit / 430, 0, { kind: 'wild', pal: 'iarna', skip: 'near', shift: 260 }); });
       }
       function frame(dt, t) {
         if (playing && mode !== 'heights') { T = Math.min(60, T + dt * 4.5); sl.set(T); if (T >= 60) { playing = false; bP.innerHTML = '↺'; } }
         const W = api.W, H = api.H, U = api.unit;
         ctx.drawImage(sky(W, H), 0, 0);
         if (mode === 'heights') return drawHeights(t);
-        const x0 = 8, x1 = api.freeW - 8, cw = x1 - x0, base = api.cy + api.unit * 0.25, km = api.unit * 1.5 / 22 * 2.2;
+        const x0 = -2, x1 = api.freeW, cw = x1 - x0, base = api.cy + api.unit * 0.25, km = api.unit * 1.5 / 22 * 2.2;
         const N = 120;
         const oceanLeft = mode === 'subduction', riftSea = mode === 'rift' && T > 14;
         const fsz = A.labelSize(U), LB = A.LABEL_BG;
@@ -92,7 +92,7 @@
 
         /* mantaua: rocă topită parțial, care curge încet */
         const mt = mantleTex(), mTop = base + 30;
-        ctx.save(); ctx.beginPath(); ctx.rect(x0, mTop, cw, H - mTop); ctx.clip();
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, mTop, W + 6, H - mTop); ctx.clip();
         const mo = (t * 6) % (U * 3);
         for (let x = -mo; x < W; x += U * 3 - 1) ctx.drawImage(mt, x, mTop, U * 3 + 1, H - mTop);
         const mg = ctx.createLinearGradient(0, mTop, 0, H); mg.addColorStop(0, 'rgba(60,20,10,0.35)'); mg.addColorStop(0.3, 'rgba(0,0,0,0)'); ctx.fillStyle = mg; ctx.fillRect(0, mTop, W, H - mTop);
@@ -102,24 +102,26 @@
         const thick = (u) => 0.9 + (mode === 'collision' ? Math.max(0, surf(u, T) - 0.3) * 1.5 : mode === 'erosion' ? Math.max(0, surf(u, T) - 0.3) * 2.2 : 0);
         const top = [], bot = [];
         for (let i = 0; i <= N; i++) { const u = i / N; top.push([x0 + u * cw, base - surfV(u, T) * km]); bot.push([x0 + u * cw, base + 40 + thick(u) * km]); }
-        const crustPath = () => { ctx.beginPath(); ctx.moveTo(top[0][0], top[0][1]); for (let i = 1; i <= N; i++) ctx.lineTo(top[i][0], top[i][1]); for (let i = N; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]); ctx.closePath(); };
+        /* blocul continuă plat sub fișă, până la marginea ecranului */
+        if (W > x1 + 4) { top.push([W + 4, top[N][1]]); bot.push([W + 4, bot[N][1]]); } const NN = top.length - 1, xe1 = Math.max(x1, W + 4);
+        const crustPath = () => { ctx.beginPath(); ctx.moveTo(top[0][0], top[0][1]); for (let i = 1; i <= NN; i++) ctx.lineTo(top[i][0], top[i][1]); for (let i = NN; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]); ctx.closePath(); };
         ctx.save(); crustPath(); ctx.clip();
         const B = STRATA.length;
         const by = (b, i) => { const f = b / B; return lerp(top[i][1], bot[i][1], f) + (b > 0 && b < B ? Math.sin(i * 0.31 + b * 1.7) * 1.2 : 0); };
         for (let b = 0; b < B; b++) {
           ctx.beginPath(); ctx.moveTo(x0, by(b, 0) - (b === 0 ? 4 : 0));
-          for (let i = 1; i <= N; i++) ctx.lineTo(top[i][0], by(b, i) - (b === 0 ? 4 : 0));
-          for (let i = N; i >= 0; i--) ctx.lineTo(top[i][0], by(b + 1, i) + 0.5);
+          for (let i = 1; i <= NN; i++) ctx.lineTo(top[i][0], by(b, i) - (b === 0 ? 4 : 0));
+          for (let i = NN; i >= 0; i--) ctx.lineTo(top[i][0], by(b + 1, i) + 0.5);
           ctx.closePath(); ctx.fillStyle = STRATA[b]; ctx.fill();
           ctx.strokeStyle = 'rgba(40,28,20,0.25)'; ctx.lineWidth = 1; ctx.stroke();
         }
         /* granulele rocii se mișcă odată cu plăcile */
         const pat = ctx.createPattern(rockTex(), 'repeat'), sp = U * 0.004;
-        const halves = mode === 'collision' ? [[x0, x0 + cw / 2, 1], [x0 + cw / 2, x1, -1]] : mode === 'rift' ? [[x0, x0 + cw / 2, -1], [x0 + cw / 2, x1, 1]] : mode === 'subduction' ? [[x0, x0 + cw * 0.42, 1], [x0 + cw * 0.42, x1, 0]] : [[x0, x1, 0]];
+        const halves = mode === 'collision' ? [[x0, x0 + cw / 2, 1], [x0 + cw / 2, xe1, -1]] : mode === 'rift' ? [[x0, x0 + cw / 2, -1], [x0 + cw / 2, xe1, 1]] : mode === 'subduction' ? [[x0, x0 + cw * 0.42, 1], [x0 + cw * 0.42, xe1, 0]] : [[x0, xe1, 0]];
         for (const [a, b, dir] of halves) { ctx.save(); ctx.beginPath(); ctx.rect(a, 0, b - a, H); ctx.clip(); ctx.translate(dir * T * sp * 10, 0); ctx.fillStyle = pat; ctx.globalAlpha = 0.8; ctx.fillRect(-U * 3, 0, W + U * 6, H); ctx.restore(); }
         /* lumină din stânga pe versanți + vegetație, rocă, zăpadă */
         const sd = Math.max(5, U * 0.035);
-        for (let i = 0; i < N; i++) {
+        for (let i = 0; i < NN; i++) {
           const ax = top[i][0], ay = top[i][1], bx = top[i + 1][0], byy = top[i + 1][1], h = (surf((i + 0.5) / N, T));
           const slope = (byy - ay) / (bx - ax), lit = clamp(0.5 + slope * 1.4, 0, 1);
           let col;
@@ -130,10 +132,10 @@
           ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(ax, ay - 0.5); ctx.lineTo(bx + 0.6, byy - 0.5); ctx.lineTo(bx + 0.6, byy + dd); ctx.lineTo(ax, ay + dd); ctx.closePath(); ctx.fill();
         }
         /* umbra versanților din dreapta (lumina vine din stânga) */
-        const sh = ctx.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(255,240,210,0.06)'); sh.addColorStop(1, 'rgba(20,10,30,0.12)'); ctx.fillStyle = sh; ctx.fillRect(x0, 0, cw, H);
+        const sh = ctx.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(255,240,210,0.06)'); sh.addColorStop(1, 'rgba(20,10,30,0.12)'); ctx.fillStyle = sh; ctx.fillRect(x0, 0, xe1 - x0, H);
         ctx.restore();
-        ctx.strokeStyle = A.ink(STRATA[0]); ctx.lineWidth = A.lineW(U) * 1.2; ctx.beginPath(); ctx.moveTo(top[0][0], top[0][1]); for (let i = 1; i <= N; i++) ctx.lineTo(top[i][0], top[i][1]); ctx.stroke();
-        ctx.strokeStyle = 'rgba(70,20,10,0.6)'; ctx.beginPath(); ctx.moveTo(bot[0][0], bot[0][1]); for (let i = 1; i <= N; i++) ctx.lineTo(bot[i][0], bot[i][1]); ctx.stroke();
+        ctx.strokeStyle = A.ink(STRATA[0]); ctx.lineWidth = A.lineW(U) * 1.2; ctx.beginPath(); ctx.moveTo(top[0][0], top[0][1]); for (let i = 1; i <= NN; i++) ctx.lineTo(top[i][0], top[i][1]); ctx.stroke();
+        ctx.strokeStyle = 'rgba(70,20,10,0.6)'; ctx.beginPath(); ctx.moveTo(bot[0][0], bot[0][1]); for (let i = 1; i <= NN; i++) ctx.lineTo(bot[i][0], bot[i][1]); ctx.stroke();
 
         /* subducție: placa oceanică (bazalt) coboară în manta */
         if (mode === 'subduction') {

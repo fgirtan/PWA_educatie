@@ -115,7 +115,7 @@
     c.beginPath(); c.arc(wx, wy, h * 0.03, 0, 7); c.fillStyle = skin; c.fill();
     c.restore();
   }
-  function hills(c, W, y, amp, col, seed, step) { c.beginPath(); c.moveTo(0, y + amp * 3); for (let x = 0; x <= W + 8; x += step || 8) c.lineTo(x, y - amp * (0.5 + 0.5 * Art.noise1(x / W * 3 + seed))); c.lineTo(W, y + amp * 3); c.closePath(); c.fillStyle = col; c.fill(); }
+  function hills(c, W, y, amp, col, seed, step) { c.beginPath(); c.moveTo(0, y + amp * 3); for (let x = 0; x <= W + 8; x += step || 8) c.lineTo(x, y - amp * (0.5 + 0.5 * Art.noise1(x / W * 3 + seed))); c.lineTo(W, y + amp * 3); c.closePath(); c.fillStyle = col; c.fill(); Art.grainFill(c, 0, y - amp, 0, y + amp * 3, { dark: 0.3, light: 0.2 }); }
   function sky(c, W, H, kind) { const sc = Art.SCENE[kind === 'smog' ? 'day' : kind] || Art.SCENE.day, g = c.createLinearGradient(0, 0, 0, H * 0.75); g.addColorStop(0, sc[0]); g.addColorStop(1, sc[1]); c.fillStyle = g; c.fillRect(0, 0, W, H); if (kind === 'smog') { c.fillStyle = 'rgba(150,140,125,0.35)'; c.fillRect(0, 0, W, H); } }
   function ground(c, W, H, gy, a, b) { const g = c.createLinearGradient(0, gy, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, gy, W, H - gy); }
   function tree(c, x, y, h, col, kind) {

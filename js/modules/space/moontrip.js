@@ -258,7 +258,10 @@
         ctx.fillStyle = '#b9c2cc'; ctx.fillRect(vx + vw, py - RH * 0.03 - vh * 0.4, vw * 0.5, vh * 0.4);
         /* câmpia */
         g = ctx.createLinearGradient(0, py, 0, Math.max(py + 10, H)); g.addColorStop(0, '#8caa66'); g.addColorStop(0.4, '#6f9254'); g.addColorStop(1, '#4f7442'); ctx.fillStyle = g; ctx.fillRect(0, py - 1, W, H - py + 2);
-        ctx.strokeStyle = 'rgba(60,96,52,0.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = 0; i < 60; i++) { const x = (i * 211.7) % W, y = py + RH * 0.05 + ((i * 97) % 100) / 100 * Math.max(0, H - py), s = 1 + (y - py) / RH * 3; ctx.moveTo(x - 3 * s, y); ctx.lineTo(x - 4 * s, y - 5 * s); ctx.moveTo(x, y); ctx.lineTo(x, y - 6 * s); ctx.moveTo(x + 3 * s, y); ctx.lineTo(x + 4 * s, y - 5 * s); } ctx.stroke();
+        A.field(ctx, 0, W, py - 1, H, RH / 420, 0, { top: '#9db06a', bot: '#5d7a4c' });
+        /* palmieri și tufe: coasta Floridei */
+        const palm = (x, y, h, d) => { ctx.strokeStyle = '#6a4f38'; ctx.lineWidth = h * 0.055; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + d * h * 0.02, y - h * 0.5, x + d * h * 0.14, y - h); ctx.stroke(); const tx = x + d * h * 0.14, ty = y - h; ctx.fillStyle = '#3f7350'; for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.02 + i * 0.16) + Math.sin(t * 0.9 + x + i) * 0.03, l = h * 0.46, ex = tx + Math.cos(a) * l, ey = ty + Math.sin(a) * l * 0.55 + l * 0.34; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.cos(a) * l * 0.55, ty + Math.sin(a) * l * 0.9 - l * 0.1, ex, ey); ctx.quadraticCurveTo(tx + Math.cos(a) * l * 0.5, ty + Math.sin(a) * l * 0.5 + l * 0.1, tx, ty); ctx.fill(); } };
+        for (const [dx, k, d] of [[-1.5, 0.3, 1], [-1.36, 0.23, -1], [0.92, 0.25, 1], [1.04, 0.33, -1], [1.52, 0.27, 1], [-2.2, 0.28, -1], [2.1, 0.3, 1]]) palm(cx + dx * RH, py + RH * 0.02, RH * k, d);
         /* drumul șenilatei și platforma de beton cu șanțul de flăcări */
         ctx.fillStyle = '#c9bfa6'; ctx.beginPath(); ctx.moveTo(cx - RH * 0.16, py); ctx.lineTo(cx + RH * 0.16, py); ctx.lineTo(cx + RH * 0.5, H + 4); ctx.lineTo(cx - RH * 0.5, H + 4); ctx.fill();
         ctx.beginPath(); ctx.moveTo(cx - RH * 0.5, py + RH * 0.07); ctx.lineTo(cx - RH * 0.4, py - RH * 0.005); ctx.lineTo(cx + RH * 0.48, py - RH * 0.005); ctx.lineTo(cx + RH * 0.58, py + RH * 0.07); ctx.closePath(); g = ctx.createLinearGradient(0, py, 0, py + RH * 0.07); g.addColorStop(0, '#c4c8ce'); g.addColorStop(1, '#8e949e'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#6a7180'; ctx.lineWidth = lw; ctx.stroke();
@@ -305,7 +308,7 @@
           if (step <= 2) {
             const alt = step === 0 ? 0 : step === 1 ? Math.pow(k, 2) : 1;
             const sky = step === 2 ? 1 : alt;
-            const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, A.mix(A.SCENE.day[0], '#02040c', sky)); g.addColorStop(1, A.mix(A.SCENE.day[1], '#0d1a40', sky)); ctx.fillStyle = g; ctx.fillRect(0, 0, api.W, H);
+            const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, A.mix(A.DAY.moontrip[0], '#02040c', sky)); g.addColorStop(1, A.mix(A.DAY.moontrip[1], '#0d1a40', sky)); ctx.fillStyle = g; ctx.fillRect(0, 0, api.W, H);
             if (sky > 0.6) A.stars(ctx, api.W, H, t, { alpha: (sky - 0.6) * 2.5 });
             const gy = api.cy + RH * 0.55 + alt * H * 1.2;
             if (step === 1 && lastGy !== null) smoke.shift(gy - lastGy); lastGy = step === 1 ? gy : null;

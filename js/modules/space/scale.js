@@ -188,9 +188,7 @@
   function landscape(ctx, FW, H, gy, U, ppm, camX, cxs, s, t, a) {
     ctx.save(); ctx.globalAlpha = a;
     A.cloud(ctx, FW * 0.18 + Math.sin(t * 0.03) * 20, gy - U * 1.25, U * 0.2, 0.75 * a); A.cloud(ctx, FW * 0.62 + Math.sin(t * 0.025 + 2) * 20, gy - U * 1.05, U * 0.15, 0.6 * a);
-    const hill = (amp, f, off, c0, c1) => { const g = ctx.createLinearGradient(0, gy - amp, 0, gy); g.addColorStop(0, c0); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, gy + 1); for (let x = 0; x <= FW + 24; x += 24) ctx.lineTo(x, gy - amp * (0.45 + 0.4 * A.noise1(x * f + off) + 0.15 * A.noise1(x * f * 3.1 + off * 2))); ctx.lineTo(FW + 24, gy + 1); ctx.fill(); };
-    hill(U * 0.3, 0.0021, s * 0.35 + 3, '#a9bfd6', '#bcd0df'); hill(U * 0.17, 0.0038, s * 0.8 + 9, '#93b79a', '#a9c9a0');
-    const g = ctx.createLinearGradient(0, gy, 0, H); g.addColorStop(0, '#7dbb58'); g.addColorStop(0.12, '#63a548'); g.addColorStop(1, '#3f7f36'); ctx.fillStyle = g; ctx.fillRect(0, gy, FW, H - gy);
+    A.land(ctx, 0, FW, gy + 4, U / 430, s * 260, { kind: 'wild', shift: 80, pal: 'primavara' }); A.field(ctx, 0, FW, gy, H, U / 430, s * 260);
     /* firele de iarbă: 6 cm înălțime, la scara lumii */
     const bh = 0.06 * ppm, ba = clamp((bh - 7) / 12, 0, 1) * clamp((H * 14 - bh) / (H * 6), 0, 1);
     if (ba > 0.01) {

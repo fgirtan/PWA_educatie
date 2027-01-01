@@ -28,10 +28,11 @@
   ];
   /* camera: perete, plintă și podea de lemn — desenate o singură dată */
   function room(ctx, x0, y0, x1, y1, gy) {
-    const wg = ctx.createLinearGradient(0, y0, 0, gy); wg.addColorStop(0, '#aebfd2'); wg.addColorStop(1, '#c3d0de'); ctx.fillStyle = wg; ctx.fillRect(x0, y0, x1 - x0, gy - y0);
-    const lg = ctx.createRadialGradient(x0 + (x1 - x0) * 0.3, y0, 20, x0 + (x1 - x0) * 0.3, y0, (x1 - x0) * 0.7); lg.addColorStop(0, 'rgba(255,250,235,0.28)'); lg.addColorStop(1, 'rgba(255,250,235,0)'); ctx.fillStyle = lg; ctx.fillRect(x0, y0, x1 - x0, gy - y0);
-    /* lambriu discret în partea de jos a peretelui */
-    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x0, gy - 150, x1 - x0, 150); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(x0, gy - 154, x1 - x0, 5); ctx.fillStyle = 'rgba(60,80,110,0.18)'; ctx.fillRect(x0, gy - 149, x1 - x0, 2);
+    /* tapet cu avioane de hârtie, lambriu de lemn vopsit, fereastră și jucării */
+    ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, gy - y0); ctx.fillStyle = '#f0d9a6'; ctx.fill(); A.grainFill(ctx, 0, y0, 0, gy + 200, { dark: 0.08, light: 0 });
+    for (let j = 0, y = gy - 196; y > y0; y -= 84, j++) for (let x = Math.ceil(x0 / 120) * 120 + (j % 2) * 60; x < x1; x += 120) { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.35 + (j % 3) * 0.2); ctx.fillStyle = 'rgba(196,110,60,0.26)'; ctx.beginPath(); ctx.moveTo(-15, -3); ctx.lineTo(17, 0); ctx.lineTo(-11, 10); ctx.lineTo(-7, 2); ctx.fill(); ctx.fillStyle = 'rgba(196,110,60,0.14)'; ctx.beginPath(); ctx.moveTo(-7, 2); ctx.lineTo(17, 0); ctx.lineTo(-11, 10); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = '#7fb0a4'; ctx.fillRect(x0, gy - 150, x1 - x0, 150); ctx.fillStyle = 'rgba(30,70,64,0.22)'; for (let x = Math.ceil(x0 / 46) * 46; x < x1; x += 46) ctx.fillRect(x, gy - 148, 2.5, 148); ctx.fillStyle = '#e9f2ea'; ctx.fillRect(x0, gy - 158, x1 - x0, 11); ctx.fillStyle = 'rgba(30,50,60,0.2)'; ctx.fillRect(x0, gy - 147, x1 - x0, 4);
+    if (x1 > 1320) { const wx = 1010, wy = gy - 430 + 90; ctx.fillStyle = 'rgba(70,50,30,0.2)'; ctx.fillRect(wx - 6, wy + 6, 232, 174); ctx.fillStyle = '#f6f2e4'; ctx.fillRect(wx - 12, wy - 12, 232, 184); ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, 208, 158); ctx.clip(); ctx.fillStyle = '#8fcbd0'; ctx.fillRect(wx, wy, 208, 158); A.land(ctx, wx, wx + 208, wy + 150, 0.42, 0, { kind: 'sat', shift: 900 }); ctx.restore(); ctx.fillStyle = '#f6f2e4'; ctx.fillRect(wx + 100, wy, 8, 158); ctx.fillRect(wx, wy + 62, 208, 7); ctx.fillStyle = '#d9cfb2'; ctx.fillRect(wx - 22, wy + 172, 252, 9); }
     /* podeaua */
     const fg = ctx.createLinearGradient(0, gy, 0, y1); fg.addColorStop(0, '#a47748'); fg.addColorStop(1, '#c99c68'); ctx.fillStyle = fg; ctx.fillRect(x0, gy, x1 - x0, y1 - gy);
     ctx.save(); ctx.beginPath(); ctx.rect(x0, gy, x1 - x0, y1 - gy); ctx.clip();

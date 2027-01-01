@@ -56,13 +56,7 @@
       /* fundalul static: cer, dealuri îndepărtate, sol în secțiune cu straturi de rocă */
       function scene(W, H, gy, U) {
         return A.cached('vo-scene-' + Math.round(gy) + '-' + Math.round(U), W, H, (c, w, h) => {
-          const g = c.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, A.SCENE.day[0]); g.addColorStop(1, A.SCENE.day[1]); c.fillStyle = g; c.fillRect(0, 0, w, gy + 2);
-          /* dealuri îndepărtate, desaturate */
-          for (const [k, col, amp] of [[0, '#a9b8b4', 0.22], [1, '#8fa294', 0.13]]) {
-            c.fillStyle = col; c.beginPath(); c.moveTo(0, gy);
-            for (let x = 0; x <= w; x += 8) c.lineTo(x, gy - U * (amp * 0.5 + amp * 0.5 * (0.5 + 0.5 * N1(x / U * 1.6 + k * 7))));
-            c.lineTo(w, gy); c.closePath(); c.fill();
-          }
+          A.skyFill(c, 'volcano', w, gy, gy + 2); A.land(c, 0, w, gy + 4, U / 400, 0, { kind: 'wild', pal: 'vulcan', shift: 420 });
           /* straturi de rocă sub sol */
           const lay = ['#6b5a45', '#7d6a52', '#5e4f42', '#8a765c', '#54463c', '#6a5848', '#4a3e36', '#5a4a40'];
           let y = gy; const bh = (h - gy) / lay.length;
