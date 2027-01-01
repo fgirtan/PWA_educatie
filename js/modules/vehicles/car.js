@@ -6,59 +6,7 @@
   const TAU = Math.PI * 2;
 
   /* ---------- mașina în profil (botul spre dreapta, solul la y=0, lungime ≈ 440) ---------- */
-  const BODY = [[-212, -18], [-221, -46], [-216, -80], [-196, -90], [-150, -95], [-108, -127], [-20, -133], [66, -94], [150, -86], [204, -76], [222, -58], [225, -30], [214, -17]];
-  const GLASS = [[-142, -95], [-104, -121], [-22, -127], [58, -94]];
-  function wheel(ctx, x, r, ang) {
-    /* anvelopa */
-    ctx.beginPath(); ctx.arc(x, -r, r, 0, TAU); ctx.fillStyle = '#1c1f24'; ctx.fill();
-    const sg = ctx.createRadialGradient(x - r * 0.3, -r * 1.3, r * 0.2, x, -r, r); sg.addColorStop(0, '#3a3f47'); sg.addColorStop(1, '#16181c'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, -r, r * 0.97, 0, TAU); ctx.arc(x, -r, r * 0.7, 0, TAU, true); ctx.fill();
-    /* janta */
-    const rr = r * 0.68; ctx.beginPath(); ctx.arc(x, -r, rr, 0, TAU);
-    const jg = ctx.createLinearGradient(x - rr, -r - rr, x + rr, -r + rr); jg.addColorStop(0, '#eef1f5'); jg.addColorStop(0.5, '#aab3c0'); jg.addColorStop(1, '#5e6674'); ctx.fillStyle = jg; ctx.fill();
-    ctx.beginPath(); ctx.arc(x, -r, rr * 0.88, 0, TAU); ctx.fillStyle = '#2a2e35'; ctx.fill();
-    /* disc de frână în spatele spițelor */
-    ctx.beginPath(); ctx.arc(x, -r, rr * 0.7, 0, TAU); ctx.fillStyle = '#6d7480'; ctx.fill();
-    /* spițe (se rotesc) */
-    ctx.save(); ctx.translate(x, -r); ctx.rotate(ang);
-    for (let k = 0; k < 5; k++) { ctx.rotate(TAU / 5); ctx.beginPath(); ctx.moveTo(-rr * 0.16, -rr * 0.2); ctx.lineTo(-rr * 0.22, -rr * 0.86); ctx.quadraticCurveTo(0, -rr * 0.92, rr * 0.22, -rr * 0.86); ctx.lineTo(rr * 0.16, -rr * 0.2); ctx.closePath(); const pg = ctx.createLinearGradient(-rr * 0.2, 0, rr * 0.2, 0); pg.addColorStop(0, '#f3f5f8'); pg.addColorStop(1, '#8c95a3'); ctx.fillStyle = pg; ctx.fill(); }
-    ctx.beginPath(); ctx.arc(0, 0, rr * 0.26, 0, TAU); ctx.fillStyle = '#c9ced6'; ctx.fill(); ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 1; ctx.stroke();
-    for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + 0.6; ctx.fillStyle = '#4b525e'; ctx.beginPath(); ctx.arc(Math.cos(a) * rr * 0.15, Math.sin(a) * rr * 0.15, rr * 0.035, 0, TAU); ctx.fill(); }
-    ctx.restore();
-  }
-  function drawCarBody(ctx, col, o) {
-    o = o || {};
-    const wr = 34, xr = -132, xf = 134;
-    /* caroserie */
-    ctx.beginPath(); Art.smoothPath(ctx, BODY, true, 0.35);
-    const bg = ctx.createLinearGradient(0, -134, 0, -14); bg.addColorStop(0, Art.shade(col, 0.35)); bg.addColorStop(0.42, Art.shade(col, 0.12)); bg.addColorStop(0.5, col); bg.addColorStop(1, Art.shade(col, -0.45));
-    ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle = Art.ink(col); ctx.lineWidth = o.lw || 1.5; ctx.stroke();
-    ctx.save(); ctx.beginPath(); Art.smoothPath(ctx, BODY, true, 0.35); ctx.clip();
-    /* linia de umăr (lumină) */
-    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-210, -82); ctx.quadraticCurveTo(0, -84, 210, -64); ctx.stroke();
-    ctx.strokeStyle = Art.rgba(Art.shade(col, -0.6), 0.5); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-210, -79); ctx.quadraticCurveTo(0, -81, 210, -61); ctx.stroke();
-    /* prag inferior întunecat */
-    ctx.fillStyle = 'rgba(20,22,28,0.55)'; ctx.fillRect(-230, -26, 460, 14);
-    if (o.cut) o.cut(ctx);
-    ctx.restore();
-    /* geamuri */
-    ctx.beginPath(); Art.smoothPath(ctx, GLASS, false, 0.3); ctx.lineTo(58, -90); ctx.lineTo(-142, -90); ctx.closePath();
-    const gg = ctx.createLinearGradient(0, -127, 0, -88); gg.addColorStop(0, '#2e4058'); gg.addColorStop(1, '#6f8aa6'); ctx.fillStyle = gg; ctx.fill();
-    ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.moveTo(-40, -130); ctx.lineTo(-10, -130); ctx.lineTo(-50, -86); ctx.lineTo(-80, -86); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(30, -130); ctx.lineTo(40, -130); ctx.lineTo(0, -86); ctx.lineTo(-10, -86); ctx.closePath(); ctx.fill(); ctx.restore();
-    ctx.fillStyle = Art.shade(col, -0.5); ctx.fillRect(-42, -128, 8, 38);                  // stâlpul B
-    ctx.strokeStyle = 'rgba(15,18,24,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); Art.smoothPath(ctx, GLASS, false, 0.3); ctx.stroke();
-    /* uși, mânere, oglindă */
-    ctx.strokeStyle = Art.rgba(Art.shade(col, -0.65), 0.8); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(62, -92); ctx.quadraticCurveTo(80, -50, 78, -24); ctx.moveTo(-38, -90); ctx.lineTo(-40, -24); ctx.moveTo(-142, -93); ctx.quadraticCurveTo(-160, -50, -150, -26); ctx.stroke();
-    ctx.fillStyle = Art.shade(col, -0.35); [[42, -74], [-78, -74]].forEach(([x, y]) => { Art.roundRectPath(ctx, x, y, 20, 5, 2.5); ctx.fill(); });
-    ctx.beginPath(); ctx.moveTo(62, -96); ctx.quadraticCurveTo(80, -104, 86, -96); ctx.lineTo(84, -88); ctx.lineTo(64, -90); ctx.closePath(); ctx.fillStyle = Art.shade(col, -0.2); ctx.fill();
-    /* faruri și stopuri */
-    ctx.beginPath(); ctx.moveTo(192, -76); ctx.quadraticCurveTo(212, -72, 220, -58); ctx.lineTo(198, -60); ctx.closePath(); const hg = ctx.createLinearGradient(196, -72, 219, -56); hg.addColorStop(0, '#fffbe8'); hg.addColorStop(1, '#c9d3dc'); ctx.fillStyle = hg; ctx.fill(); ctx.strokeStyle = 'rgba(40,45,55,0.6)'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-198, -88); ctx.lineTo(-216, -80); ctx.lineTo(-219, -66); ctx.lineTo(-202, -70); ctx.closePath(); ctx.fillStyle = o.braking ? '#ff3a30' : '#b3261e'; ctx.fill();
-    ctx.fillStyle = '#2a2d33'; Art.roundRectPath(ctx, 196, -40, 26, 8, 3); ctx.fill(); Art.roundRectPath(ctx, -221, -38, 20, 8, 3); ctx.fill();
-    /* pasajele roților */
-    [xr, xf].forEach((x) => { ctx.beginPath(); ctx.arc(x, -wr, wr + 6, Math.PI, 0); ctx.lineTo(x + wr + 6, -12); ctx.lineTo(x - wr - 6, -12); ctx.closePath(); ctx.fillStyle = '#101215'; ctx.fill(); });
-    wheel(ctx, xr, wr, o.wheelA || 0); wheel(ctx, xf, wr, o.wheelA || 0);
-    return { xr: xr, xf: xf, wr: wr };
-  }
+  const wheel = window.Fig.wheel, drawCarBody = window.Fig.car;
   /* roată dințată mică (pentru cutia de viteze) */
   function smallGear(ctx, x, y, n, r, a, col) {
     const m = r * 2 / n, p = TAU / n, ro = r + m * 0.9, rt = r - m;
@@ -140,7 +88,7 @@
           Art.groundShadow(ctx, cx, groundY, carLen * 0.5, U * 0.035, 0.45);
           ctx.save(); ctx.translate(cx, groundY + Math.sin(t * 13) * v * 0.004); ctx.scale(s, s);
           const lab = [];
-          drawCarBody(ctx, '#c8372d', {
+          drawCarBody(ctx, '#e8553c', { rack: true,
             wheelA: wheelA * 0.5, lw: Art.lineW(U) / s,
             cut: (c) => {
               /* secțiune în caroserie: motor, cutie, arbore */

@@ -2,15 +2,13 @@
 (function () {
   const A = window.Art, TAU = Math.PI * 2, clamp = A.clamp, lerp = A.lerp;
   const BR = [880, 110];
-  const SKIN = '#ecba98', BONE = '#efe6d2', NERVE = '#f0d070';
+  const SKIN = '#f3bd95', BONE = '#efe6d2', NERVE = '#f0d070';
 
   /* ---------- ajutoare de desen (primesc ctx) ---------- */
   const sp = (c, pts, closed) => { c.beginPath(); A.smoothPath(c, pts, closed); };
   /* umple drumul curent cu volum (lumină → umbră între două puncte) + contur */
   function V(c, col, x0, y0, x1, y1, lw, hi, lo) {
-    const g = c.createLinearGradient(x0, y0, x1, y1);
-    g.addColorStop(0, A.shade(col, hi === undefined ? 0.25 : hi)); g.addColorStop(0.55, col); g.addColorStop(1, A.shade(col, -(lo === undefined ? 0.3 : lo)));
-    c.fillStyle = g; c.fill();
+    c.fillStyle = col; c.fill(); const k = Math.hypot(x1 - x0, y1 - y0); if (k > 14) A.grainFill(c, x0, y0, x1, y1, { dark: Math.min(0.42, (lo === undefined ? 0.3 : lo) * 1.3), light: Math.min(0.4, (hi === undefined ? 0.25 : hi) * 1.2) });
     if (lw !== 0) { c.strokeStyle = A.ink(col); c.lineWidth = lw || 2; c.stroke(); }
   }
   /* linie cu contur (tub subțire) */
@@ -198,7 +196,7 @@
         ctx.beginPath(); ctx.arc(cxn, ey, rc, 0, TAU); ctx.fillStyle = '#a8d4ee'; ctx.fill();
         /* sclera + interiorul */
         ctx.beginPath(); ctx.arc(ex, ey, R, 0, TAU); const sg = ctx.createRadialGradient(ex - 50, ey - 60, 20, ex, ey, R); sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.8, '#f1e7e2'); sg.addColorStop(1, '#d8beb6'); ctx.fillStyle = sg; ctx.fill(); ctx.strokeStyle = A.ink('#d8beb6'); ctx.lineWidth = 2; ctx.stroke();
-        ctx.beginPath(); ctx.arc(ex, ey, R - 10, 0, TAU); const vg = ctx.createRadialGradient(ex - 30, ey - 40, 10, ex, ey, R); vg.addColorStop(0, '#3d4c6e'); vg.addColorStop(1, '#232b48'); ctx.fillStyle = vg; ctx.fill();
+        ctx.beginPath(); ctx.arc(ex, ey, R - 10, 0, TAU); const vg = ctx.createRadialGradient(ex - 30, ey - 40, 10, ex, ey, R); vg.addColorStop(0, '#5d3a78'); vg.addColorStop(1, '#3b2456'); ctx.fillStyle = vg; ctx.fill();
         ctx.lineCap = 'butt'; ctx.strokeStyle = '#a8483c'; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.arc(ex, ey, R - 12.5, -2.25, 2.25); ctx.stroke();
         ctx.strokeStyle = '#f2a878'; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.arc(ex, ey, R - 18, -2.15, 2.15); ctx.stroke();
         /* camera din față, cu lichid limpede */
@@ -226,21 +224,21 @@
         LB('Corneea', ex - R - 10, ey - 150, cxn - rc + 6, ey - 20); LB('Irisul (colorat)', ex - 215, ey + 150, irisX + 2, ey + 62); LB('Cristalinul (lupa)', ex - 30, ey - 205, lx, ey - 44); LB('Retina', ex + 110, ey + 205, ex + R * 0.62, ey + R * 0.66); LB('Nervul optic', ex + R + 110, ey + 95, ex + R + 44, ey + 20);
         T('imaginea e răsturnată!', rx - 80, ey - 70, { color: '#ffe36a' });
         /* ochiul din față: pupila */
-        const fx = 140, fy = 530, almond = [[fx - 74, fy + 5], [fx - 42, fy - 24], [fx, fy - 35], [fx + 42, fy - 24], [fx + 74, fy + 2], [fx + 40, fy + 24], [fx, fy + 30], [fx - 40, fy + 23]];
-        sp(ctx, [[fx - 96, fy + 4], [fx - 50, fy - 44], [fx, fy - 56], [fx + 52, fy - 44], [fx + 96, fy], [fx + 50, fy + 40], [fx, fy + 48], [fx - 50, fy + 40]], true); V(ctx, SKIN, 0, fy - 56, 0, fy + 48, 0, 0.12, 0.12);
-        sp(ctx, almond, true); const wg = ctx.createRadialGradient(fx, fy - 6, 10, fx, fy, 78); wg.addColorStop(0, '#ffffff'); wg.addColorStop(1, '#d9d2d2'); ctx.fillStyle = wg; ctx.fill();
-        ctx.save(); sp(ctx, almond, true); ctx.clip();
-        const ig = ctx.createRadialGradient(fx, fy - 2, pr * 0.6, fx, fy - 2, 33); ig.addColorStop(0, '#7ab4e6'); ig.addColorStop(0.75, '#3f73b4'); ig.addColorStop(1, '#1f3f6e'); ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(fx, fy - 2, 33, 0, TAU); ctx.fill();
-        ctx.strokeStyle = 'rgba(20,40,80,0.28)'; ctx.lineWidth = 1.2; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; ctx.beginPath(); ctx.moveTo(fx + Math.cos(a) * pr * 0.8, fy - 2 + Math.sin(a) * pr * 0.8); ctx.lineTo(fx + Math.cos(a) * 31, fy - 2 + Math.sin(a) * 31); ctx.stroke(); }
-        ctx.fillStyle = '#05070c'; ctx.beginPath(); ctx.arc(fx, fy - 2, pr * 0.75, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(fx - 11, fy - 13, 5, 0, TAU); ctx.fill();
-        ctx.fillStyle = '#e8a0a0'; ctx.beginPath(); ctx.arc(fx - 70, fy + 5, 7, 0, TAU); ctx.fill();
-        ctx.restore();
-        ctx.lineCap = 'round'; ctx.strokeStyle = '#8a5a48'; ctx.lineWidth = 1.6; sp(ctx, almond, true); ctx.stroke();
-        ctx.strokeStyle = '#4a2c20'; ctx.lineWidth = 3.5; sp(ctx, almond.slice(0, 5), false); ctx.stroke();
-        ctx.lineWidth = 1.6; for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 9, x = fx - 62 + u * 124, y = fy - 35 + Math.pow(Math.abs(u - 0.5) * 2, 2) * 33; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (u - 0.5) * 8, y - 8, x + (u - 0.5) * 20, y - 12); ctx.stroke(); }
-        ctx.strokeStyle = 'rgba(150,95,70,0.6)'; ctx.lineWidth = 2; sp(ctx, [[fx - 70, fy - 22], [fx - 30, fy - 44], [fx + 20, fy - 46], [fx + 70, fy - 26]], false); ctx.stroke();
+        const fx = 140, fy = 530;
+        ctx.save(); ctx.translate(fx, fy); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        /* chipul copilului: pupilele se strâng și se lărgesc odată cu lumina */
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 74, 6, 15, 0, TAU); ctx.fillStyle = '#eba67e'; ctx.fill(); ctx.strokeStyle = '#8a4a36'; ctx.lineWidth = 2; ctx.stroke(); }
+        A.cut(ctx, [[0, -66], [52, -52], [76, -8], [66, 40], [34, 66], [0, 72], [-34, 66], [-66, 40], [-76, -8], [-52, -52]], SKIN, { line: '#8a4a36', lw: 2.2, dark: 0.2 });
+        A.cut(ctx, [[-78, -2], [-84, -44], [-52, -80], [0, -90], [54, -80], [84, -44], [78, -4], [66, -32], [36, -44], [8, -34], [-26, -48], [-58, -34]], '#4a2530', { dark: 0.3 });
+        for (const s of [-1, 1]) {
+          ctx.beginPath(); ctx.ellipse(s * 30, 4, 21, 23, 0, 0, TAU); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.strokeStyle = '#4a2530'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.beginPath(); ctx.arc(s * 30, 5, 15.5, 0, TAU); ctx.fillStyle = '#4a86c8'; ctx.fill(); ctx.beginPath(); ctx.arc(s * 30, 5, pr * 0.4, 0, TAU); ctx.fillStyle = '#1c1226'; ctx.fill(); ctx.beginPath(); ctx.arc(s * 30 - 5, -1, 3.4, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
+          ctx.strokeStyle = '#4a2530'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(s * 30, 2, 31, -Math.PI * 0.68, -Math.PI * 0.32); ctx.stroke();
+          ctx.fillStyle = 'rgba(236,112,96,0.5)'; ctx.beginPath(); ctx.ellipse(s * 50, 36, 12, 8, 0, 0, TAU); ctx.fill();
+        }
+        ctx.strokeStyle = '#c77c58'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 24, 6, 0.1, Math.PI - 0.1); ctx.stroke(); ctx.strokeStyle = '#8a2b38'; ctx.beginPath(); ctx.arc(0, 36, 17, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); ctx.restore();
         const ps = 'pupila ' + (light > 0.65 ? 'mică (multă lumină)' : light < 0.35 ? 'mare (puțină lumină)' : 'potrivită');
-        A.label(ctx, ps, Math.min(fx + 108, VX1 - 8 - LS * ps.length * 0.6), fy, { size: LS, bg: A.LABEL_BG, align: 'left', tx: fx + pr * 0.5, ty: fy - 2 });
+        A.label(ctx, ps, Math.min(fx + 108, VX1 - 8 - LS * ps.length * 0.6), fy, { size: LS, bg: A.LABEL_BG, align: 'left', tx: fx + 30 + pr * 0.25, ty: fy + 4 });
       }
 
       /* ============ AUZUL ============ */
@@ -252,7 +250,10 @@
         /* toba */
         drum(ctx, sx, sy, t, amp, pitch);
         /* capul în secțiune: osul, pielea, pavilionul (static) */
-        layer(ctx, 'ear', 220, 110, 620, 400, (c) => {
+        layer(ctx, 'ear', 220, 20, 680, 580, (c) => {
+          /* capul copilului, tăiat prin dreptul urechii: păr, tâmplă, obraz, gât */
+          A.cut(c, [[352, 180], [366, 120], [430, 80], [560, 62], [700, 66], [820, 90], [878, 150], [880, 330], [850, 480], [740, 560], [600, 580], [470, 540], [392, 470], [352, 440]], SKIN, { line: '#b06a4a', lw: 2.5, dark: 0.22, box: [360, 90, 860, 560] });
+          A.cut(c, [[338, 196], [346, 110], [420, 52], [560, 30], [720, 34], [860, 80], [892, 170], [850, 150], [760, 132], [640, 118], [520, 128], [430, 138], [396, 160], [380, 204], [356, 214]], '#4a2530', { dark: 0.3, light: 0.3, box: [400, 40, 640, 200] });
           sp(c, [[400, 172], [560, 140], [760, 160], [806, 300], [772, 452], [600, 484], [420, 462], [388, 320]], true); V(c, '#e6d6b6', 400, 140, 700, 480, 2, 0.15, 0.2);
           c.fillStyle = 'rgba(150,118,76,0.22)'; for (let i = 0; i < 110; i++) { const x = 400 + (i * 131) % 400, y = 150 + (i * 79) % 325; if (((x - 600) / 200) ** 2 + ((y - 312) / 165) ** 2 > 0.8) continue; c.beginPath(); c.ellipse(x, y, 4 + i % 4, 2.5 + i % 3, i, 0, TAU); c.fill(); }
           sp(c, [[358, 160], [386, 148], [414, 170], [418, 300], [414, 456], [386, 480], [358, 462], [350, 300]], true); V(c, '#dba585', 350, 0, 418, 0, 2, 0.1, 0.2);
@@ -344,6 +345,9 @@
           c.beginPath(); c.ellipse(562, 188, 44, 8.5, 0, 0, TAU); V(c, NERVE, 0, 179, 0, 197, 1.6);
           c.restore();
           head(); c.strokeStyle = A.ink('#e0a888'); c.lineWidth = 2.2; c.stroke();
+          A.cut(c, [[848, 6], [740, 4], [630, 14], [536, 30], [470, 66], [428, 112], [420, 150], [438, 152], [462, 120], [520, 84], [560, 72], [640, 50], [740, 36], [848, 36]], '#4a2530', { dark: 0.3, light: 0.3, box: [440, 20, 800, 120] });
+          c.strokeStyle = '#4a2530'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(440, 180); c.quadraticCurveTo(450, 168, 470, 172); c.stroke();
+          c.fillStyle = 'rgba(236,112,96,0.45)'; c.beginPath(); c.ellipse(560, 520, 50, 20, 0, 0, TAU); c.fill();
           /* buzele */
           sp(c, [[428, 344], [417, 360], [432, 376], [440, 366], [436, 348]], true); c.fillStyle = 'rgba(200,90,100,0.75)'; c.fill();
           sp(c, [[432, 377], [421, 394], [434, 412], [442, 398], [440, 382]], true); c.fill();
@@ -368,7 +372,10 @@
       const TOBJ = [oLolli, oPretzel, oLemon, (c, t) => oCup(c, t, false), oTomato];
       function drawTongue(t) {
         const s = TS[taste], k = clamp(st / 1.5, 0, 1), tc = s[2] === '#ffffff' ? '#f0f0f0' : s[2];
-        layer(ctx, 'mouth', 60, 130, 640, 460, (c) => {
+        layer(ctx, 'mouth', -20, 20, 800, 610, (c) => {
+          A.cut(c, [[380, 30], [600, 60], [740, 190], [764, 350], [700, 510], [560, 606], [380, 622], [200, 606], [60, 510], [-4, 350], [20, 190], [160, 60]], SKIN, { line: '#b06a4a', lw: 3, dark: 0.14, light: 0.14 });
+          for (const s of [-1, 1]) { c.fillStyle = 'rgba(236,112,96,0.45)'; c.beginPath(); c.ellipse(380 + s * 286, 210, 56, 42, s * 0.3, 0, TAU); c.fill(); c.fillStyle = '#cf8a62'; for (const [x, y] of [[190, 118], [222, 140], [166, 146]]) { c.beginPath(); c.arc(380 + s * x, y, 4.5, 0, TAU); c.fill(); } }
+          c.strokeStyle = '#c77c58'; c.lineWidth = 6; c.lineCap = 'round'; for (const s of [-1, 1]) { c.beginPath(); c.arc(380 + s * 26, 108, 17, s > 0 ? -0.9 : Math.PI + 0.9 - Math.PI * 0.8, s > 0 ? 1.7 : Math.PI + 0.9); c.stroke(); }
           /* buzele */
           sp(c, [[80, 352], [130, 240], [258, 168], [338, 156], [380, 170], [422, 156], [502, 168], [630, 240], [680, 352], [630, 470], [520, 548], [380, 568], [240, 548], [130, 470]], true); V(c, '#c85a66', 0, 150, 0, 570, 2.5, 0.25, 0.3);
           c.strokeStyle = 'rgba(255,220,220,0.3)'; c.lineWidth = 6; sp(c, [[150, 262], [262, 190], [340, 178]], false); c.stroke(); sp(c, [[420, 178], [498, 190], [600, 255]], false); c.stroke();
@@ -445,8 +452,8 @@
         sp(ctx, [[258, 264], [284, 245], [320, 246], [348, 257], [353, 268], [340, 277], [310, 272], [284, 282]], true); V(ctx, SKIN, 0, 244, 0, 282, 2, 0.25, 0.18);
         A.roundRectPath(ctx, 334, 257, 16, 8, 4); ctx.fillStyle = '#f9ded2'; ctx.fill(); ctx.strokeStyle = 'rgba(165,105,78,0.6)'; ctx.lineWidth = 1.2; ctx.stroke();
         /* mâneca */
-        ctx.beginPath(); ctx.moveTo(-700, 214); ctx.lineTo(30, 224); ctx.lineTo(30, 370); ctx.lineTo(-700, 382); ctx.closePath(); V(ctx, '#4a78c8', 0, 214, 0, 382, 2, 0.22, 0.3);
-        A.roundRectPath(ctx, 22, 220, 26, 154, 8); V(ctx, '#5f8cd8', 0, 220, 0, 374, 2, 0.25, 0.3);
+        ctx.beginPath(); ctx.moveTo(-700, 214); ctx.lineTo(30, 224); ctx.lineTo(30, 370); ctx.lineTo(-700, 382); ctx.closePath(); V(ctx, '#e8553c', 0, 214, 0, 382, 2, 0.22, 0.3); ctx.save(); ctx.clip(); ctx.fillStyle = '#fff3d6'; for (let x = -680; x < 20; x += 52) ctx.fillRect(x, 200, 20, 200); ctx.restore();
+        A.roundRectPath(ctx, 22, 220, 26, 154, 8); V(ctx, '#2f8f98', 0, 220, 0, 374, 2, 0.25, 0.3);
         ctx.restore();
         /* obiectul se apropie de deget */
         const ox = lerp(700, 440, A.ease.inOut(k)), oy = 290 - 14;

@@ -3,13 +3,12 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const fmt = (v, d) => v.toLocaleString('ro-RO', { maximumFractionDigits: d === undefined ? 1 : d });
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2, Fig = window.Fig;
 
   /* roată de tren (vedere laterală): bandaj cu buză, disc cu găuri, butuc */
   function railWheel(ctx, x, y, r, ang) {
-    ctx.beginPath(); ctx.arc(x, y, r * 1.12, 0, TAU); ctx.fillStyle = '#2a2d33'; ctx.fill();          // buza (flanșa)
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, '#b9c0ca'); g.addColorStop(1, '#4b525d'); ctx.fillStyle = g; ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, TAU); ctx.fillStyle = '#3c424c'; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r * 1.12, 0, TAU); ctx.fillStyle = Fig.INK; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r * 0.96, 0, TAU); ctx.fillStyle = '#aeb9c6'; ctx.fill(); ctx.beginPath(); ctx.arc(x, y, r * 0.76, 0, TAU); ctx.fillStyle = '#e8553c'; ctx.fill();
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
     for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.13, 0, TAU); ctx.fillStyle = '#23272e'; ctx.fill(); }
     ctx.beginPath(); ctx.arc(0, 0, r * 0.26, 0, TAU); ctx.fillStyle = '#8a929e'; ctx.fill();
@@ -19,21 +18,20 @@
   function bogie(ctx, x, ang, r, col) {
     const w = 46;
     railWheel(ctx, x - w / 2, -r, r, ang); railWheel(ctx, x + w / 2, -r, r, ang);
-    ctx.beginPath(); Art.roundRectPath(ctx, x - w / 2 - r * 0.9, -r * 1.55, w + r * 1.8, r * 0.75, 4); Art.volumeFill(ctx, 0, -r * 1.55, 0, -r * 0.8, col || '#3b4048', { hi: 0.25 });
+    ctx.beginPath(); Art.roundRectPath(ctx, x - w / 2 - r * 0.9, -r * 1.55, w + r * 1.8, r * 0.75, 4); ctx.fillStyle = '#4a4058'; ctx.fill(); Fig.line(ctx, 1.4);
     ctx.fillStyle = '#5a616c'; [x - w / 2, x + w / 2].forEach((ax) => { ctx.beginPath(); ctx.arc(ax, -r, r * 0.3, 0, TAU); ctx.fill(); });
     ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2.5; for (const sx of [x - 7, x + 7]) { ctx.beginPath(); for (let k = 0; k <= 12; k++) { const yy = -r * 1.55 - k * 0.9; ctx.lineTo(sx + (k % 2 ? 3 : -3), yy); } ctx.stroke(); }
   }
   function wagon(ctx, x0, len, wheelAng) {
-    const top = -92, bot = -34;
-    ctx.beginPath(); Art.roundRectPath(ctx, x0, top, len, bot - top, 10);
-    const g = ctx.createLinearGradient(0, top, 0, bot); g.addColorStop(0, '#dfe6ee'); g.addColorStop(0.08, '#f1f4f7'); g.addColorStop(0.15, '#2f6aa8'); g.addColorStop(0.85, '#245689'); g.addColorStop(1, '#173a5e');
-    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#0f2238'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.fillStyle = '#f1f4f7'; ctx.fillRect(x0, -48, len, 4);
-    const nWin = Math.floor((len - 40) / 22);
-    for (let i = 0; i < nWin; i++) { const wx = x0 + 22 + i * 22; ctx.beginPath(); Art.roundRectPath(ctx, wx, -78, 16, 20, 4); const wg = ctx.createLinearGradient(0, -78, 0, -58); wg.addColorStop(0, '#203247'); wg.addColorStop(1, '#5d7a99'); ctx.fillStyle = wg; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(wx + 3, -76, 3, 16); }
-    ctx.strokeStyle = 'rgba(10,25,45,0.7)'; ctx.lineWidth = 1; [x0 + 6, x0 + len - 18].forEach((dx) => { Art.roundRectPath(ctx, dx, -80, 12, 44, 3); ctx.stroke(); });
-    ctx.fillStyle = '#8b939e'; ctx.fillRect(x0 + 8, top - 4, len - 16, 5);
-    ctx.fillStyle = '#2a2d33'; ctx.fillRect(x0 + 4, bot, len - 8, 5);
+    const top = -96, bot = -34, t = performance.now() / 1000;
+    /* vagonul: acoperiș crem, caroserie turcoaz, călători la geamuri */
+    Fig.box(ctx, x0 + 6, top - 5, len - 12, 14, 7, '#fff3d6', 1.6);
+    Fig.box(ctx, x0, top + 4, len, bot - top - 4, 9, '#2f8f98', 1.8);
+    ctx.fillStyle = '#ffc23d'; ctx.fillRect(x0 + 1.5, -50, len - 3, 5); ctx.fillStyle = '#1f6a76'; ctx.fillRect(x0 + 1.5, -44, len - 3, 9);
+    const P = [[0, 'child', '#4a2530', '#ffc23d'], [1, 'adult', '#a8562a', '#e8553c'], [2, 'old', null, '#5a86c9'], [3, 'child', '#c98a3a', '#e07a9a']], off = Math.round(Math.abs(x0)) % 3;
+    for (let i = 0; i < 4; i++) { const wx = x0 + 26 + i * 25.5, p = P[(i + off) % 4]; Fig.pane(ctx, (q) => Art.roundRectPath(q, wx, -84, 21, 25, 6), t, { x: wx + 10.5, y: -69.5, r: 8.2, shirt: p[3], o: { age: p[1], hair: p[2] || undefined, seed: i + off * 4, look: [0.3, 0] } }, { lw: 1.6 }); }
+    for (const dx of [x0 + 5, x0 + len - 19]) { Fig.box(ctx, dx, -86, 14, 50, 4, '#47aab0', 1.4); ctx.fillStyle = '#bfe6f2'; Art.roundRectPath(ctx, dx + 3.5, -81, 7, 14, 2.5); ctx.fill(); }
+    ctx.fillStyle = Fig.INK; ctx.fillRect(x0 + 4, bot, len - 8, 5);
     bogie(ctx, x0 + 32, wheelAng, 11); bogie(ctx, x0 + len - 32, wheelAng, 11);
   }
 
@@ -86,26 +84,18 @@
         ctx.beginPath(); Art.roundRectPath(ctx, baseX - 14, topY, 40, 5, 2.5); ctx.fillStyle = '#2a2d33'; ctx.fill(); ctx.fillStyle = '#c9a24a'; ctx.fillRect(baseX - 10, topY, 32, 2);
         ctx.fillStyle = '#4b525d'; ctx.fillRect(baseX - 8, baseY - 2, 18, 6);
         if (powered) { ctx.strokeStyle = 'rgba(190,225,255,0.95)'; ctx.lineWidth = 1.5; const sp = (t * 7) % 1; if (sp < 0.45) { for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (k - 1) * 0.9 + Math.sin(t * 23 + k) * 0.3; ctx.beginPath(); ctx.moveTo(baseX + 6, topY); ctx.lineTo(baseX + 6 + Math.cos(a) * 7, topY + Math.sin(a) * 7 - 1); ctx.stroke(); } } }
-        /* caroseria locomotivei */
-        ctx.beginPath(); ctx.moveTo(-16, -34); ctx.lineTo(-18, -84); ctx.quadraticCurveTo(-18, -94, -6, -95); ctx.lineTo(150, -95); ctx.quadraticCurveTo(166, -95, 174, -86); ctx.lineTo(186, -62); ctx.quadraticCurveTo(190, -50, 188, -38); ctx.lineTo(184, -34); ctx.closePath();
-        const lg = ctx.createLinearGradient(0, -95, 0, -34); lg.addColorStop(0, '#e6533f'); lg.addColorStop(0.5, '#c0392b'); lg.addColorStop(1, '#7c2119');
-        ctx.fillStyle = lg; ctx.fill(); ctx.strokeStyle = '#4a130e'; ctx.lineWidth = 1.3; ctx.stroke();
-        ctx.save(); ctx.clip();
-        ctx.fillStyle = '#f3f3f0'; ctx.fillRect(-20, -52, 210, 6); ctx.fillStyle = '#2b2f36'; ctx.fillRect(-20, -46, 210, 3);
-        ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(-20, -93, 210, 4);
-        ctx.restore();
-        /* parbriz + geam lateral cabină */
-        ctx.beginPath(); ctx.moveTo(158, -88); ctx.lineTo(171, -88); ctx.lineTo(182, -64); ctx.lineTo(166, -64); ctx.closePath();
-        const wg = ctx.createLinearGradient(158, -88, 182, -64); wg.addColorStop(0, '#1b2a3d'); wg.addColorStop(1, '#6b8bab'); ctx.fillStyle = wg; ctx.fill();
-        ctx.beginPath(); Art.roundRectPath(ctx, 140, -86, 16, 20, 3); ctx.fill();
-        ctx.beginPath(); Art.roundRectPath(ctx, -12, -86, 12, 20, 3); ctx.fillStyle = '#2a3b50'; ctx.fill();
-        /* uși și grilaje */
-        ctx.strokeStyle = 'rgba(60,15,10,0.8)'; ctx.lineWidth = 1; Art.roundRectPath(ctx, 124, -88, 13, 50, 2); ctx.stroke(); Art.roundRectPath(ctx, 2, -88, 13, 50, 2); ctx.stroke();
-        for (const gx of [24, 62, 96]) { ctx.fillStyle = 'rgba(40,10,8,0.55)'; Art.roundRectPath(ctx, gx, -86, 24, 26, 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,200,190,0.25)'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(gx + 2, -83 + k * 4); ctx.lineTo(gx + 22, -83 + k * 4); ctx.stroke(); } }
-        /* faruri, tampoane */
-        ctx.fillStyle = '#fff5d6'; ctx.beginPath(); ctx.arc(185, -44, 3, 0, TAU); ctx.fill();
-        ctx.fillStyle = '#2a2d33'; ctx.fillRect(186, -40, 8, 5); ctx.fillRect(-26, -40, 10, 5);
-        ctx.fillStyle = '#25282e'; ctx.fillRect(-14, -34, 196, 6);
+        /* locomotiva: bot rotunjit, mustață crem, mecanic în cabină */
+        const loc = () => { ctx.beginPath(); ctx.moveTo(-18, -32); ctx.lineTo(-18, -84); ctx.quadraticCurveTo(-18, -96, -6, -96); ctx.lineTo(134, -96); ctx.bezierCurveTo(166, -96, 190, -72, 194, -40); ctx.quadraticCurveTo(194, -32, 186, -32); ctx.closePath(); };
+        loc(); ctx.fillStyle = '#e8553c'; ctx.fill(); ctx.save(); ctx.clip();
+        ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.moveTo(-20, -56); ctx.lineTo(120, -56); ctx.quadraticCurveTo(160, -56, 200, -38); ctx.lineTo(200, -28); ctx.quadraticCurveTo(150, -46, 118, -46); ctx.lineTo(-20, -46); ctx.fill();
+        ctx.fillStyle = '#b53a2c'; ctx.fillRect(-20, -40, 220, 10); loc(); Art.grainFill(ctx, 20, -96, 110, -10, { dark: 0.32, light: 0.3 }); ctx.restore();
+        loc(); Fig.line(ctx, 2.2);
+        Fig.pane(ctx, (q) => { q.moveTo(128, -88); q.quadraticCurveTo(156, -88, 172, -62); q.lineTo(128, -62); q.closePath(); }, t, { x: 142, y: -71, r: 10.5, shirt: '#26406e', o: { age: 'adult', hair: '#4a2530', look: [0.8, 0], seed: 7 } }, { glint: [158, -90, 5, 30] });
+        ctx.fillStyle = '#26406e'; ctx.beginPath(); ctx.ellipse(142, -82, 11, 4.5, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(140, -83, 16, 2.6);
+        Fig.box(ctx, 106, -87, 15, 48, 4, '#f0745c', 1.5); ctx.fillStyle = '#bfe6f2'; Art.roundRectPath(ctx, 109.5, -82, 8, 14, 2.5); ctx.fill();
+        for (const gx of [-8, 28, 64]) { Fig.box(ctx, gx, -87, 29, 24, 5, '#b53a2c', 1.4); ctx.strokeStyle = '#ff9a7c'; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k < 4; k++) { ctx.moveTo(gx + 5, -81.5 + k * 4.6); ctx.lineTo(gx + 24, -81.5 + k * 4.6); } ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(183, -52, 6, 0, TAU); ctx.fillStyle = '#ffdc6a'; ctx.fill(); Fig.line(ctx, 2);
+        Fig.box(ctx, 190, -40, 9, 8, 2, '#4a4058', 1.2); Fig.box(ctx, -27, -40, 10, 8, 2, '#4a4058', 1.2); ctx.fillStyle = Fig.INK; ctx.fillRect(-14, -34, 198, 6);
         /* boghiuri cu roți (pozițiile vechi ale roților) */
         bogie(ctx, 31, wheelAng, 14, '#33373e'); bogie(ctx, 133, wheelAng, 14, '#33373e');
         ctx.restore();

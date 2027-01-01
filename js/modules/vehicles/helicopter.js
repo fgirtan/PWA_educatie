@@ -1,19 +1,19 @@
 /* Modul: Elicopterul */
 (function () {
   const A = window.Art, TAU = Math.PI * 2, clamp = A.clamp, lerp = A.lerp, sh = A.shade;
-  const RED = '#e2402f', mod = (a, n) => ((a % n) + n) % n;
+  const RED = '#f08a2c', mod = (a, n) => ((a % n) + n) % n;
   const vgrad = (ctx, y0, y1, col, hi, lo) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, sh(col, hi === undefined ? 0.3 : hi)); g.addColorStop(0.5, col); g.addColorStop(1, sh(col, lo === undefined ? -0.38 : lo)); return g; };
   const outline = (ctx, col, w) => { ctx.strokeStyle = A.ink(col); ctx.lineWidth = w || 1.8; ctx.lineJoin = 'round'; ctx.stroke(); };
-  const BODY = [[-112, 4], [-106, -28], [-84, -54], [-44, -68], [8, -67], [48, -56], [70, -36], [74, -10], [56, 18], [10, 32], [-50, 33], [-96, 24]];
-  const glassPath = (ctx) => { ctx.beginPath(); ctx.moveTo(-107, -1); ctx.bezierCurveTo(-104, -47, -66, -63, -26, -61); ctx.lineTo(-26, -3); ctx.quadraticCurveTo(-70, 5, -107, -1); ctx.closePath(); };
+  const BODY = [[-118, 2], [-110, -34], [-84, -60], [-44, -70], [10, -68], [52, -56], [76, -34], [78, -8], [58, 22], [10, 38], [-52, 39], [-100, 26]], Fig = window.Fig;
+  const glassPath = (ctx) => { ctx.beginPath(); ctx.moveTo(-112, 6); ctx.bezierCurveTo(-112, -46, -70, -66, -24, -63); ctx.lineTo(-24, 4); ctx.quadraticCurveTo(-70, 14, -112, 6); ctx.closePath(); };
 
   /* corpul elicopterului, din lateral (botul în stânga); se desenează în jurul butucului (0,-92) */
   function fuselage(ctx, t, ph, tail, pow) {
-    /* coada: grindă conică, derivă, stabilizator */
-    ctx.beginPath(); ctx.moveTo(46, -32); ctx.lineTo(236, -19); ctx.quadraticCurveTo(242, -12, 238, -5); ctx.lineTo(56, 10); ctx.closePath(); ctx.fillStyle = vgrad(ctx, -32, 10, RED); ctx.fill(); outline(ctx, RED);
-    ctx.beginPath(); ctx.moveTo(212, -17); ctx.quadraticCurveTo(228, -40, 236, -64); ctx.lineTo(252, -64); ctx.quadraticCurveTo(250, -30, 242, -4); ctx.closePath(); ctx.fillStyle = vgrad(ctx, -64, -4, RED, 0.22, -0.3); ctx.fill(); outline(ctx, RED);
-    ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.moveTo(233, -56); ctx.lineTo(251, -56); ctx.lineTo(250, -48); ctx.lineTo(230, -48); ctx.fill();
-    A.roundRectPath(ctx, 182, -14, 38, 6, 3); ctx.fillStyle = vgrad(ctx, -14, -8, sh(RED, -0.15)); ctx.fill(); outline(ctx, RED, 1.2);
+    /* coada: grindă conică dungată, derivă rotunjită, stabilizator */
+    const boom = () => { ctx.beginPath(); ctx.moveTo(46, -36); ctx.lineTo(236, -19); ctx.quadraticCurveTo(244, -12, 238, -4); ctx.lineTo(56, 14); ctx.closePath(); };
+    boom(); ctx.fillStyle = RED; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#fff3d6'; for (const x of [120, 158]) { ctx.beginPath(); ctx.moveTo(x, -40); ctx.lineTo(x + 18, -40); ctx.lineTo(x + 10, 20); ctx.lineTo(x - 8, 20); ctx.fill(); } boom(); A.grainFill(ctx, 120, -30, 126, 12, { dark: 0.36, light: 0.3 }); ctx.restore(); boom(); Fig.line(ctx, 2);
+    A.cut(ctx, (c) => { c.moveTo(208, -18); c.quadraticCurveTo(222, -44, 230, -64); c.quadraticCurveTo(240, -76, 254, -66); c.quadraticCurveTo(254, -30, 242, -3); c.closePath(); }, '#2f8f98', { box: [210, -70, 250, 0], line: Fig.INK, lw: 2 });
+    Fig.box(ctx, 178, -15, 42, 8, 4, '#2f8f98', 1.6);
     /* elicea din coadă: pale + estompare când se învârte */
     const tx = 242, ty = -32;
     if (tail) {
@@ -30,18 +30,15 @@
     A.roundRectPath(ctx, -34, -82, 84, 22, 9); ctx.fillStyle = vgrad(ctx, -82, -60, '#9aa3b0', 0.35, -0.35); ctx.fill(); outline(ctx, '#9aa3b0', 1.5);
     ctx.fillStyle = '#2a2e38'; ctx.beginPath(); ctx.ellipse(46, -72, 4, 6, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = 'rgba(40,46,58,0.6)'; ctx.lineWidth = 1.2; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(14 + i * 6, -77); ctx.lineTo(14 + i * 6, -66); ctx.stroke(); }
-    /* fuzelajul */
-    ctx.beginPath(); A.smoothPath(ctx, BODY, true); ctx.fillStyle = vgrad(ctx, -70, 36, RED, 0.34, -0.42); ctx.fill();
-    ctx.save(); ctx.beginPath(); A.smoothPath(ctx, BODY, true); ctx.clip();
-    ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.moveTo(-120, 6); ctx.quadraticCurveTo(-20, 16, 80, -14); ctx.lineTo(80, -6); ctx.quadraticCurveTo(-20, 25, -120, 15); ctx.fill();
-    const hl = ctx.createLinearGradient(0, -68, 0, -40); hl.addColorStop(0, 'rgba(255,255,255,0.42)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hl; ctx.beginPath(); ctx.ellipse(0, -60, 70, 14, -0.05, 0, TAU); ctx.fill();
-    ctx.restore();
-    ctx.beginPath(); A.smoothPath(ctx, BODY, true); outline(ctx, RED, 2);
-    /* ușa din spate cu geam */
-    ctx.strokeStyle = A.rgba(sh(RED, -0.55), 0.7); ctx.lineWidth = 1.5; A.roundRectPath(ctx, -20, -56, 52, 78, 8); ctx.stroke();
-    A.roundRectPath(ctx, -14, -50, 40, 30, 7); const wg = ctx.createLinearGradient(-14, -50, 26, -20); wg.addColorStop(0, '#cfe9f8'); wg.addColorStop(1, '#6fa2c6'); ctx.fillStyle = wg; ctx.fill(); ctx.strokeStyle = '#4a5562'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.moveTo(-9, -46); ctx.lineTo(6, -46); ctx.lineTo(-9, -28); ctx.fill();
-    ctx.fillStyle = '#e8e4da'; A.roundRectPath(ctx, -15, -12, 9, 3, 1.5); ctx.fill();
+    /* fuzelajul: balon portocaliu cu burtă crem */
+    const bd = () => { ctx.beginPath(); A.smoothPath(ctx, BODY, true); };
+    bd(); ctx.fillStyle = RED; ctx.fill(); ctx.save(); ctx.clip();
+    ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.moveTo(-130, 10); ctx.quadraticCurveTo(-20, 26, 90, -8); ctx.lineTo(90, 50); ctx.lineTo(-130, 50); ctx.fill(); ctx.strokeStyle = '#2f8f98'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-130, 9); ctx.quadraticCurveTo(-20, 25, 90, -9); ctx.stroke();
+    bd(); A.grainFill(ctx, -40, -66, 20, 44, { dark: 0.36, light: 0.32 }); ctx.restore(); bd(); Fig.line(ctx, 2.4);
+    /* ușa și pasagerul */
+    A.roundRectPath(ctx, -17, -58, 54, 82, 11); Fig.line(ctx, 1.6, A.shade(RED, -0.4));
+    Fig.pane(ctx, (q) => A.roundRectPath(q, -10, -52, 40, 36, 10), t, { x: 10, y: -32, r: 13, shirt: '#e07a9a', o: { age: 'child', hair: '#a8562a', look: [-0.5, 0.4], seed: 9 } }, { glint: [20, -54, 5, 38] });
+    Fig.box(ctx, -11, -9, 11, 4.5, 2, '#fff3d6', 1.2);
     /* cabina de sticlă, cu pilotul */
     ctx.save(); glassPath(ctx); ctx.clip();
     ctx.fillStyle = '#4a5666'; ctx.fillRect(-110, -66, 90, 74);
