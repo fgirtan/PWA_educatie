@@ -101,23 +101,28 @@
         ctx.restore();
       }
 
-      function drawLungs(X, Y, U, t, br) {
+      /* plămânii: trei lobi la dreapta, doi la stânga, cu bronhii ca niște crengi */
+      function drawLungs(X, Y, U, t) {
+        const br = 1 + 0.03 * Math.sin(t * 1.6);
+        A.tube(ctx, [[X(0), Y(-1.06)], [X(0), Y(-0.9)]], U * 0.06, '#f0dcc0', { gloss: 0.3 });
         for (const sg of [-1, 1]) {
-          const lx = X(sg * 0.3), ly = Y(-0.8), s = 1.12 + 0.03 * Math.sin(t * 1.6);
-          ctx.save(); ctx.translate(lx, ly); ctx.scale(s * sg, s);
-          ctx.beginPath(); ctx.moveTo(-0.02 * U, -0.13 * U);
-          ctx.bezierCurveTo(-0.14 * U, -0.17 * U, -0.27 * U, -0.06 * U, -0.27 * U, 0.06 * U);
-          ctx.bezierCurveTo(-0.27 * U, 0.14 * U, -0.12 * U, 0.15 * U, 0.02 * U, 0.12 * U);
-          ctx.bezierCurveTo(0.09 * U, 0.1 * U, 0.1 * U, 0.03 * U, 0.08 * U, -0.03 * U);
-          ctx.bezierCurveTo(0.06 * U, -0.1 * U, 0.04 * U, -0.12 * U, -0.02 * U, -0.13 * U); ctx.closePath();
-          A.volumeFill(ctx, -0.27 * U, -0.17 * U, 0.1 * U, 0.15 * U, '#e48a9c', { hi: 0.22, lo: 0.35 });
-          ctx.strokeStyle = A.ink('#e48a9c'); ctx.lineWidth = A.lineW(U); ctx.stroke();
-          /* textură spongioasă: alveole */
-          ctx.clip(); ctx.fillStyle = 'rgba(255,230,236,0.22)';
-          for (let i = 0; i < 22; i++) { const ax = (-0.24 + ((i * 0.37) % 1) * 0.3) * U, ay = (-0.12 + ((i * 0.61) % 1) * 0.25) * U; ctx.beginPath(); ctx.arc(ax, ay, U * (0.012 + (i % 3) * 0.004), 0, TAU); ctx.fill(); }
+          ctx.save(); ctx.translate(X(sg * 0.31), Y(-0.8)); ctx.scale(br * sg * U, br * U);
+          const lobes = sg < 0 ? [[[-0.1, -0.2], [-0.24, -0.17], [-0.31, -0.02], [-0.2, 0.0], [-0.02, -0.06], [0.05, -0.14]], [[-0.31, 0.0], [-0.35, 0.1], [-0.18, 0.13], [0.06, 0.06], [0.08, -0.04], [-0.02, -0.04], [-0.18, 0.02]], [[-0.35, 0.12], [-0.34, 0.22], [-0.16, 0.2], [0.06, 0.16], [0.1, 0.08], [-0.16, 0.155]]]
+            : [[[-0.1, -0.2], [-0.25, -0.16], [-0.33, 0.02], [-0.3, 0.07], [-0.1, 0.03], [0.07, -0.04], [0.05, -0.14]], [[-0.33, 0.09], [-0.35, 0.21], [-0.16, 0.2], [0.05, 0.16], [0.02, 0.08], [0.08, -0.01], [-0.1, 0.055]]];
+          lobes.forEach((p, i) => A.cut(ctx, p, ['#f09aa6', '#e9838f', '#dd6f80'][i], { dark: 0.36 }));
+          ctx.strokeStyle = '#fff0e0'; ctx.lineCap = 'round'; ctx.globalAlpha *= 0.85;
+          for (const [w, p] of [[0.022, [0.1, -0.1, 0.0, -0.06, -0.08, -0.02]], [0.013, [-0.04, -0.04, -0.1, -0.1, -0.15, -0.11]], [0.013, [-0.08, -0.02, -0.16, 0.03, -0.24, 0.03]], [0.013, [-0.06, -0.03, -0.08, 0.08, -0.16, 0.13]], [0.008, [-0.15, 0.03, -0.22, 0.09, -0.27, 0.12]], [0.008, [-0.1, -0.1, -0.12, -0.14, -0.1, -0.16]]]) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(p[2], p[3], p[4], p[5]); ctx.stroke(); }
           ctx.restore();
         }
-        A.label(ctx, 'Plămâni', X(0.74), Y(-0.88), { size: A.labelSize(U), bg: A.LABEL_BG, color: '#ffd3de' });
+        A.label(ctx, 'Plămâni', X(0.84), Y(-0.9), { size: A.labelSize(U), bg: A.LABEL_BG, color: '#ffd3de' });
+      }
+      /* celulele corpului care primesc oxigenul */
+      const CELLS = Array.from({ length: 13 }, (_, i) => [-0.54 + i * 0.09 + Math.sin(i * 5.1) * 0.012, 0.83 + Math.sin(i * 2.7) * 0.045, 0.05 + (i % 3) * 0.006, i * 1.3]);
+      function drawCells(X, Y, U, t) {
+        for (const [x, y, r, s] of CELLS) {
+          A.blob(ctx, X(x), Y(y), r * U, t * 0.5, { seed: s, amp: 0.16, points: 7 }); ctx.fillStyle = s % 2 > 1 ? '#f4b58c' : '#f7c9a0'; ctx.fill(); A.grainFill(ctx, X(x - r), Y(y - r), X(x + r), Y(y + r), { dark: 0.3, light: 0.3 });
+          ctx.fillStyle = '#b4567a'; ctx.beginPath(); ctx.ellipse(X(x) + U * 0.006, Y(y) + U * 0.004, U * 0.016, U * 0.013, s, 0, TAU); ctx.fill();
+        }
       }
 
       function frame(dt, t) {
@@ -134,6 +139,7 @@
 
         /* rețeaua de capilare (corp + plămâni) */
         drawLungs(X, Y, U, t);
+        drawCells(X, Y, U, t);
         capillaryBed(X, Y, U, SEG[5], t, 1);
         capillaryBed(X, Y, U, SEG[0], t, -1);
         A.label(ctx, 'Restul corpului', X(0), Y(0.96), { size: A.labelSize(U), bg: A.LABEL_BG });
@@ -162,73 +168,47 @@
         /* ===== INIMA ===== */
         const hx = X(0), hy = Y(0.12), hsx = U * 0.5, hsy = U * 0.54;
         const sx = 1 - 0.045 * squeeze + 0.012 * Aa, sy = 1 - 0.06 * squeeze + 0.01 * Aa;
-        const HP = [[-0.3, -0.66], [-0.62, -0.6], [-0.86, -0.34], [-0.92, 0.02], [-0.8, 0.36], [-0.5, 0.64], [-0.1, 0.86], [0.28, 1.0], [0.6, 0.8], [0.84, 0.4], [0.93, -0.02], [0.84, -0.4], [0.58, -0.62], [0.26, -0.64], [0.0, -0.56]];
-        const heartPath = () => { ctx.beginPath(); A.smoothPath(ctx, HP.map((p) => [p[0] * hsx, p[1] * hsy]), true); };
-        A.groundShadow(ctx, hx + U * 0.06, hy + hsy * 0.95, hsx * 0.8, hsy * 0.12, 0.35);
+        /* conturul: bază lată sus, vârful jos spre dreapta ecranului */
+        const HP = [[-0.2, -0.6], [-0.56, -0.7], [-0.88, -0.5], [-0.97, -0.12], [-0.86, 0.26], [-0.58, 0.58], [-0.14, 0.86], [0.3, 1.08], [0.52, 1.0], [0.78, 0.66], [0.97, 0.16], [0.96, -0.24], [0.8, -0.56], [0.48, -0.68], [0.18, -0.58]].map((p) => [p[0] * hsx, p[1] * hsy]);
+        const heartPath = (c) => A.smoothPath(c || ctx, HP, true);
+        A.groundShadow(ctx, hx + U * 0.1, hy + hsy * 1.04, hsx * 0.7, hsy * 0.1, 0.3);
         ctx.save(); ctx.translate(hx, hy); ctx.scale(sx, sy);
-        /* urechiușele atriilor */
-        for (const [ax, ay, rot, col] of [[-0.62, -0.62, -0.5, '#8d3a66'], [0.66, -0.58, 0.45, '#b33a4a']]) {
-          ctx.save(); ctx.translate(ax * hsx, ay * hsy); ctx.rotate(rot);
-          A.blob(ctx, 0, 0, hsx * 0.2, t * 0.3, { sx: 1.25, sy: 0.75, amp: 0.1, seed: ax * 3 });
-          A.volumeFill(ctx, -hsx * 0.2, -hsx * 0.2, hsx * 0.2, hsx * 0.2, col, { hi: 0.25, lo: 0.4 });
-          ctx.strokeStyle = A.ink(col); ctx.lineWidth = A.lineW(U); ctx.stroke(); ctx.restore();
-        }
-        /* mușchiul (miocardul) cu volum */
-          heartPath();
-          const wall = ctx.createRadialGradient(-0.35 * hsx, -0.45 * hsy, hsx * 0.05, 0.1 * hsx, 0.15 * hsy, hsx * 1.25);
-          wall.addColorStop(0, '#d9837c'); wall.addColorStop(0.35, '#b44a4e'); wall.addColorStop(0.75, '#80283a'); wall.addColorStop(1, '#4a1220');
-          ctx.fillStyle = wall; ctx.fill();
-        
-        ctx.save(); heartPath(); ctx.clip();
-        /* fibre musculare în spirală */
-        ctx.lineCap = 'round';
-        for (let i = 0; i < 16; i++) {
-          const k = i / 15, ox = lerp(-1.05, 1.05, k) * hsx;
-          ctx.strokeStyle = i % 2 ? 'rgba(255,190,190,0.09)' : 'rgba(60,0,15,0.14)'; ctx.lineWidth = Math.max(1.5, U * 0.012);
-          ctx.beginPath(); ctx.moveTo(ox - 0.3 * hsx, -0.9 * hsy); ctx.bezierCurveTo(ox + 0.25 * hsx, -0.3 * hsy, ox - 0.2 * hsx, 0.4 * hsy, ox + 0.35 * hsx, 1.05 * hsy); ctx.stroke();
-        }
-        /* vase coronare pe suprafață (tuburi fine) */
-        ctx.globalAlpha = 0.85;
-        A.tube(ctx, [[0.1 * hsx, -0.36 * hsy], [0.5 * hsx, -0.2 * hsy], [0.78 * hsx, 0.15 * hsy], [0.62 * hsx, 0.55 * hsy], [0.32 * hsx, 0.86 * hsy]], Math.max(2, U * 0.012), '#f0a070', { gloss: 0.35 });
-        A.tube(ctx, [[-0.08 * hsx, -0.36 * hsy], [-0.55 * hsx, -0.25 * hsy], [-0.84 * hsx, 0.05 * hsy], [-0.7 * hsx, 0.4 * hsy], [-0.3 * hsx, 0.72 * hsy]], Math.max(2, U * 0.011), '#f0a070', { gloss: 0.35 });
-        ctx.globalAlpha = 1;
-        /* cavitățile: albastre (partea dreaptă a inimii = stânga ecranului) și roșii */
-        const cav = (c, rx, ry, rot, shrink) => {
-          const x = c.x * U, y = (c.y - 0.12) * U, R = Math.max(rx, ry) * U;
-          ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(shrink, shrink);
-          ctx.beginPath(); ctx.ellipse(0, 0, rx * U + 4, ry * U + 4, 0, 0, TAU); ctx.fillStyle = 'rgba(70,0,20,0.45)'; ctx.fill();   // endocard (margine)
-          const g = ctx.createRadialGradient(-rx * U * 0.35, -ry * U * 0.4, 1, 0, 0, R);
-          const base = c.c === 'r' ? ['#ff8a92', '#e23a4c', '#8e1426'] : ['#93adff', '#4466dd', '#1f2f8a'];
-          g.addColorStop(0, base[0]); g.addColorStop(0.55, base[1]); g.addColorStop(1, base[2]);
-          ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, rx * U, ry * U, 0, 0, TAU); ctx.fill();
-          /* trabecule (mici creste ale peretelui interior) */
-          ctx.strokeStyle = 'rgba(0,0,30,0.22)'; ctx.lineWidth = 1.2;
-          for (let i = 0; i < 4; i++) { const a = 1.9 + i * 0.35; ctx.beginPath(); ctx.moveTo(Math.cos(a) * rx * U * 0.95, Math.sin(a) * ry * U * 0.95); ctx.lineTo(Math.cos(a) * rx * U * 0.6, Math.sin(a) * ry * U * 0.6); ctx.stroke(); }
-          ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(-rx * U * 0.35, -ry * U * 0.45, rx * U * 0.28, ry * U * 0.15, -0.4, 0, TAU); ctx.fill();
+        const P = (a) => a.map((p) => [p[0] * U, (p[1] - 0.12) * U]), lw = Math.max(1.5, U * 0.008);
+        /* urechiușele atriilor: două „buzunare” încrețite */
+        for (const sg of [-1, 1]) A.cut(ctx, P(sg < 0 ? [[-0.3, -0.27], [-0.42, -0.25], [-0.49, -0.16], [-0.5, -0.06], [-0.42, -0.08], [-0.36, -0.1], [-0.28, -0.18]] : [[0.3, -0.26], [0.42, -0.24], [0.5, -0.14], [0.5, -0.03], [0.43, -0.06], [0.37, -0.1], [0.28, -0.17]]), sg < 0 ? '#9a4a78' : '#d0565a', { line: '#5a1a30', lw: lw });
+        /* mușchiul, tăiat ca o felie: margine închisă și carne deschisă */
+        A.cut(ctx, heartPath, '#a92f42', { box: [-hsx * 0.7, -hsy * 0.7, hsx * 0.7, hsy * 1.1], dark: 0.5, light: 0.2, line: '#5a1a30', lw: lw * 1.6 });
+        ctx.save(); ctx.scale(0.915, 0.925); A.cut(ctx, heartPath, '#e2766c', { box: [-hsx * 0.7, -hsy * 0.7, hsx * 0.8, hsy * 1.1], dark: 0.3, light: 0.3 }); ctx.clip();
+        /* fibrele se răsucesc spre vârf */
+        ctx.strokeStyle = 'rgba(150,40,55,0.3)'; ctx.lineWidth = Math.max(1, U * 0.006); ctx.beginPath();
+        for (let i = 0; i < 11; i++) { const k = i / 10; ctx.moveTo(lerp(-0.95, 1.05, k) * hsx, (-0.2 + Math.sin(k * 3.1) * 0.1) * hsy); ctx.quadraticCurveTo(lerp(-0.7, 1.05, k) * hsx, 0.6 * hsy, lerp(0.1, 0.62, k) * hsx, 1.05 * hsy); } ctx.stroke(); ctx.restore();
+        /* camerele: forme adevărate — atriul ca o pungă, ventriculul drept ca o semilună, cel stâng lung, cu perete gros */
+        const cav = (pts, c, shrink, mus) => {
+          const q = P(pts), m = q.reduce((a, p) => [a[0] + p[0] / q.length, a[1] + p[1] / q.length], [0, 0]), base = c === 'r' ? '#d8303f' : '#3a5fd0', dk = c === 'r' ? '#7a1426' : '#1f2f7e';
+          ctx.save(); ctx.translate(m[0], m[1]); ctx.scale(shrink, shrink); ctx.translate(-m[0], -m[1]);
+          A.cut(ctx, q, base, { dark: 0.5, light: 0.3, line: dk, lw: lw * 1.3 });
+          /* stâlpii mici de mușchi care țin corzile valvelor */
+          if (mus) for (const [x, y, a] of mus) { ctx.save(); ctx.translate(x * U, (y - 0.12) * U); ctx.rotate(a); A.cut(ctx, [[-0.022 * U, 0.03 * U], [-0.014 * U, -0.05 * U], [0, -0.075 * U], [0.014 * U, -0.05 * U], [0.022 * U, 0.03 * U]], c === 'r' ? '#a82334' : '#2c48a8', { dark: 0.3 }); ctx.restore(); }
           ctx.restore();
         };
-        cav(CH[0], 0.115, 0.13, 0, 1 - 0.18 * Aa); cav(CH[1], 0.12, 0.21, 0.12, 1 - 0.24 * squeeze);
-        cav(CH[2], 0.105, 0.12, 0, 1 - 0.18 * Aa); cav(CH[3], 0.1, 0.2, -0.12, 1 - 0.32 * squeeze);   // ventricul stâng: cavitate mai mică, perete mai gros
-        /* septul (peretele din mijloc) */
-        ctx.strokeStyle = 'rgba(255,200,200,0.16)'; ctx.lineWidth = Math.max(2, U * 0.02);
-        ctx.beginPath(); ctx.moveTo(0.02 * U, -0.2 * U); ctx.bezierCurveTo(0.0, 0.05 * U, 0.03 * U, 0.25 * U, 0.02 * U, 0.42 * U); ctx.stroke();
-        /* valve atrioventriculare: foițe care se deschid lin la diastolă */
+        cav([[-0.2, -0.17], [-0.32, -0.16], [-0.38, -0.05], [-0.33, 0.06], [-0.2, 0.09], [-0.08, 0.05], [-0.06, -0.06], [-0.1, -0.15]], 'b', 1 - 0.16 * Aa);
+        cav([[-0.08, 0.1], [-0.2, 0.13], [-0.35, 0.13], [-0.35, 0.25], [-0.24, 0.39], [-0.08, 0.5], [0.02, 0.53], [-0.03, 0.4], [-0.05, 0.24]], 'b', 1 - 0.2 * squeeze, [[-0.24, 0.34, -0.5], [-0.1, 0.42, -0.2]]);
+        cav([[0.1, -0.15], [0.22, -0.18], [0.35, -0.13], [0.38, -0.02], [0.3, 0.06], [0.16, 0.07], [0.08, 0.0]], 'r', 1 - 0.16 * Aa);
+        cav([[0.1, 0.11], [0.2, 0.13], [0.33, 0.12], [0.35, 0.26], [0.3, 0.42], [0.22, 0.54], [0.15, 0.46], [0.09, 0.3]], 'r', 1 - 0.28 * squeeze, [[0.28, 0.42, 0.25], [0.15, 0.4, -0.1]]);
+        /* valvele: foițe crem care se deschid lin când ventriculul se relaxează */
         const openK = 1 - clamp(squeeze * 1.6, 0, 1);
-        ctx.lineCap = 'round';
-        for (const vx of [-0.18, 0.2]) {
-          const y0 = 0.04 * U, L = 0.085 * U;
-          for (const sd of [-1, 1]) {
-            const ang = sd * lerp(0, 1.05, openK);
-            const bx = (vx + sd * 0.095) * U, ex = bx - sd * Math.cos(ang) * L, ey = y0 + Math.abs(Math.sin(ang)) * L;
-            ctx.strokeStyle = 'rgba(60,10,20,0.6)'; ctx.lineWidth = Math.max(4, U * 0.022); ctx.beginPath(); ctx.moveTo(bx, y0); ctx.quadraticCurveTo((bx + ex) / 2, (y0 + ey) / 2 - U * 0.012, ex, ey); ctx.stroke();
-            ctx.strokeStyle = '#ffe7d6'; ctx.lineWidth = Math.max(2.5, U * 0.013); ctx.stroke();
-          }
+        for (const vx of [-0.21, 0.215]) for (const sd of [-1, 1]) {
+          const bx = (vx + sd * 0.1) * U, y0 = -0.02 * U, L = 0.105 * U;
+          ctx.save(); ctx.translate(bx, y0); ctx.scale(-sd, 1); ctx.rotate(lerp(0.05, 1.05, openK));
+          A.cut(ctx, [[-0.01 * U, -0.014 * U], [L * 0.5, -0.02 * U], [L, 0], [L * 0.5, 0.016 * U], [-0.01 * U, 0.014 * U]], '#ffe9cf', { dark: 0.25, line: '#7a2a3a', lw: lw * 0.8 }); ctx.restore();
         }
-        /* luciu umed și lumină de contur */
-        const shg = ctx.createRadialGradient(-0.45 * hsx, -0.55 * hsy, 2, -0.35 * hsx, -0.4 * hsy, hsx * 0.75); shg.addColorStop(0, 'rgba(255,240,230,0.2)'); shg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = shg; ctx.fillRect(-hsx, -hsy, hsx * 2, hsy * 2.2);
-        ctx.restore();
-        heartPath(); ctx.strokeStyle = A.ink('#80283a'); ctx.lineWidth = A.lineW(U) * 2; ctx.stroke();
-        ctx.restore();
+        /* grăsimea galbenă și arterele coronare din șanțuri */
+        ctx.save(); ctx.beginPath(); heartPath(); ctx.clip();
+        for (const q of [[[-0.52, -0.1], [-0.46, 0.14], [-0.34, 0.33], [-0.14, 0.53]], [[0.5, 0.0], [0.47, 0.24], [0.38, 0.46], [0.27, 0.62]]]) {
+          const z = P(q); ctx.lineCap = 'round'; ctx.strokeStyle = '#f2bd62'; ctx.lineWidth = U * 0.034; ctx.beginPath(); A.smoothPath(ctx, z, false); ctx.stroke(); ctx.strokeStyle = '#d8303f'; ctx.lineWidth = U * 0.014; ctx.stroke();
+          ctx.lineWidth = U * 0.008; ctx.beginPath(); z.slice(1, 3).forEach((p, i) => { const d = p[0] < 0 ? 1 : -1; ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(p[0] + d * 0.02 * U, p[1] + 0.05 * U, p[0] + d * 0.055 * U, p[1] + 0.07 * U); }); ctx.stroke();
+        }
+        ctx.restore(); ctx.restore();
 
         /* globule în interiorul camerelor */
         for (const g of inside) drawRBC(g[0], g[1], g[2]);

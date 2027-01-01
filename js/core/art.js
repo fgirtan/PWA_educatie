@@ -194,6 +194,18 @@
     for (let i = 0; i < last; i++) { const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2); ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) * k, p1[1] + (p2[1] - p0[1]) * k, p2[0] - (p3[0] - p1[0]) * k, p2[1] - (p3[1] - p1[1]) * k, p2[0], p2[1]); }
     if (closed) ctx.closePath();
   }
+  /* formă decupată: culoare plată + umbră granulată + (opțional) contur. shape = puncte [[x,y]…] sau funcție(ctx) care desenează drumul.
+     o: { t: tensiune (0 = colțuri drepte), box: [x0,y0,x1,y1] direcția umbrei, dark, light, line: culoare contur, lw } */
+  function cut(ctx, shape, col, o) {
+    o = o || {}; let b = o.box; ctx.beginPath();
+    if (typeof shape === 'function') shape(ctx);
+    else {
+      if (o.t === 0) { shape.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); } else smoothPath(ctx, shape, true, o.t);
+      if (!b) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of shape) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); } const w = x1 - x0, h = y1 - y0, m = Math.min(w, h); b = w > h * 2 ? [x0, y0, x0 + h * 0.3, y1] : h > w * 2 ? [x0, y0, x1, y0 + w * 0.3] : [x0 + w * 0.15, y0, x0 + w * 0.15 + m * 0.75, y0 + m]; if (Math.max(w, h) <= m * 2) { const k = Math.max(w, h) / m; b[2] = b[0] + (b[2] - b[0]) * k; b[3] = b[1] + (b[3] - b[1]) * k; } }
+    }
+    ctx.fillStyle = col; ctx.fill(); if (b) grainFill(ctx, b[0], b[1], b[2], b[3], { dark: o.dark === undefined ? 0.42 : o.dark, light: o.light === undefined ? 0.28 : o.light });
+    if (o.line) { ctx.strokeStyle = o.line; ctx.lineWidth = o.lw || 2; ctx.lineJoin = 'round'; ctx.stroke(); }
+  }
   /* formă organică („blob”) în jurul (x,y), care respiră ușor în timp */
   function blob(ctx, x, y, r, t, o) {
     o = o || {}; const n = o.points || 9, amp = o.amp === undefined ? 0.12 : o.amp, seed = o.seed || 0, sx = o.sx || 1, sy = o.sy || 1;
@@ -355,7 +367,7 @@
   const ink = (color) => shade(color, -0.45);
   const lineW = (U) => Math.max(1, U * 0.006);
 
-  window.Art = {
+  window.Art = { cut: cut,
     WORLDS, world, inkOf, grainFill, flush,
     SCENE, scene, labelSize, LABEL_BG, ink, lineW,
     TAU, C, clamp, lerp, ease, damp, spring, noise1, noise2, wobble,
