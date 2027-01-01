@@ -426,9 +426,9 @@
       let x = 0.35, sel = null, play = false;
       const r1 = api.row('');
       const sl = api.slider(r1, { label: 'Acum', min: 0, max: 1, step: 0.001, value: x, fmt: () => ageText(ageOf(x)), onInput: (v) => { x = v; play = false; bP.innerHTML = '▶ Derulează'; } });
-      const bP = api.button(r1, '▶ Derulează', () => { play = !play; if (play && x > 0.99) x = 0; bP.innerHTML = play ? '⏸ Pauză' : '▶ Derulează'; });
+      const bP = api.button(r1, '▶ Derulează', () => { play = !play; if (play && x > 0.99) x = 0.02; bP.innerHTML = play ? '⏸ Pauză' : '▶ Derulează'; });
       const r2 = api.row('Salt la');
-      [['🦍 7 mil. ani', 0.0], ['👣 Lucy', 0.35], ['🪨 Habilis', 0.46], ['🔥 Erectus', 0.7], ['🦴 Neanderthal', 0.9], ['🧑 Azi', 1]].forEach(([t, v]) => api.button(r2, t, () => { x = v; sl.set(v); play = false; bP.innerHTML = '▶ Derulează'; }));
+      [['🦍 7 mil. ani', 0.025], ['👣 Lucy', 0.35], ['🪨 Habilis', 0.46], ['🔥 Erectus', 0.7], ['🦴 Neanderthal', 0.9], ['🧑 Azi', 1]].forEach(([t, v]) => api.button(r2, t, () => { x = v; sl.set(v); play = false; bP.innerHTML = '▶ Derulează'; }));
       const info = document.createElement('div'); info.className = 'mod-readout'; r2.appendChild(info);
       api.say('Familia omului are o istorie lungă: în trecut au trăit <b>multe specii umane</b>, uneori chiar în același timp! Trage de glisor prin timp sau atinge o specie ca să afli despre ea. Doar <b>Homo sapiens</b> (noi) a rămas.', 15000);
       const aliveAt = (age) => SP.filter((p) => age <= p.s && age >= p.e);
@@ -441,13 +441,13 @@
         const narrow = W < 520;
         const labelW = narrow ? 100 : 172, cx0 = labelW + 14, cw = W - cx0 - 18;
         const perH = clamp(avail * 0.04, 16, 24), perY = top + 10, rowY = perY + perH + 8;
-        const rowH = clamp((avail * 0.36 - perH - 30) / SP.length, avail > 380 ? 15.5 : 12, 24);
+        const compact = narrow && avail < 400, rowH = compact ? 0 : clamp((avail * 0.3 - perH - 30) / SP.length, avail > 560 ? 15.5 : 12, 20);
         const rowsEnd = rowY + SP.length * rowH;
         const panelB = rowsEnd + Art.fs(api.unit, 0.05, 13) * 1.9 + 6;
         const fName = Art.labelSize(api.unit), fH = Math.max(12, fName - 2);
         const groundY = bottom - (fName * 1.8 + fH * 1.3 + 12);
         const gY = Math.max(groundY, panelB + 60);
-        lay = { W, top, bottom, labelW, cx0, cw, perY, perH, rowY, rowH, rowsEnd, panelB, groundY: gY, sceneTop: panelB + 6, narrow, fName, fH };
+        lay = { W, top, bottom, labelW, cx0, cw, perY, perH, rowY, rowH, rowsEnd, compact, panelB, groundY: gY, sceneTop: panelB + 6, narrow, fName, fH };
       }
       /* stare animată pentru fiecare specie (apariție, poziție) */
       const FIG = SP.map((p, i) => ({ p: 0, x: 0, placed: false, an: { open: 1, ph: -1, wait: 1 + ((i * 0.618) % 1) * 4, gx: 0, gy: 0, tgx: 0, tgy: 0, gw: (i * 0.37) % 1 * 2, tilt: 0, ttilt: 0 } }));
@@ -464,7 +464,7 @@
       api.pointer({
         down: (px, py) => {
           if (!lay) layout();
-          const i = Math.floor((py - lay.rowY) / lay.rowH);
+          const i = lay.compact ? -1 : Math.floor((py - lay.rowY) / lay.rowH);
           if (i >= 0 && i < SP.length) { showSpecies(SP[i]); return; }
           if (px > lay.cx0 && py < lay.rowY && py > lay.top) { x = clamp((px - lay.cx0) / lay.cw, 0, 1); sl.set(x); play = false; return; }
           for (const h of hits) if (Math.abs(px - h.x) < h.w && py > h.y0 && py < h.y1) { showSpecies(SP[h.i]); return; }
@@ -579,7 +579,7 @@
         [6e6, 5e6, 4e6, 3e6, 2e6, 1e6, 5e5, 1e5].forEach((a) => { const xx = X(a); ctx.moveTo(xx, L.rowY); ctx.lineTo(xx, L.rowsEnd); }); ctx.stroke(); ctx.restore();
         /* rânduri: specii */
         SP.forEach((p, i) => {
-          const y = L.rowY + i * L.rowH, on = alive.indexOf(p) >= 0, isSel = sel === p;
+          if (L.compact) return; const y = L.rowY + i * L.rowH, on = alive.indexOf(p) >= 0, isSel = sel === p;
           if (isSel || i % 2) { ctx.fillStyle = isSel ? 'rgba(240,164,58,0.34)' : 'rgba(90,70,30,0.07)'; Art.roundRectPath(ctx, 10, y + 1, L.W - 20, L.rowH - 2, 6); ctx.fill(); }
           const nm = L.narrow ? ST[i].short : p.n;
           Art.text(ctx, nm, L.labelW, y + L.rowH / 2 + 0.5, { size: fRow, align: 'right', weight: on || isSel ? 800 : 600, color: isSel ? '#7a3a08' : on ? '#22301f' : '#6b6650', halo: false });

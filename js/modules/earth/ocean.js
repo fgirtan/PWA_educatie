@@ -135,7 +135,7 @@
         const sy = yOf(0);
         if (sy > -40) {
           const sk = ctx.createLinearGradient(0, 0, 0, Math.max(1, sy)); sk.addColorStop(0, Art.SCENE.day[0]); sk.addColorStop(1, Art.SCENE.day[1]); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, Math.max(0, sy + 2));
-          if (sy > 60) { ctx.fillStyle = '#fff8e0'; ctx.beginPath(); ctx.arc(api.freeW * 0.8, sy * 0.35, Math.min(26, sy * 0.15), 0, 7); ctx.fill(); }
+          if (sy > 60) { Art.star(ctx, api.freeW * 0.8, sy * 0.35, Math.min(26, sy * 0.15), t, ['#ffd65a', '#ffb340', '#ffa63d', '#f07a30'], { len: 0.8, face: true }); }
           const wy = (x) => sy + Math.sin(x * 0.03 + t * 1.2) * 2.5 + Math.sin(x * 0.011 - t * 0.7) * 2;
                     const sg = ctx.createLinearGradient(0, sy - 4, 0, sy + 60); sg.addColorStop(0, '#5ec0ea'); sg.addColorStop(1, rgb(waterColor(140))); ctx.fillStyle = sg;
           ctx.save(); ctx.beginPath(); ctx.moveTo(0, sy + 70); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, wy(x)); ctx.lineTo(W, sy + 70); ctx.closePath(); ctx.fill(); ctx.restore();

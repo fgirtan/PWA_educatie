@@ -49,9 +49,11 @@
       const ctx = api.ctx, THUMB = /thumb=1/.test(location.search);
       let sel = 0, prev = -1, fade = 1, play = false, hold = 0, L = null, off = null, lastInfo = '';
       const r1 = api.row('');
-      api.button(r1, '‹ Anterior', () => go(sel - 1, true));
+      /* pe telefon, explicația generală se strânge când pornești prin cronologie */
+      const foldNote = () => { const q = document.getElementById('mod-info'); if (q && window.innerHeight > window.innerWidth && q.classList.contains('show')) { q.classList.remove('show'); window.dispatchEvent(new Event('resize')); } };
+      api.button(r1, '‹ Anterior', () => { foldNote(); go(sel - 1, true); });
       const bP = api.button(r1, '▶ Derulează', () => { play = !play; hold = 0; if (play && sel === N - 1) go(0); upd(); });
-      api.button(r1, 'Următor ›', () => go(sel + 1, true));
+      api.button(r1, 'Următor ›', () => { foldNote(); go(sel + 1, true); });
       const info = document.createElement('div'); info.className = 'mod-readout'; r1.appendChild(info);
       function upd() { bP.innerHTML = play ? '⏸ Pauză' : '▶ Derulează'; }
       function go(i, stop) { i = clamp(i, 0, N - 1); if (stop) { play = false; upd(); } if (i === sel) return; prev = sel; sel = i; fade = 0; hold = 0; }

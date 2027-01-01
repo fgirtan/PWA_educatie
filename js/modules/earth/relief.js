@@ -139,13 +139,12 @@
 
         /* subducție: placa oceanică (bazalt) coboară în manta */
         if (mode === 'subduction') {
-          const sx0 = x0 + cw * 0.42, sy0 = base + 50, cxq = x0 + cw * 0.6, cyq = base + 90, ex = x0 + cw * 0.78, ey = base + 190, sw = Math.max(14, U * 0.09);
+          const sx0 = x0 + cw * 0.42, sy0 = base + 50, cxq = x0 + cw * 0.6, cyq = base + 90, ex = x0 + cw * 0.78, ey = base + 190, sw = Math.max(18, U * 0.12);
           ctx.save(); ctx.lineCap = 'butt';
-          ctx.beginPath(); ctx.moveTo(sx0 - cw * 0.3, base + 44); ctx.lineTo(sx0, sy0); ctx.quadraticCurveTo(cxq, cyq, ex, ey);
-          ctx.strokeStyle = '#2e3238'; ctx.lineWidth = sw + 4; ctx.stroke();
-          ctx.strokeStyle = '#4a5058'; ctx.lineWidth = sw; ctx.stroke();
-          ctx.strokeStyle = '#6a7078'; ctx.lineWidth = sw * 0.3; ctx.stroke();
-          ctx.setLineDash([sw * 0.5, sw * 0.9]); ctx.lineDashOffset = -T * sw * 0.08; ctx.strokeStyle = 'rgba(20,24,30,0.6)'; ctx.lineWidth = sw * 0.75; ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.moveTo(-50, base + 44); ctx.lineTo(sx0, sy0); ctx.quadraticCurveTo(cxq, cyq, ex, ey);
+          /* bazalt: bandă de hârtie vișinie, cu miez deschis și crăpături care coboară odată cu placa */
+          ctx.lineCap = 'round'; for (const [c, w] of [['#2f2140', 1.28], ['#6b4a7c', 1.12], ['#8c68a0', 0.62]]) { ctx.strokeStyle = c; ctx.lineWidth = sw * w; ctx.stroke(); }
+          ctx.lineCap = 'butt'; ctx.setLineDash([2, sw * 1.7, 2, sw * 1.1, 2, sw * 2.3]); ctx.lineDashOffset = -T * sw * 0.08; ctx.strokeStyle = 'rgba(47,33,64,0.75)'; ctx.lineWidth = sw * 0.9; ctx.stroke(); ctx.setLineDash([]);
           ctx.restore();
           /* magma care urcă din placa topită spre vulcani */
           const k = T / 60;

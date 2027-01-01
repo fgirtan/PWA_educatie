@@ -62,13 +62,16 @@
     c.lineTo(x0 - nx * r0, y0 - ny * r0); c.arc(x0, y0, r0, a - Math.PI / 2, a + Math.PI / 2, true); c.closePath();
     c.fillStyle = col; c.fill();
   }
+  let LWK = 1;
   function person(c, x, y, h, robe, skin, t, ph, hat) {
-    const d = x < SCX ? 1 : -1, hair = ph % 2 ? '#3a2616' : '#24170e';
+    /* personajele din carte: mai mari, cu capul rotund și fața care se vede */
+    h *= h / LWK > 50 ? 1.15 : h / LWK > 38 ? 1.3 : 1.75;
+    const d = x < SCX ? 1 : -1;
     const br = Math.sin(t * 1.6 + ph * 1.3), sway = Math.sin(t * 0.7 + ph) * h * 0.008;
     const gest = Math.max(0, Math.sin(t * 0.55 + ph * 2.1)), lw = Math.max(0.6, Math.min(LWC, h * 0.03));
     const legC = S(robe, -0.38), skinD = S(skin, -0.16), shoe = '#3a2a1e';
     c.save(); c.translate(x + sway, y); c.scale(d, 1); c.lineCap = 'round'; c.lineJoin = 'round';
-    /* picioarele (cel din spate mai întunecat) și încălțările */
+    c.save(); c.scale(1.3, 0.86);
     limbC(c, -h * 0.03, -h * 0.5, -h * 0.05, -h * 0.03, h * 0.045, h * 0.032, S(legC, -0.15));
     limbC(c, h * 0.035, -h * 0.5, h * 0.05, -h * 0.03, h * 0.048, h * 0.034, legC);
     for (const [fx, col] of [[-h * 0.05, S(shoe, -0.2)], [h * 0.05, shoe]]) { c.beginPath(); c.ellipse(fx + h * 0.035, -h * 0.018, h * 0.06, h * 0.022, 0, 0, 7); c.fillStyle = col; c.fill(); }
@@ -87,32 +90,15 @@
     fillV(c, robe, -h * 0.15, 0, h * 0.15, 0, 0.16, 0.28); c.strokeStyle = Art.ink(robe); c.lineWidth = lw; c.stroke();
     c.strokeStyle = S(robe, -0.3); c.lineWidth = Math.max(0.8, h * 0.025); c.beginPath(); c.moveTo(-h * 0.12, -h * 0.52); c.quadraticCurveTo(0, -h * 0.5, h * 0.11, -h * 0.52); c.stroke();
     c.strokeStyle = Art.rgba('#000000', 0.12); c.lineWidth = Math.max(0.6, h * 0.012); c.beginPath(); c.moveTo(-h * 0.04, -h * 0.48); c.lineTo(-h * 0.06, -h * 0.26); c.moveTo(h * 0.05, -h * 0.48); c.lineTo(h * 0.07, -h * 0.26); c.stroke();
-    /* gâtul și capul (puțin mai mic decât la un desen animat: ~1/7 din înălțime) */
-    const hr = h * 0.082, hx = h * 0.012, hy = -h * 0.905 + br * h * 0.003, nod = Math.sin(t * 0.8 + ph * 1.7) * 0.06 + gest * 0.05;
-    limbC(c, 0, -h * 0.8, hx * 0.5, -h * 0.85, h * 0.028, h * 0.026, skinD);
-    c.save(); c.translate(hx, hy); c.rotate(nod);
-    c.beginPath(); c.moveTo(-hr * 0.85, -hr * 0.2); c.bezierCurveTo(-hr * 0.9, -hr * 1.05, hr * 0.7, -hr * 1.15, hr * 0.86, -hr * 0.25);
-    c.lineTo(hr * 1.08, hr * 0.12); c.lineTo(hr * 0.86, hr * 0.22); c.quadraticCurveTo(hr * 0.9, hr * 0.62, hr * 0.62, hr * 0.85); c.quadraticCurveTo(hr * 0.1, hr * 1.02, -hr * 0.35, hr * 0.78); c.quadraticCurveTo(-hr * 0.95, hr * 0.45, -hr * 0.85, -hr * 0.2); c.closePath();
-    const hg = c.createLinearGradient(-hr, -hr, hr, hr); hg.addColorStop(0, S(skin, 0.12)); hg.addColorStop(1, S(skin, -0.2)); c.fillStyle = hg; c.fill(); c.strokeStyle = Art.ink(skin); c.lineWidth = lw; c.stroke();
-    /* părul sau pălăria */
-    c.beginPath(); c.moveTo(-hr * 0.92, hr * 0.35); c.bezierCurveTo(-hr * 1.1, -hr * 0.9, hr * 0.55, -hr * 1.35, hr * 0.92, -hr * 0.3); c.quadraticCurveTo(hr * 0.5, -hr * 0.55, hr * 0.05, -hr * 0.35); c.quadraticCurveTo(-hr * 0.2, hr * 0.0, -hr * 0.45, hr * 0.42); c.closePath();
-    c.fillStyle = hat || hair; c.fill();
-    if (hat) { c.fillStyle = S(hat, -0.15); c.beginPath(); c.ellipse(hr * 0.05, -hr * 0.42, hr * 1.12, hr * 0.2, -0.08, 0, 7); c.fill(); }
-    else { c.strokeStyle = S(hair, 0.3); c.lineWidth = Math.max(0.5, hr * 0.1); c.beginPath(); c.moveTo(-hr * 0.6, -hr * 0.45); c.quadraticCurveTo(-hr * 0.1, -hr * 0.95, hr * 0.5, -hr * 0.62); c.stroke(); }
-    /* urechea, ochiul (clipește), sprânceana, gura */
-    c.fillStyle = S(skin, -0.12); c.beginPath(); c.ellipse(-hr * 0.12, hr * 0.12, hr * 0.15, hr * 0.22, 0, 0, 7); c.fill();
-    const bl = ((t + ph * 1.37) % (3.1 + ph * 0.4)) < 0.14;
-    c.fillStyle = '#20140c';
-    if (bl) c.fillRect(hr * 0.42, hr * 0.0, hr * 0.26, Math.max(0.6, hr * 0.06));
-    else { c.beginPath(); c.ellipse(hr * 0.55, -hr * 0.02, hr * 0.1, hr * 0.13, 0, 0, 7); c.fill(); }
-    c.strokeStyle = S(hair, 0.1); c.lineWidth = Math.max(0.5, hr * 0.1); c.beginPath(); c.moveTo(hr * 0.36, -hr * 0.28); c.lineTo(hr * 0.74, -hr * 0.26); c.stroke();
-    c.strokeStyle = Art.rgba('#6a2a20', 0.7); c.lineWidth = Math.max(0.5, hr * 0.08); c.beginPath(); c.moveTo(hr * 0.62, hr * 0.5); c.lineTo(hr * 0.82, hr * 0.47); c.stroke();
-    c.restore();
     /* brațul din față: atârnă și din când în când gesticulează */
     const ea = 0.15 + gest * 0.5, sx = h * 0.01, sy = -h * 0.77, ex = sx + Math.sin(0.08) * h * 0.15, ey = sy + h * 0.15;
     const wx = ex + Math.sin(ea) * h * 0.14, wy = ey + Math.cos(ea) * h * 0.14;
     limbC(c, sx, sy, ex, ey, h * 0.04, h * 0.032, S(robe, -0.06)); limbC(c, ex, ey, wx, wy, h * 0.03, h * 0.026, skin);
-    c.beginPath(); c.arc(wx, wy, h * 0.03, 0, 7); c.fillStyle = skin; c.fill();
+    c.beginPath(); c.arc(wx, wy, h * 0.036, 0, 7); c.fillStyle = skin; c.fill(); c.restore();
+    /* capul */
+    const r = h * 0.155, hy = -h * 0.8 + br * h * 0.004, hc = ['#3a2616', '#24170e', '#6a3d1e', '#4a2c18', '#8a5426'][ph % 5];
+    c.scale(d, 1); window.People.head(c, h * 0.01 * d, hy, r, t + ph * 1.7, { age: h / LWK < 34 ? 6 : 'adult', hair: hc, skin: skin, mouth: 'smile', seed: ph, flip: d < 0, look: [0.35, 0], tilt: Math.sin(t * 0.8 + ph * 1.7) * 0.05 });
+    if (hat) { c.beginPath(); c.moveTo(-r * 0.78, hy - r * 0.5); c.quadraticCurveTo(-r * 0.8, hy - r * 1.35, 0, hy - r * 1.4); c.quadraticCurveTo(r * 0.8, hy - r * 1.35, r * 0.78, hy - r * 0.5); c.closePath(); c.fillStyle = hat; c.fill(); c.strokeStyle = Art.ink(hat); c.lineWidth = lw; c.stroke(); c.beginPath(); c.ellipse(0, hy - r * 0.5, r * 1.3, r * 0.2, 0, 0, 7); c.fillStyle = S(hat, 0.14); c.fill(); c.stroke(); }
     c.restore();
   }
   function hills(c, W, y, amp, col, seed, step) { c.beginPath(); c.moveTo(0, y + amp * 3); for (let x = 0; x <= W + 8; x += step || 8) c.lineTo(x, y - amp * (0.5 + 0.5 * Art.noise1(x / W * 3 + seed))); c.lineTo(W, y + amp * 3); c.closePath(); c.fillStyle = col; c.fill(); Art.grainFill(c, 0, y - amp, 0, y + amp * 3, { dark: 0.3, light: 0.2 }); }
@@ -322,7 +308,7 @@
       c.strokeStyle = '#6a4a2a'; c.lineWidth = 1.4 * k; c.beginPath(); c.moveTo(bx, by - 3 * k); c.lineTo(bx, by - 40 * k); c.stroke();
       c.beginPath(); c.moveTo(bx - 1 * k, by - 38 * k); c.lineTo(bx + 18 * k, by - 34 * k); c.lineTo(bx + 16 * k, by - 10 * k); c.lineTo(bx - 1 * k, by - 9 * k); fillV(c, '#f2ead6', bx, 0, bx + 18 * k, 0, 0.05, 0.2);
       tree(c, cx - 190 * k, gy + 18 * k, 54 * k, '#4a8a3a', 'palm'); tree(c, cx - 165 * k, gy + 20 * k, 42 * k, '#3f7a34', 'palm'); tree(c, cx + 195 * k, gy + 18 * k, 48 * k, '#4a8a3a', 'palm');
-      person(c, cx - 130 * k, gy + 18 * k, 26 * k, '#f2ead6', '#a8704a', t, 0, '#2a2a2a');
+      person(c, cx - 130 * k, gy + 18 * k, 26 * k, '#f2ead6', '#a8704a', t, 1);
     } },
     { from: -1200, name: 'Grecia antică', draw(c, W, H, k, t, gy, cx) {
       sky(c, W, H, 'day'); c.fillStyle = '#3a7ab8'; c.fillRect(0, gy - 26 * k, W, 26 * k);
@@ -462,13 +448,18 @@
       tree(c, cx + 185 * k, gy + 2 * k, 52 * k, '#4a8a3a', 'palm'); tree(c, cx - 205 * k, gy + 2 * k, 46 * k, '#4a8a3a', 'palm');
       c.fillStyle = 'rgba(120,90,50,0.35)'; c.fillRect(0, gy + 18 * k, W, 6 * k);
       /* carul cu roți pline tras de un cal: roțile se învârt cât merge */
-      const span = W + 160 * k, wx = ((t * 16 * k) % span) - 80 * k, wy = gy + 22 * k, rot = (wx / (13 * k));
-      if (window.Creatures) window.Creatures.draw('horse', c, wx + 54 * k, wy, 30 * k, t * 1.4, { face: 1, speed: 1 });
-      c.strokeStyle = '#6a4a28'; c.lineWidth = 2.4 * k; c.beginPath(); c.moveTo(wx + 14 * k, wy - 20 * k); c.lineTo(wx + 40 * k, wy - 24 * k); c.stroke();
-      c.beginPath(); c.rect(wx - 30 * k, wy - 34 * k, 46 * k, 16 * k); fillV(c, '#8a6038', 0, wy - 34 * k, 0, wy - 18 * k); edge(c);
-      c.strokeStyle = 'rgba(60,40,20,0.6)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 4; i++) { c.moveTo(wx - 30 * k + i * 11.5 * k, wy - 34 * k); c.lineTo(wx - 30 * k + i * 11.5 * k, wy - 18 * k); } c.stroke();
-      for (const dx of [-18, 6]) { c.save(); c.translate(wx + dx * k, wy - 12 * k); c.rotate(rot); c.scale(13 * k, 13 * k); ICON.wheel(c); c.restore(); }
-      person(c, wx - 8 * k, wy - 28 * k, 26 * k, '#e8e0c8', '#a87a58', t, 2);
+      const q = 1.5 * k, span = W + 300 * k, wx = ((t * 16 * k + span * 0.5) % span) - 130 * k, wy = gy + 6 * k, rot = wx / (13 * q);
+      if (window.Creatures) window.Creatures.draw('horse', c, wx + 54 * q, wy, 34 * q, t * 1.4, { face: 1, speed: 1 });
+      c.strokeStyle = '#6a4a28'; c.lineWidth = 2.4 * q; c.beginPath(); c.moveTo(wx + 14 * q, wy - 20 * q); c.lineTo(wx + 40 * q, wy - 22 * q); c.stroke();
+      person(c, wx - 8 * q, wy - 20 * q, 30 * k, '#e8553c', '#a87a58', t, 2);
+      c.beginPath(); c.rect(wx - 32 * q, wy - 34 * q, 50 * q, 17 * q); fillV(c, '#b9783f', 0, wy - 34 * q, 0, wy - 18 * q); edge(c);
+      c.strokeStyle = 'rgba(60,40,20,0.6)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 4; i++) { c.moveTo(wx - 32 * q + i * 12.5 * q, wy - 34 * q); c.lineTo(wx - 32 * q + i * 12.5 * q, wy - 17 * q); } c.stroke();
+      /* roata plină, din scânduri */
+      const plank = (x, y, r, a) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = '#d99a55'; c.fill(); Art.grainFill(c, -r, -r, r, r, { dark: 0.4, light: 0.35 }); c.strokeStyle = '#3a2440'; c.lineWidth = Math.max(1.2, r * 0.07); c.stroke(); c.save(); c.clip(); c.lineWidth = Math.max(1, r * 0.05); c.beginPath(); for (const v of [-0.34, 0.34]) { c.moveTo(r * v, -r); c.lineTo(r * v, r); } c.stroke(); c.fillStyle = '#8a5428'; for (const v of [-0.55, 0.55]) { c.fillRect(-r * 0.8, r * v - r * 0.09, r * 1.6, r * 0.18); } c.restore(); c.beginPath(); c.arc(0, 0, r * 0.2, 0, 7); c.fillStyle = '#ffc23d'; c.fill(); c.stroke(); c.restore(); };
+      for (const dx of [-20, 7]) plank(wx + dx * q, wy - 12 * q, 13 * q, rot);
+      /* meșterul și roata cea mare, proaspăt terminată */
+      plank(cx + 118 * k, gy + 2 * k, 30 * k, Math.sin(t * 0.8) * 0.25);
+      person(c, cx + 166 * k, gy + 32 * k, 42 * k, '#3f9a94', '#a87a58', t, 3);
       /* olarul la roata olarului (prima folosire a roții) */
       const px = cx - 95 * k, py = gy + 8 * k; c.fillStyle = '#7a5a3a'; c.fillRect(px - 3 * k, py - 14 * k, 6 * k, 16 * k);
       c.beginPath(); c.ellipse(px, py - 15 * k, 20 * k, 5 * k, 0, 0, 7); fillV(c, '#9a7048', 0, py - 20 * k, 0, py - 10 * k); edge(c);
@@ -526,7 +517,7 @@
       /* șina de lansare din lemn */
       c.fillStyle = '#7a5a36'; c.fillRect(cx - 200 * k, gy + 14 * k, 150 * k, 3 * k);
       /* avionul fraților Wright: zboară jos, de la stânga la dreapta */
-      const span = W + 200 * k, u = ((t * 18 * k) % span) - 100 * k, ay = gy - 46 * k - Math.min(30 * k, Math.max(0, u - (cx - 200 * k)) * 0.15) + Math.sin(t * 2) * 3 * k;
+      const span = W + 200 * k, u = ((t * 18 * k + span * 0.42) % span) - 100 * k, ay = gy - 46 * k - Math.min(30 * k, Math.max(0, u - (cx - 200 * k)) * 0.15) + Math.sin(t * 2) * 3 * k;
       c.fillStyle = 'rgba(0,0,0,0.15)'; c.beginPath(); c.ellipse(u, gy + 14 * k, 42 * k, 4 * k, 0, 0, 7); c.fill();
       c.save(); c.translate(u, ay); c.rotate(Math.sin(t * 2) * 0.03);
       const wg = (y) => { c.beginPath(); Art.roundRectPath(c, -48 * k, y - 2.5 * k, 96 * k, 5 * k, 2.5 * k); fillV(c, '#e8dcbc', 0, y - 3 * k, 0, y + 3 * k, 0.1, 0.2); edge(c, 'rgba(90,70,40,0.7)', 1); };
@@ -629,7 +620,8 @@
       const sl = api.slider(r1, { label: 'Anul', min: 0, max: 1, step: 0.001, value: x, fmt: () => yTxt(yearOf(x)), onInput: (v) => { x = v; play = false; bP.innerHTML = '▶ Derulează'; } });
       const bP = api.button(r1, '▶ Derulează', () => { play = !play; hold = 0; if (play && x > 0.995) x = xOf(-40000) - 0.02; bP.innerHTML = play ? '⏸ Pauză' : '▶ Derulează'; });
       const go = (d) => { const xs = M.map((m) => xOf(m.y)); let i = d > 0 ? xs.findIndex((v) => v > x + 1e-4) : xs.length - 1 - xs.slice().reverse().findIndex((v) => v < x - 1e-4); if (i < 0 || i >= xs.length) return; x = xs[i]; sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; };
-      api.button(r1, '‹ Anterior', () => go(-1)); api.button(r1, 'Următor ›', () => go(1));
+      const foldNote = () => { const q = document.getElementById('mod-info'); if (q && window.innerHeight > window.innerWidth && q.classList.contains('show')) { q.classList.remove('show'); window.dispatchEvent(new Event('resize')); } };
+      api.button(r1, '‹ Anterior', () => { foldNote(); go(-1); }); api.button(r1, 'Următor ›', () => { foldNote(); go(1); });
       const info = document.createElement('div'); info.className = 'mod-readout'; r1.appendChild(info);
       api.say('Apasă <b>Derulează</b> (se oprește la fiecare moment) sau <b>Următor ›</b>, ori atinge o imagine pe axă: urmărești cum s-a schimbat viața oamenilor în ultimii 40.000 de ani, de la <b>oamenii cavernelor</b> până la <b>internet</b>. Graficul arată câți oameni trăiau pe Pământ.', 15000);
       let lay = null;
@@ -654,7 +646,7 @@
       api.pointer({ down: (px, py) => { if (!lay) layout(); if (py >= lay.perY - 4 && py <= lay.perY + lay.perH + 4) { const yy = yearOf(clamp((px - lay.x0) / lay.w, 0, 1)), p = PER.find((q) => yy >= q[1] && yy < q[2]) || PER[PER.length - 1]; x = xOf(Math.max(p[1], -40000) + 1); sl.set(x); play = false; api.say('<b>' + p[0] + '.</b> ' + (PERT[p[0]] || ''), 20000); return; } let best = -1, bd = Math.max(22, lay.medR * 1.5); M.forEach((m, i) => { const mx = lay.x0 + lay.w * xOf(m.y), my = markY(i), d = Math.hypot(px - mx, py - my); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { sel = best; x = xOf(M[best].y); sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; api.say(M[best].e + ' <b>' + M[best].n + '</b> (' + yTxt(M[best].y) + '). ' + M[best].t, 22000); } else if (py > lay.perY) { x = clamp((px - lay.x0) / lay.w, 0, 1); sl.set(x); play = false; } } });
       /* diorama: scena curentă + trecere lină spre următoarea (randată separat, apoi suprapusă) */
       let off = null, sceneA = -1, fadeK = 1, prevScene = -1;
-      function drawScene(c, i, w, h, t) { const k = Math.min(h / 165, w / 380), gy = h * 0.76; SCX = w / 2; LWC = Math.max(0.8, Art.lineW(api.unit) * 0.6); c.save(); SCENES[i].draw(c, w, h, k, t, gy, w / 2); c.restore(); }
+      function drawScene(c, i, w, h, t) { const k = Math.min(h / 165, w / 380), gy = h * 0.76; SCX = w / 2; LWK = k; LWC = Math.max(0.8, Art.lineW(api.unit) * 0.6); c.save(); SCENES[i].draw(c, w, h, k, t, gy, w / 2); c.restore(); }
       let lastInfo = '';
       function frame(dt, t) {
         if (play) { if (hold > 0) hold -= dt; else { const nx = M.map((m) => xOf(m.y)).find((v) => v > x + 1e-4), tg = nx === undefined ? 1 : nx; x = Math.min(tg, x + dt * 0.012); if (x >= tg - 1e-6) { x = tg; hold = 6; if (nx === undefined) { play = false; bP.innerHTML = '↺ De la început'; } } } sl.set(x); }

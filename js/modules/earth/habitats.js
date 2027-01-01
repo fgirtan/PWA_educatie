@@ -618,7 +618,7 @@
       land(c, b, near, 448, 760, ['#e6bb6c', '#d7a658', '#c08e46']);
       /* umbra din spatele dunelor */
       c.save(); c.beginPath(); c.moveTo(b.x0, b.y1); for (let x = b.x0; x <= b.x1 + 10; x += 10) c.lineTo(x, near(x)); c.lineTo(b.x1 + 10, b.y1); c.clip();
-      for (const [x, w] of [[330, 260], [860, 300], [-60, 220]]) { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(150,95,40,0.22)'); g.addColorStop(1, 'rgba(150,95,40,0)'); c.fillStyle = g; c.fillRect(x, 440, w, 70); }
+      for (const [x, w] of [[330, 260], [860, 300], [-60, 220]]) { c.fillStyle = 'rgba(150,95,40,0.16)'; c.beginPath(); c.moveTo(x - 40, 448); c.quadraticCurveTo(x + w * 0.35, 462, x + w, 512); c.quadraticCurveTo(x + w * 0.3, 500, x - 60, 530); c.closePath(); c.fill(); }
       /* valurile de nisip făcute de vânt */
       const R = rng(4); c.strokeStyle = 'rgba(160,110,50,0.3)'; c.lineCap = 'round';
       for (let i = 0; i < 70; i++) { const d = Math.pow(R(), 1.2), y = 480 + d * Math.min(b.y1 - 480, 300), x = lerp(b.x0, b.x1, R()), w = 50 + d * 130; c.lineWidth = 1 + d * 1.2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + w * 0.5, y - 4 - d * 5, x + w, y); c.stroke(); }

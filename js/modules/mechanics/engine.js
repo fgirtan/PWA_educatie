@@ -3,7 +3,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const fmt = (v, d) => v.toLocaleString('ro-RO', { maximumFractionDigits: d === undefined ? 1 : d });
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2, INK = '#2f2140';
 
   /* textură de „secțiune” (hașuri fine pe metalul tăiat) */
   function hatch() { return Art.cached('eng-hatch', 14, 14, (c, w, h) => { c.strokeStyle = 'rgba(255,255,255,0.09)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-2, h + 2); c.lineTo(w + 2, -2); c.stroke(); }); }
@@ -36,11 +36,9 @@
 
       /* ---------- piese ---------- */
       function castFill(x, y, w, h, col) {
-        const g = ctx.createLinearGradient(x, y, x + w, y + h);
-        g.addColorStop(0, Art.shade(col, 0.22)); g.addColorStop(0.55, col); g.addColorStop(1, Art.shade(col, -0.35));
-        ctx.fillStyle = g; ctx.fill();
-        if (!hatchPat) hatchPat = ctx.createPattern(hatch(), 'repeat');
-        ctx.fillStyle = hatchPat; ctx.fill();
+        /* fontă vopsită: culoare plină, granulație, contur de cerneală */
+        ctx.fillStyle = col; ctx.fill(); Art.grainFill(ctx, x, y, x + w, y + h, { dark: 0.42, light: 0.3 });
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.4, Art.lineW(api.unit) * 1.5); ctx.lineJoin = 'round'; ctx.stroke();
       }
       function valve(vx, hy, topY, hw, U, tint) {
         const sw = U * 0.012;
@@ -55,7 +53,7 @@
       function spring(vx, y0, y1, w, U) {
         const turns = 6; ctx.save(); ctx.lineCap = 'round';
         for (let pass = 0; pass < 2; pass++) {
-          ctx.strokeStyle = pass ? '#d9dee8' : '#3d4452'; ctx.lineWidth = pass ? U * 0.006 : U * 0.013;
+          ctx.strokeStyle = pass ? '#ffffff' : INK; ctx.lineWidth = pass ? U * 0.006 : U * 0.013;
           ctx.beginPath();
           for (let i = 0; i <= turns * 12; i++) { const k = i / (turns * 12), y = lerp(y0, y1, k), x = vx + Math.sin(k * turns * TAU) * w; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
           ctx.stroke();
@@ -65,7 +63,7 @@
       function cam(x, y, rb, lift, dir) {
         ctx.beginPath();
         for (let i = 0; i <= 48; i++) { const p = i / 48 * TAU; let d = Math.atan2(Math.sin(p - dir), Math.cos(p - dir)); const r = rb + (Math.abs(d) < Math.PI / 4 ? lift * Math.cos(2 * d) : 0); const px = x + Math.cos(p) * r, py = y + Math.sin(p) * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
-        ctx.closePath(); Art.volumeFill(ctx, x - rb, y - rb, x + rb, y + rb * 1.6, '#8e97a8', { hi: 0.45 }); ctx.strokeStyle = Art.ink('#8e97a8'); ctx.lineWidth = Art.lineW(api.unit); ctx.stroke();
+        ctx.closePath(); Art.volumeFill(ctx, x - rb, y - rb, x + rb, y + rb * 1.6, '#b9c6d2', { hi: 0.45 }); ctx.strokeStyle = Art.ink('#b9c6d2'); ctx.lineWidth = Art.lineW(api.unit); ctx.stroke();
         ctx.fillStyle = '#2a303d'; ctx.beginPath(); ctx.arc(x, y, rb * 0.35, 0, TAU); ctx.fill();
       }
       function bolt(x0, y0, x1, y1, seed, w) {
@@ -107,24 +105,24 @@
         /* ---------- carter (spate) ---------- */
         ctx.save();
         ctx.beginPath(); ctx.rect(cl - wt, boreBot - 4, cw + wt * 2, crankY - boreBot + 4); ctx.moveTo(cx + Rc, crankY); ctx.arc(cx, crankY, Rc, 0, TAU);
-        castFill(cx - Rc, boreBot, Rc * 2, Rc * 2, '#5d6678');
+        castFill(cx - Rc, boreBot, Rc * 2, Rc * 2, '#e8553c');
         const ir = Rc - wt * 0.8;
         ctx.beginPath(); ctx.rect(cl, boreBot - 6, cw, crankY - boreBot + 6); ctx.moveTo(cx + ir, crankY); ctx.arc(cx, crankY, ir, 0, TAU);
-        const cg = ctx.createRadialGradient(cx - ir * 0.3, crankY - ir * 0.4, ir * 0.1, cx, crankY, ir * 1.2); cg.addColorStop(0, '#2a3142'); cg.addColorStop(1, '#0d1019'); ctx.fillStyle = cg; ctx.fill();
+        const cg = ctx.createRadialGradient(cx - ir * 0.3, crankY - ir * 0.4, ir * 0.1, cx, crankY, ir * 1.2); cg.addColorStop(0, '#7a4a6a'); cg.addColorStop(1, '#4a2a4a'); ctx.fillStyle = cg; ctx.fill();
         /* ulei în baie */
         ctx.save(); ctx.beginPath(); ctx.arc(cx, crankY, ir, 0, TAU); ctx.clip();
         const oy = crankY + ir * 0.62; ctx.beginPath(); ctx.moveTo(cx - ir, oy);
         for (let x = -ir; x <= ir; x += ir / 10) ctx.lineTo(cx + x, oy + Math.sin(x * 0.08 + t * 3) * U * 0.006);
         ctx.lineTo(cx + ir, crankY + ir); ctx.lineTo(cx - ir, crankY + ir); ctx.closePath();
-        const og = ctx.createLinearGradient(0, oy, 0, crankY + ir); og.addColorStop(0, '#c98a2a'); og.addColorStop(1, '#5a3510'); ctx.fillStyle = og; ctx.fill();
+        const og = ctx.createLinearGradient(0, oy, 0, crankY + ir); og.addColorStop(0, '#ffc23d'); og.addColorStop(1, '#d98a2a'); ctx.fillStyle = og; ctx.fill();
         ctx.restore();
         ctx.restore();
 
         /* ---------- arbore cotit: contragreutate + braț ---------- */
         ctx.save(); ctx.translate(cx, crankY); ctx.rotate(a);
         ctx.beginPath(); ctx.arc(0, 0, crr * 1.12, 0.15, Math.PI - 0.15); ctx.lineTo(-crr * 0.32, -crr * 0.1); ctx.lineTo(-crr * 0.3, -crr); ctx.arc(0, -crr, crr * 0.3, Math.PI, 0); ctx.lineTo(crr * 0.32, -crr * 0.1); ctx.closePath();
-        Art.volumeFill(ctx, -crr, -crr * 1.2, crr, crr * 1.1, '#7a8498', { hi: 0.35, lo: 0.5 });
-        ctx.strokeStyle = Art.ink('#7a8498'); ctx.lineWidth = Art.lineW(U) * 1.3; ctx.stroke();
+        Art.volumeFill(ctx, -crr, -crr * 1.2, crr, crr * 1.1, '#b9c6d2', { hi: 0.35, lo: 0.5 });
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.4, Art.lineW(U) * 1.5); ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(0, 0, crr * 0.9, 0.4, Math.PI - 0.4); ctx.arc(0, 0, crr * 0.55, Math.PI - 0.4, 0.4, true); ctx.closePath(); ctx.fill();
         ctx.restore();
         Art.sphere(ctx, cx, crankY, crr * 0.26, '#9aa4b6', { rim: false });
@@ -137,26 +135,28 @@
         if (stroke === 2) { g1 = 'rgba(255,' + Math.round(200 + 50 * hot) + ',' + Math.round(90 + 120 * hot) + ',' + (0.4 + 0.5 * hot) + ')'; g2 = 'rgba(255,' + Math.round(90 + 50 * (1 - hot)) + ',30,' + (0.4 + 0.45 * hot) + ')'; }
         if (stroke === 3) { g1 = 'rgba(170,172,180,0.45)'; g2 = 'rgba(90,92,104,0.6)'; }
         const gg = ctx.createRadialGradient(cx, headY, 2, cx, headY, Math.max(cw, pistonTop - headY) * 1.1); gg.addColorStop(0, g1); gg.addColorStop(1, g2);
-        ctx.fillStyle = '#0c0f18'; ctx.fillRect(cl, headY, cw, pistonTop - headY);
+        ctx.fillStyle = '#fdf1d6'; ctx.fillRect(cl, headY, cw, pistonTop - headY);
         ctx.fillStyle = gg; ctx.fillRect(cl, headY, cw, pistonTop - headY);
         if (stroke === 1) { /* moleculele se strâng */ ctx.fillStyle = 'rgba(255,255,255,' + (0.18 + u * 0.3) + ')'; for (let i = 0; i < 26; i++) { const px = cl + (i * 0.618 % 1) * cw, py = headY + ((i * 0.381 + Art.noise1(i + t * 2) * 0.05) % 1 + 1) % 1 * (pistonTop - headY); ctx.beginPath(); ctx.arc(px, py, U * 0.006, 0, TAU); ctx.fill(); } }
         mist.draw(ctx); flame.draw(ctx);
         ctx.restore();
 
         /* ---------- piston ---------- */
-        Art.cylinder(ctx, cl + 2, pistonTop, cw - 4, pH, hot > 0 ? Art.mix('#c5ccd8', '#ffb070', hot * 0.5) : '#c5ccd8', true);
-        ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(cl + 3, pistonTop + 1, cw - 6, 2);
-        [0.13, 0.25, 0.37].forEach((k, i) => { const ry = pistonTop + pH * k; ctx.fillStyle = '#2b303c'; ctx.fillRect(cl + 2, ry - U * 0.008, cw - 4, U * 0.016); ctx.fillStyle = i < 2 ? '#8f97a8' : '#b5874a'; ctx.fillRect(cl, ry - U * 0.004, cw, U * 0.008); });
-        /* fereastră în piston (secțiune) prin care se vede biela */
-        ctx.fillStyle = 'rgba(15,18,28,0.75)'; Art.roundRectPath(ctx, cx - cw * 0.22, pistonTop + pH * 0.46, cw * 0.44, pH * 0.6, U * 0.02); ctx.fill();
+        { const pc = hot > 0 ? Art.mix('#9fd8d2', '#ffb070', hot * 0.6) : '#9fd8d2';
+          Art.roundRectPath(ctx, cl + 2, pistonTop, cw - 4, pH, U * 0.02); castFill(cl + 2, pistonTop, cw - 4, pH, pc);
+          for (const k of [0.1, 0.24]) { ctx.fillStyle = INK; ctx.fillRect(cl + 2, pistonTop + pH * k, cw - 4, U * 0.014); }
+          /* pistonul muncitor: ochii urmăresc manivela, sprâncenele se încruntă când e împins sau strânge */
+          const ey = pistonTop + pH * 0.6, er = U * 0.034, dxp = clamp((pin[0] - cx) / crr, -1, 1), hard = stroke === 1 ? u : stroke === 2 ? 1 - u : 0, blink = (t % 3.4) < 0.12;
+          for (const s of [-1, 1]) { const ex = cx + s * U * 0.155; ctx.beginPath(); ctx.ellipse(ex, ey, er, blink ? er * 0.1 : er * 1.1, 0, 0, TAU); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.2, U * 0.005); ctx.stroke(); if (!blink) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex + dxp * er * 0.35, ey + er * 0.35, er * 0.5, 0, TAU); ctx.fill(); }
+            ctx.lineWidth = Math.max(1.8, U * 0.009); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ex - s * er * 1.1, ey - er * (1.5 - hard * 0.7)); ctx.lineTo(ex + s * er * 1.1, ey - er * (1.5 + hard * 0.3)); ctx.stroke(); ctx.fillStyle = 'rgba(232,85,60,0.5)'; ctx.beginPath(); ctx.ellipse(ex + s * er * 1.35, ey + er * 1.25, er * 0.55, er * 0.35, 0, 0, TAU); ctx.fill(); } }
 
         /* ---------- biela (rigidă) ---------- */
         const ang = Math.atan2(pin[1] - wristY, pin[0] - cx);
         ctx.save(); ctx.translate(cx, wristY); ctx.rotate(ang);
-        const r1s = U * 0.042, r2s = U * 0.075, w1 = U * 0.026, w2 = U * 0.042;
+        const r1s = U * 0.055, r2s = U * 0.088, w1 = U * 0.036, w2 = U * 0.052;
         ctx.beginPath(); ctx.arc(0, 0, r1s, Math.PI / 2, -Math.PI / 2); ctx.lineTo(Ls * 0.25, -w1); ctx.lineTo(Ls - r2s * 0.6, -w2); ctx.arc(Ls, 0, r2s, -Math.PI * 0.7, Math.PI * 0.7); ctx.lineTo(Ls * 0.25, w1); ctx.closePath();
-        const rg = ctx.createLinearGradient(0, -w2, 0, w2); rg.addColorStop(0, '#f2c77a'); rg.addColorStop(0.45, '#c9974a'); rg.addColorStop(1, '#6e4a1c');
-        ctx.fillStyle = rg; ctx.fill(); ctx.strokeStyle = Art.ink('#c9974a'); ctx.lineWidth = Art.lineW(U) * 1.2; ctx.stroke();
+        const rg = ctx.createLinearGradient(0, -w2, 0, w2); rg.addColorStop(0, '#ffc23d'); rg.addColorStop(1, '#ffc23d');
+        ctx.fillStyle = rg; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.4, Art.lineW(U) * 1.5); ctx.stroke();
         ctx.fillStyle = 'rgba(70,45,15,0.45)'; Art.roundRectPath(ctx, r1s * 1.2, -w1 * 0.4, Ls - r1s * 1.2 - r2s * 1.3, w1 * 0.8, w1 * 0.4); ctx.fill();
         ctx.fillStyle = '#3a2a14'; [-1, 1].forEach((s) => { ctx.beginPath(); ctx.arc(Ls - r2s * 0.15, s * r2s * 0.78, U * 0.01, 0, TAU); ctx.fill(); });
         ctx.restore();
@@ -165,23 +165,23 @@
 
         /* ---------- pereții cilindrului, cu canale de răcire ---------- */
         [[cl - wt, 0], [cr, 1]].forEach(([x]) => {
-          ctx.beginPath(); ctx.rect(x, headY, wt, boreBot - headY); castFill(x, headY, wt, boreBot - headY, '#6b7487');
-          ctx.fillStyle = 'rgba(70,150,230,0.55)'; Art.roundRectPath(ctx, x + wt * 0.3, headY + U * 0.04, wt * 0.4, boreBot - headY - U * 0.1, wt * 0.2); ctx.fill();
+          ctx.beginPath(); ctx.rect(x, headY, wt, boreBot - headY); castFill(x, headY, wt, boreBot - headY, '#e8553c');
+          ctx.fillStyle = '#5cb8e6'; Art.roundRectPath(ctx, x + wt * 0.3, headY + U * 0.04, wt * 0.4, boreBot - headY - U * 0.1, wt * 0.2); ctx.fill();
           ctx.fillStyle = 'rgba(200,235,255,0.35)'; ctx.fillRect(x + wt * 0.34, headY + U * 0.05, wt * 0.08, boreBot - headY - U * 0.13);
         });
         ctx.fillStyle = 'rgba(235,240,250,0.5)'; ctx.fillRect(cl - 1.5, headY, 1.5, boreBot - headY); ctx.fillRect(cr, headY, 1.5, boreBot - headY);
 
         /* ---------- conducte de admisie și evacuare ---------- */
-        Art.tube(ctx, [[cx - U * 0.66, portY], [hl + 2, portY]], pipeW, '#7f8aa0');
-        Art.tube(ctx, [[hr - 2, portY], [cx + U * 0.56, portY], [cx + U * 0.64, portY - U * 0.03]], pipeW, '#8a7f78');
+        Art.tube(ctx, [[cx - U * 0.66, portY], [hl + 2, portY]], pipeW, '#3f9a94');
+        Art.tube(ctx, [[hr - 2, portY], [cx + U * 0.56, portY], [cx + U * 0.64, portY - U * 0.03]], pipeW, '#c98f56');
         ctx.fillStyle = '#0f131c'; ctx.beginPath(); ctx.ellipse(cx - U * 0.66, portY, pipeW * 0.22, pipeW * 0.5, 0, 0, TAU); ctx.fill();
         /* fluxul de gaz prin conducte (secțiune) */
         ctx.save(); ctx.beginPath(); ctx.rect(cx - U * 0.7, portY - pipeW * 0.38, U * 1.4, pipeW * 0.76); ctx.clip(); flowDots.draw(ctx); ctx.restore();
 
         /* ---------- chiulasa (secțiune) cu canale ---------- */
-        ctx.beginPath(); Art.roundRectPath(ctx, hl, headTop, hr - hl, headY - headTop, U * 0.03); castFill(hl, headTop, hr - hl, headY - headTop, '#8b95a8');
+        ctx.beginPath(); Art.roundRectPath(ctx, hl, headTop, hr - hl, headY - headTop, U * 0.03); castFill(hl, headTop, hr - hl, headY - headTop, '#f2b632');
         ctx.save(); Art.roundRectPath(ctx, hl, headTop, hr - hl, headY - headTop + 2, U * 0.03); ctx.clip();
-        ctx.lineCap = 'round'; ctx.strokeStyle = '#151a26'; ctx.lineWidth = pipeW * 0.8;
+        ctx.lineCap = 'round'; ctx.strokeStyle = '#5a3350'; ctx.lineWidth = pipeW * 0.85;
         ctx.beginPath(); Art.smoothPath(ctx, [[hl - 10, portY], [vxI - hw * 1.4, portY + U * 0.005], [vxI, headY - U * 0.04], [vxI, headY + 6]]); ctx.stroke();
         ctx.beginPath(); Art.smoothPath(ctx, [[hr + 10, portY], [vxE + hw * 1.4, portY + U * 0.005], [vxE, headY - U * 0.04], [vxE, headY + 6]]); ctx.stroke();
         if (inL > 0.02) { ctx.strokeStyle = 'rgba(120,200,255,' + (0.35 * inL) + ')'; ctx.lineWidth = pipeW * 0.5; ctx.beginPath(); Art.smoothPath(ctx, [[hl - 10, portY], [vxI - hw * 1.4, portY + U * 0.005], [vxI, headY - U * 0.04], [vxI, headY + 6]]); ctx.stroke(); }

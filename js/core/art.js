@@ -92,8 +92,8 @@
     const T = ctx.getTransform(), sc = Math.hypot(T.a, T.b), px = L * sc; if (px < 9) return;
     const ti = px < 80 ? 0 : px < 210 ? 1 : 2, th = TH[ti], k = L / th, kx = Math.max(0.6, Math.min(1.5, k * sc)) / sc, a = Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2;
     const m = new DOMMatrix([Math.cos(a) * kx, Math.sin(a) * kx, -Math.sin(a) * k, Math.cos(a) * k, x0, y0]), ga = ctx.globalAlpha;
-    const put = (kind, al) => { const key = kind + ti; let p = _gp[key]; if (!p) p = _gp[key] = ctx.createPattern(grainTile(th, kind === 'd' ? [28, 14, 48] : [255, 246, 214], kind === 'l'), 'repeat'); p.setTransform(m); ctx.globalAlpha = ga * al; ctx.fillStyle = p; ctx.fill(); };
-    if (o.dark !== 0) put('d', o.dark || 0.3); if (o.light !== 0) put('l', o.light || 0.26); ctx.globalAlpha = ga;
+    const put = (kind, al) => { const key = kind + ti; let p = _gp[key]; if (!p) p = _gp[key] = ctx.createPattern(grainTile(th, kind === 'd' ? [28, 14, 48] : kind === 's' ? [186, 92, 58] : [255, 246, 214], kind === 'l'), 'repeat'); p.setTransform(m); ctx.globalAlpha = ga * al; ctx.fillStyle = p; ctx.fill(); };
+    if (o.dark !== 0) put(o.skin ? 's' : 'd', o.dark || 0.3); if (o.light !== 0) put('l', o.light || 0.26); ctx.globalAlpha = ga;
   }
 
   /* TREPTE: trecerile dintre două culori opace se taie în benzi, ca straturi de hârtie; luminile (culori transparente) rămân moi.

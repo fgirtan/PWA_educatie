@@ -100,7 +100,7 @@
             A.text(ctx, a, cx0 + 28 + is * 2.4, yy, { size: f1, align: 'left' }); A.text(ctx, b, cx0 + cw - 20, yy, { size: f1, align: 'right', color: '#b0ffcc' });
           });
           const note = 'Capul unui bebeluș e 1/4 din corp; la adult e doar 1/8!';
-          if (tall) { A.label(ctx, 'Capul unui bebeluș e 1/4 din corp;', 300, gy + 22, { size: fsz(13), bg: A.LABEL_BG }); A.label(ctx, 'la adult e doar 1/8!', 300, gy + 22 + fsz(13) * 1.9, { size: fsz(13), bg: A.LABEL_BG }); }
+          if (tall) A.label(ctx, 'La bebeluș capul e 1/4 din corp, la adult 1/8', 300, gy + 24, { size: fsz(12), bg: A.LABEL_BG });
           else A.label(ctx, note, cx0 + cw / 2, cy0 + ch + 34, { size: fsz(13), bg: A.LABEL_BG });
           ctx.restore();
         }

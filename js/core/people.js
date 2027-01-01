@@ -71,11 +71,13 @@
     const th = Math.atan2(by - ay, bx - ax);
     ctx.beginPath(); ctx.arc(ax, ay, ra, th + PI / 2, th - PI / 2); ctx.arc(bx, by, rb, th - PI / 2, th + PI / 2); ctx.closePath();
   }
+  /* tonurile de piele primesc umbră caldă, nu violet */
+  const _sk = {}; function skinish(c) { if (_sk[c] === undefined) { const m = /^#(..)(..)(..)$/.exec(c), v = m ? [1, 2, 3].map((i) => parseInt(m[i], 16)) : [0, 0, 0]; _sk[c] = v[0] > v[1] && v[1] > v[2] && v[0] - v[2] > 40 && v[0] - v[1] < 85 && v[1] > 55; } return _sk[c]; }
   function segFill(ctx, s) {
     const dx = s[2] - s[0], dy = s[3] - s[1], L = Math.hypot(dx, dy) || 1e-6; let nx = -dy / L, ny = dx / L; if (nx + ny > 0) { nx = -nx; ny = -ny; }
     const mx = (s[0] + s[2]) / 2, my = (s[1] + s[3]) / 2, r = Math.max(s[4], s[5]), c = s[6];
     capsule(ctx, s[0], s[1], s[2], s[3], s[4], s[5]); ctx.fillStyle = c; ctx.fill();
-    A.grainFill(ctx, mx + nx * r * 1.1, my + ny * r * 1.1, mx - nx * r * 1.2, my - ny * r * 1.2, { dark: 0.34, light: 0.26 });
+    A.grainFill(ctx, mx + nx * r * 1.1, my + ny * r * 1.1, mx - nx * r * 1.2, my - ny * r * 1.2, { skin: skinish(c), dark: 0.34, light: 0.26 });
   }
   /* lanț de segmente [ax, ay, bx, by, ra, rb, culoare] cu un singur contur comun (articulații curate) */
   function chain(ctx, segs, lw) {
@@ -149,9 +151,9 @@
     const fx = tr * 0.3, ey = lerp(-0.02, 0.08, kid) + 0.08 * baby, ym = lerp(0.56, 0.58, kid), open = clamp(F.open, 0, 1) * (F.mouth === 'effort' ? 0.55 : 1), dark = '#2b1a2b';
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const disc = (x, y, rx, ry, col) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fillStyle = col; ctx.fill(); };
-    const ear = (x) => { disc(x, 0.16, 0.22, 0.25, skin); A.grainFill(ctx, x - 0.2, 0, x + 0.25, 0.4, { dark: 0.3, light: 0.1 }); if (F.px > 9) { ctx.strokeStyle = skd; ctx.lineWidth = 0.06; ctx.beginPath(); ctx.arc(x, 0.17, 0.1, 1, 4.6); ctx.stroke(); } };
+    const ear = (x) => { disc(x, 0.16, 0.22, 0.25, skin); A.grainFill(ctx, x - 0.2, 0, x + 0.25, 0.4, { skin: true, dark: 0.3, light: 0.1 }); if (F.px > 9) { ctx.strokeStyle = skd; ctx.lineWidth = 0.06; ctx.beginPath(); ctx.arc(x, 0.17, 0.1, 1, 4.6); ctx.stroke(); } };
     if (tr < 0.3) { ear(-0.97); ear(0.97); }
-    headShape(ctx); ctx.fillStyle = skin; ctx.fill(); A.grainFill(ctx, -0.7, -1, 0.75, 1.2, { dark: 0.26, light: 0.3 });
+    headShape(ctx); ctx.fillStyle = skin; ctx.fill(); A.grainFill(ctx, -0.7, -1, 0.75, 1.2, { skin: true, dark: 0.24, light: 0.3 });
     if (F.px < 2.6) return;
     const exs = [fx - 0.38 * (1 - 0.1 * tr), fx + 0.38 * (1 - 0.3 * tr)], sq = [1, 1 - 0.25 * tr];
     if (F.px < 7) {
@@ -250,7 +252,7 @@
     const D = poseOf(pose, t, o, P), g = (k) => o[k] !== undefined ? o[k] : D[k];
     const tr = clamp(D.turn, 0, 1), side = tr > 0.35, f = o.flip ? -1 : 1, lean = g('lean'), rot = (o.rot || 0) + D.rot, seed = o.seed || 0;
     const skin = o.skin || SKIN[0], romper = o.romper !== undefined ? o.romper : ay < 1.6;
-    const shirt = o.shirt || (romper ? '#8fd0f0' : '#e8604f'), pants = romper ? shirt : (o.pants || '#3f5f9a'), shoes = o.shoes || (romper ? '#f4f1ea' : '#e9e6e0');
+    const shirt = o.shirt || (romper ? '#8fd0f0' : '#e8604f'), pants = romper ? shirt : (o.pants || '#3f5f9a'), shoes = o.shoes || (romper ? '#f4f1ea' : '#3f9a94');
     const sleeve = o.sleeve || (romper || ay > 60 ? 'long' : 'short'), LW = clamp(h * 0.0065, 1, 2.6) / h;
     const br = Math.sin(t * 1.7 + seed * 2.1) * 0.0035;
     /* schelet, cu originea în centrul bazinului */
@@ -320,13 +322,13 @@
       ctx.save(); ctx.translate(an[0] - (side ? 0 : d * Lf * 0.1), an[1]); if (fa) ctx.rotate(fa); ctx.scale(d, 1);
       ctx.beginPath(); ctx.moveTo(-Lf * 0.34, aH); ctx.lineTo(Lf * 0.72, aH); ctx.quadraticCurveTo(Lf * 0.86, aH * 0.9, Lf * 0.8, aH * 0.35); ctx.quadraticCurveTo(Lf * 0.5, -aH * 0.25, Lf * 0.2, -aH * 0.5); ctx.lineTo(-Lf * 0.3, -aH * 0.55); ctx.quadraticCurveTo(-Lf * 0.42, aH * 0.3, -Lf * 0.34, aH); ctx.closePath();
       const sg = ctx.createLinearGradient(0, -aH * 0.5, 0, aH); sg.addColorStop(0, sh(shoes, 0.1)); sg.addColorStop(1, sh(shoes, -0.22)); ctx.fillStyle = sg; ctx.fill(); ctx.strokeStyle = ink(shoes); ctx.lineWidth = LW; ctx.stroke();
-      if (!romper) { ctx.fillStyle = sh(shoes, -0.5); ctx.beginPath(); ctx.moveTo(-Lf * 0.36, aH * 0.72); ctx.lineTo(Lf * 0.78, aH * 0.72); ctx.quadraticCurveTo(Lf * 0.84, aH * 0.9, Lf * 0.72, aH); ctx.lineTo(-Lf * 0.34, aH); ctx.closePath(); ctx.fill(); if (h * Lf > 14) { ctx.strokeStyle = rgba(ink(shoes), 0.55); ctx.lineWidth = LW * 0.8; ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(Lf * (0.26 + i * 0.12), -aH * (0.36 - i * 0.2)); ctx.lineTo(Lf * (0.36 + i * 0.12), aH * (0.02 + i * 0.16)); } ctx.stroke(); } }
+      if (!romper) { ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.moveTo(-Lf * 0.36, aH * 0.72); ctx.lineTo(Lf * 0.78, aH * 0.72); ctx.quadraticCurveTo(Lf * 0.84, aH * 0.9, Lf * 0.72, aH); ctx.lineTo(-Lf * 0.34, aH); ctx.closePath(); ctx.fill(); if (h * Lf > 14) { ctx.strokeStyle = rgba(ink(shoes), 0.55); ctx.lineWidth = LW * 0.8; ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(Lf * (0.26 + i * 0.12), -aH * (0.36 - i * 0.2)); ctx.lineTo(Lf * (0.36 + i * 0.12), aH * (0.02 + i * 0.16)); } ctx.stroke(); } }
       ctx.restore();
     };
     const leg = (hp, Lg, d, fa) => {
       const kn = Lg[0], an = Lg[1], r = P.thR, shorts = o.shorts || o.skirt;
-      shoe(an, d, fa);
-      if (shorts) { chain(ctx, [[hp[0], hp[1], kn[0], kn[1], r, r * 0.8, skin], [kn[0], kn[1], an[0], an[1], r * 0.76, r * 0.56, skin]], LW); if (!o.skirt) { const k = 0.62; chain(ctx, [[hp[0], hp[1], hp[0] + (kn[0] - hp[0]) * k, hp[1] + (kn[1] - hp[1]) * k, r * 1.1, r * 1.0, pants]], LW); } }
+      if (!shorts) shoe(an, d, fa);
+      if (shorts) { chain(ctx, [[hp[0], hp[1], kn[0], kn[1], r, r * 0.8, skin], [kn[0], kn[1], an[0], an[1], r * 0.76, r * 0.56, skin]], LW); if (!o.skirt) { const k = 0.62; chain(ctx, [[hp[0], hp[1], hp[0] + (kn[0] - hp[0]) * k, hp[1] + (kn[1] - hp[1]) * k, r * 1.1, r * 1.0, pants]], LW); } shoe(an, d, fa); }
       else chain(ctx, [[hp[0], hp[1], kn[0], kn[1], r * 1.05, r * 0.86, pants], [kn[0], kn[1], an[0], an[1], r * 0.84, r * 0.66, pants]], LW);
     };
     const fdL = side ? 1 : -1, footL = g('footL'), footR = g('footR');
