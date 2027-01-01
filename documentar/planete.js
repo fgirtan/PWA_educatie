@@ -3,13 +3,13 @@ import * as T from 'three';
 const OUT=`vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}vec3 fin(vec3 c){return pow(aces(c),vec3(1./2.2));}`;
 const NO=`float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<7;i++){s+=a*vn(p);p=p*2.07+3.1;a*=.52;}return s;}`;
 export const SUNU={value:new T.Vector3(1,0,0)};
-export async function pamant(R,{nori=true}={}){const tl=new T.TextureLoader();
+export async function pamant(R,{nori=true,sun=SUNU}={}){const tl=new T.TextureLoader();
 const ct=new T.WebGLRenderTarget(2048,1024,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,wrapS:T.RepeatWrapping});{const s=new T.Scene(),o=new T.OrthographicCamera(-1,1,1,-1,0,1);s.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;${NO}
  void main(){float lo=u.x*6.2831853,la=(u.y-.5)*3.14159265;vec3 p=vec3(cos(la)*cos(lo),sin(la),cos(la)*sin(lo));float tw=sin(la*6.)*.5;vec3 w=vec3(fb(p*2.2+4.),fb(p*2.2+9.),fb(p*2.2+17.))-.5;vec3 s=vec3(p.x,p.y*1.9,p.z);float a=fb(s*2.6+w*3.2+tw*.3),b=fb(s*9.+w*6.);
  float band=.06*cos(la*6.)+.10*smoothstep(.6,1.1,abs(la))-.05*smoothstep(.35,.0,abs(abs(la)-.42));float c=smoothstep(.50,.74,a+band+(b-.5)*.32);c*=.55+.6*b;gl_FragColor=vec4(vec3(clamp(c*1.15,0.,1.)),1.);}`})));R.setRenderTarget(ct);R.render(s,o);R.setRenderTarget(null)}
 const load=(u,s)=>tl.loadAsync(u).then(t=>{t.anisotropy=8;t.wrapS=T.RepeatWrapping;t.colorSpace=s?T.SRGBColorSpace:T.NoColorSpace;return t});
 const [zi,no,re]=await Promise.all([load('p/zi.webp',1),load('p/noapte.webp',1),load('p/relief.webp')]);
-const U={zi:{value:zi},no:{value:no},re:{value:re},nori:{value:ct.texture},sun:SUNU,cl:{value:0},am:{value:0}};
+const U={zi:{value:zi},no:{value:no},re:{value:re},nori:{value:ct.texture},sun,cl:{value:0},am:{value:0}};
 const VS='varying vec2 u;varying vec3 n,w;void main(){u=uv;n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
 const earth=new T.Mesh(new T.SphereGeometry(1,160,96),new T.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:`varying vec2 u;varying vec3 n,w;uniform sampler2D zi,no,re,nori;uniform vec3 sun;uniform float cl,am;${OUT}
  void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);vec2 e=vec2(1./2048.,1./1024.);float hx=texture2D(re,u+vec2(e.x,0.)).r-texture2D(re,u-vec2(e.x,0.)).r,hy=texture2D(re,u+vec2(0.,e.y)).r-texture2D(re,u-vec2(0.,e.y)).r;

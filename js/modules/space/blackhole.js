@@ -9,7 +9,7 @@ defineModule({
   title: 'Gaura neagră',
   sub: 'Aruncă lucruri înăuntru și vezi ce se întâmplă',
   start: function (api) {
-    const ctx = api.ctx;
+    let ctx = api.ctx; const G = api.scena('gaura-app');
     const C = 700;                       // viteza luminii pe ecran (px/s)
     let logM = 0.7;                      // log10(masa în mase solare)
     let mode = 'rock';                   // 'rock' | 'photon'
@@ -246,6 +246,9 @@ defineModule({
       flash = Math.max(0, flash - dt * 1.6);
       for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.age += dt; if (p.age > p.life) { sparks.splice(i, 1); continue; } p.vx *= 0.97; p.vy *= 0.97; p.x += p.vx * dt; p.y += p.vy * dt; }
       const W = api.W, H = api.H, cx = api.cx, cy = api.cy, U = api.unit;
+      const d3 = G.desen(dt, (c) => { c.stare({ x: cx, y: cy, hr: hr, tilt: tilt, flash: flash }); return { pas: 0 }; });
+      if (d3 && !G.ok) return;
+      if (!d3) {
       /* fundal */
       ctx.drawImage(skyTex(), 0, 0, W, H);
       const thE = hr * 1.7;      // raza Einstein (schematică)
@@ -282,6 +285,7 @@ defineModule({
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = '#fff3c8'; ctx.lineWidth = Math.max(2, hr * 0.06) + flash * 5; ctx.beginPath(); ctx.arc(cx, cy, hr * 1.06, 0, TAU); ctx.stroke(); ctx.restore();
       drawDiskHalf(true, t); drawMouth();
+      }
 
       /* cercuri educative */
       if (showGuides) {
@@ -338,7 +342,10 @@ defineModule({
           ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(ang); ctx.globalAlpha = o.dead ? fade : 1;
           if (false) { const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, sz * stretch * 1.6); gl.addColorStop(0, Art.rgba('#ffb050', 0.5 * near)); gl.addColorStop(1, 'rgba(255,120,50,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(0, 0, sz * stretch * 1.6, sz * 2.2, 0, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
           const L = sz * stretch, Wd = sz / Math.sqrt(stretch);
-          if (near < 0.05) {
+          if (d3) {           // planetă cu lumină dinspre discul fierbinte, întinsă de gravitație
+            const g = ctx.createRadialGradient(-L * 0.5, 0, sz * 0.05, 0, 0, L * 1.05); g.addColorStop(0, hotRGB(Math.min(1, 0.55 + near))); g.addColorStop(0.35, o.color); g.addColorStop(0.75, Art.shade(o.color, -0.55)); g.addColorStop(1, '#05060c');
+            ctx.beginPath(); ctx.ellipse(0, 0, L, Wd, 0, 0, TAU); ctx.fillStyle = g; ctx.fill(); Art.grainFill(ctx, -L, -Wd, L, Wd, { dark: 0.25, light: 0.2 });
+          } else if (near < 0.05) {
             ctx.rotate(-ang);
             ctx.beginPath(); ctx.arc(0, 0, sz, 0, TAU); ctx.fillStyle = o.color; ctx.fill(); Art.grainFill(ctx, -sz, -sz, sz, sz, { dark: 0.28, light: 0.3 }); ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 1.6; ctx.stroke(); Art.face(ctx, 0, -sz * 0.1, sz * 0.36, r < hr * 6 ? 'wow' : 'smile', INK);
           } else {

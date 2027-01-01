@@ -24,7 +24,7 @@ class Desen{
   o.tick?.(a,dt,F.t,pas,rd);
   if(!plan){const c=a.cur,g=a.goal;for(let i=0;i<6;i++)c[i]+=(g[i]-c[i])*(1-Math.exp(-rd*iute));const az=c[0]+this.rot[0]+Math.sin(F.t*.25)*spin,el=Math.max(-1.5,Math.min(1.5,c[1]+this.rot[1])),d=c[2]*a.k,t=a.oc.target.set(c[3],c[4],c[5]);if(a.follow)t.add(a.follow);
   a.cam.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d).add(t);a.cam.lookAt(t)}a.cam.updateMatrixWorld();this.ap=ap;this.w=w;a.cam.matrixWorldInverse.copy(a.cam.matrixWorld).invert();
-  if(o.randare)o.randare(a,R);else R.render(a.sc,a.cam);a.post?.();
+  a.gz={ap,w};if(o.randare)o.randare(a,R);else R.render(a.sc,a.cam);a.post?.();
   this.ms+=rd;if(++this.n==40){if(this.ms/40>.034&&sl>.5)sl=Math.max(.5,sl*.8);this.n=this.ms=0}}
  // camera "de plan": planul z=0 al scenei cade exact peste desenul vechi. k = pixeli pe unitate, x0,y0 = unde cade originea, d = distanta, sus/lat = cat privim de sus / dintr-o parte
  plan(ap,w,{k,x0,y0,d=12,sus=0,lat=0,cx,cy}){const c=this.a.cam,X=s=>((s-w.ox)/w.z-x0)/k,Y=s=>(y0-(s-w.oy)/w.z)/k;const px=(cx??(ap.cx-x0)/k)+lat,py=(cy??(y0-ap.cy)/k)+sus,n=Math.max(.05,d*.04),f=this.a.o.far||2000;c.position.set(px,py,d);c.quaternion.identity();c.view=null;

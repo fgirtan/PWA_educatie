@@ -33,8 +33,9 @@
   function globe(ctx, gx, gy, R, rot, sun, tilt, opts) {
     opts = opts || {};
     ctx.save(); ctx.translate(gx, gy);
-    { const sg = ctx.createRadialGradient(sun[0] * R * 0.4, sun[1] * R * 0.4, R * 0.1, 0, 0, R); sg.addColorStop(0, '#3a8ee0'); sg.addColorStop(1, '#14508f'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill(); }
+    if (!opts.d3) { const sg = ctx.createRadialGradient(sun[0] * R * 0.4, sun[1] * R * 0.4, R * 0.1, 0, 0, R); sg.addColorStop(0, '#3a8ee0'); sg.addColorStop(1, '#14508f'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill(); }
     ctx.rotate(tilt || 0);
+    if (!opts.d3) {
     ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.clip();
     if (!globeTex(ctx, R, rot)) for (const [lo, la, r, dz] of LAND) {
       const L = (lo + rot) * D2R, B = la * D2R, z = Math.cos(B) * Math.cos(L);
@@ -54,6 +55,7 @@
     ctx.restore();
     const at = ctx.createRadialGradient(0, 0, R * 0.92, 0, 0, R * 1.08); at.addColorStop(0, 'rgba(120,190,255,0)'); at.addColorStop(0.5, 'rgba(120,190,255,0.35)'); at.addColorStop(1, 'rgba(120,190,255,0)');
     ctx.fillStyle = at; ctx.beginPath(); ctx.arc(0, 0, R * 1.08, 0, TAU); ctx.fill();
+    }
     if (opts.axis) { ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(0, -R * 1.35); ctx.lineTo(0, R * 1.35); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.font = A.font(Math.max(10, R * 0.16)); ctx.textAlign = 'center'; ctx.fillText('N', 0, -R * 1.42); }
     if (opts.marker) {
       const L = (RO[0] + rot) * D2R, B = RO[1] * D2R, z = Math.cos(B) * Math.cos(L);
@@ -64,6 +66,7 @@
   window.EarthGlobe = globe;
 
   function sunDisk(ctx, x, y, r, t) { A.glow(ctx, x, y, r * 3, '#ffcc55', 0.45); A.star(ctx, x, y, r, t || 0, ['#ffd65a', '#ffb340', '#ffa63d', '#e8642c'], { len: 0.7, face: true }); }
+  function cadru(ctx, x, y, w, h) { ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h); }
   /* mic peisaj „la noi acasă” */
   function homeScene(ctx, x, y, w, h, o) {
     A.mat(ctx, x, y, w, h); ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
@@ -91,7 +94,7 @@
   defineModule({
     id: 'seasons', title: 'Ziua, noaptea și anotimpurile', sub: 'Pământul se învârte și e puțin aplecat',
     start: function (api) {
-      const ctx = api.ctx; let mode = 'day', rot = -40, spd = 1, month = 5.7, play = true;
+      let ctx = api.ctx, d3 = false; const G = api.scena('cer'); const cer = (dt, l) => { d3 = G.desen(dt, (c) => { c.pune(l); return { pas: 0, plan: c.plan }; }); return d3 && !G.ok; }; let mode = 'day', rot = -40, spd = 1, month = 5.7, play = true;
       const bs = {}, rm = api.row('');
       [['day', '🌗 Ziua și noaptea'], ['year', '🍂 Anotimpurile']].forEach(([k, s]) => { bs[k] = api.button(rm, s, () => setMode(k)); });
       const rd = api.row(''), ry = api.row('');
@@ -108,12 +111,15 @@
 
       function drawDay(dt, t) {
         rot += dt * spd * 14;
-        A.scene(ctx, api.W, api.H, 'space'); A.stars(ctx, api.W, api.H, t);
+        if (G.nu) { A.scene(ctx, api.W, api.H, 'space'); A.stars(ctx, api.W, api.H, t); }
         const U = api.unit, W = api.freeW, wide = W > 640;
         const R = wide ? Math.min(U * 0.78, W * 0.24) : Math.min(U * 0.55, W * 0.3), gx = wide ? padL() + (W - padL()) * 0.45 : W * 0.56, gy = api.cy - (wide ? 0 : U * 0.42);
-        sunDisk(ctx, padL() - R * 0.2, gy, R * 0.45, t);
+        const lr0 = ((RO[0] + rot) % 360 + 540) % 360 - 180, hr0 = ((12 + (lr0 + 90) / 15) % 24 + 24) % 24, bw0 = wide ? Math.min(240, W * 0.26) : Math.min(200, W * 0.5), bh0 = bw0 * 0.62, bx0 = wide ? W - bw0 - 16 : W / 2 - bw0 / 2, by0 = wide ? gy - bh0 / 2 : gy + R + 64, tw0 = clamp((hr0 < 12 ? hr0 - 5 : 19 - hr0) / 2, 0, 1), al0 = hr0 > 6 && hr0 < 18 ? Math.sin((hr0 - 6) / 12 * Math.PI) * 60 : -20;
+        if (cer(dt, [{ t: 'soare', x: padL() - R * 0.2, y: gy, r: R * 0.5 }, { t: 'pamant', x: gx, y: gy, r: R, rot: rot, sun: [-1, 0, 0.1] },
+          { t: 'casa', x: bx0 + bw0 / 2, y: by0 + bh0 / 2, w: bw0, h: bh0, zi: tw0, cald: clamp(4 * tw0 * (1 - tw0), 0, 1), se: 'summer', alt: al0, sx: clamp((hr0 - 6) / 12, 0, 1) * 0.8 + 0.1, sy: 0.78 - al0 / 90 * 0.95, sr: 0.07 }])) return;
+        if (!d3) sunDisk(ctx, padL() - R * 0.2, gy, R * 0.45, t);
         for (let i = 0; i < 6; i++) { const yy = gy + (i - 2.5) * R * 0.32, ph = (t * 0.6 + i * 0.17) % 1; A.arrow(ctx, padL() + R * 0.35, yy, padL() + R * 0.35 + (gx - R - padL() - R * 0.45) * (0.4 + ph * 0.6), yy, { color: 'rgba(255,220,120,' + (0.25 + 0.3 * (1 - ph)) + ')', width: 2 }); }
-        globe(ctx, gx, gy, R, rot, [-1, 0], 0, { lights: true, marker: true });
+        globe(ctx, gx, gy, R, rot, [-1, 0], 0, { lights: true, marker: true, d3: d3 });
         A.text(ctx, 'ZI', gx - R * 0.55, gy - R - 18, { size: A.fs(U, 0.05, 13), color: '#ffe08a' });
         A.text(ctx, 'NOAPTE', gx + R * 0.55, gy - R - 18, { size: A.fs(U, 0.05, 13), color: '#a9c4ff' });
         A.arrow(ctx, gx - R * 0.5, gy + R + 16, gx + R * 0.5, gy + R + 16, { color: 'rgba(255,255,255,0.6)', width: 2.5, bend: -0.12 });
@@ -123,34 +129,40 @@
         const day = hour > 6 && hour < 18, alt = Math.sin((hour - 6) / 12 * Math.PI) * 60;
         const bw = wide ? Math.min(240, W * 0.26) : Math.min(200, W * 0.5), bh = bw * 0.62, bx = wide ? W - bw - 16 : W / 2 - bw / 2, by = wide ? gy - bh / 2 : gy + R + 64;
         const tw = clamp((hour < 12 ? hour - 5 : 19 - hour) / 2, 0, 1);
-        homeScene(ctx, bx, by, bw, bh, { skyTop: [A.mix('#0b1433', '#3f8fe0', tw), A.mix('#1c2650', hour < 12 ? '#ffc58a' : '#ffb07a', tw * (1 - tw) * 3.5 > 1 ? 1 : tw)], ground: A.mix('#1d3a1d', '#5aa84a', tw), sunAlt: day ? alt : -20, sunX: clamp((hour - 6) / 12, 0, 1) * 0.8 + 0.1, stars: 1 - tw, night: tw < 0.5, tree: 'summer', moon: tw < 0.3, t: t });
+        if (d3) cadru(ctx, bx, by, bw, bh); else homeScene(ctx, bx, by, bw, bh, { skyTop: [A.mix('#0b1433', '#3f8fe0', tw), A.mix('#1c2650', hour < 12 ? '#ffc58a' : '#ffb07a', tw * (1 - tw) * 3.5 > 1 ? 1 : tw)], ground: A.mix('#1d3a1d', '#5aa84a', tw), sunAlt: day ? alt : -20, sunX: clamp((hour - 6) / 12, 0, 1) * 0.8 + 0.1, stars: 1 - tw, night: tw < 0.5, tree: 'summer', moon: tw < 0.3, t: t });
         const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60 / 10) * 10;
         A.label(ctx, 'În România e ora ' + hh + ':' + String(mm).padStart(2, '0') + (day ? ' · zi' : ' · noapte'), bx + bw / 2, by - 18, { size: A.labelSize(U) });
       }
 
       function drawYear(dt, t) {
         if (play) { month = (month + dt * 0.5) % 12; ms.set(month); }
-        A.scene(ctx, api.W, api.H, 'space'); A.stars(ctx, api.W, api.H, t);
+        if (G.nu) { A.scene(ctx, api.W, api.H, 'space'); A.stars(ctx, api.W, api.H, t); }
         const U = api.unit, W = api.freeW, wide = W > 700;
         const bwW = Math.min(250, W * 0.27), avail = W - bwW - 32 - padL() - 70;
         const rx = wide ? Math.min(avail / 2, U * 1.25) : W * 0.36, ry = rx * 0.34;
         const ox = wide ? padL() + 50 + rx : W / 2, oy = wide ? api.cy : api.cy - U * 0.28;
+        {
+          const an = (month - 11.7) / 12 * TAU, ex = ox + Math.cos(an) * rx, ey = oy - Math.sin(an) * ry, er = Math.max(18, U * 0.2), dc = -23.44 * Math.cos((month + 0.3) / 12 * TAU), alt = 44 + dc, bw = wide ? Math.min(250, W * 0.27) : Math.min(260, W * 0.62, api.freeH * 0.5), bh = bw * 0.68, bx = wide ? W - bw - 16 : W / 2 - bw / 2, by = wide ? api.cy - bh / 2 : Math.min(oy + ry + U * 0.32, api.cy + api.freeH / 2 - bh - 28);
+          const se = month < 2 || month >= 11 ? 'winter' : month < 5 ? 'spring' : month < 8 ? 'summer' : 'autumn';
+          if (cer(dt, [{ t: 'soare', x: ox, y: oy, r: U * 0.17 }, { t: 'pamant', x: ex, y: ey, z: -Math.sin(an) * U * 0.4, r: er, rot: t * 40, tilt: 23.4 * D2R, sun: [-Math.cos(an), -Math.sin(an) * 0.34, Math.sin(an) * 0.4] },
+            { t: 'casa', x: bx + bw / 2, y: by + bh / 2, z: er * 1.5, w: bw, h: bh, zi: 1, cald: 0, se: se, alt: alt, sx: 0.5, sy: 0.78 - alt / 90 * 0.95, sr: 0.07 }])) return;
+        }
         ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.ellipse(ox, oy, rx, ry, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
         /* decembrie dreapta, martie în spate, iunie stânga, septembrie în față */
         const ang = (m) => (m - 11.7) / 12 * TAU;
         const pos = (m) => [ox + Math.cos(ang(m)) * rx, oy - Math.sin(ang(m)) * ry];
         [[11.7, 'decembrie ❄️'], [2.7, 'martie 🌷'], [5.7, 'iunie ☀️'], [8.7, 'septembrie 🍂']].forEach(([m, s]) => { const p = pos(m); A.text(ctx, s, p[0] + (p[0] > ox + 2 ? 1 : p[0] < ox - 2 ? -1 : 0) * 18, p[1] + (p[1] > oy + 2 ? 34 : p[1] < oy - 2 ? -30 : 0), { size: A.fs(U, 0.034, 11), color: 'rgba(255,255,255,0.65)' }); });
         const p = pos(month), behind = p[1] < oy, er = Math.max(18, U * 0.2);
-        const drawE = () => { const dx = ox - p[0], dy = oy - p[1], d = Math.hypot(dx, dy) || 1; globe(ctx, p[0], p[1], er, t * 40, [dx / d, dy / d], 23.4 * D2R, { axis: true }); };
+        const drawE = () => { const dx = ox - p[0], dy = oy - p[1], d = Math.hypot(dx, dy) || 1; globe(ctx, p[0], p[1], er, t * 40, [dx / d, dy / d], 23.4 * D2R, { axis: true, d3: d3 }); };
         if (behind) drawE();
-        sunDisk(ctx, ox, oy, U * 0.16, t);
+        if (!d3) sunDisk(ctx, ox, oy, U * 0.16, t);
         if (!behind) drawE();
         /* în România */
         const decl = -23.44 * Math.cos((month + 0.3) / 12 * TAU), noon = 90 - 46 + decl, dayLen = 12 + 3.6 * Math.sin((month - 2.7) / 12 * TAU);
         const se = month < 2 || month >= 11 ? 'winter' : month < 5 ? 'spring' : month < 8 ? 'summer' : 'autumn';
         const NAME = { winter: 'Iarnă', spring: 'Primăvară', summer: 'Vară', autumn: 'Toamnă' };
-        const bw = wide ? Math.min(250, W * 0.27) : Math.min(260, W * 0.62), bh = bw * 0.68, bx = wide ? W - bw - 16 : W / 2 - bw / 2, by = wide ? api.cy - bh / 2 : oy + ry + U * 0.32;
-        homeScene(ctx, bx, by, bw, bh, { skyTop: ['#3f8fe0', se === 'winter' ? '#dfe9f2' : '#cfe9ff'], ground: { winter: '#f2f6fa', spring: '#7cc56a', summer: '#5aa84a', autumn: '#b7a04a' }[se], sunAlt: noon, tree: { winter: 'bare', spring: 'spring', summer: 'summer', autumn: 'autumn' }[se], snow: se === 'winter', t: t });
+        const bw = wide ? Math.min(250, W * 0.27) : Math.min(260, W * 0.62, api.freeH * 0.5), bh = bw * 0.68, bx = wide ? W - bw - 16 : W / 2 - bw / 2, by = wide ? api.cy - bh / 2 : Math.min(oy + ry + U * 0.32, api.cy + api.freeH / 2 - bh - 28);
+        if (d3) cadru(ctx, bx, by, bw, bh); else homeScene(ctx, bx, by, bw, bh, { skyTop: ['#3f8fe0', se === 'winter' ? '#dfe9f2' : '#cfe9ff'], ground: { winter: '#f2f6fa', spring: '#7cc56a', summer: '#5aa84a', autumn: '#b7a04a' }[se], sunAlt: noon, tree: { winter: 'bare', spring: 'spring', summer: 'summer', autumn: 'autumn' }[se], snow: se === 'winter', t: t });
         ctx.strokeStyle = 'rgba(255,230,140,0.7)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(bx + bw * 0.5, by + bh * 0.78); ctx.lineTo(bx + bw * 0.5, by + bh * 0.78 - noon / 90 * bh * 0.95); ctx.stroke(); ctx.setLineDash([]);
         A.label(ctx, 'La noi: ' + NAME[se], bx + bw / 2, by - 18, { size: A.labelSize(U) });
         A.text(ctx, 'Soarele la prânz: ' + Math.round(noon) + '° · ziua: ' + Math.round(dayLen) + ' ore', bx + bw / 2, by + bh + 16, { size: A.fs(U, 0.034, 11), color: '#ffe9a8' });

@@ -64,7 +64,7 @@
   defineModule({
     id: 'layers', title: 'Straturile Pământului', sub: 'Coboară până în centrul planetei',
     start: function (api) {
-      const ctx = api.ctx;
+      let ctx = api.ctx; const G = api.scena('straturi');
       let depth = 0, drilling = false, quake = null, selLayer = -1, selGlow = 0, lastDepth = 0, bitSpin = 0;
       const LAY = [
         { n: 'Scoarța', a: 0, b: 35, c: '#8b6d4a', t: 'Stratul subțire pe care trăim: 5–70 km grosime. Pe scara unui măr, e cât coaja lui.' },
@@ -95,8 +95,12 @@
         const rOC = px(6371 - 2900), rIC = px(6371 - 5150);
         selGlow = Math.max(0, selGlow - dt * 0.15);
 
+        let qx = 0, qy = 0;
+        if (quake) { const q = quake.t, amp = Math.exp(-Math.pow((q - 0.35) / 0.18, 2)) * 5 + (q < 0.7 ? 0 : Math.min(1, (q - 0.7) / 0.9)) * Math.exp(-Math.max(0, q - 2.4) / 1.7) * 11; qx = nz(q, 1, 0.3) * amp; qy = nz(q, 1.25, 2.1) * amp * 0.42; }
+        const d3 = G.desen(dt, (c) => { c.stare({ ad: depth / 6371, sp: bitSpin, hi: selLayer >= 0 && selGlow > 0 ? selLayer : -1 }); return { pas: 0, plan: { k: R, x0: cx + qx, y0: cy + qy, d: 6.5, lat: 2.5, sus: 0.7 } }; });
+        if (d3 && !G.ok) return;
         /* fundal */
-        ctx.drawImage(A.cached('ly-bg', W, H, (c, w, h) => { A.scene(c, w, h, 'space'); A.stars(c, w, h, 0, { alpha: 0.35, n: Math.round(Math.min(100, w * h / 10000)) }); }), 0, 0, W, H);
+        if (!d3) ctx.drawImage(A.cached('ly-bg', W, H, (c, w, h) => { A.scene(c, w, h, 'space'); A.stars(c, w, h, 0, { alpha: 0.35, n: Math.round(Math.min(100, w * h / 10000)) }); }), 0, 0, W, H);
 
         /* cutremur: tot desenul tremură, tot mai slab pe măsură ce undele se sting */
         ctx.save();
@@ -108,6 +112,7 @@
           ctx.rotate(nz(q, 0.8, 4.2) * amp * 0.0011);
         }
 
+        if (d3) ctx = api.gol;
         /* câmpul magnetic: linii de dipol, cu „curgere” lentă */
         ctx.save(); ctx.lineCap = 'round';
         for (const L of [1.45, 1.8, 2.25]) for (const side of [-1, 1]) {
@@ -189,6 +194,7 @@
         ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineWidth = 2; ctx.stroke();
         for (let k = 0; k < 3; k++) { const ph = ((bitSpin + k / 3) % 1); const yy = -sw * 1.4 + ph * sw * 2.4, hw = sw * 1.05 * (1 - ph); ctx.beginPath(); ctx.moveTo(-hw, yy); ctx.lineTo(hw, yy + sw * 0.25); ctx.stroke(); }
         ctx.restore();
+        ctx = api.ctx;
         const li = layerOf(depth);
         if (depth > 0 && depth < 13) A.label(ctx, 'Kola: 12 km', cx + sw * 2.5 + 8, top + px(12) + A.labelSize(U), { size: A.labelSize(U), bg: A.LABEL_BG, align: 'left', tx: cx + sw * 0.6, ty: top + px(12) });
 
