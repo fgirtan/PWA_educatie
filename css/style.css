@@ -242,6 +242,7 @@ body.sky-mode #speed-ctrl, body.sky-mode #zoom-ctrl, body.sky-mode #btn-play, bo
 
 /* ================= MODULE ================= */
 #module { position: fixed; inset: 0; background: var(--bg); color: var(--ink); z-index: 20; }
+#mod-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } #mod-gl.on { display: block; } #mod-gl.on ~ #mod-grain { display: none; } #mod-gl.on ~ #mod-panel, #mod-gl.on ~ .mod-bar { opacity: .999; }
 #mod-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 /* hârtia / pelicula de deasupra desenului: o granulație fină, ca la tipar */
 #mod-grain { position: absolute; inset: 0; pointer-events: none; z-index: 2; background-size: 180px 180px; opacity: .55; }
@@ -328,7 +329,7 @@ body.sky-mode #speed-ctrl, body.sky-mode #zoom-ctrl, body.sky-mode #btn-play, bo
 body.thumb .mod-bar { visibility: hidden !important; } body.thumb #mod-info, body.thumb #mod-panel { display: none !important; } body.thumb #module { animation: none !important; }
 
 /* cameră luminoasă: proiectorul pierde zonele închise */
-body.bright #mod-canvas, body.bright #sky { filter: brightness(1.2) contrast(1.1) saturate(1.08); } body.bright #hub-scene, body.bright .card-art { filter: brightness(1.14) contrast(1.05); }
+body.bright #mod-canvas, body.bright #mod-gl, body.bright #sky { filter: brightness(1.2) contrast(1.1) saturate(1.08); } body.bright #hub-scene, body.bright .card-art { filter: brightness(1.14) contrast(1.05); }
 body.bright[data-section="body"] #mod-canvas { filter: contrast(1.14) saturate(1.12); } body.bright { --dim: var(--ink); --faint: var(--ink); } body.bright #mod-grain { display: none; }
 #ux-bright.on { background: #f8c56f; color: #2b1a3a; }
 

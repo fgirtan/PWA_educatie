@@ -4,6 +4,7 @@ import {loft,se,aripa,apa,cer,val} from './forme.js';
 let fill=.12,tf=.12,y=-.05,vy=0,G={},B,M,hover=false,hd=0,auto=null,at=0,W,K,D=22,pitch=0,snow;
 const set=(v,h=false)=>{tf=v;hover=h;auto=null};const info=()=>fill>.54?'coboară':fill<.46?'urcă':'stă pe loc';
 const SL={t:'Apă în rezervoare',min:0,max:1,step:.01,val:.12,get:()=>fill,fmt:v=>Math.round(v*100)+'%, '+(y>-.35&&v<.5?'plutește':v>.54?'coboară':v<.46?'urcă':'stă pe loc'),on:v=>{set(v);fill=v}};
+let EXT=null;export const ctl={stare(s){if(!EXT){G.up.children.forEach(m=>{m.material.color.set('#3ddc84');m.material.emissive.set('#3ddc84')});G.dn.children.forEach(m=>{m.material.color.set('#ff5a6a');m.material.emissive.set('#ff5a6a')})}EXT=s},loc:(x,y,z)=>G.s.localToWorld(V(x,y,z))};
 lume({env:'sky',envK:.55,key:[-3,8,4,2.2],shadow:30,fov:32,min:5,max:70,near:.1,steps:[
  {h:'Submarinul',p:'Un vapor care știe să se scufunde și să urce înapoi, de câte ori vrea.',v:[-.62,.12,27,0,.9,0],spin:.12,on:()=>{set(.1);y=-.05;vy=0}},
  {h:'Ce are în burtă?',p:'Oamenii stau în tubul din mijloc. De jur împrejur sunt rezervoare mari.',v:[-.35,.10,24,0,.2,0],on:()=>{set(.1)},cut:1,lb:[['Oamenii','stau aici',()=>G.s.localToWorld(V(1.2,.2,1.0)),.0,.26],['Rezervor','',()=>G.s.localToWorld(V(-4.2,-.95,1.3)),-.06,-.19]]},
@@ -48,11 +49,12 @@ lume({env:'sky',envK:.55,key:[-3,8,4,2.2],shadow:30,fov:32,min:5,max:70,near:.1,
  tick(a,dt,t,i,rd){const st=a.F.steps[i];at+=dt;if(auto=='jos'){tf=at<1?.1:at<7?.72:.5;if(at>11){at=0;y=-.05;fill=.1;vy=0}}if(auto=='sus'){tf=at<1?.5:.1;if(at>11){at=0;y=-8;fill=.5;vy=0}}
   const r=.30*dt;if(hover){const e=(i==4?-7:hd)-y;tf=clamp(.5-e*.06+vy*.35,.3,.72);vy*=1-dt*.5}fill+=clamp(tf-fill,-r,r);
   const sub=clamp(.5+(-y+.2)*.9,0,1.0);const f=(-(fill-.5)*3.2+(y>-.6?-(y+.6)*6*(1-0)+0:0));vy+=dt*((fill>.5||y<-.6?-(fill-.5)*3.2:-(y+.05)*5-vy*2)-vy*.9);y+=vy*dt;if(y<-16){y=-16;vy=0}if(y>.15){y=.15;vy=Math.min(vy,0)}
+  if(EXT){y=EXT.y;vy=EXT.vy;fill=EXT.fill;tf=EXT.tf}
   const T0=a.F.t;const wv=val(0,0,W.u.t.value,.16)*sm(-2,0,y);pitch=mix(pitch,clamp(vy*.05,-.10,.10),1-Math.exp(-rd*2));G.s.position.y=y+wv*.5;G.s.rotation.z=pitch+val(3,0,W.u.t.value,.05)*sm(-2,0,y);G.el.rotation.x+=dt*(i<2?2.2:1.2);
   W.u.t.value+=dt;G.u.t.value+=dt;G.u.y.value=a.cam.position.y;ease(G.cut,'value',st.cut?1:0,rd,2);G.in.visible=G.cut.value>.02;G.wu.lv.value=mix(-1.95,-.20,fill);G.wu.t.value+=dt;st.sl?.[0].sync?.(fill);
   (a._f??=V()).set(0,i==2||i==3||i==4||i==5?clamp(y*.999,-16,0):0,0);if(i==5&&y>-1)a._f.y=-1;a.follow=a._f;
-  const und=a.cam.position.y<-.05;G.sky.visible=!und;G.bg.visible=und;a.sc.fog.density=und?.011:0;a.sc.environmentIntensity=und?.42:.62;a.sun.color.set(und?'#a9ecf5':'#fff3e4');a.sun.intensity=und?2.0:2.4;
+  const und=a.cam.position.y<-.05;G.sky.visible=!und;W.visible=a.cam.position.y>-4;G.bg.visible=und;a.sc.fog.density=und?.011:0;a.sc.environmentIntensity=und?.42:.62;a.sun.color.set(und?'#a9ecf5':'#fff3e4');a.sun.intensity=und?2.0:2.4;
   // bule
   const out=(tf-fill)*1;const blow=fill>tf+.01,take=fill<tf-.01;for(let j=0;j<700;j++){const[p,q,c,d]=B.r[j];if(j<420){const k=G.tk[j%4],l=(c+T0*(.22+.25*d))%1;const x=mix(k[0],k[1],.5+(p-.5)*.5);B._||(B._=V());if(blow||take){const z=.9+q*.8;B._.set(x+(p-.5)*l*.8,(blow?-1.7:.3)+l*(blow?3.5:2.4)*(.6+d*.5),z+l*.8);G.s.localToWorld(B._);B.put(j,B._.x,Math.min(B._.y,-.05),B._.z,(y<-.5||blow?.5:.12)*(1-l)*Math.min(1,l*8),.05+d*.16*(.5+l))}else B.A[j]=0}else{const l=(c+T0*(.5+.3*d))%1;B.put(j,-9.3-l*9,y+(p-.5)*1.6*(.5+l),(q-.5)*1.6*(.5+l),y<-.6?.20*(1-l):0,.04+d*.07)}}B.up();
   for(let j=0;j<500;j++){const[p,q,c,d]=snow.r[j],X=a.cam.position;const w=(v,o,s)=>((v+o/s)%1+1.5)%1-.5;snow.put(j,X.x+w(p,-X.x-T0*.4,40)*40,X.y+w(q,-X.y-T0*.1,26)*26,X.z+w(c,-X.z,40)*40,und?.10+.2*d:0,.05+.07*d)}snow.up();
-  const ar=st.arr;G.up.visible=G.dn.visible=!!ar;if(ar){const g=2.1+(fill-.5)*2.2;G.up.position.set(.6,y+(2.9),0);G.up.set(2.1*clamp(.5-y*2,.9,1),.13);G.dn.position.set(.6,y-2.2,0);G.dn.set(g,.13)}}});
+  const ar=st.arr;G.up.visible=G.dn.visible=!!ar;if(ar){const g=EXT?2.1+(EXT.g-1)*8:2.1+(fill-.5)*2.2;G.up.position.set(.6,y+(2.9),0);G.up.set(2.1*clamp(.5-y*2,.9,1),.13);G.dn.position.set(.6,y-2.2,0);G.dn.set(g,.13)}}});

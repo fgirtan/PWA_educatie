@@ -14,7 +14,7 @@
   defineModule({
     id: 'engine', title: 'Motorul termic', sub: 'Cei 4 timpi: admisie, comprimare, ardere, evacuare',
     start: function (api) {
-      const ctx = api.ctx;
+      let ctx = api.ctx; const G = api.scena('motor');
       let th = 0, rps = 0.35, playing = true, lastStroke = -1, flash = 0;
       const flame = Art.particles(360), mist = Art.particles(240), smoke = Art.particles(220), flowDots = Art.particles(160);
       let accIn = 0, accEx = 0, accFl = 0, hatchPat = null;
@@ -98,6 +98,9 @@
         const hot = stroke === 2 ? clamp(1 - u * 1.1, 0, 1) : 0;
         const spin = playing ? rps : 0;
 
+        const d3 = G.desen(dt, (c) => { c.stare(a); return { pas: 0, v: [-0.3, 0.12, 11.6, 0, 1.75, 0], asp: 1.1 }; });
+        if (d3 && !G.ok) return;
+        if (d3) ctx = api.gol;
         /* ---------- fundal: sală de muzeu, spot de lumină ---------- */
         Art.scene(ctx, api.W, api.H, 'lab');
         Art.groundShadow(ctx, cx, crankY + Rc + U * 0.04, Rc * 1.3, U * 0.05, 0.4);
@@ -234,8 +237,14 @@
         mist.update(dt); flame.update(dt); smoke.update(dt); flowDots.update(dt);
         smoke.draw(ctx);
 
+        ctx = api.ctx;
         /* ---------- etichete ---------- */
         const F = Art.labelSize(U), LB = Art.LABEL_BG;
+        if (d3) {
+          const P = G.ctl.p;
+          G.eticheta('admisie', P.in, -0.2, -0.16, { color: '#bfe2ff' }); G.eticheta('evacuare', P.ev, 0.2, -0.16, { color: '#e3e3e8' }); G.eticheta('bujie', P.bujie, 0.34, 0.16, { color: '#fff3c4' });
+          G.eticheta('piston', P.piston(), -0.5, 0.0, { align: 'right' }); G.eticheta('bielă', P.biela(), -0.62, 0.0, { align: 'right' }); G.eticheta('arbore cotit', P.cotit(), -0.6, -0.14, { align: 'right' });
+        } else {
         Art.label(ctx, 'admisie', cx - U * 0.62, portY + pipeW * 1.25, { size: F, bg: LB, color: '#bfe2ff', tx: cx - U * 0.58, ty: portY + pipeW * 0.3 });
         Art.label(ctx, 'evacuare', cx + U * 0.6, portY + pipeW * 1.25, { size: F, bg: LB, color: '#e3e3e8', tx: cx + U * 0.54, ty: portY + pipeW * 0.3 });
         Art.label(ctx, 'bujie', cx + U * 0.36, headTop - U * 0.16, { size: F, bg: LB, color: '#fff3c4', tx: cx + U * 0.02, ty: plugTop + U * 0.02 });
@@ -244,6 +253,7 @@
         const rodMy = (wristY + pin[1]) / 2 + U * 0.04;
         Art.label(ctx, 'bielă', cx - Rc - U * 0.02, rodMy, { size: F, bg: LB, align: 'right', tx: (cx + pin[0]) / 2, ty: rodMy });
         Art.label(ctx, 'arbore cotit', cx - Rc - U * 0.2, crankY + Rc * 0.72, { size: F, bg: LB, tx: cx - crr * 0.5, ty: crankY + crr * 0.6 });
+        }
 
         /* ---------- cadranul ciclului (720°) ---------- */
         const dr = clamp(U * 0.17, 36, 72), dX = W - dr - 18, dY = cy + U * 0.42;

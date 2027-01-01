@@ -8,6 +8,8 @@ export {T,RoundedBoxGeometry,reduced,q};
 export const FIN=`vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}vec3 fin(vec3 c){return pow(aces(c),vec3(1./2.2));}`;
 export const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.07+3.1;a*=.5;}return s;}`;
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+// caile (l/, p/, h/...) se citesc mereu de langa acest fisier, oriunde ar fi pagina
+export const cale=u=>/^(blob:|data:|https?:|\/)/.test(u)?u:new URL(u,import.meta.url).href;T.DefaultLoadingManager.setURLModifier(cale);
 const tl=new T.TextureLoader();export const tex=(u,srgb=1)=>tl.loadAsync(u).then(t=>{t.anisotropy=8;t.wrapS=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;return t});
 export const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 // material realist: culoare + uzura fina din zgomot (in spatiul obiectului)
@@ -34,13 +36,18 @@ export function puncte(n,{col='#fff',add=true,soft=1,depth=true}={}){const g=new
  return{m,P,A,Z,C,n,u,put(i,x,y,z,a,s){P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;A[i]=a;Z[i]=s},up(){for(const k of['position','al','sz','co'])g.attributes[k].needsUpdate=true;u.h.value=innerHeight*Math.min(devicePixelRatio,2)}}}
 export const rng=(s=7)=>()=>(s=s*16807%2147483647)/2147483647;
 export function stele(sc,n=3500,R=900){const p=new Float32Array(n*3),c=new Float32Array(n*3),r=rng(3);for(let i=0;i<n;i++){const z=r()*2-1,a=r()*6.283,k=Math.sqrt(1-z*z),b=.10+.9*r()**7,w=r();p.set([Math.cos(a)*k*R,z*R,Math.sin(a)*k*R],i*3);c.set([b*(w>.5?1:.8),b*.9,b*(w>.5?.8:1)],i*3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));const m=new T.Points(g,new T.PointsMaterial({size:1.7,sizeAttenuation:false,vertexColors:true,depthWrite:false,toneMapped:false}));m.frustumCulled=false;sc.add(m);return m}
-/* pas: {h,p,btn|btns:[[text,fn]],sl:[{t,min,max,val,step,fmt,on}],v:[az,el,dist,x,y,z],mv:(la fel, telefon),lb:[[text,sub,pozitie|functie,dx,dy,intarziere]],spin} */
-export async function lume({steps,setup,tick,bg,env='studio',envK=.8,fov=30,expo=1,shadow=12,key=[-3,5,4,2.4],near=.05,far=2000,off=.15,pk=1.6,min=.3,max=60,sky=false}){
- const cv=document.querySelector('#c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=expo;R.shadowMap.enabled=!!shadow;R.shadowMap.type=T.PCFShadowMap;
- const sc=new T.Scene(),cam=new T.PerspectiveCamera(fov,1,near,far);
- const h=env&&await new HDRLoader().loadAsync(`l/${env}.hdr`).catch(()=>null);if(env&&!h)sc.add(new T.HemisphereLight('#eef4ff','#6a5f52',2));if(h){h.mapping=T.EquirectangularReflectionMapping;sc.environment=new T.PMREMGenerator(R).fromEquirectangular(h).texture;sc.environmentIntensity=envK;if(sky){sc.background=h;sc.backgroundBlurriness=sky}}
+const ENV={};
+// fundal, lumina din jur (HDR) si soarele cu umbre
+export async function lumini(R,sc,{bg,env='studio',envK=.8,shadow=12,key=[-3,5,4,2.4],sky=false}){
+ const h=env&&await(ENV[env]??=new HDRLoader().loadAsync(`l/${env}.hdr`).catch(()=>null));if(env&&!h)sc.add(new T.HemisphereLight('#eef4ff','#6a5f52',2));if(h){h.mapping=T.EquirectangularReflectionMapping;sc.environment=(h.pm??=new T.PMREMGenerator(R).fromEquirectangular(h)).texture;sc.environmentIntensity=envK;if(sky){sc.background=h;sc.backgroundBlurriness=sky}}
  if(bg){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),r=g.createRadialGradient(330,210,10,280,256,390);bg.forEach((x,i)=>r.addColorStop(i/(bg.length-1),x));g.fillStyle=r;g.fillRect(0,0,512,512);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;sc.background=t}
  let sun=null;if(key){sun=new T.DirectionalLight('#fff3e4',key[3]);sun.position.set(key[0],key[1],key[2]).multiplyScalar((shadow||10)*.35);if(shadow){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const s=shadow/2;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.1,far:shadow*6});sun.shadow.bias=-.0004;sun.shadow.normalBias=shadow*.0016;sun.shadow.radius=4}sc.add(sun,sun.target)}
+ return sun}
+/* pas: {h,p,btn|btns:[[text,fn]],sl:[{t,min,max,val,step,fmt,on}],v:[az,el,dist,x,y,z],mv:(la fel, telefon),lb:[[text,sub,pozitie|functie,dx,dy,intarziere]],spin} */
+export async function lume({steps,setup,tick,bg,env='studio',envK=.8,fov=30,expo=1,shadow=12,key=[-3,5,4,2.4],near=.05,far=2000,off=.15,pk=1.6,min=.3,max=60,sky=false}){
+ if(globalThis.G3)return G3.scena(arguments[0]);
+ const cv=document.querySelector('#c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=expo;R.shadowMap.enabled=!!shadow;R.shadowMap.type=T.PCFShadowMap;
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(fov,1,near,far),sun=await lumini(R,sc,{bg,env,envK,shadow,key,sky});
  const oc=new OrbitControls(cam,cv);oc.enableDamping=true;oc.enablePan=false;oc.minDistance=min;oc.maxDistance=max;let free=false;oc.addEventListener('start',()=>free=true);
  {let pd=null;cv.addEventListener('pointerdown',e=>pd=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{const F=api.F,s=F?.steps[F.i];if(pd&&s?.tap&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<9){const rc=new T.Raycaster();rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);s.tap(rc,api)}pd=null})}
  let VW,VH,sl=1;const size=()=>{VW=innerWidth;VH=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,2)*sl);R.setSize(VW,VH,false);cam.aspect=VW/VH;const p=VW<VH;cam.setViewOffset(VW,VH,p?0:-VW*off,p?VH*.13:VH*.02,VW,VH);cam.updateProjectionMatrix()};addEventListener('resize',size);size();

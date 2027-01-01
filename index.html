@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Universul Nostru</title>
+<script type="importmap">{"imports":{"three":"./documentar/v/three.module.js","three/addons/":"./documentar/v/jsm/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="description" content="Aplicație educațională interactivă: Sistemul Solar, sateliți, comete, galaxii și structura Universului.">
 <meta name="theme-color" content="#121638">
@@ -619,6 +620,7 @@
 
 <!-- ============ MODULE INTERACTIVE ============ -->
 <section id="module" class="hidden">
+  <canvas id="mod-gl" aria-hidden="true"></canvas>
   <canvas id="mod-canvas"></canvas>
   <div id="mod-grain" aria-hidden="true"></div>
   <header class="mod-bar">

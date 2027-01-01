@@ -10,6 +10,7 @@ const HS=`float gul(float a,float r){return vn(vec3(cos(a)*7.,sin(a)*7.,r*.5))*.
 // aceeasi inaltime si in JS, pentru forma
 const h3=(x,y,z)=>{const f=v=>v-Math.floor(v);x=f(x*.3183099+.1)*17;y=f(y*.3183099+.1)*17;z=f(z*.3183099+.1)*17;return f(x*y*z*(x+y+z))},vn=(x,y,z)=>{const i=Math.floor,X=i(x),Y=i(y),Z=i(z),s=u=>u*u*(3-2*u),a=s(x-X),b=s(y-Y),c=s(z-Z),l=mix;return l(l(l(h3(X,Y,Z),h3(X+1,Y,Z),a),l(h3(X,Y+1,Z),h3(X+1,Y+1,Z),a),b),l(l(h3(X,Y,Z+1),h3(X+1,Y,Z+1),a),l(h3(X,Y+1,Z+1),h3(X+1,Y+1,Z+1),a),b),c)};
 const H=(r,a)=>{const c=Math.cos(a),s=Math.sin(a),base=3.5*Math.exp(-r/1.75),g=vn(c*7+9,s*7+9,r*.5)*.6+vn(c*16+9,s*16+9,r*.8)*.4;let h=base-.42*g*sm(.35,1.6,r)*Math.exp(-r/3.4)-.05*vn(c*r*3+20,s*r*3+20,4);const rim=2.62+.10*vn(c*3+5,s*3+5,1);if(r<.62)h=mix(rim-.85,Math.min(h,rim),sm(.16,.60,r));h+=.34*sm(3.6,6.5,r)*(vn(c*r*.7+30,s*r*.7+30,2)-.35);return h};
+let EXT=null;export const ctl={stare(s){EXT=s}};
 const R0=7.2,BOT=-3.1;
 lume({env:'park',envK:.38,key:[-4,4.5,5,3.1],shadow:20,fov:30,min:6,max:60,steps:[
  {h:'Vulcanul tău',p:'Alege ce fel de magmă are, apoi pornește erupția.',v:[.74,.15,20,0,-1.0,0],mv:[.74,.2,15.5,0,.3,0],sl:[SV,SG,SP],btns:[['Pornește erupția',start]],lb:[['Cameră cu magmă','',[-.0,-1.55,.9],-.30,.13],['Horn','',[.05,.9,.05],.30,.10,1.8]],on:()=>{er=0;press=0;wait=0;fl=0}},
@@ -39,10 +40,11 @@ lume({env:'park',envK:.38,key:[-4,4.5,5,3.1],shadow:20,fov:30,min:6,max:60,steps
   mesh(grid(60,200,(u,v)=>{const a=PI/2+v*1.5*PI;return[Math.cos(a)*R0,mix(BOT,H(R0,a),u),Math.sin(a)*R0]}),face.clone(),0,0,0,sc).material=mat('#3a2c21',{r:.95,g:.6,s:1.4,side:T.DoubleSide});
   const r=rng(8);ash=puncte(620,{add:false,soft:1});bomb=puncte(520,{soft:1});sc.add(ash.m,bomb.m);ash.S=Array.from({length:620},()=>({a:9}));bomb.S=Array.from({length:130},()=>({a:9}));G.r=r;
   lt=new T.PointLight('#ff6a22',0,14,1.5);lt.position.set(0,3.1,0);sc.add(lt);const l2=new T.PointLight('#ff6a2a',5,5,1.6);l2.position.set(1.4,-1.5,1.4);sc.add(l2);G.l2=l2},
- tick(a,dt,t,i){U.t.value+=dt;const X=ex(),r=G.r;if(wait&&!er){press+=dt*(.14+.12*gas);SP.sync?.(Math.min(1,press))}
+ tick(a,dt,t,i){U.t.value+=dt;if(EXT)({visc,gas}=EXT);const X=ex(),r=G.r;if(EXT){({visc,gas,press}=EXT);if(EXT.er&&!er){sh=1;peak=Math.max(.2,press)}er=EXT.er;wait=EXT.wait}
+  else{if(wait&&!er){press+=dt*(.14+.12*gas);SP.sync?.(Math.min(1,press))}
   if(press>=thr()&&!er){er=1;peak=Math.max(.2,press);wait=0;sh=1;a.F.say(X>.55?'Explozie!':'Erupe!',X>.55?'Cenușă, pietre aprinse și nori fierbinți.':'Lava iese și curge la vale.')}
-  if(er){press-=dt*(X>.55?.075:.045);SP.sync?.(Math.max(0,press));if(press<.04){er=0;press=0;a.F.say('S-a liniștit','Magma s-a golit. Cu timpul, se adună din nou.')}}
-  ease(U.co,'value',er?1:clamp(press/thr())*.9,dt,2.5);U.lv.value=mix(.42,1,U.co.value)*(1);if(!er&&press<.02)U.lv.value=mix(U.lv.value,.36,.5);ease(U.fl,'value',0,0);const g=er&&X<=.62?1:0;if(er)U.fl.value=Math.min(1,U.fl.value+dt*(X<=.55?.13:.05)*(1.1-visc*.5));else if(wait&&press<.45&&U.ht.value<.1)U.fl.value=0;ease(U.ht,'value',er?1:0,dt,er?2:.18);ease(U.ps,'value',press,dt,3);ease(U.el,'value',er?1:0,dt,2);sh=Math.max(er?.25*X:0,sh-dt*.7);
+  if(er){press-=dt*(X>.55?.075:.045);SP.sync?.(Math.max(0,press));if(press<.04){er=0;press=0;a.F.say('S-a liniștit','Magma s-a golit. Cu timpul, se adună din nou.')}}}
+  ease(U.co,'value',er?1:clamp(press/thr())*.9,dt,2.5);U.lv.value=mix(.42,1,U.co.value)*(1);if(!er&&press<.02)U.lv.value=mix(U.lv.value,.36,.5);ease(U.fl,'value',0,0);const g=er&&X<=.62?1:0;if(er)U.fl.value=Math.min(1,U.fl.value+dt*(X<=.55?.13:.05)*(1.1-visc*.5)*(EXT?1.6:1));else if(wait&&press<.45&&U.ht.value<.1)U.fl.value=0;ease(U.ht,'value',er?1:0,dt,er?2:.18);ease(U.ps,'value',press,dt,3);ease(U.el,'value',er?1:0,dt,2);sh=Math.max(er?.25*X:0,sh-dt*.7);
   lt.intensity=U.el.value*(26+10*Math.sin(U.t.value*17)*Math.sin(U.t.value*7));G.l2.intensity=4+6*press;a.follow=(a._f??=V()).set((Math.random()-.5)*sh*.10+(wait?(Math.random()-.5)*press*.03:0),(Math.random()-.5)*sh*.10,0);
   // cenusa
   let em=er?(X>.55?dt*95*X:dt*9):press>.3?dt*6:dt*2.2;G.e=(G.e||0)+em;const big=X>.55&&er;ash.S.forEach((p,j)=>{if(p.a>=1&&G.e>=1){G.e--;const an=r()*6.28,s=r();Object.assign(p,{a:0,x:Math.cos(an)*.25*s,z:Math.sin(an)*.25*s,y:2.1,vy:big?3.6+2.4*r()*peak:.5+.4*r(),vx:(r()-.5)*(big?.9:.2),vz:(r()-.5)*(big?.9:.2),L:big?7+4*r():4,b:big,k:r(),top:5.2+2.4*peak*X+r()*1.6})}

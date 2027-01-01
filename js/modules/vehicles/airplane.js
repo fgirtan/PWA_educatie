@@ -15,7 +15,7 @@
   defineModule({
     id: 'airplane', title: 'Cum zboară avionul', sub: 'Aripa, aerul și forța care ridică',
     start: function (api) {
-      const ctx = api.ctx;
+      let ctx = api.ctx; const G = api.scena('avion'); let d3 = false;
       let aoa = 6, speed = 0.6, alt = 0.5, vy = 0, flowT = 0, scroll = 0, aoaS = 6, buffet = 0;
       const MASS = 0.42;                                    // „greutatea” (în unități de portanță)
       let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -94,6 +94,7 @@
         aoaS = Art.damp(aoaS, aoa, 6, dt); buffet = Art.damp(buffet, stall ? 1 : 0, 4, dt);
         flowT += dt * (0.3 + v * 1.3); scroll += dt * v;
 
+        ctx = d3 ? api.gol : api.ctx;
         /* ---------- cerul (se închide la culoare cu altitudinea) ---------- */
         const top = Art.mix(Art.DAY.airplane[0], '#123a78', clamp((alt - 0.3) / 0.7, 0, 1)), bot = Art.mix(Art.DAY.airplane[1], '#7fb0dc', clamp((alt - 0.3) / 0.7, 0, 1));
         Art.daySky(ctx, api.W, api.H, { top: top, bottom: bot });
@@ -134,6 +135,14 @@
           if (stall && y0 < 0 && x < half * 0.4) { const k = clamp((half * 0.4 - x) / chord, 0, 1.5); y -= k * U * 0.05 * f; y += Math.sin(x * 0.06 + tt * 12 + row) * U * 0.03 * k * (0.4 + f); }
           return y;
         };
+        {
+          /* aerul ca fire de fum, în aceleași locuri ca în desen */
+          const kk = Lp / 38, aer = [];
+          for (let i = -7; i <= 7; i++) { if (!i) continue; const y0 = i * U * 0.095, near = Math.exp(-Math.pow(y0 / (chord * 0.6), 2)); for (let j = 0; j < 170; j++) { const q = 1 - ((j / 170 + flowT * 0.42) % 1), sx = q * W, e = Math.min(1, q * 6, (1 - q) * 6); aer.push([(sx - cx) / kk, (cy - wcy - flowY(sx - wcx, y0, t, i)) / kk, e * (0.25 + 0.4 * near) * (0.35 + 0.65 * ((j % 17) / 17)), stall && i < 0 && sx < wcx]); } }
+          d3 = G.desen(dt, (c) => { c.stare({ alt: alt, v: v, a: a, y: (cy - py) / kk, tr: stall, aer: aer }); return { pas: 6, plan: { k: kk, x0: cx, y0: cy, d: 105, sus: 9, lat: 6 } }; });
+          if (d3 && !G.ok) return;
+          ctx = d3 ? api.gol : api.ctx;
+        }
         ctx.save(); ctx.lineCap = 'round';
         for (let i = -7; i <= 7; i++) {
           if (i === 0) continue;
@@ -154,6 +163,7 @@
           const yy = wcy + flowY(sx - wcx, y0, t, 0), y2 = wcy + flowY(sx - wcx + 10, y0, t, 0);
           ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, yy); ctx.lineTo(sx + 10 + v * 8, y2); ctx.stroke();
         }
+        if (d3) { ctx = api.ctx; ctx.save(); }
         /* vârtejuri la angajare */
         if (buffet > 0.02) {
           for (let k = 0; k < 4; k++) {
@@ -165,12 +175,14 @@
         }
         ctx.restore();
 
+        if (d3) ctx = api.gol;
         /* ---------- avionul ---------- */
         Art.groundShadow(ctx, cx, Math.min(gy + U * 0.12, api.H - 4), Lp * 0.45 * clamp(1 - alt * 4, 0, 1) + 1, U * 0.03, 0.35 * clamp(1 - alt * 5, 0, 1));
         ctx.save(); ctx.translate(cx, py); ctx.rotate(-a);
         drawPlane(Lp, chord, wingLX, wingLY, stall, t);
         ctx.restore();
 
+        ctx = api.ctx;
         /* ---------- săgeți de forță ---------- */
         const F = Art.labelSize(U), LB = Art.LABEL_BG;
         const fa = (x, y, len, col, txt) => { Art.arrow(ctx, x, y, x, y + len, { color: col, width: Math.max(4, U * 0.022) }); Art.label(ctx, txt, x + U * 0.06, y + len * 0.6, { size: F, bg: LB, align: 'left', color: col }); };

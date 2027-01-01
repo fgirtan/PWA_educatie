@@ -20,7 +20,7 @@
   }
   window.defineModule = function (d) { MODS[d.id] = d; };
 
-  const $ = (s) => document.querySelector(s);
+  const $ = (s) => document.querySelector(s), clampN = (v, a, b) => Math.max(a, Math.min(b, v));
   let cur = null, curApi = null;
 
   function openModule(id) {
@@ -44,6 +44,7 @@
     const canvas = $('#mod-canvas');
     const ctx = canvas.getContext('2d');
     const cleanups = [];
+    let alive = true, rdt = 0.016;
     let panelH = 0;
 
     /* ---------- „camera” generală: zoom ×1…×4 și deplasare (nu la modulele cu zoom propriu) ---------- */
@@ -86,7 +87,7 @@
         const top = 62 + infoH;
         const freeH = Math.max(120, api.H - top - panelH);
         const freeW = side ? api.W - 372 : api.W;
-        api.freeW = freeW;
+        api.freeW = freeW; api.freeH = freeH;
         api.cx = freeW / 2;
         api.cy = top + freeH / 2;
         api.unit = Math.min(freeW, freeH) / 2;
@@ -144,7 +145,39 @@
         });
       },
       reshow: function () { if (!lastSay) return; if (textsOff()) setTexts(true, true); info.innerHTML = lastSay; info.classList.add('show'); clearTimeout(api._sayT); markNew(false); api.layout(); if (inst && inst.resize) inst.resize(); },
-      onCleanup: function (fn) { cleanups.push(fn); }
+      onCleanup: function (fn) { cleanups.push(fn); },
+      /* „creion fără cerneală”: când scena 3D desenează obiectele, codul vechi rulează mai departe (calcule, poziții), dar nu mai pune nimic pe ecran */
+      gol: (function () {
+        const o = { canvas: canvas }, g = { addColorStop: function () { }, setTransform: function () { } };
+        for (const k in CanvasRenderingContext2D.prototype) { let f = 0; try { f = typeof ctx[k] === 'function'; } catch (e) { } if (f) o[k] = function () { }; }
+        o.createLinearGradient = o.createRadialGradient = o.createConicGradient = o.createPattern = function () { return g; };
+        o.measureText = function (t) { ctx.font = o.font || ctx.font; return ctx.measureText(t); };
+        o.getTransform = function () { return ctx.getTransform(); };
+        return o;
+      })(),
+      /* scena 3D de sub desen: G.gata() spune dacă s-a încărcat. Dacă nu se poate (fără WebGL), modulul folosește desenul clasic. */
+      scena: function (nume) {
+        const gl = $('#mod-gl'), S = { d: null, nu: false, ctl: {}, t0: performance.now() };
+        const old = /[?&]clasic\b/.test(location.search) || !window.WebGL2RenderingContext;
+        if (old) S.nu = true;
+        else import('../../documentar/gazda.js').then((m) => m.deschide(nume)).then((d) => { if (!alive) return; S.d = d; S.ctl = d.ctl; gl.classList.add('on'); }).catch((e) => { S.nu = true; console.warn('3D', nume, e); });
+        cleanups.push(() => { gl.classList.remove('on'); if (S.d) S.d.gata(); S.d = null; });
+        /* întoarce true dacă s-a ocupat de desen; false = desenează modulul, ca înainte */
+        S.desen = function (dt, o) {
+          if (S.nu) return false;
+          ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+          if (!S.d) { ctx.save(); ctx.fillStyle = '#0d1420'; ctx.fillRect(-9999, -9999, 29999, 29999); ctx.restore(); if (performance.now() - S.t0 > 500) Art.text(ctx, 'Se încarcă…', api.cx, api.cy, { size: 22 }); return true; }
+          try { S.d.desen(api, view, dt, rdt, typeof o === 'function' ? o(S.ctl) : o); } catch (e) { S.nu = true; gl.classList.remove('on'); console.warn('3D', nume, e); return false; }
+          S.ok = true; return true;
+        };
+        S.pj = function (x, y, z) { return S.d.pj(x, y, z); };
+        S.eticheta = function (text, p, dx, dy, o) {           // eticheta modulului, legată cu o linie de un punct din scenă
+          const a = S.d.pj(p); if (!a[2]) return; const U = api.unit, hw = (text.length * 0.31 + 0.7) * Art.labelSize(U), al = (o && o.align) || 'center', l = al === 'left' ? 0 : al === 'right' ? 2 * hw : hw;
+          const x = clampN(a[0] + dx * U, 6 + l, api.freeW - 6 - 2 * hw + l), y = a[1] - dy * U;     // eticheta nu iese din zona liberă
+          Art.label(ctx, text, x, y, Object.assign({ size: Art.labelSize(U), bg: Art.LABEL_BG, tx: a[0], ty: a[1] }, o));
+        };
+        return S;
+      }
     };
 
     function resize() {
@@ -237,15 +270,15 @@
     cleanups.push(() => { if (tools) tools.removeEventListener('click', onTool); window.removeEventListener('keydown', onKey); canvas.classList.remove('laser'); });
 
     let inst = null;
-    let raf = 0, last = performance.now(), alive = true;
+    let raf = 0, last = performance.now();
     inst = def.start(api) || {};
     resize();
     syncTools();
 
     function loop(now) {
       if (!alive) return;
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));   // primul cadru poate avea un ceas mai vechi decât pornirea
-      last = now;
+      const dt = window.__pas || Math.max(0, Math.min(0.05, (now - last) / 1000));   // primul cadru poate avea un ceas mai vechi decât pornirea
+      last = now; rdt = dt;
       const sdt = paused ? 0 : dt * SPEEDS[speedI];
       vt += sdt;
       /* camera se apropie lin de țintă */
@@ -253,7 +286,7 @@
       view.z += (view.zt - view.z) * k; view.ox += (view.oxt - view.ox) * k; view.oy += (view.oyt - view.oy) * k;
       if (Math.abs(view.z - view.zt) < 1e-4) { view.z = view.zt; view.ox = view.oxt; view.oy = view.oyt; }
       const D = api.DPR;
-      if (view.oy > 0.5) { ctx.setTransform(D, 0, 0, D, 0, 0); ctx.fillStyle = Art.SCENE.space[1]; ctx.fillRect(0, 0, api.W, view.oy + 1); }   // fâșia de deasupra desenului
+      if (view.oy > 0.5 && !document.querySelector('#mod-gl.on')) { ctx.setTransform(D, 0, 0, D, 0, 0); ctx.fillStyle = Art.SCENE.space[1]; ctx.fillRect(0, 0, api.W, view.oy + 1); }   // fâșia de deasupra desenului
       ctx.setTransform(D * view.z, 0, 0, D * view.z, D * view.ox, D * view.oy);
       if (inst.frame && api.W >= 40 && api.H >= 40) inst.frame(sdt, vt);   // nu desenăm pe o suprafață încă nedimensionată
       ctx.setTransform(D, 0, 0, D, 0, 0);

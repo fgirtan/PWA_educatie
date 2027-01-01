@@ -68,6 +68,17 @@
 
       /* tremur natural: unde netede cu frecvențe diferite (nu zgomot aleator la fiecare cadru) */
       const nz = (t, k, ph) => 0.5 * Math.sin(t * 6.7 * k + ph) + 0.3 * Math.sin(t * 11.9 * k + ph * 2.3 + 1.7) + 0.2 * Math.sin(t * 19.3 * k + ph * 0.6 + 0.4);
+      const G = api.scena('erupe');
+      function manometru(U) {
+        /* manometru */
+        const mr = Math.max(30, U * 0.11), mx = mr + 18, my = api.cy - U * 0.3;
+        ctx.fillStyle = '#e8553c'; ctx.beginPath(); ctx.arc(mx, my, mr * 1.1, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke(); ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(mx, my, mr * 0.94, 0, TAU); ctx.fill(); ctx.lineWidth = 1.8; ctx.stroke();
+        const a0 = Math.PI * 0.8, span = Math.PI * 1.4;
+        for (const [f0, f1, col] of [[0, 0.55, '#3f9a94'], [0.55, 0.8, '#ffc23d'], [0.8, 1, '#e8553c']]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, mr * 0.12); ctx.beginPath(); ctx.arc(mx, my, mr * 0.78, a0 + span * f0, a0 + span * f1); ctx.stroke(); }
+        const ang = a0 + clamp(needle, 0, 1) * span; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(ang) * mr * 0.7, my + Math.sin(ang) * mr * 0.7); ctx.stroke();
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(mx, my, 4, 0, TAU); ctx.fill();
+        A.text(ctx, 'presiune', mx, my + mr + A.labelSize(U), { size: A.labelSize(U) });
+      }
       function frame(dt, t) {
         const W = api.W, H = api.H, cx = api.cx, U = api.unit, gy = api.cy + U * 0.35, ex = explosive();
         if (ptime && !erupt) { press += dt * (0.12 + 0.1 * gas); sl.set(Math.min(1, press)); }
@@ -94,6 +105,11 @@
         shake = Math.max(0, shake - dt * 0.9);
         dark = A.damp(dark, erupt && ex > 0.55 ? 1 : Math.min(0.6, ash.length / 80), 0.8, dt);
         needle = A.damp(needle, press, 6, dt);
+        if (G.desen(dt, (c) => { c.stare({ visc: visc, gas: gas, press: press, er: erupt, wait: ptime }); return { pas: 0, v: [0.74, 0.13, 19.5, 0, 0.9, 0] }; })) {
+          parts.length = ash.length = bombs.length = lava.length = 0;
+          if (G.ok) { G.eticheta('cameră magmatică', [1.1, -1.75, 1.1], 0.42, -0.2, { align: 'left' }); G.eticheta('coș', [0.1, 0.9, 0.1], 0.5, 0.2, { align: 'left' }); G.eticheta('crater', [0, 2.6, 0], -0.5, 0.1); manometru(U); }
+          return;
+        }
         const shk = erupt || (ptime && press > 0.3) ? (2 + 10 * shake + press * 4) * 0.5 : 0, sx = nz(t, 1, 0.9) * shk * 1.6, sy = nz(t, 1.3, 3.1) * shk * 0.8;
         ctx.save(); ctx.translate(sx, sy);
         ctx.drawImage(scene(W, H, gy, U), 0, 0);
@@ -191,15 +207,8 @@
         }
         ctx.restore();
 
-        /* manometru */
-        const mr = Math.max(30, U * 0.11), mx = mr + 18, my = api.cy - U * 0.3;
-        ctx.fillStyle = '#e8553c'; ctx.beginPath(); ctx.arc(mx, my, mr * 1.1, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke(); ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(mx, my, mr * 0.94, 0, TAU); ctx.fill(); ctx.lineWidth = 1.8; ctx.stroke();
-        const a0 = Math.PI * 0.8, span = Math.PI * 1.4;
-        for (const [f0, f1, col] of [[0, 0.55, '#3f9a94'], [0.55, 0.8, '#ffc23d'], [0.8, 1, '#e8553c']]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, mr * 0.12); ctx.beginPath(); ctx.arc(mx, my, mr * 0.78, a0 + span * f0, a0 + span * f1); ctx.stroke(); }
-        const ang = a0 + clamp(needle, 0, 1) * span; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(ang) * mr * 0.7, my + Math.sin(ang) * mr * 0.7); ctx.stroke();
-        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(mx, my, 4, 0, TAU); ctx.fill();
+        manometru(U);
         const fsz = A.labelSize(U), LB = A.LABEL_BG;
-        A.text(ctx, 'presiune', mx, my + mr + fsz, { size: fsz });
         A.label(ctx, 'cameră magmatică', cx + U * 0.2, gy + U * 0.3, { size: fsz, bg: LB, align: 'left', tx: cx + erx * 0.45, ty: chY - ery * 0.72 });
         A.label(ctx, 'coș', cx + U * 0.2, gy + U * 0.16, { size: fsz, bg: LB, align: 'left', tx: cx + cwid, ty: gy + U * 0.16 });
         A.label(ctx, 'crater', cx, topY - fsz * 1.6, { size: fsz, bg: LB });

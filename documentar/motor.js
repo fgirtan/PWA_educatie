@@ -3,6 +3,7 @@ import {arc} from './forme.js';
 const r=.45,L=1.5,PI=Math.PI,TOP=r+L+.34;let th=.6,rate=5,mode='run',G={},P,S,F,fl,sp=5;
 const py=a=>r*Math.cos(a)+Math.sqrt(L*L-(r*Math.sin(a))**2);
 const cu=(n)=>()=>{mode=n;th=n*PI+.02;hold=0};let hold=0;
+let EXT=null;export const ctl={stare(t){EXT=t},p:{piston:()=>V(-.47,G.pi.position.y+.1,.1),biela:()=>V(Math.sin(th)*r*.5,(py(th)+Math.cos(th)*r)/2,.16),cotit:()=>V(-Math.sin(th)*.3,-Math.cos(th)*.3,.25),in:[-1.6,3.3,-.1],ev:[1.6,3.3,-.1],bujie:[.06,3.55,.05]}};
 lume({env:'studio',envK:.75,bg:['#39434e','#1a2027','#07090c'],key:[-3,4,5,2.6],shadow:9,fov:26,min:1.5,max:20,steps:[
  {h:'Inima mașinii',p:'Motorul arde benzină în explozii mici și le transformă în mișcare. L-am tăiat ca să vedem înăuntru.',v:[-.42,.16,10.8,0,1.55,0],on:()=>{mode='run';rate=5},spin:.16},
  {h:'Trage aer și benzină',p:'Pistonul coboară. Se deschide o ușiță, iar aerul intră.',v:[-.18,.1,7,0,2.25,0],on:cu(0),lb:[['Supapă','ușița de intrare',()=>G.vi.localToWorld(V(0,.5,0)),-.26,.13],['Piston','',()=>V(.42,G.pi.position.y+.1,.3),.26,-.04]]},
@@ -52,7 +53,7 @@ lume({env:'studio',envK:.75,bg:['#39434e','#1a2027','#07090c'],key:[-3,4,5,2.6],
   G.fl=mesh(new T.PlaneGeometry(60,60),mat('#161a1f',{r:.5,g:.2,s:.4}),0,-1.25,0,sc);G.fl.rotation.x=-PI/2;G.fl.castShadow=false;
   mesh(box(2.4,.12,1.6,.03),mat('#22262b',{r:.5,m:.5}),0,-1.17,-.35,E);for(const x of[-.8,.8])mesh(box(.14,.35,.9,.03),dk,x,-.98,-.4,E)},
  tick(a,dt,t,i,rd){const four=i==6;G.e.visible=!four;G.q.visible=four;P.m.visible=S.m.visible=F.visible=!four;
-  if(mode=='run')th+=dt*rate*(i==0?.8:1);else{const k=th-mode*PI;if(k<PI-.03)th=Math.min(mode*PI+PI-.03,th+dt*(mode==2?(k<.06?.14:2.3):1.25));else{hold+=dt;if(hold>1.1){hold=0;th=mode*PI+.02}}}
+  if(EXT!=null)th=EXT;else if(mode=='run')th+=dt*rate*(i==0?.8:1);else{const k=th-mode*PI;if(k<PI-.03)th=Math.min(mode*PI+PI-.03,th+dt*(mode==2?(k<.06?.14:2.3):1.25));else{hold+=dt;if(hold>1.1){hold=0;th=mode*PI+.02}}}
   const c=((th%(4*PI))+4*PI)%(4*PI),s=Math.floor(c/PI),k=c/PI-s;
   if(four){G.c4.forEach((m,j)=>{m.set(th);const o=[0,3*PI,PI,2*PI][j],cc=((th+o)%(4*PI)+4*PI)%(4*PI),q=(cc-2*PI)/PI;G.gl[j].position.set(0,py(th+m.ph)+.55,0);G.gl[j].material.opacity=q>=0&&q<1?Math.exp(-q*3.2)*Math.min(1,q*14):0});G.fw.rotation.z=-th;fl.intensity=0;return}
   G.m.set(th);const li=s==0?Math.sin(PI*clamp(k*.98+.02))**.7*.16:0,lo=s==3?Math.sin(PI*clamp(k*.98+.02))**.7*.16:0;G.vi.position.y=2.72-li;G.ve.position.y=2.72-lo;G.ci.rotation.z=(c-PI/2)/2;G.co.rotation.z=(c-3.5*PI)/2;

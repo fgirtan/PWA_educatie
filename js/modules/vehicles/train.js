@@ -64,6 +64,7 @@
         up: () => { dragging = false; }
       });
       setMode('loc');
+      const VL = [-0.62, 0.10, 36, 1.5, 3.0, 0], VO = [0, 0.14, 7.4, 0, 0.75, 0];
       const WIRE = -178;                      // înălțimea firului de contact (unități locale)
 
       function drawLoco(x, y, sc, powered, t) {
@@ -101,6 +102,11 @@
         ctx.restore();
       }
 
+      const G = api.scena('tren');
+      function sfat(steer, cx, cy, U, F) {
+          Art.text(ctx, Math.abs(off) < 0.03 ? 'osia e centrată: roți egale ✓' : (steer > 0 ? 'roata dreaptă e mai rapidă → osia virează la stânga' : 'roata stângă e mai rapidă → osia virează la dreapta'), cx, cy - U * 0.85, { size: api.W < 500 ? Math.max(13, F * 0.9) : F * 1.05, color: '#ffd166' });
+          Art.text(ctx, curve ? 'în curbă: osia se ia singură după șine' : 'trage osia lateral cu degetul', cx, cy - U * 0.85 + F * 1.6, { size: Math.max(12, F * 0.9), color: 'rgba(255,255,255,0.75)' });
+      }
       function frame(dt, t) {
         const U = api.unit, F = Art.labelSize(U), LB = Art.LABEL_BG;
         if (mode === 'loc') {
@@ -114,6 +120,8 @@
           energy = clamp(energy + pw * dt / 3600, -1e9, 1e9);
           const W = api.W, H = api.H, gy = api.cy + U * 0.55;
           const FW = api.freeW, sc = clamp(Math.min(FW / 600, U / 215), 0.5, 1.7), tx = FW * 0.62;
+          const powered = live && thr > 0.05 && !brake && v > 1;
+          if (!G.desen(dt, (c) => { c.stare({ v: v / 3.6, thr: thr, fr: brake ? 1 : 0, pu: panto, off: null, cb: 0 }); return { pas: 5, v: VL }; })) {
           /* cer + dealuri îndepărtate (parallax lent) */
           Art.skyFill(ctx, 'train', W, gy, H);
           Art.land(ctx, 0, W, gy + 2, U / 300, dist * 1.0, { pal: 'amurg', shift: 500 }); Art.field(ctx, 0, W, gy, H, U / 300, dist * 1.1, { top: '#6b8f68', bot: '#35584f' });
@@ -133,8 +141,8 @@
           ctx.strokeStyle = '#1f2328'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, wy); ctx.lineTo(W, wy); ctx.stroke();
           /* tren */
           Art.groundShadow(ctx, tx - 70 * sc, gy + 2 * sc, 270 * sc, 6 * sc, 0.3);
-          const powered = live && thr > 0.05 && !brake && v > 1;
           drawLoco(tx, gy - 1 * sc, sc, powered, t);
+          }
           /* diagrama fluxului de energie (sus-stânga) */
           const dx0 = 12, dy0 = api.cy - U + 6, bw = Math.min(api.freeW - 24, Math.max(320, U * 1.6)), bh = F * (bw < 470 ? 4.4 : 3.9);
           Art.panel(ctx, dx0, dy0, bw, bh, { r: 12 });
@@ -149,10 +157,20 @@
           Art.text(ctx, Math.round(v) + ' km/h', dx0 + 4, dy0 + bh + F * 1.7, { size: F * 2, weight: 800, align: 'left' });
           info.innerHTML = !live ? '<b>⚠️ Pantograful e coborât:</b> nu vine curent · ' + (brake ? 'frânează cu saboții (fără recuperare)' : 'trenul merge din inerție') + ' · <b>Distanță:</b> ' + fmt(dist / 1000 * 3, 1) + ' km' : '<b>Putere:</b> ' + (brake ? 'recuperează ' + fmt(Math.max(0, v * 12), 0) + ' kW (înapoi în rețea)' : fmt(Math.max(0, pw), 0) + ' kW (din rețea)') + ' · <b>Distanță:</b> ' + fmt(dist / 1000 * 3, 1) + ' km';
         } else {
-          Art.scene(ctx, api.W, api.H, 'lab');
           const cx = api.cx, cy = api.cy, R0 = U * 0.28, lam = 0.45;
           if (!dragging) { const target = curve ? 0.55 : 0; offV += (-(off - target) * 14 - offV * 3.2) * dt; off += offV * dt; }
           wt += dt;
+          if (G.desen(dt, (c) => { c.stare({ v: 12, thr: 0.4, fr: 0, pu: 1, off: off, cb: curve }); return { pas: 4, v: VO }; })) {
+            if (!G.ok) return;
+            const o3 = off * 0.075, dL = 100 * (1 - lam * off * 0.35 * 0.9), dR = 100 * (1 + lam * off * 0.35 * 0.9);
+            G.eticheta('osie', [o3, 0.9, 0], 0, 0.2); G.eticheta('roată', [o3 - 0.84, 0.3, 0.6], -0.42, -0.02); G.eticheta('roată', [o3 + 0.84, 0.3, 0.6], 0.42, -0.02); G.eticheta('șină', [0.79, 0.02, 1.9], 0.34, -0.06);
+            const a = G.pj(-0.8 + o3, 1.68, 0), b = G.pj(0.8 + o3, 1.68, 0);
+            Art.text(ctx, 'diametru: ' + fmt(dL, 0) + '%', a[0] - U * 0.1, a[1] - U * 0.05, { size: F }); Art.text(ctx, 'diametru: ' + fmt(dR, 0) + '%', b[0] + U * 0.1, b[1] - U * 0.05, { size: F });
+            Art.arrow(ctx, a[0] - U * 0.1, a[1] - U * 0.11, a[0] - U * 0.1, a[1] - U * (0.11 + 0.11 * dL / 100), { color: '#7dffb0', width: Math.max(4, U * 0.018) });
+            Art.arrow(ctx, b[0] + U * 0.1, b[1] - U * 0.11, b[0] + U * 0.1, b[1] - U * (0.11 + 0.11 * dR / 100), { color: '#7dffb0', width: Math.max(4, U * 0.018) });
+            sfat(dR - dL, cx, cy, U, F); return;
+          }
+          Art.scene(ctx, api.W, api.H, 'lab');
           const gauge = U * 1.0;                                         // distanța dintre șine
           const ox = off * U * 0.35;
           const railY = cy + R0 * 1.05;
@@ -192,8 +210,7 @@
           Art.arrow(ctx, WL.x, ab, WL.x, ab - U * 0.11 * rL / R0, { color: '#7dffb0', width: Math.max(4, U * 0.018) });
           Art.arrow(ctx, WR.x, ab, WR.x, ab - U * 0.11 * rR / R0, { color: '#7dffb0', width: Math.max(4, U * 0.018) });
           const steer = rR - rL;
-          Art.text(ctx, Math.abs(off) < 0.03 ? 'osia e centrată: roți egale ✓' : (steer > 0 ? 'roata dreaptă e mai rapidă → osia virează la stânga' : 'roata stângă e mai rapidă → osia virează la dreapta'), cx, cy - U * 0.85, { size: api.W < 500 ? Math.max(13, F * 0.9) : F * 1.05, color: '#ffd166' });
-          Art.text(ctx, curve ? 'în curbă: osia se ia singură după șine' : 'trage osia lateral cu degetul', cx, cy - U * 0.85 + F * 1.6, { size: Math.max(12, F * 0.9), color: 'rgba(255,255,255,0.75)' });
+          sfat(steer, cx, cy, U, F);
         }
       }
       return { frame: frame };
