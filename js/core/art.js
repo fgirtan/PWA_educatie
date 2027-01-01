@@ -232,6 +232,20 @@
     ctx.fillStyle = col; ctx.fill(); if (b) grainFill(ctx, b[0], b[1], b[2], b[3], { dark: o.dark === undefined ? 0.42 : o.dark, light: o.light === undefined ? 0.28 : o.light });
     if (o.line) { ctx.strokeStyle = o.line; ctx.lineWidth = o.lw || 2; ctx.lineJoin = 'round'; ctx.stroke(); }
   }
+  /* stea cu coroană de flăcări tăiate din hârtie. cols = [miez, pete, flacără scurtă, flacără lungă] */
+  function star(ctx, cx, cy, R, t, cols, o) {
+    o = o || {}; const len = o.len === undefined ? 1 : o.len;
+    for (const [n, q, col, sp] of [[14, 0.62, cols[3], 0.05], [11, 0.38, cols[2], -0.07]]) {
+      ctx.beginPath(); for (let i = 0; i < n; i++) { const a = (i / n) * TAU + t * sp, b = TAU / n, h = R * (1 + q * len * (1 + 0.12 * Math.sin(i * 2.4 + t * 1.2))), p = (k, e) => [cx + Math.cos(a + b * k) * e, cy + Math.sin(a + b * k) * e], p0 = p(-0.5, R * 0.98), p1 = p(0.12, h), p2 = p(0.5, R * 0.98), c1 = p(-0.2, R * (1 + 0.16 * len)), c2 = p(0.2, R * (1 + 0.12 * len)); i ? ctx.lineTo(p0[0], p0[1]) : ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(c1[0], c1[1], p1[0], p1[1]); ctx.quadraticCurveTo(c2[0], c2[1], p2[0], p2[1]); }
+      ctx.closePath(); ctx.fillStyle = col; ctx.fill(); grainFill(ctx, cx - R, cy - R * 1.4, cx + R, cy + R * 1.4, { dark: 0.22, light: 0.3 });
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = cols[0]; ctx.fill(); grainFill(ctx, cx - R, cy - R, cx + R * 0.9, cy + R, { dark: 0.16, light: 0.5 });
+    if (o.face) {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(R, R); ctx.lineCap = 'round'; ctx.strokeStyle = '#7a3420'; ctx.lineWidth = 0.07; const bl = (t % 4.3) < 0.15;
+      for (const s of [-1, 1]) { if (bl) { ctx.beginPath(); ctx.moveTo(s * 0.34 - 0.1, -0.1); ctx.lineTo(s * 0.34 + 0.1, -0.1); ctx.stroke(); } else { ctx.fillStyle = '#5a2418'; ctx.beginPath(); ctx.ellipse(s * 0.34, -0.1, 0.085, 0.125, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s * 0.34 - 0.025, -0.15, 0.035, 0, TAU); ctx.fill(); } ctx.fillStyle = cols[2]; ctx.beginPath(); ctx.ellipse(s * 0.58, 0.16, 0.15, 0.1, 0, 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(0, 0.08, 0.3, 0.16 * Math.PI, 0.84 * Math.PI); ctx.stroke(); ctx.restore();
+    } else { ctx.fillStyle = cols[1]; for (const [a, d2, q] of [[0.4, 0.5, 0.17], [2.5, 0.45, 0.12], [4.3, 0.55, 0.2], [5.4, 0.2, 0.09]]) { ctx.beginPath(); ctx.arc(cx + Math.cos(a + t * 0.05) * R * d2, cy + Math.sin(a + t * 0.05) * R * d2, R * q, 0, TAU); ctx.fill(); } }
+  }
   /* formă organică („blob”) în jurul (x,y), care respiră ușor în timp */
   function blob(ctx, x, y, r, t, o) {
     o = o || {}; const n = o.points || 9, amp = o.amp === undefined ? 0.12 : o.amp, seed = o.seed || 0, sx = o.sx || 1, sy = o.sy || 1;
@@ -393,7 +407,7 @@
   const ink = (color) => shade(color, -0.45);
   const lineW = (U) => Math.max(1, U * 0.006);
 
-  window.Art = { cut: cut, band: band,
+  window.Art = { cut: cut, star: star, band: band,
     WORLDS, world, inkOf, grainFill, flush,
     SCENE, scene, labelSize, LABEL_BG, ink, lineW,
     TAU, C, clamp, lerp, ease, damp, spring, noise1, noise2, wobble,

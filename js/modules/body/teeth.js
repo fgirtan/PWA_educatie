@@ -130,6 +130,13 @@
       }
       function mouth(t) {
         const ar = getArches();
+        /* fața copilului, văzută de aproape: obraji, nas, pistrui, bărbie */
+        A.cut(ctx, [[500, -420], [900, -330], [1090, -40], [1060, 320], [880, 590], [640, 690], [500, 702], [360, 690], [120, 590], [-60, 320], [-90, -40], [100, -330]], '#f5c29c', { line: '#b06a4a', lw: 3, box: [-60, -100, 1050, 690], dark: 0.07, light: 0.12 });
+        ctx.fillStyle = 'rgba(236,112,96,0.42)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(500 + sd * 430, 130, 104, 74, sd * 0.2, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = '#cf8a62'; for (const sd of [-1, 1]) for (const [fx, fy, q] of [[330, 30, 6], [372, 62, 5], [300, 76, 5], [410, 22, 5], [350, 104, 4]]) { ctx.beginPath(); ctx.arc(500 + sd * fx, fy, q, 0, TAU); ctx.fill(); }
+        A.cut(ctx, [[500, -150], [556, -70], [604, -24], [584, 14], [540, 6], [500, 22], [460, 6], [416, 14], [396, -24], [444, -70]], '#eba67e', { line: '#b06a4a', lw: 2.5, dark: 0.12 });
+        ctx.fillStyle = '#8a4636'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(500 + sd * 46, 0, 17, 9, sd * -0.3, 0, TAU); ctx.fill(); }
+        ctx.strokeStyle = '#c77c58'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(500, 510, 96, 0.3 * Math.PI, 0.7 * Math.PI); ctx.stroke();
         ctx.save(); smooth(OPEN); ctx.clip();
         /* cavitatea gurii, cerul gurii și omușorul */
         const cg = ctx.createRadialGradient(500, 290, 30, 500, 300, 380); cg.addColorStop(0, '#2a0910'); cg.addColorStop(0.5, '#4a1220'); cg.addColorStop(1, '#6a1e2c'); ctx.fillStyle = cg; ctx.fillRect(100, 60, 800, 480);
@@ -221,15 +228,15 @@
       return {
         frame: function (dt, t) {
           A.scene(ctx, api.W, api.H, 'body');
-          V = mode === 'inside' ? mkView(api, [0, 0, 1000, 600], [200, 20, 600, 710]) : mode === 'caries' ? mkView(api, [0, 0, 1000, 600], [200, -110, 600, 760]) : mkView(api, [0, 0, 1000, 600], [70, -30, 860, 660]);
+          V = mode === 'inside' ? mkView(api, [0, 0, 1000, 600], [200, 20, 600, 710]) : mode === 'caries' ? mkView(api, [0, 0, 1000, 600], [200, -110, 600, 760]) : mkView(api, [0, -50, 1000, 690], [70, -50, 860, 700]);
           const N = V.N, ls = V.ls;
           ctx.save(); V.apply(ctx);
           if (mode === 'mouth') {
             const ar = mouth(t), U = ar.up, can = U.find((q) => q.kind === 'can' && q.side < 0), mol = U.filter((q) => q.kind === 'mol' && q.side > 0)[0];
-            lab('Incisivi: taie', 500, N ? 14 : 44, { tx: 500 - U[0].w * 0.5, ty: U[0].gy + U[0].h * 0.55 });
+            lab('Incisivi: taie', 500, N ? 30 : 52, { tx: 500 - U[0].w * 0.5, ty: U[0].gy + U[0].h * 0.55 });
             lab('Canini: rup', N ? 200 : 210, N ? 60 : 56, { tx: can.x, ty: can.gy + can.h * 0.6 });
             lab('Măsele: macină', N ? 790 : 800, N ? 60 : 56, { tx: mol.x, ty: mol.gy + mol.h * 0.6 });
-            A.text(ctx, adult ? '32 de dinți' : '20 de dinți de lapte', 500, N ? 580 : 566, { size: ls * 1.3, color: '#ffe08a' });
+            A.text(ctx, adult ? '32 de dinți' : '20 de dinți de lapte', 500, N ? 590 : 572, { size: ls * 1.3, color: '#7a2c3a', halo: false });
           } else if (mode === 'inside') {
             const cx = 500, cy = 300;
             jaw(cx, cy, [cx - 330, cx, cx + 330]); wholeTooth(cx - 330, cy); wholeTooth(cx + 330, cy); feeders(cx, cy); cutTooth(cx, cy, t, 0, false);

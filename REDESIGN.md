@@ -8,8 +8,8 @@ Ramura de lucru: `claude/vibrant-tesla-f34p89`. Publicat pe `main` cu acordul pr
 |---|---|
 | Interfață nouă, decor propriu, etichete și culori noi, copertă nouă* | 61 din 61 |
 | Desenele din interior refăcute **integral** (VERIFIED COMPLETE) | 3 din 61 |
-| Desenele din interior refăcute **parțial** | 45 din 61 |
-| Doar decorul și stilul sunt noi; silueta figurii principale e cea veche | 13 din 61 |
+| Desenele din interior refăcute **parțial** | 52 din 61 |
+| Doar decorul și stilul sunt noi; silueta figurii principale e cea veche | 6 din 61 |
 
 \* Big Bang, Gaura neagră și Explozii cosmice își păstrează fotografiile de copertă.
 
@@ -53,7 +53,7 @@ Toate modulele stăteau pe același fond bleumarin, cu aceleași panouri rotunji
 |---|---|---|---|---|---|
 | 1 | Big Bang (`bigbang`) | cerneală violet, praf cosmic | — | epocile și galaxiile | DIRECȚIE ȘI DECOR |
 | 2 | Gaura neagră (`blackhole`) | negru cald, disc de foc | — | discul și lentila gravitațională | DIRECȚIE ȘI DECOR |
-| 3 | Explozii cosmice (`explosions`) | nebuloasă prună și roz | — | steaua și exploziile | DIRECȚIE ȘI DECOR |
+| 3 | Explozii cosmice (`explosions`) | nebuloasă prună și roz | stelele, cu coroană de flăcări, în toate etapele | norii și undele exploziilor | IMPLEMENTARE PARȚIALĂ |
 | 4 | Laborator de gravitație (`gravity`) | țesătura spațiului, adâncită de masă | steaua cu flăcări, planete cu patru fețe diferite și inele | urmele | IMPLEMENTARE PARȚIALĂ |
 | 5 | Ziua, noaptea și anotimpurile (`seasons`) | bleumarin și alamă | globul, fereastra cu peisaj pe anotimpuri | schema Soare–Pământ | IMPLEMENTARE PARȚIALĂ |
 | 6 | Luna: faze și eclipse (`moon`) | planșă astronomică bleumarin | ferestrele „ce vezi de pe Pământ” | fazele | IMPLEMENTARE PARȚIALĂ |
@@ -75,7 +75,7 @@ Toate modulele stăteau pe același fond bleumarin, cu aceleași panouri rotunji
 | 17 | Mușchii (`muscles`) | sală de sport, spalier | copilul din scena brațului, capul figurii întregi | mușchii și oasele brațului, harta mușchilor | IMPLEMENTARE PARȚIALĂ |
 | 18 | Sângele (`blood`) | roz cu globule | corpul copilului cu vase | interiorul vasului, rana | IMPLEMENTARE PARȚIALĂ |
 | 19 | Microbii și apărarea corpului (`immune`) | vișiniu de microscop | modul vaccin: fișă de laborator, seringă, zone roșu/verde | microbii și globulele albe | IMPLEMENTARE PARȚIALĂ |
-| 20 | Dinții (`teeth`) | mentă de cabinet | — | gura, dintele, caria, periajul | DIRECȚIE ȘI DECOR |
+| 20 | Dinții (`teeth`) | mentă de cabinet | fața copilului din jurul gurii | dinții, caria, periuța | IMPLEMENTARE PARȚIALĂ |
 | 21 | Cum creștem (`growth`) | camera copilului | camera: tapet, lambriu, fereastră; personajele la toate vârstele | — | VERIFIED COMPLETE |
 | 22 | Microbii și mâinile murdare (`germs`) | verde cu microbi pe perete | dealurile, copiii sănătoși și bolnavi | mâinile, ficatul, viermișorii, celelalte scene | IMPLEMENTARE PARȚIALĂ |
 
@@ -87,7 +87,7 @@ Toate modulele stăteau pe același fond bleumarin, cu aceleași panouri rotunji
 | 24 | Cum „gândește” calculatorul (`binary`) | dulap de calculator din anii ’60 | comutatoarele, calculatorul cu ochi și tastatură | pixelii din modul Culori | IMPLEMENTARE PARȚIALĂ |
 | 25 | Telefonul mobil (`phone`) | câmp seara, oraș; noptieră | peisajul, cei doi copii care vorbesc | telefonul, turnurile, ecranul tactil | IMPLEMENTARE PARȚIALĂ |
 | 26 | Aparatul foto (`camera`) | camera obscură, lumină roșie | aparatul retro în secțiune, satul de toamnă | lentila, lumânarea | IMPLEMENTARE PARȚIALĂ |
-| 27 | Mecanisme (`mechanics`) | atelier de ceasornicar | — | roțile dințate, ceasul, pârghia | DIRECȚIE ȘI DECOR |
+| 27 | Mecanisme (`mechanics`) | atelier de ceasornicar | roțile dințate cu spițe, panoul de lemn | ceasul, macaraua, pârghia | IMPLEMENTARE PARȚIALĂ |
 | 28 | Motorul termic (`engine`) | garaj de cărămidă | — | motorul în secțiune | DIRECȚIE ȘI DECOR |
 | 29 | Panourile solare (`solar`) | asfințit de vară | peisajul | casa, panoul, bateria | IMPLEMENTARE PARȚIALĂ |
 | 30 | Mașina electrică (`emotor`) | drum de munte, verde | peisajul drumului | mașina și motorul | IMPLEMENTARE PARȚIALĂ |
@@ -96,13 +96,13 @@ Toate modulele stăteau pe același fond bleumarin, cu aceleași panouri rotunji
 | 33 | Trenul (`train`) | depou și câmp de lavandă | peisajul | locomotiva, pantograful, roțile | IMPLEMENTARE PARȚIALĂ |
 | 34 | Mașina (`car`) | apus portocaliu | peisajul | mașina, cadranele, frâna | IMPLEMENTARE PARȚIALĂ |
 | 35 | Elicopterul (`helicopter`) | vale de munte | peisajul | elicopterul | IMPLEMENTARE PARȚIALĂ |
-| 36 | Vaporul și submarinul (`boat`) | mare și baie | — | vaporul, submarinul | DIRECȚIE ȘI DECOR |
+| 36 | Vaporul și submarinul (`boat`) | mare și baie | vaporul cu căpitan, rățușca, submarinul galben cu echipaj | piatra, lemnul, bila | IMPLEMENTARE PARȚIALĂ |
 | 37 | Racheta: acțiune și reacțiune (`rocketphys`) | camera de petrecere, parc | peisajul, copilul | balonul, racheta | IMPLEMENTARE PARȚIALĂ |
 | 38 | Bicicleta (`bicycle`) | alee cu copaci | peisajul, copilul | bicicleta | IMPLEMENTARE PARȚIALĂ |
 | 39 | Pârghii și scripeți (`levers`) | parc verde | peisajul, oamenii | elefantul, scripeții | IMPLEMENTARE PARȚIALĂ |
 | 40 | Lumina și culorile (`light`) | catifea neagră, masă optică | câmpul de lavandă din modul cer | prisma, amestecul de culori | IMPLEMENTARE PARȚIALĂ |
 | 41 | Magneții (`magnets`) | pupitru de școală; marea noaptea | corabia și marea din modul busolă | magneții, obiectele, busola | IMPLEMENTARE PARȚIALĂ |
-| 42 | Frigiderul (`fridge`) | bucătărie cu faianță | — | frigiderul și circuitul | DIRECȚIE ȘI DECOR |
+| 42 | Frigiderul (`fridge`) | bucătărie cu faianță | frigiderul roșu, ușa cu desen, radioul, fructele, compresorul | alimentele, serpentinele | IMPLEMENTARE PARȚIALĂ |
 | 43 | Internetul (`internet`) | cartier, secțiune prin pământ | peisajul, personajele | casele, cablurile, satelitul | IMPLEMENTARE PARȚIALĂ |
 | 44 | Evoluția avioanelor (`planeevo`) | hangar | dealurile din scene | cele 14 avioane | IMPLEMENTARE PARȚIALĂ |
 | 45 | Evoluția mașinilor (`carevo`) | muzeu al automobilului | dealurile din scene | cele 10 mașini | IMPLEMENTARE PARȚIALĂ |
@@ -118,9 +118,9 @@ Toate modulele stăteau pe același fond bleumarin, cu aceleași panouri rotunji
 | 50 | Formarea reliefului (`relief`) | bloc geologic, munți înzăpeziți | blocul până la marginea ecranului, munții din spate | straturile | IMPLEMENTARE PARȚIALĂ |
 | 51 | Vulcani (`volcano`) | amurg violet | peisajul | vulcanul și erupția | IMPLEMENTARE PARȚIALĂ |
 | 52 | Straturile Pământului (`layers`) | glob tăiat, cerneală | globul: continente, umbră și nori decupați | straturile, tunelul | IMPLEMENTARE PARȚIALĂ |
-| 53 | Oceane și adâncimi (`ocean`) | mare în secțiune | — | animalele pe adâncimi | DIRECȚIE ȘI DECOR |
+| 53 | Oceane și adâncimi (`ocean`) | mare în secțiune | submersibilul cu explorator | animalele pe adâncimi | IMPLEMENTARE PARȚIALĂ |
 | 54 | Dinozaurii (`dinosaurs`) | vale preistorică; șantier | — | dinozaurii (stil aprobat, păstrat intenționat) | DIRECȚIE ȘI DECOR |
-| 55 | Circuitul apei (`watercycle`) | coastă cu munte | — | norii, râul, picătura | DIRECȚIE ȘI DECOR |
+| 55 | Circuitul apei (`watercycle`) | coastă cu munte | Soarele și norii cu chip, muntele | râul, marea | IMPLEMENTARE PARȚIALĂ |
 | 56 | Vremea (`weather`) | sat în trei anotimpuri | satul care trece vară → furtună → iarnă | norii, tornada | IMPLEMENTARE PARȚIALĂ |
 | 57 | Plantele (`plants`) | grădină cu gard | gardul și floarea-soarelui | planta, albina | IMPLEMENTARE PARȚIALĂ |
 | 58 | Habitatele lumii (`habitats`) | șase peisaje | — | animalele | DIRECȚIE ȘI DECOR |

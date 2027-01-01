@@ -7,9 +7,15 @@
   function cloudV(ctx, x, y, s, dark, a) {
     if (a <= 0.01) return; ctx.save(); ctx.globalAlpha *= a;
     const path = () => { ctx.beginPath(); for (const l of LOBES) { ctx.moveTo(x + l[0] * s + l[2] * s, y + l[1] * s); ctx.arc(x + l[0] * s, y + l[1] * s, l[2] * s, 0, TAU); } };
-    const g = ctx.createLinearGradient(0, y - s * 1.1, 0, y + s * 0.7); g.addColorStop(0, A.mix('#ffffff', '#aab2c0', dark)); g.addColorStop(0.55, A.mix('#f1f6fc', '#7f8898', dark)); g.addColorStop(1, A.mix('#b9cbe0', '#4c5463', dark));
-    path(); ctx.fillStyle = g; ctx.fill();
-    ctx.save(); ctx.clip(); const h = ctx.createRadialGradient(x - s * 0.45, y - s * 0.55, s * 0.1, x - s * 0.3, y - s * 0.4, s * 1.2); h.addColorStop(0, 'rgba(255,255,255,' + (0.75 - dark * 0.4) + ')'); h.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = h; ctx.fillRect(x - s * 2, y - s * 1.3, s * 4, s * 2.4); ctx.restore();
+    /* trei foițe suprapuse: umbra, norul, luminile; iar norul are chip */
+    path(); ctx.fillStyle = A.mix('#a9c3da', '#454e60', dark); ctx.fill();
+    ctx.save(); path(); ctx.clip();
+    ctx.fillStyle = A.mix('#eef5fa', '#77829a', dark); ctx.beginPath(); for (const l of LOBES) { const r = l[2] * s; ctx.moveTo(x + l[0] * s + r, y + l[1] * s - s * 0.2); ctx.arc(x + l[0] * s, y + l[1] * s - s * 0.2, r, 0, TAU); } ctx.fill();
+    ctx.fillStyle = A.mix('#ffffff', '#98a2b6', dark); ctx.beginPath(); for (const l of LOBES.slice(0, 5)) { const r = l[2] * s * 0.72; ctx.moveTo(x + l[0] * s + r - s * 0.1, y + l[1] * s - s * 0.26); ctx.arc(x + l[0] * s - s * 0.1, y + l[1] * s - s * 0.26, r, 0, TAU); } ctx.fill();
+    path(); A.grainFill(ctx, x - s, y - s, x + s, y + s * 0.8, { dark: 0.24, light: 0.3 }); ctx.restore();
+    if (s > 30) { const ey = y - s * 0.06, ink = A.mix('#5b6f8a', '#232a3a', dark); ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = s * 0.05; ctx.lineCap = 'round';
+      for (const d of [-1, 1]) { ctx.beginPath(); if (dark > 0.5) ctx.arc(x + d * s * 0.28, ey - s * 0.05, s * 0.09, 0.15 * Math.PI, 0.85 * Math.PI); else { ctx.ellipse(x + d * s * 0.28, ey, s * 0.055, s * 0.08, 0, 0, TAU); ctx.fill(); ctx.beginPath(); } ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(x, ey + s * 0.08, s * 0.12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); }
     ctx.restore();
   }
   /* panglică ce se lățește de-a lungul unui drum (râul) */
@@ -50,7 +56,7 @@
           /* Soarele */
           const sx = 92, sY = 72, sr = 38, hr = 80 + heatS * 70;
           const hg = ctx.createRadialGradient(sx, sY, sr * 0.6, sx, sY, hr); hg.addColorStop(0, 'rgba(255,240,170,' + (0.3 + heatS * 0.4) * (1 - coldK * 0.4) + ')'); hg.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(sx, sY, hr, 0, TAU); ctx.fill();
-          const sg = ctx.createRadialGradient(sx - sr * 0.3, sY - sr * 0.3, 2, sx, sY, sr); sg.addColorStop(0, '#fff8d0'); sg.addColorStop(0.7, cm('#ffe066', '#fff0b0')); sg.addColorStop(1, cm('#ffc93a', '#f6e08a')); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sY, sr, 0, TAU); ctx.fill();
+A.star(ctx, sx, sY, sr, t, [cm('#ffdc5e', '#ffeeb0'), '#ffc23d', cm('#ffab3d', '#f6d79a'), cm('#ee6f34', '#e6bd8a')], { face: true, len: 0.55 + heatS * 0.55 });
           /* nori albi, departe */
           A.cloud(ctx, ((300 + t * 3 - xa) % (xb - xa + 200)) + xa - 100, 190, 30, 0.6); A.cloud(ctx, ((980 + t * 2 - xa) % (xb - xa + 200)) + xa - 100, 90, 26, 0.5);
           /* munți îndepărtați, șterși */
@@ -59,10 +65,10 @@
           far([[xa, 436], [xa + 80, 428], [60, 430], [150, 424], [260, 432], [330, 428]], cm('#b9cfe4', '#ccd7e4'));
           /* muntele mare */
           const mpath = () => { ctx.beginPath(); ctx.moveTo(MT[0][0], 470); for (const p of MT) ctx.lineTo(p[0], p[1]); ctx.lineTo(Math.max(xb, 1500), 352); ctx.lineTo(Math.max(xb, 1500), 470); ctx.closePath(); };
-          mpath(); const rg = ctx.createLinearGradient(700, 150, 1000, 420); rg.addColorStop(0, cm('#a4a8b0', '#b6bcc6')); rg.addColorStop(1, cm('#6f747e', '#8a919c')); ctx.fillStyle = rg; ctx.fill();
+          mpath(); const rg = ctx.createLinearGradient(700, 150, 1000, 420); rg.addColorStop(0, cm('#a79bb4', '#b9bccb')); rg.addColorStop(1, cm('#6d6688', '#8a8fa6')); ctx.fillStyle = rg; ctx.fill();
           ctx.save(); ctx.clip();
           /* fețele umbrite (lumina vine din stânga-sus) */
-          ctx.fillStyle = 'rgba(40,48,66,0.3)';
+          ctx.fillStyle = 'rgba(52,38,84,0.42)';
           for (const f of [[[820, 146], [844, 172], [872, 204], [898, 240], [930, 262], [946, 340], [900, 420], [850, 420], [836, 300], [826, 220]], [[958, 244], [990, 268], [1032, 300], [1100, 328], [1100, 420], [990, 420], [970, 320]], [[690, 306], [722, 262], [730, 330], [716, 420], [690, 420]], [[1210, 346], [1500, 352], [1500, 430], [1230, 430]]]) { ctx.beginPath(); f.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); }
           /* crăpături și muchii de stâncă */
           ctx.strokeStyle = 'rgba(50,56,70,0.3)'; ctx.lineWidth = LWu; ctx.lineCap = 'round';

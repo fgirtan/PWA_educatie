@@ -42,45 +42,38 @@
       ctx.beginPath(); ctx.arc(0, 0, 23, 0, TAU); outline(ctx, '#626a78');
     },
     ship: function (ctx) {
-      const steel = '#55627a';
-      /* coș, suprastructură */
-      ctx.save(); ctx.translate(18, -62); ctx.rotate(-0.05); A.cylinder(ctx, -9, -24, 19, 30, '#3a3f4a', true); ctx.fillStyle = '#c8402e'; ctx.fillRect(-9, -18, 19, 7); ctx.fillStyle = '#16181d'; ctx.beginPath(); ctx.ellipse(0.5, -24, 9.5, 2.6, 0, 0, TAU); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = '#8a93a8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-34, -64); ctx.lineTo(-34, -92); ctx.moveTo(-42, -84); ctx.lineTo(-26, -84); ctx.stroke();
-      A.roundRectPath(ctx, -44, -66, 54, 18, 3); A.volumeFill(ctx, 0, -66, 0, -48, '#eef0f4', { hi: 0.1, lo: 0.2 }); outline(ctx, '#b8bfcc', 1.1);
-      ctx.fillStyle = '#2f4a6e'; for (let i = 0; i < 5; i++) ctx.fillRect(-40 + i * 10, -61, 7, 6);
-      A.roundRectPath(ctx, -62, -50, 102, 31, 3); A.volumeFill(ctx, 0, -50, 0, -19, '#e4e7ee', { hi: 0.12, lo: 0.22 }); outline(ctx, '#b8bfcc', 1.1);
-      ctx.fillStyle = '#2f4a6e'; for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.arc(-52 + i * 12, -36, 3.2, 0, TAU); ctx.fill(); }
-      /* macara/încărcătură la prova */
-      ctx.fillStyle = '#c98a3a'; ctx.fillRect(52, -31, 20, 12); ctx.fillStyle = '#4a7a9a'; ctx.fillRect(74, -31, 18, 12); ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1; ctx.strokeRect(52, -31, 20, 12); ctx.strokeRect(74, -31, 18, 12);
-      /* coca */
-      const hull = () => { ctx.beginPath(); ctx.moveTo(-110, -22); ctx.lineTo(112, -22); ctx.quadraticCurveTo(104, 10, 84, 35); ctx.lineTo(-90, 35); ctx.quadraticCurveTo(-108, 30, -110, -22); ctx.closePath(); };
-      hull(); const g = ctx.createLinearGradient(0, -22, 0, 35); g.addColorStop(0, A.shade(steel, 0.22)); g.addColorStop(0.5, steel); g.addColorStop(1, A.shade(steel, -0.4)); ctx.fillStyle = g; ctx.fill();
-      ctx.save(); hull(); ctx.clip();
-      ctx.fillStyle = '#b8382c'; ctx.fillRect(-112, 17, 226, 20); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(-112, 28, 226, 9);
-      ctx.fillStyle = '#eef0f4'; ctx.fillRect(-112, 14.5, 226, 2.8);
-      ctx.strokeStyle = 'rgba(20,26,40,0.22)'; ctx.lineWidth = 1; for (let x = -84; x < 100; x += 28) { ctx.beginPath(); ctx.moveTo(x, -22); ctx.lineTo(x, 15); ctx.stroke(); }
-      ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(-112, -20, 226, 4);
-      ctx.restore();
-      ctx.fillStyle = '#1e2a40'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(-88 + i * 20, -5, 2.6, 0, TAU); ctx.fill(); }
-      hull(); outline(ctx, steel, 1.5);
-      ctx.strokeStyle = '#c9d2e2'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-108, -29); ctx.lineTo(-64, -29); ctx.moveTo(42, -29); ctx.lineTo(110, -29); for (const x of [-108, -94, -80, -66, 44, 96, 110]) { ctx.moveTo(x, -29); ctx.lineTo(x, -22); } ctx.stroke();
+      const INK = '#3a2440', rr = (x, y, w, h, r, col) => { A.roundRectPath(ctx, x, y, w, h, r); ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, x, y, x + w * 0.4, y + h * 1.4, { dark: 0.26, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke(); };
+      /* coșurile */
+      for (const fx of [4, 30]) { rr(fx, -92, 17, 46, 2, '#f0634a'); ctx.fillStyle = '#fff3d6'; ctx.fillRect(fx + 1, -82, 15, 8); ctx.fillStyle = INK; ctx.fillRect(fx - 1.5, -94, 20, 5); }
+      /* catarg cu steaguri */
+      ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(78, -22); ctx.lineTo(78, -84); ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(78, -82); ctx.quadraticCurveTo(62, -70, 47, -84); ctx.moveTo(78, -82); ctx.quadraticCurveTo(96, -52, 108, -24); ctx.stroke();
+      for (const [x, y, c] of [[70, -77, '#ffc23d'], [60, -76, '#3f9a94'], [85, -71, '#f0634a'], [93, -56, '#ffc23d'], [101, -40, '#5a86c9']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 8); ctx.fill(); }
+      /* punțile: cabina căpitanului, apoi două rânduri de hublouri */
+      rr(-62, -46, 126, 26, 3, '#fff3d6'); rr(-54, -66, 52, 22, 3, '#ffe2a6'); rr(-60, -71, 64, 6, 3, '#f0634a');
+      ctx.fillStyle = '#bfeaf6'; A.roundRectPath(ctx, -49, -62, 42, 15, 3); ctx.fill(); ctx.save(); ctx.clip(); window.People.head(ctx, -34, -51, 8, 0, { age: 'adult', look: [-0.6, 0], eyes: 1, hair: '#4a2530' }); ctx.fillStyle = '#fff8e6'; ctx.fillRect(-43, -62, 18, 5); ctx.fillStyle = '#26406e'; ctx.fillRect(-44, -58, 20, 3); ctx.restore();
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.4; A.roundRectPath(ctx, -49, -62, 42, 15, 3); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-20, -62); ctx.lineTo(-20, -47); ctx.stroke();
+      for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(-49 + i * 20, -33, 5, 0, TAU); ctx.fillStyle = '#7fc8de'; ctx.fill(); ctx.stroke(); }
+      /* coca: turcoaz sus, roșu sub linia apei */
+      const hull = () => { ctx.beginPath(); ctx.moveTo(-112, -28); ctx.quadraticCurveTo(-90, -20, -62, -20); ctx.lineTo(112, -20); ctx.quadraticCurveTo(108, 12, 86, 35); ctx.lineTo(-84, 35); ctx.quadraticCurveTo(-104, 10, -112, -28); ctx.closePath(); };
+      hull(); ctx.fillStyle = '#2f8a94'; ctx.fill(); ctx.save(); ctx.clip();
+      ctx.fillStyle = '#d9483a'; ctx.fillRect(-116, 15, 232, 22); ctx.fillStyle = '#fff3d6'; ctx.fillRect(-116, 11, 232, 5); ctx.fillStyle = '#4fb0b4'; ctx.fillRect(-116, -30, 232, 15);
+      hull(); A.grainFill(ctx, -60, -28, 60, 40, { dark: 0.36, light: 0.26 });
+      ctx.fillStyle = '#1e5a66'; for (let x = -92; x < 104; x += 16) { ctx.beginPath(); ctx.arc(x, 3, 1.6, 0, TAU); ctx.fill(); } ctx.restore();
+      hull(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+      /* ancora și colacii */
+      ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-86, -13); ctx.lineTo(-86, 2); ctx.moveTo(-91, -8); ctx.lineTo(-81, -8); ctx.moveTo(-93, -3); ctx.quadraticCurveTo(-86, 8, -79, -3); ctx.stroke();
+      for (const x of [76, 92]) { ctx.lineWidth = 4; ctx.strokeStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(x, -7, 5, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#f0634a'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x, -7, 5, k * TAU / 4, k * TAU / 4 + 0.7); ctx.stroke(); } }
     },
     duck: function (ctx) {
-      const y = '#ffd43a';
-      /* coada + corp */
-      ctx.beginPath(); A.smoothPath(ctx, [[-33, -6], [-27, -1], [-12, -6], [6, -5], [22, 2], [30, 12], [22, 26], [0, 30], [-20, 27], [-31, 15]], true, 0.55);
-      const g = ctx.createLinearGradient(-10, -10, 8, 30); g.addColorStop(0, '#ffe778'); g.addColorStop(0.5, y); g.addColorStop(1, '#e09a14'); ctx.fillStyle = g; ctx.fill(); outline(ctx, '#e0a020', 1.3);
-      /* aripa */
-      ctx.beginPath(); ctx.moveTo(-18, 8); ctx.quadraticCurveTo(-4, -2, 10, 9); ctx.quadraticCurveTo(0, 22, -18, 8); ctx.fillStyle = '#f6bd22'; ctx.fill(); outline(ctx, '#e0a020', 1);
-      /* capul */
-      ctx.beginPath(); ctx.arc(13, -14, 16, 0, TAU); const h = ctx.createRadialGradient(8, -20, 2, 13, -14, 17); h.addColorStop(0, '#fff09a'); h.addColorStop(0.55, y); h.addColorStop(1, '#e6a61c'); ctx.fillStyle = h; ctx.fill(); outline(ctx, '#e0a020', 1.3);
-      /* ciocul */
-      ctx.beginPath(); ctx.moveTo(25, -15); ctx.quadraticCurveTo(36, -17, 39, -11); ctx.quadraticCurveTo(34, -6, 25, -8); ctx.closePath(); A.volumeFill(ctx, 0, -17, 0, -6, '#f08a2a', { hi: 0.25, lo: 0.25 }); outline(ctx, '#f08a2a', 1);
-      ctx.strokeStyle = A.ink('#f08a2a'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(26, -11.4); ctx.quadraticCurveTo(33, -10.6, 38.4, -11.2); ctx.stroke();
-      /* ochiul */
-      ctx.fillStyle = '#1c1a20'; ctx.beginPath(); ctx.arc(18.5, -18, 3, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(17.5, -19, 1, 0, TAU); ctx.fill();
-      /* luciu de cauciuc */
-      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(6, -24, 5, 2.4, -0.5, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(-12, 1, 9, 2.6, -0.2, 0, TAU); ctx.fill();
+      const L = '#9a4a14', lw = 1.8;
+      /* corp cu coada ridicată, aripă, cap mare, cioc desfăcut */
+      A.cut(ctx, [[-38, -12], [-27, -3], [-10, -3], [8, -4], [24, 2], [32, 13], [23, 26], [0, 30], [-22, 27], [-34, 12]], '#ffcb2e', { line: L, lw: lw });
+      ctx.fillStyle = '#f7a823'; ctx.beginPath(); ctx.moveTo(-22, 6); ctx.bezierCurveTo(-8, -2, 10, 2, 12, 11); ctx.quadraticCurveTo(6, 13, 4, 17); ctx.quadraticCurveTo(-2, 16, -5, 20); ctx.quadraticCurveTo(-20, 20, -22, 6); ctx.fill(); ctx.strokeStyle = L; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6, -31); ctx.quadraticCurveTo(0, -42, 8, -43); ctx.quadraticCurveTo(7, -37, 12, -33); ctx.fillStyle = '#ffcb2e'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(12, -15, 18.5, 0, TAU); ctx.fillStyle = '#ffd84a'; ctx.fill(); A.grainFill(ctx, 0, -32, 26, 4, { dark: 0.3, light: 0.4 }); ctx.lineWidth = lw; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(25, -15); ctx.quadraticCurveTo(38, -20, 44, -13); ctx.quadraticCurveTo(36, -9, 40, -5); ctx.quadraticCurveTo(30, -2, 24, -8); ctx.closePath(); ctx.fillStyle = '#f0634a'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(26, -11); ctx.lineTo(39, -11); ctx.stroke();
+      ctx.fillStyle = '#fff8e6'; ctx.beginPath(); ctx.ellipse(18, -20, 6, 7, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#3a2440'; ctx.beginPath(); ctx.ellipse(19.5, -19.5, 3.6, 4.6, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(18.3, -21.4, 1.4, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ff9d5c'; ctx.beginPath(); ctx.ellipse(8, -8, 4.5, 3, 0, 0, TAU); ctx.fill();
     }
   };
 
@@ -88,26 +81,26 @@
   const HULL = [[-170, 0], [-161, -24], [-122, -38], [-40, -40], [60, -38], [130, -23], [167, -7], [167, 7], [130, 23], [60, 38], [-40, 40], [-122, 38], [-161, 24]];
   const TANKS = [-116, 78];
   function submarine(ctx, t, ballast) {
-    const hc = '#5d6878';
+    const hc = '#f5b52e';
     /* elicea */
     ctx.save(); ctx.translate(176, 0);
     for (let i = 0; i < 3; i++) { const a = t * 8 + i * TAU / 3, c = Math.cos(a); ctx.fillStyle = c > 0 ? '#d1a552' : '#9a7430'; ctx.beginPath(); ctx.ellipse(0, Math.sin(a) * 15, 4.5, Math.abs(c) * 15 + 2.5, 0, 0, TAU); ctx.fill(); }
     A.cylinder(ctx, -10, -5, 14, 10, '#b08a44'); ctx.restore();
     /* cârme */
-    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(112, s * 26); ctx.lineTo(146, s * 54); ctx.lineTo(160, s * 52); ctx.lineTo(158, s * 10); ctx.closePath(); A.volumeFill(ctx, 0, -54, 0, 54, '#4a5464', { hi: 0.2, lo: 0.3 }); outline(ctx, '#4a5464'); }
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(112, s * 26); ctx.lineTo(146, s * 54); ctx.lineTo(160, s * 52); ctx.lineTo(158, s * 10); ctx.closePath(); A.volumeFill(ctx, 0, -54, 0, 54, '#e8542f', { hi: 0.2, lo: 0.3 }); outline(ctx, '#e8542f', 2); }
     /* periscop, antenă, turn */
     A.cylinder(ctx, -3, -116, 6, 36, '#8a93a8', true); A.roundRectPath(ctx, -3, -119, 17, 8, 3); ctx.fillStyle = '#8a93a8'; ctx.fill(); outline(ctx, '#8a93a8', 1); ctx.fillStyle = '#bfe6ff'; ctx.fillRect(10, -117.5, 3, 5);
     ctx.strokeStyle = '#8a93a8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, -84); ctx.lineTo(18, -106); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-40, -34); ctx.lineTo(-36, -74); ctx.quadraticCurveTo(-34, -85, -22, -85); ctx.lineTo(24, -85); ctx.quadraticCurveTo(36, -84, 38, -72); ctx.lineTo(44, -34); ctx.closePath();
     A.volumeFill(ctx, 0, -86, 0, -30, hc, { hi: 0.32, lo: 0.25 }); outline(ctx, hc);
-    A.roundRectPath(ctx, -62, -66, 24, 5, 2.5); ctx.fillStyle = '#4a5464'; ctx.fill();
-    for (const px of [-12, 10]) { ctx.fillStyle = '#2a3442'; ctx.beginPath(); ctx.arc(px, -64, 6.5, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(px, -64, 4.6, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(px - 1.5, -65.5, 1.4, 0, TAU); ctx.fill(); }
+    A.roundRectPath(ctx, -62, -66, 24, 6, 3); ctx.fillStyle = '#e8542f'; ctx.fill(); A.roundRectPath(ctx, -34, -84, 68, 8, 4); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -59, 15, 0, TAU); ctx.fillStyle = '#bfeaf6'; ctx.fill(); ctx.save(); ctx.clip(); window.People.head(ctx, 0, -55, 11, t, { age: 'child', hair: '#4a2530', look: [-0.7, 0.1] }); ctx.restore(); ctx.beginPath(); ctx.arc(0, -59, 15, 0, TAU); ctx.strokeStyle = '#8a4a1c'; ctx.lineWidth = 3.4; ctx.stroke();
     /* coca */
     const hull = () => { ctx.beginPath(); A.smoothPath(ctx, HULL, true, 0.5); };
-    hull(); const g = ctx.createLinearGradient(0, -40, 0, 40); g.addColorStop(0, '#93a0b2'); g.addColorStop(0.45, hc); g.addColorStop(1, '#283040'); ctx.fillStyle = g; ctx.fill();
+    hull(); const g = ctx.createLinearGradient(0, -40, 0, 40); g.addColorStop(0, '#ffd257'); g.addColorStop(0.45, hc); g.addColorStop(1, '#d98a1e'); ctx.fillStyle = g; ctx.fill();
     /* interiorul (peretele e „tăiat”, ca să vedem înăuntru) */
     ctx.save(); hull(); ctx.clip();
-    A.roundRectPath(ctx, -150, -30, 268, 60, 24); ctx.fillStyle = '#161d29'; ctx.fill();
+    A.roundRectPath(ctx, -150, -30, 268, 60, 24); ctx.fillStyle = '#26406e'; ctx.fill();
     /* camera echipajului */
     A.roundRectPath(ctx, -80, -25, 122, 50, 6); const rg = ctx.createLinearGradient(0, -25, 0, 25); rg.addColorStop(0, '#f3ead4'); rg.addColorStop(1, '#cfc2a2'); ctx.fillStyle = rg; ctx.fill();
     ctx.fillStyle = '#7d7868'; ctx.fillRect(-80, 11, 122, 14); ctx.fillStyle = '#5a5648'; for (let i = 0; i < 7; i++) ctx.fillRect(-76 + i * 17, 14, 13, 9);
@@ -117,6 +110,9 @@
     ctx.strokeStyle = '#8a7a58'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-22, 9); ctx.lineTo(-22, -34); ctx.moveTo(-14, 9); ctx.lineTo(-14, -34); for (let y = 4; y > -30; y -= 6) { ctx.moveTo(-22, y); ctx.lineTo(-14, y); } ctx.stroke();
     ctx.fillStyle = '#4a5464'; ctx.beginPath(); ctx.moveTo(14, 9); ctx.lineTo(16, -8); ctx.lineTo(34, -12); ctx.lineTo(36, 9); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#6fe0a0'; ctx.fillRect(19, -7, 7, 5); ctx.fillStyle = '#ffd166'; ctx.fillRect(28, -8, 4, 3); ctx.fillStyle = '#ff7a6a'; ctx.fillRect(28, -3, 4, 3);
     for (const by of [-12, 2]) { ctx.fillStyle = '#6a7fa8'; A.roundRectPath(ctx, -76, by, 36, 5, 2); ctx.fill(); ctx.fillStyle = '#f4f4f0'; A.roundRectPath(ctx, -75, by - 3, 9, 4, 2); ctx.fill(); }
+    /* echipajul: unul doarme, unul stă la pupitru */
+    window.People.head(ctx, -70, -18, 6, t, { age: 'adult', hair: '#a8562a', eyes: 0, seed: 3 });
+    ctx.fillStyle = '#e8542f'; A.roundRectPath(ctx, -5, -4, 13, 14, 5); ctx.fill(); window.People.head(ctx, 1.5, -11, 8, t, { age: 'adult', hair: '#4a2530', look: [0.7, 0.3], seed: 5 });
     /* buteliile de aer comprimat */
     for (const [bx, dir] of [[-76, -1], [16, 1]]) { A.cylinder(ctx, bx, -23, 24, 7, '#e2b23c'); ctx.strokeStyle = '#b8c2d2'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(dir < 0 ? bx : bx + 24, -19.5); ctx.lineTo(dir < 0 ? -86 : 48, -19.5); ctx.stroke(); }
     /* motorul electric + axul elicei */
@@ -138,7 +134,7 @@
     A.roundRectPath(ctx, -150, -30, 268, 60, 24); ctx.save(); hull(); ctx.clip(); ctx.strokeStyle = 'rgba(230,238,250,0.35)'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
     /* luciu pe cocă + contur */
     ctx.save(); hull(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.ellipse(-20, -39, 130, 5, 0, 0, TAU); ctx.fill(); ctx.restore();
-    hull(); outline(ctx, hc, 1.8);
+    hull(); ctx.strokeStyle = '#8a4a1c'; ctx.lineWidth = 2.6; ctx.stroke();
   }
 
   defineModule({

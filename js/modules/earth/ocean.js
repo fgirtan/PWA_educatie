@@ -104,28 +104,23 @@
       /* submersibil de cercetare (tip „Alvin”) */
       function drawSub(x, y, t, k) {
         ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
-        const hull = ctx.createLinearGradient(0, -16, 0, 16); hull.addColorStop(0, '#fbfbf6'); hull.addColorStop(0.5, '#e4e4dc'); hull.addColorStop(1, '#a8aca8');
         /* elice */
         const pr = Math.sin(t * 18);
         ctx.fillStyle = '#5a6470'; ctx.fillRect(-40, -2, 8, 4);
         ctx.fillStyle = '#3a4450'; ctx.beginPath(); ctx.ellipse(-41, 0, 2.5, 9 * Math.abs(pr) + 1.5, 0, 0, 7); ctx.fill();
         /* coada / cârme */
         ctx.fillStyle = '#d24a2a'; ctx.beginPath(); ctx.moveTo(-28, -6); ctx.lineTo(-38, -14); ctx.lineTo(-36, -2); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-28, 6); ctx.lineTo(-38, 14); ctx.lineTo(-36, 2); ctx.closePath(); ctx.fill();
-        /* corp */
-        ctx.beginPath(); Art.smoothPath(ctx, [[30, 2], [24, -12], [4, -16], [-20, -14], [-32, -6], [-34, 2], [-28, 10], [-6, 15], [18, 13]], true);
-        ctx.fillStyle = hull; ctx.fill(); ctx.strokeStyle = Art.ink('#e4e4dc'); ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.save(); ctx.clip(); ctx.fillStyle = '#d24a2a'; ctx.fillRect(-40, 5, 80, 4); ctx.restore();
-        /* turelă */
-        ctx.beginPath(); Art.roundRectPath(ctx, -12, -24, 20, 10, 4); ctx.fillStyle = '#ecece4'; ctx.fill(); ctx.strokeStyle = Art.ink('#e4e4dc'); ctx.stroke();
-        ctx.fillStyle = '#2a3440'; ctx.fillRect(-6, -21, 8, 3);
-        /* hublou */
-        const gl = ctx.createLinearGradient(14, -8, 22, 2); gl.addColorStop(0, '#6ab0d8'); gl.addColorStop(1, '#1a4a6a');
-        ctx.beginPath(); ctx.arc(17, -3, 5.5, 0, 7); ctx.fillStyle = gl; ctx.fill(); ctx.strokeStyle = '#5a6068'; ctx.lineWidth = 1.6; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(15.5, -4.8, 1.5, 0, 7); ctx.fill();
-        /* braț manipulator + far */
-        ctx.strokeStyle = '#7a808a'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(14, 11); ctx.lineTo(26, 16); ctx.lineTo(32, 12); ctx.stroke();
-        ctx.fillStyle = '#4a5058'; ctx.beginPath(); Art.roundRectPath(ctx, 24, -14, 7, 6, 2); ctx.fill();
-        ctx.fillStyle = depth > 150 ? '#fff6d8' : '#c8ccd0'; ctx.beginPath(); ctx.arc(31, -11, 2.2, 0, 7); ctx.fill();
+        /* corp galben, cu dungă și cupolă de sticlă în care stă exploratorul */
+        Art.cut(ctx, [[28, 4], [22, -9], [4, -13], [-18, -13], [-33, -6], [-35, 2], [-28, 11], [-6, 16], [18, 14]], '#ffc23d', { line: '#8a4a1c', lw: 1.6 });
+        ctx.strokeStyle = '#e8542f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-33, 5); ctx.quadraticCurveTo(-8, 11, 24, 8); ctx.stroke();
+        for (const hx of [-22, -10]) { ctx.beginPath(); ctx.arc(hx, -3, 3.6, 0, 7); ctx.fillStyle = '#bfeaf6'; ctx.fill(); ctx.strokeStyle = '#8a4a1c'; ctx.lineWidth = 1.3; ctx.stroke(); }
+        ctx.fillStyle = '#dff6fb'; ctx.beginPath(); ctx.arc(11, -7, 13, 0, 7); ctx.fill();
+        window.People.head(ctx, 11, -5, 8.5, t, { age: 'child', hair: '#4a2530', look: [0.7, 0.3] });
+        ctx.strokeStyle = '#8a4a1c'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(11, -7, 13, 0, 7); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(11, -7, 10, 3.5, 4.4); ctx.stroke();
+        /* braț cu clește și far */
+        ctx.strokeStyle = '#7a4a30'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(10, 15); ctx.lineTo(24, 20); ctx.lineTo(33, 15); ctx.stroke(); ctx.beginPath(); ctx.arc(36, 14, 3, 0.6, 5.4); ctx.stroke();
+        ctx.fillStyle = '#e8542f'; ctx.beginPath(); Art.roundRectPath(ctx, 24, -14, 8, 7, 2); ctx.fill();
+        ctx.fillStyle = depth > 150 ? '#fff6d8' : '#fff0c0'; ctx.beginPath(); ctx.arc(32.5, -10.5, 2.8, 0, 7); ctx.fill();
         ctx.restore();
       }
       function frame(dt, t) {

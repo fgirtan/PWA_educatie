@@ -36,25 +36,23 @@
       gearPath(c, n, rad, m);
       const g = c.createRadialGradient(0, 0, rHub, 0, 0, rOut); g.addColorStop(0, Art.shade(col, 0.18)); g.addColorStop(0.75, col); g.addColorStop(1, Art.shade(col, -0.3));
       c.fillStyle = g; c.fill();
-      c.save(); c.clip();
-      let s = n * 31 + 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      for (let r = rHub; r < rOut; r += 1.6) { c.strokeStyle = 'rgba(' + (rnd() < 0.5 ? '255,255,255' : '0,0,0') + ',' + (0.03 + rnd() * 0.05) + ')'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke(); }
-      c.restore();
+      Art.grainFill(c, -rOut, -rOut, rOut, rOut, { dark: 0.3, light: 0.3 });
       c.strokeStyle = Art.shade(col, -0.55); c.lineWidth = 1.4; c.stroke();
       /* treaptă: obada (rim) iese în relief față de disc */
       if (rWeb > rHub + m) {
         c.beginPath(); c.arc(0, 0, rWeb, 0, TAU);
         const wg = c.createRadialGradient(0, 0, rHub, 0, 0, rWeb); wg.addColorStop(0, Art.shade(col, -0.12)); wg.addColorStop(1, Art.shade(col, -0.38)); c.fillStyle = wg; c.fill();
         c.strokeStyle = Art.shade(col, 0.35); c.lineWidth = 1.5; c.stroke();
-        /* găuri de ușurare */
-        const holes = n >= 18 ? 6 : n >= 11 ? 5 : 4, hr = (rWeb - rHub) * 0.34, hc = (rWeb + rHub) / 2;
-        if (hr > 3) {
-          c.save(); c.globalCompositeOperation = 'destination-out';
-          for (let k = 0; k < holes; k++) { const a = k / holes * TAU + 0.3; c.beginPath(); c.arc(Math.cos(a) * hc, Math.sin(a) * hc, hr, 0, TAU); c.fill(); }
-          c.restore();
-          for (let k = 0; k < holes; k++) { const a = k / holes * TAU + 0.3; c.strokeStyle = Art.shade(col, -0.6); c.lineWidth = 2; c.beginPath(); c.arc(Math.cos(a) * hc, Math.sin(a) * hc, hr, 0, TAU); c.stroke(); }
+        /* spițe: ferestre rotunjite decupate între brațe */
+        const sp = n >= 18 ? 6 : n >= 11 ? 5 : 4, r0 = rHub * 1.16, r1 = rWeb * 0.9, half = TAU / sp / 2;
+        if (r1 - r0 > 5) {
+          const win = (k) => { const a = k * TAU / sp + 0.3, g1 = half - m * 0.7 / r1, g0 = Math.max(0.1, half - m * 0.7 / r0); c.beginPath(); c.arc(0, 0, r1, a - g1, a + g1); c.lineTo(Math.cos(a + g0) * r0, Math.sin(a + g0) * r0); c.arc(0, 0, r0, a + g0, a - g0, true); c.closePath(); };
+          c.lineJoin = 'round'; c.save(); c.globalCompositeOperation = 'destination-out'; for (let k = 0; k < sp; k++) { win(k); c.fill(); } c.restore();
+          c.strokeStyle = Art.shade(col, -0.55); c.lineWidth = 2; for (let k = 0; k < sp; k++) { win(k); c.stroke(); }
         }
       }
+      /* punct alb pe obadă: se vede ușor câte ture face roata */
+      c.fillStyle = '#fff8e6'; c.beginPath(); c.arc((rWeb + rRoot) / 2 + m * 0.1, 0, Math.max(2, m * 0.42), 0, TAU); c.fill();
       /* butuc + ax */
       c.beginPath(); c.arc(0, 0, rHub, 0, TAU);
       const hg = c.createRadialGradient(-rHub * 0.3, -rHub * 0.3, 1, 0, 0, rHub); hg.addColorStop(0, Art.shade(col, 0.4)); hg.addColorStop(1, Art.shade(col, -0.3)); c.fillStyle = hg; c.fill();
@@ -134,9 +132,9 @@
         const thB = Math.PI + Math.PI / nB - thA * nA / nB, thC = Math.PI + Math.PI / nC - thB * nB / nC;
         /* placa din spate (exponat), cu nituri și axe */
         const rMax = (nMax / 2 + 1) * m, px = Math.max(8, cx - total / 2 - m * 3), pw = Math.min(W - 16, total + m * 6), ptop = gy - rMax - m * 2.5, ph = rMax * 2 + m * 5;
-        Art.metalPlate(ctx, px, ptop, pw, ph, 18, '#3c465c');
+        Art.metalPlate(ctx, px, ptop, pw, ph, 18, '#c98f56');
         ctx.save(); Art.roundRectPath(ctx, px, ptop, pw, ph, 18); ctx.clip();
-        ctx.strokeStyle = 'rgba(255,255,255,0.035)'; ctx.lineWidth = 1; for (let y = ptop; y < ptop + ph; y += 3) { ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + pw, y + 6); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(110,62,28,0.3)'; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const y = ptop + ph * (i + 0.5) / 9, w = Math.sin(i * 2.3) * 8; ctx.beginPath(); ctx.moveTo(px, y); ctx.bezierCurveTo(px + pw * 0.3, y + w, px + pw * 0.6, y - w, px + pw, y + w * 0.5); ctx.stroke(); }
         ctx.restore();
         const rv = Math.max(3, U * 0.018); [[px + 14, ptop + 14], [px + pw - 14, ptop + 14], [px + 14, ptop + ph - 14], [px + pw - 14, ptop + ph - 14]].forEach(([x, y]) => rivet(x, y, rv));
         [[x0, rA], [xB, rB], [xC, rC]].forEach(([x]) => { Art.groundShadow(ctx, x + U * 0.02, gy + U * 0.03, U * 0.06, U * 0.06, 0.6); });

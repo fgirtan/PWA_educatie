@@ -36,43 +36,15 @@ defineModule({
       giant: ['#ffd6a8', '#ff8a48', '#d8401e', '#6a1406'],
       dwarf: ['#ffffff', '#eef4ff', '#c0d2ff', '#7a92e0']
     };
-    function starTex(name, big) {
-      return Art.cached('expl-star-' + name + (big ? '-b' : ''), 256, 256, (c, w) => {
-        const r = w / 2, p = PAL[name];
-        const g = c.createRadialGradient(r * 0.78, r * 0.72, 0, r, r, r);
-        g.addColorStop(0, p[0]); g.addColorStop(0.45, p[1]); g.addColorStop(0.82, p[2]); g.addColorStop(1, p[3]);
-        c.fillStyle = g; c.beginPath(); c.arc(r, r, r, 0, TAU); c.fill();
-        c.save(); c.beginPath(); c.arc(r, r, r, 0, TAU); c.clip();
-        let s = big ? 21 : 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-        const n = big ? 160 : 1100;
-        for (let i = 0; i < n; i++) {
-          const a = rnd() * TAU, d = Math.sqrt(rnd()) * r, x = r + Math.cos(a) * d, y = r + Math.sin(a) * d;
-          const rr = big ? 10 + rnd() * 26 : 2 + rnd() * 4.5;
-          const hi = rnd() < 0.5;
-          const gg = c.createRadialGradient(x, y, 0, x, y, rr);
-          gg.addColorStop(0, hi ? 'rgba(255,255,235,' + (big ? 0.22 : 0.2) + ')' : 'rgba(90,20,0,' + (big ? 0.28 : 0.16) + ')'); gg.addColorStop(1, 'rgba(0,0,0,0)');
-          c.fillStyle = gg; c.fillRect(x - rr, y - rr, rr * 2, rr * 2);
-        }
-        const limb = c.createRadialGradient(r, r, r * 0.5, r, r, r); limb.addColorStop(0, 'rgba(0,0,0,0)'); limb.addColorStop(1, 'rgba(60,10,0,0.55)');
-        c.fillStyle = limb; c.fillRect(0, 0, w, w); c.restore();
-      });
-    }
     function rgbOf(name) { const h = Art.hex(PAL[name][2]); return h.join(','); }
     function drawStar(x, y, r, name, t, o) {
       o = o || {}; const big = !!o.big, a = o.alpha === undefined ? 1 : o.alpha, rgb = rgbOf(name);
       ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter';
       glow(x, y, r * (big ? 1.5 : 2.2), rgb, 0.22);
-      for (let k = 0; k < 1; k++) {
-        const rr = r * (big ? 1.08 + k * 0.1 : 1.25 + k * 0.25);
-        Art.blob(ctx, x, y, rr, t * (0.7 + k * 0.3), { points: 14, amp: big ? 0.05 : 0.07, seed: k * 2.7 });
-        const g = ctx.createRadialGradient(x, y, r * 0.9, x, y, rr * 1.1);
-        g.addColorStop(0, 'rgba(' + rgb + ',' + (0.45 - k * 0.15) + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
-        ctx.fillStyle = g; ctx.fill();
-      }
       ctx.globalCompositeOperation = 'source-over';
-      ctx.translate(x, y); ctx.rotate(t * (big ? 0.03 : 0.06));
-      ctx.drawImage(starTex(name, big), -r, -r, r * 2, r * 2);
-      if (o.mix) { ctx.globalAlpha = a * o.mix[1]; ctx.drawImage(starTex(o.mix[0], big), -r, -r, r * 2, r * 2); }
+      const cols = (n) => { const p = PAL[n]; return [p[1], Art.mix(p[1], p[2], 0.7), p[2], p[3]]; };
+      Art.star(ctx, x, y, r, t, cols(name), { len: big ? 0.3 : 0.55 });
+      if (o.mix && o.mix[1] > 0.01) { ctx.globalAlpha = a * o.mix[1]; Art.star(ctx, x, y, r, t, cols(o.mix[0]), { len: big ? 0.3 : 0.55 }); }
       ctx.restore();
     }
 
