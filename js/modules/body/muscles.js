@@ -19,6 +19,7 @@
     return {
       N: N, k: f.k, ls: clamp(13.5 / f.k, 16, 28),
       apply: function (ctx) { ctx.translate(f.ox, f.oy); ctx.scale(f.k, f.k); ctx.translate(-r[0], -r[1]); },
+      fwd: function (x, y) { return [(x - r[0]) * f.k + f.ox, (y - r[1]) * f.k + f.oy]; },
       inv: function (x, y) { const p = f.inv(x, y); return [p[0] + r[0], p[1] + r[1]]; }
     };
   }
@@ -56,7 +57,7 @@
   defineModule({
     id: 'muscles', title: 'Mușchii', sub: 'Cum mișcăm oasele: mușchii trag, nu împing',
     start: function (api) {
-      const ctx = api.ctx; let mode = 'arm', ang = 0.4, angT = 0.4, wt = 0, auto = true, sel = null, selT = 0, grip = 0;
+      let ctx = api.ctx, d3 = false, rot = 1.57, bm3 = 0; const G = api.scena('muschi-app'); let mode = 'arm', ang = 0.4, angT = 0.4, wt = 0, auto = true, sel = null, selT = 0, grip = 0;
       const rm = api.row(''), bs = {};
       [['arm', '💪 Brațul'], ['body', '🧍 Mușchii corpului']].forEach(([k, s]) => { bs[k] = api.button(rm, s, () => setMode(k)); });
       const ra = api.row('');
@@ -66,7 +67,10 @@
       api.button(ra, '🏋️ Schimbă greutatea', () => { wt = (wt + 1) % 3; api.say('Acum ține ' + WT[wt] + '. ' + (wt ? 'Bicepsul trebuie să tragă <b>mai tare</b>: vezi cum se face mai roșu și mai gros.' : '')); });
       function setMode(m) { mode = m; sel = null; for (const k in bs) bs[k].classList.toggle('on', k === m); ra.style.display = m === 'arm' ? '' : 'none'; api.say(m === 'arm' ? 'Mușchii pot doar să <b>tragă</b>, nu să împingă. De aceea lucrează în <b>perechi</b>: <b>bicepsul</b> (în față) se strânge și îndoaie brațul, iar <b>tricepsul</b> (în spate) se strânge și îl întinde la loc. Când unul trage, celălalt se relaxează.' : 'Avem peste <b>600 de mușchi</b>! Ei sunt legați de oase prin <b>tendoane</b>, ca niște sfori. Atinge corpul ca să afli ce face fiecare mușchi.'); api.layout(); }
       let V = null;
-      api.pointer({ down: (x, y) => { if (mode !== 'body' || !V) return; const p = V.inv(x, y); let best = null, bd = 1e9; for (const m of MUS) for (const q of m.p) { const d = Math.hypot(p[0] - (500 + q[0] * 1.5), p[1] - (330 + q[1] * 1.0)); if (d < m.r * 1.6 + 14 && d < bd) { bd = d; best = m; } } if (best) { sel = best.id; selT = 0; api.say('<b>' + best.n + '.</b> ' + best.t); } } });
+      /* locul fiecărui mușchi pe modelul 3D (metri) și ce se aprinde când îl atingi */
+      const L3 = { face: [[[0, 1.6, 0.09]], ''], neck: [[[0, 1.46, 0.03]], 'neck.*|trapezius.*'], chest: [[[-0.09, 1.31, 0.09], [0.09, 1.31, 0.09]], 'chest.*'], heart: [[[0.02, 1.3, 0.06]], 'heart'], abs: [[[0, 1.1, 0.1]], 'abdominal.*'], biceps: [[[-0.195, 1.25, 0], [0.195, 1.25, 0]], 'upper_arm.*'], thigh: [[[-0.1, 0.7, 0.04], [0.1, 0.7, 0.04]], 'quadriceps.*|adductors.*'], calf: [[[-0.1, 0.32, -0.03], [0.1, 0.32, -0.03]], 'calf.*'], glute: [[[0, 0.93, -0.08]], 'gluteal.*'] };
+      const P3 = (q) => { const p = G.pj(G.ctl.punct(new G3.T.Vector3(q[0], q[1], q[2]))); return V.inv(p[0], p[1]); };
+      api.pointer({ down: (x, y) => { if (mode !== 'body' || !V) return; const p = V.inv(x, y); if (d3) { let b = null, e = 1e9; for (const m of MUS) for (const q of L3[m.id][0]) { const c = P3(q), d = Math.hypot(p[0] - c[0], p[1] - c[1]) / (m.r + 12); if (d < 1.25 && d < e) { e = d; b = m; } } if (b) { sel = b.id; selT = 0; api.say('<b>' + b.n + '.</b> ' + b.t); } return; } let best = null, bd = 1e9; for (const m of MUS) for (const q of m.p) { const d = Math.hypot(p[0] - (500 + q[0] * 1.5), p[1] - (330 + q[1] * 1.0)); if (d < m.r * 1.6 + 14 && d < bd) { bd = d; best = m; } } if (best) { sel = best.id; selT = 0; api.say('<b>' + best.n + '.</b> ' + best.t); } } });
 
       /* ---------- ajutoare de desen ---------- */
       const lab = (s, x, y, o) => A.label(ctx, s, x, y, Object.assign({ size: V.ls, bg: A.LABEL_BG }, o || {}));
@@ -133,6 +137,7 @@
         /* brațul e desenat mărit și puțin aplecat în față, ca să încapă și întins, și îndoit */
         const SC = 0.87, ROT = -0.3, SO = [392, 196], cR = Math.cos(ROT), sR = Math.sin(ROT);
         const T = (q) => { const x = (q[0] - sh[0]) * SC, y = (q[1] - sh[1]) * SC; return [SO[0] + x * cR - y * sR, SO[1] + x * sR + y * cR]; };
+        if (d3) ctx = api.gol;
         /* copilul, din profil: brațul „cu raze X” e al lui */
         A.cut(ctx, [[352, 128], [404, 128], [410, 172], [350, 176]], '#d99468', { t: 0.3, dark: 0.3, light: 0 });
         A.cut(ctx, [[344, 158], [398, 156], [436, 184], [456, 250], [450, 340], [444, 440], [452, 760], [292, 760], [298, 440], [286, 330], [288, 230], [308, 176]], '#3f9aa0', { t: 0.4, box: [300, 160, 470, 420], dark: 0.4, line: '#1d5560', lw: 2.5 });
@@ -168,12 +173,14 @@
         if (wt === 2) plate(ctx, hc[0] + ex * 30, hc[1] + ey * 30, 36, pa, false);
         ctx.restore();
         /* etichete */
-        const hot = '#ffb0b8', bm = T(bi.mid), tm = T(tri.mid), shT = T(sh), elT = T(elbow);
+        if (d3) ctx = api.ctx;
+        bm3 = bOn;
+        const hot = '#ffb0b8', bm = d3 ? P3([-0.215, 1.255, -0.005]).map((v, i) => v + [-24, 26][i]) : T(bi.mid), tm = d3 ? P3([-0.21, 1.26, -0.07]).map((v, i) => v + [14, 46][i]) : T(tri.mid), shT = d3 ? P3([-0.19, 1.38, -0.03]) : T(sh), elT = d3 ? P3([-0.235, 1.115, -0.045]) : T(elbow);
         lab('Bicepsul ' + (bOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 610 : 760, N ? -12 : 110, { tx: bm[0] + 24, ty: bm[1] - 26, color: bOn > 0.5 ? hot : '#fff' });
         lab('Tricepsul ' + (tOn > 0.5 ? '— trage!' : '— se relaxează'), N ? 270 : 150, N ? -12 : 250, { tx: tm[0] - 14, ty: tm[1] - 46, color: tOn > 0.5 ? hot : '#fff' });
         lab('Osul brațului', N ? 210 : 150, N ? 52 : 130, { tx: shT[0] - 6, ty: shT[1] });
         lab('Cotul (încheietura)', N ? 250 : 160, N ? 440 : 400, { tx: elT[0] - 10, ty: elT[1] + 6 });
-        { const tp = T([lerp(bIns[0], bi.mid[0], 0.25), lerp(bIns[1], bi.mid[1], 0.25)]); lab('Tendonul', N ? 200 : 170, N ? 505 : 480, { tx: tp[0], ty: tp[1] }); }
+        { const tp = d3 ? P3([-0.235, 1.15, 0.005]) : T([lerp(bIns[0], bi.mid[0], 0.25), lerp(bIns[1], bi.mid[1], 0.25)]); lab('Tendonul', N ? 200 : 170, N ? 505 : 480, { tx: tp[0], ty: tp[1] }); }
         /* indicator de efort */
         const mx0 = N ? 400 : 720, my0 = N ? 590 : 420;
         A.text(ctx, 'Efortul bicepsului', mx0 + 100, my0 - ls * 1.1, { size: ls * 0.94 }); A.meter(ctx, mx0, my0, 200, 16, bOn, '#ff4a5a');
@@ -201,6 +208,7 @@
         const P = (x, y) => [cx + x * sx, cy + y * sy];
         blinkT -= dt; if (blinkT < 0) { blinkT = 2.5 + Math.random() * 3; blink = 1; } blink = Math.max(0, blink - dt * 7);
         const on = (id) => sel === id;
+        if (d3) ctx = api.gol;
         /* silueta: pielea */
         const full = BODY.concat(BODY.slice().reverse().filter((q) => q[0] !== 0).map((q) => [-q[0], q[1]])).map((q) => [500 + q[0], q[1]]);
         ctx.save(); ctx.beginPath(); A.smoothPath(ctx, full, true, 0.4); ctx.strokeStyle = SKIN_LINE; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.fillStyle = '#6a5054'; ctx.fill(); ctx.restore();
@@ -244,9 +252,10 @@
         /* capul: față, urechi, păr */
         const hx = 500, hy = 62;
         window.People.head(ctx, hx, hy - 6, 54, t, { age: 'child', hair: '#4a2530', skin: '#f0b48a', eyes: 1 - blink, smile: 1 });
+        if (d3) ctx = api.ctx;
         /* zonele care pot fi atinse */
-        for (const m of MUS) for (const q of m.p) { const p = P(q[0], q[1]), o2 = sel === m.id; ctx.strokeStyle = o2 ? '#ffe36a' : 'rgba(255,255,255,0.5)'; ctx.lineWidth = o2 ? 3 : 1.5; ctx.setLineDash(o2 ? [] : [4, 5]); ctx.beginPath(); ctx.arc(p[0], p[1], m.r * 1.2 + (o2 ? Math.sin(selT * 5) * 1.5 : 0), 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-        if (sel) { const m = MUS.find((q) => q.id === sel), p = P(m.p[m.p.length - 1][0], m.p[0][1]); if (N) lab(m.n, clamp(p[0], 420, 580), p[1] - m.r * 1.2 - ls * 1.3, { tx: p[0], ty: p[1] - m.r * 1.2, color: '#ffe08a' }); else lab(m.n, p[0] + 150, p[1], { tx: p[0] + m.r * 1.2, ty: p[1], color: '#ffe08a' }); }
+        for (const m of MUS) for (const q of (d3 ? L3[m.id][0] : m.p)) { if (d3 && sel && sel !== m.id && Math.cos(rot) < 0.3) continue; const p = d3 ? P3(q) : P(q[0], q[1]), o2 = sel === m.id; ctx.strokeStyle = o2 ? '#ffe36a' : 'rgba(255,255,255,0.5)'; ctx.lineWidth = o2 ? 3 : 1.5; ctx.setLineDash(o2 ? [] : [4, 5]); ctx.beginPath(); ctx.arc(p[0], p[1], m.r * 1.2 + (o2 ? Math.sin(selT * 5) * 1.5 : 0), 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+        if (sel) { const m = MUS.find((q) => q.id === sel), p = d3 ? P3(L3[m.id][0][L3[m.id][0].length - 1]) : P(m.p[m.p.length - 1][0], m.p[0][1]); if (N) lab(m.n, clamp(p[0], 420, 580), p[1] - m.r * 1.2 - ls * 1.3, { tx: p[0], ty: p[1] - m.r * 1.2, color: '#ffe08a' }); else lab(m.n, p[0] + 150, p[1], { tx: p[0] + m.r * 1.2, ty: p[1], color: '#ffe08a' }); }
         else A.text(ctx, 'Atinge un cerc', cx, N ? 606 : 592, { size: ls, color: 'rgba(255,255,255,0.75)' });
         const facts = ['cel mai mic: în ureche', 'cel mai mare: fesierul', 'cel mai harnic: inima'];
         if (N) {
@@ -259,7 +268,21 @@
         }
       }
       setMode('arm');
-      return { frame: function (dt, t) { A.scene(ctx, api.W, api.H, 'body'); V = mode === 'arm' ? mkView(api, [0, 0, 1000, 600], [100, -45, 690, 700]) : mkView(api, [0, 0, 1000, 600], [290, -70, 420, 770]); ctx.save(); V.apply(ctx); if (mode === 'arm') drawArm(dt, t); else drawBody(dt, t); ctx.restore(); } };
+      return { frame: function (dt, t) { ctx = api.ctx; V = mode === 'arm' ? mkView(api, [0, 0, 1000, 600], [100, -45, 690, 700]) : mkView(api, [0, 0, 1000, 600], [290, -70, 420, 770]);
+        rot = mode === 'arm' ? 1.57 - 0.25 + Math.sin(t * 0.3) * 0.08 : A.damp(rot, sel === 'glute' || sel === 'calf' ? Math.PI - 0.35 : Math.sin(t * 0.35) * 0.16, 3.5, dt);
+        d3 = G.desen(dt, (c) => {
+          if (mode === 'arm') {
+            const k = 600 * V.k, s = V.fwd(392, 196), up = ang > 0.5, e = ang * 1.95;
+            c.stare({ show: { muschi: 1, schelet: 1, creier: 'eye.*' }, hi: 'upper_arm_muscles_r', dim: 0.5, zona: ang * (1 + wt * 0.5) * 0.8 > 0.5 || up ? [2, -0.032, 1] : [2, -1, -0.032], bend: e, brat: 1, wt: wt, rot: rot });
+            return { pas: 0, plan: { k: k, x0: s[0] + 0.02 * k, y0: s[1] + 1.4 * k, d: 3.4 } };
+          }
+          const k = 326 * V.k, o = V.fwd(500, 0), m = sel && L3[sel];
+          c.stare({ show: sel === 'heart' ? { muschi: 'ghost', schelet: 'ribs.*|sternum|spine.*', altele: 'heart' } : sel === 'face' ? { muschi: 1, schelet: 1, piele: 1 } : { muschi: 1, schelet: 1, creier: 'eye.*' }, hi: m ? m[1] : '', dim: m && m[1] ? 0.45 : 0, zona: null, bend: 0, brat: 0, rot: rot });
+          return { pas: 0, plan: { k: k, x0: o[0], y0: o[1] + 1.76 * k, d: 5 } };
+        });
+        if (d3 && !G.ok) return;
+        if (!d3) A.scene(ctx, api.W, api.H, 'body');
+        ctx.save(); V.apply(ctx); if (d3) { api.gol.save(); V.apply(api.gol); } if (mode === 'arm') drawArm(dt, t); else drawBody(dt, t); ctx.restore(); if (d3) api.gol.restore(); } };
     }
   });
 })();
