@@ -1,0 +1,114 @@
+// Gaura neagra: fiecare pixel trimite o raza de lumina care se curbeaza in gravitatie (ecuatia Schwarzschild).
+import * as T from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {film,label,reduced as red,params as q} from './film.js';
+const $=s=>document.querySelector(s), cv=$('#c');
+const R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
+R.toneMapping=T.NoToneMapping; R.outputColorSpace=T.LinearSRGBColorSpace;
+
+// --- textura gazului: zgomot periodic in unghi, intins de rotatie ---
+function gasTexture(W=1024,H=256){
+  let s=7; const rnd=()=>(s=(s*16807)%2147483647)/2147483647, out=new Float32Array(W*H);
+  const layer=(nx,ny,amp,ridge)=>{const g=new Float32Array(nx*(ny+1)).map(rnd); for(let y=0;y<H;y++){const fy=y/H*ny,iy=fy|0,ty=fy-iy,sy=ty*ty*(3-2*ty);
+    for(let x=0;x<W;x++){const fx=x/W*nx,ix=fx|0,tx=fx-ix,sx=tx*tx*(3-2*tx),a=g[iy*nx+ix],b=g[iy*nx+(ix+1)%nx],c=g[(iy+1)*nx+ix],d=g[(iy+1)*nx+(ix+1)%nx];
+      let v=a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy; if(ridge)v=1-Math.abs(v*2-1); out[y*W+x]+=v*amp}}};
+  layer(5,9,.5);layer(9,24,.5,1);layer(18,52,.42);layer(40,110,.3,1);layer(90,200,.2);layer(220,255,.14);
+  let mn=9,mx=0;for(const v of out){mn=Math.min(mn,v);mx=Math.max(mx,v)}
+  const px=new Uint8Array(W*H*4);for(let i=0;i<W*H;i++){const v=(out[i]-mn)/(mx-mn)*255;px[i*4]=px[i*4+1]=px[i*4+2]=v;px[i*4+3]=255}
+  const t=new T.DataTexture(px,W,H);t.wrapS=T.RepeatWrapping;t.wrapT=T.MirroredRepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
+
+const quad={uniforms:{uGas:{value:gasTexture()},uRes:{value:new T.Vector2(1,1)},uT:{value:0},uCam:{value:new T.Vector3()},uM:{value:new T.Matrix3()},uF:{value:1},uBend:{value:1},uDisc:{value:1},uOff:{value:new T.Vector2()}},
+vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
+fragmentShader:`precision highp float;
+uniform sampler2D uGas;uniform vec2 uRes,uOff;uniform float uT,uF,uBend,uDisc;uniform vec3 uCam;uniform mat3 uM;
+const float IN=2.7,OUT=13.;
+float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+vec3 h3(vec3 p){return vec3(h1(p),h1(p+31.7),h1(p+67.3));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}
+vec3 stars(vec3 d,float n,float dens,float px){vec3 a=abs(d);vec2 uv;float f;if(a.x>a.y&&a.x>a.z){uv=d.yz/a.x;f=d.x>0.?0.:1.;}else if(a.y>a.z){uv=d.xz/a.y;f=d.y>0.?2.:3.;}else{uv=d.xy/a.z;f=d.z>0.?4.:5.;}
+  vec2 g=uv*n,i=floor(g);vec3 r=h3(vec3(i,f*17.+n));if(r.x>dens)return vec3(0);vec2 o=fract(g)-.5-(r.yz-.5)*.7;float q=h1(vec3(i.yx,f+n*3.));float m=pow(q,14.)*7.+.10;float w=max(px*n*.75,.012);
+  float e=exp(-dot(o,o)/(w*w))*min(1.,.0011*n/(w)*.9);vec3 c=mix(vec3(1.,.68,.42),vec3(.62,.76,1.),smoothstep(.1,.9,h1(vec3(i,f+n))));return mix(c,vec3(1),.35)*e*m*3.;}
+vec3 sky(vec3 d,float px){
+  vec3 n=normalize(vec3(.34,.86,.38));float b=dot(d,n);float w=fbm(d*3.2+2.);float band=exp(-pow(b*3.1+(w-.5)*.9,2.));
+  float core=exp(-pow(distance(d,normalize(vec3(-.75,.05,.55)))*1.15,2.));
+  float dust=smoothstep(.42,.68,fbm(d*6.+vec3(3.,w*2.,0.)))*exp(-pow(b*6.5,2.));
+  float gr=fbm(d*19.);vec3 c=mix(vec3(.10,.13,.22),vec3(.42,.30,.21),core)*band*(.25+1.1*core)*(.55+.75*gr);c*=1.-.86*dust;c+=vec3(.16,.035,.06)*band*smoothstep(.62,.8,fbm(d*8.+9.))*.5;
+  c=c*.34+vec3(.0016,.002,.0035);
+  c+=stars(d,17.,.16,px)*1.2+stars(d,52.,.16,px)*.7+stars(d,120.,.10+.42*band,px)*.32*(1.-.8*dust);return min(c,vec3(2.2));}
+vec3 bb(float t){ // culoarea unui corp incandescent, t in mii de grade
+  t=clamp(t,1.2,30.)*10.;float r=t<=66.?1.:1.292936*pow(t-60.,-.1332047592);float g=t<=66.?clamp(.3900815788*log(t)-.6318414438,0.,1.):1.129890861*pow(t-60.,-.0755148492);float b=t>=66.?1.:(t<=19.?0.:clamp(.5432067891*log(t-10.)-1.19625408914,0.,1.));return pow(vec3(r,g,b),vec3(2.2));}
+float gas(float r,float a,float t){ // rotatie diferentiala, doua faze amestecate ca sa nu se rasuceasca la infinit
+  float w=2.1*pow(r,-1.5),P=26.,s=0.;for(int k=0;k<2;k++){float ph=fract(t/P+.5*float(k)),tt=(ph-.5)*P;float u=(a-w*tt)/6.2831853+.37*float(k);vec2 q=vec2(u+.16*log(r),log(r)*.62+.31*float(k));
+    float v=textureLod(uGas,q,0.).r*.62+textureLod(uGas,q*vec2(3.,2.6)+.2,0.).r*.38;s+=v*(1.-abs(ph*2.-1.));}return s;}
+vec4 disc(vec3 p,vec3 v,float E){float r=length(p.xz);if(r<IN||r>OUT)return vec4(0);float a=atan(p.z,p.x);float n=gas(r,a,uT);
+  float edge=smoothstep(IN,IN+.35,r)*(1.-smoothstep(6.5,OUT,r+ (n-.5)*4.));
+  float dn=smoothstep(.22,.80,n+.16*exp(-(r-IN)*.6));float fil=pow(dn,1.7);
+  vec3 vel=normalize(vec3(-p.z,0.,p.x))*sqrt(.5/(r-1.));                   // viteza reala a gazului
+  float g=sqrt(1.-1.5/r)/(1.+dot(vel,v)*1.0);g=mix(1.,g,.72);                // Doppler + gravitatie
+  float T0=4.3*pow(IN/r,.70)*(.86+.3*fil);vec3 c=bb(T0*g);float I=1.75*pow(IN/r,1.75)*pow(g,2.6);
+  float al=edge*clamp(.10+1.05*fil,0.,1.);return vec4(c*I*(.10+1.35*fil)*edge,al*.93);}
+void main(){vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y*2.-uOff;vec3 d=normalize(uM*vec3(uv,-uF));vec3 p=uCam,v=d;vec3 hh=cross(p,v);float h2=dot(hh,hh)*uBend;
+  vec3 col=vec3(0);float tr=1.;bool hole=false;float j=h1(vec3(gl_FragCoord.xy,1.));
+  float far=max(length(uCam)*1.05,16.);float b=-dot(p,v);
+  float R0=16.;if(length(p)>R0){float disc2=b*b-(dot(p,p)-R0*R0);if(disc2<0.){hole=false;col=vec3(0);}else p+=v*max(0.,b-sqrt(disc2));}
+  float glow=0.;
+  for(int i=0;i<STEPS;i++){float r2=dot(p,p),r=sqrt(r2);if(r<1.){if(uBend>.5||true){hole=true;break;}}
+    if(r>R0+.2&&dot(p,v)>0.)break;
+    float ds=clamp((r-.92)*.19,.02,1.1);ds=min(ds,max(abs(p.y)*.75,.045+.035*r*.5));if(i==0)ds*=.35+.65*j;
+    vec3 a1=-1.5*h2*p/(r2*r2*r);vec3 pm=p+v*ds*.5,vm=v+a1*ds*.5;float m2=dot(pm,pm);vec3 a2=-1.5*h2*pm/(m2*m2*sqrt(m2));
+    vec3 q=p+vm*ds;v+=a2*ds;
+    if(uDisc>.01){if(p.y*q.y<0.){float k=p.y/(p.y-q.y);vec4 c=disc(mix(p,q,k),normalize(v),1.)*uDisc;col+=tr*c.rgb;tr*=1.-c.a;}
+      float rr=length(q.xz);float hz=.05+.035*rr;float dens=exp(-q.y*q.y/(hz*hz))*smoothstep(IN-.5,IN+1.,rr)*(1.-smoothstep(6.,OUT,rr));if(dens>.01){vec3 ve=normalize(vec3(-q.z,0.,q.x))*sqrt(.5/max(rr-1.,.5));float g=1./(1.+dot(ve,normalize(v)));col+=tr*bb(4.2*pow(IN/max(rr,IN),.6)*g)*dens*ds*.055*pow(g,2.5)*pow(IN/max(rr,IN),1.6)*uDisc;tr*=exp(-dens*ds*.10*uDisc);}}
+    p=q;if(tr<.01)break;}
+  if(!hole&&tr>.01){float px=2./uRes.y/uF;col+=tr*sky(normalize(v),px);}
+  gl_FragColor=vec4(col,1.);}`.replace('STEPS','(QUAL)')};
+let ST=170; const mk=()=>new T.ShaderMaterial({...quad,fragmentShader:quad.fragmentShader.replace('(QUAL)',String(ST))});
+const scene=new T.Scene(),ocam=new T.OrthographicCamera(-1,1,1,-1,0,1);
+const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:0});
+const comp=new EffectComposer(R,rt);
+const mat=mk(); quad.uniforms=mat.uniforms; const main=new ShaderPass(mat); main.needsSwap=true; comp.addPass(main);
+const bloom=new UnrealBloomPass(new T.Vector2(4,4),.16,.55,1.); comp.addPass(bloom);
+const fin=new ShaderPass({uniforms:{tDiffuse:{value:null},uR:{value:new T.Vector2()},uT:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`varying vec2 u;uniform sampler2D tDiffuse;uniform vec2 uR;uniform float uT;
+ vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+ void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 q=u-.5;c*=1.-.55*dot(q,q);c=aces(c*1.05);c=pow(c,vec3(1./2.2));float n=fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453);c+=(n-.5)*.018;gl_FragColor=vec4(c,1.);}`}); fin.renderToScreen=true; comp.addPass(fin);
+
+// --- camera ---
+let yaw=.5,pit=.13,dist=60,ty=.5,tp=.13,td=21,bend=1,tb=1,roll=-.16,last=0,scale=1,drag=0;
+const V=new T.Vector3(),F=new T.Vector3(),RR=new T.Vector3(),UU=new T.Vector3(); let W=0,H=0;
+function size(){const pr=Math.min(devicePixelRatio,1.5)*scale;W=innerWidth;H=innerHeight;const w=Math.round(W*pr),h=Math.round(H*pr);R.setPixelRatio(1);R.setSize(w,h,false);comp.setPixelRatio(1);comp.setSize(w,h);mat.uniforms.uRes.value.set(w,h)}
+addEventListener('resize',size);
+const pts=new Map();let pin=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag=1});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size==1){ty-=(e.clientX-p[0])*.006;tp=Math.max(-1.35,Math.min(1.35,tp+(e.clientY-p[1])*.005))}p[0]=e.clientX;p[1]=e.clientY;if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)td=Math.max(7,Math.min(50,td*pin/d));pin=d}});
+const up=e=>{pts.delete(e.pointerId);pin=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();td=Math.max(7,Math.min(50,td*Math.exp(e.deltaY*.001)))},{passive:false});
+// --- povestea ---
+const wide=()=>innerWidth<innerHeight?1.5:1;
+const view=(p,d,b=1,y=.45)=>{tp=p;td=d*wide();tb=b;ty=yaw+y;drag=0};
+const grav=b=>{tb=tb>.5?0:1;b.textContent=tb?'Oprește gravitația':'Pornește gravitația'};
+const Lb=[label('Miezul negru'),label('Gazul fierbinte'),label('Arcul de lumină')];
+const F0=film({onStep:(i,s)=>s.go(),steps:[
+ {h:'Gaura neagră',p:'Cel mai ciudat loc din Univers.',go(){dist=70*wide();view(.13,21)}},
+ {h:'Miezul este negru',p:'Gravitația trage atât de tare, că nici lumina nu mai poate ieși.',go(){view(.24,11.5)}},
+ {h:'În jur se învârte gaz fierbinte',p:'Se rotește atât de repede, încât se încinge și strălucește.',go(){view(.72,17)}},
+ {h:'Gravitația îndoaie lumina',p:'Arcul de sus este gazul din spate! Oprește gravitația și vezi cum dispare.',btn:['Oprește gravitația',grav],go(){view(.1,18)}},
+ {h:'Acum o cunoști',p:'Există multe în Univers, dar toate sunt foarte, foarte departe de noi.',lab:1,go(){view(.17,23)}}]});
+size();
+// --- bucla, cu rezolutie care se adapteaza la aparat ---
+const PV=new T.Vector3();const X=new T.Vector3(),Y=new T.Vector3();
+let acc=0,n=0;const fixed=q.has('t');if(fixed){scale=+(q.get('k')||1);size()}
+function frame(ms){const raw=ms-last,dt=fixed?.25:Math.min(.05,raw/1000||.016);last=ms;const u=mat.uniforms,run=F0.paused?0:1;F0.t+=dt*run;
+  if(!red&&!drag&&run)ty+=dt*.03;const k=1-Math.exp(-dt*(F0.i==0&&!drag?1.1:2.2));yaw+=(ty-yaw)*k;pit+=(tp-pit)*k;dist+=(td-dist)*k;bend+=(tb-bend)*(1-Math.exp(-dt*1.6));
+  V.set(Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)).multiplyScalar(dist);F.copy(V).normalize();RR.set(F.z,0,-F.x).normalize();UU.crossVectors(F,RR);
+  const c=Math.cos(roll),s=Math.sin(roll);X.copy(RR).multiplyScalar(c).addScaledVector(UU,s);Y.copy(UU).multiplyScalar(c).addScaledVector(RR,-s);
+  u.uM.value.set(X.x,Y.x,F.x,X.y,Y.y,F.y,X.z,Y.z,F.z);u.uCam.value.copy(V);u.uF.value=2.1;u.uBend.value=bend;const oy=W<H?.26:.14,ox=W<H?0:.34;u.uOff.value.set(ox,oy);
+  u.uT.value+=dt*run*(red?.25:1);fin.uniforms.uT.value=fixed||!run?0:(ms*.06)%97;comp.render();
+  const on=!!F0.steps[F0.i].lab&&F0.t>2.2,px=(x,y)=>[W/2+(x+ox)*H/2,H/2-(y+oy)*H/2],rs=2.1*2.6/dist,w=W<H?.8:1;
+  Lb.forEach((l,i)=>{const[a,b,e,f]=[[0,0,-1.9,1.9],[2.6,.18,4.6,2.1],[-.25,1.5,1.3,2.75]][i];l.set(on,...px(a*rs,b*rs),...px(e*rs*w,f*rs))});
+  if(!fixed&&raw<400){acc+=raw;if(++n==40){const a=acc/40;if(a>24&&scale>.45){scale=Math.max(.45,scale*Math.max(.7,20/a));size()}acc=n=0}}
+  window.__n=(window.__n||0)+1;if(!fixed||window.__n<(+q.get('n')||24))requestAnimationFrame(frame)}
+F0.start();requestAnimationFrame(frame);

@@ -1,0 +1,24 @@
+@font-face{font-family:Andika;font-weight:400;src:url(f/andika-400.woff2) format("woff2")}@font-face{font-family:Andika;font-weight:400;src:url(f/andika-400-ro.woff2) format("woff2");unicode-range:U+102-103,U+15E-163,U+218-21B,U+2190-2193,U+2212}
+@font-face{font-family:Andika;font-weight:700;src:url(f/andika-700.woff2) format("woff2")}@font-face{font-family:Andika;font-weight:700;src:url(f/andika-700-ro.woff2) format("woff2");unicode-range:U+102-103,U+15E-163,U+218-21B,U+2190-2193,U+2212}
+/* Interfata pentru proiector: scena ocupa tot, putine cuvinte, butoane mari */
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#fbf6ee;font:400 clamp(19px,1.7vw,34px)/1.35 Andika,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#c,#stage{position:fixed;inset:0;width:100%;height:100%;display:block}#c{touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+.shade{position:fixed;inset:auto 0 0;height:58%;background:linear-gradient(#0000,#0009 62%,#000d);pointer-events:none}
+.back{position:fixed;left:clamp(10px,1.6vw,32px);top:clamp(10px,1.6vw,28px)}.full{position:fixed;right:clamp(10px,1.6vw,32px);top:clamp(10px,1.6vw,28px)}
+.ib{width:clamp(54px,4.6vw,92px);height:clamp(54px,4.6vw,92px);border-radius:50%;border:0;background:#0007;color:#fbf6ee;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;text-decoration:none;flex:none}
+.ib svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ib[disabled]{opacity:.3}
+.ib.go{background:#fbf6ee;color:#15100d}.ib:focus-visible,button:focus-visible{outline:4px solid #ffb454;outline-offset:3px}
+.tell{position:fixed;left:clamp(18px,4vw,80px);right:clamp(18px,4vw,80px);bottom:calc(clamp(98px,9.5vw,178px) + env(safe-area-inset-bottom));pointer-events:none;max-width:24em}
+.tell h1{margin:0 0 .18em;font-size:clamp(32px,4.5vw,92px);line-height:1.04;font-weight:700;letter-spacing:-.022em;text-wrap:balance;text-shadow:0 2px 18px #000a}
+.tell p{margin:0;text-wrap:pretty;text-shadow:0 1px 8px #000}.tell>*{transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}.tell.out>*{opacity:0;transform:translateY(14px)}
+.bar{position:fixed;left:clamp(18px,4vw,80px);right:clamp(18px,4vw,80px);bottom:calc(clamp(18px,2.2vw,44px) + env(safe-area-inset-bottom));display:flex;align-items:center;gap:clamp(8px,1vw,20px)}
+.dots{display:flex;gap:6px;flex:1;max-width:520px;margin-left:auto}.dots button{flex:1;height:44px;border:0;background:none;padding:18px 0;cursor:pointer}.dots button::after{content:"";display:block;height:8px;border-radius:4px;background:#fff4}.dots button.on::after{background:#ffb454}.dots button.did::after{background:#fffc}
+.extra{position:fixed;right:clamp(18px,4vw,80px);bottom:calc(clamp(104px,10vw,190px) + env(safe-area-inset-bottom));display:flex;gap:12px}
+.big{font:inherit;font-weight:700;min-height:clamp(54px,4.6vw,92px);padding:0 1.2em;border-radius:99px;border:0;background:#ffb454;color:#1d1206;cursor:pointer;touch-action:manipulation}
+.lb{position:fixed;left:0;top:0;pointer-events:none;font-weight:700;font-size:clamp(17px,1.9vw,38px);line-height:1.1;text-shadow:0 0 4px #000,0 2px 14px #000,0 0 30px #000;transition:opacity .4s;white-space:nowrap;text-align:center}.lb small{display:block;font-size:.72em;font-weight:400}
+.lb.hid{opacity:0}.lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.lines line{stroke:#fff;stroke-width:2.5;transition:opacity .4s}.lines circle{fill:#ffb454;stroke:#fff;stroke-width:2.5;transition:opacity .4s}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#000;transition:opacity .8s;pointer-events:none;font-size:1.3em}#load.ok{opacity:0}
+.cred{position:fixed;right:clamp(18px,4vw,80px);bottom:6px;font-size:11px;opacity:.7;max-width:60vw;text-align:right;pointer-events:none}
+@media(max-width:700px){.tell{max-width:none;bottom:calc(92px + env(safe-area-inset-bottom))}.extra{bottom:auto;top:78px;right:12px}.cred{max-width:92vw;font-size:9px;bottom:2px}.dots{gap:4px}.dots button{min-width:0}.ib{width:50px;height:50px}.bar{gap:7px;left:12px;right:12px}}
+@media(prefers-reduced-motion:reduce){.tell>*,.lb{transition:none}}
