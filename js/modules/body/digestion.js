@@ -45,7 +45,7 @@
   defineModule({
     id: 'digestion', title: 'Digestia', sub: 'Drumul unei mese prin corp',
     start: function (api) {
-      const ctx = api.ctx;
+      let ctx = api.ctx; const G = api.scena('digestie-app');
       const KF = 0.9; /* cât din înălțime ocupă copilul, ca să i se vadă capul */
       let u = 0, playing = false;
       const PTS = [[0, -0.88], [0, -0.5], [0.1, -0.4], [0.18, -0.3], [0.08, -0.24], [-0.18, -0.15], [0.18, -0.12], [0.18, -0.04], [-0.18, -0.01], [-0.18, 0.07], [0.18, 0.1], [0.18, 0.18], [-0.18, 0.21], [-0.18, 0.28], [-0.3, 0.3], [-0.3, -0.2], [0.3, -0.2], [0.3, 0.3], [0.0, 0.5], [0.0, 0.64]];
@@ -72,7 +72,7 @@
         return hrs < 1 ? fmt(hrs * 60, 0) + ' minute' : fmt(hrs, 1) + ' ore';
       }
       api.say('Apasă <b>Mănâncă</b> și urmărește un măr pe tot drumul prin corp, sau trage de glisor. Atinge un organ ca să afli ce face.', 12000);
-      api.pointer({ down: (x, y) => { lookAt = { x: x, y: y, until: lastT + 2.5 }; const U = api.unit * KF, mx = (x - api.cx) / U, my = (y - api.cy - api.unit * 0.13) / U; let best = 0, bd = 1e9; for (let i = 0; i < poly.pts.length; i++) for (let k = 0; k < 8; k++) { const q = polyAt(poly, (poly.cum[i] + (poly.cum[Math.min(i + 1, poly.cum.length - 1)] - poly.cum[i]) * k / 8) / poly.len); const d = Math.hypot(q.x - mx, q.y - my); if (d < bd) { bd = d; best = (poly.cum[i]) / poly.len; } } if (bd < 0.16) { const s = ST[stOf(best)]; api.say('<b>' + s.n + '</b> · ' + s.h + '. ' + s.t, 12000); } } });
+      api.pointer({ down: (x, y) => { lookAt = { x: x, y: y, until: lastT + 2.5 }; const U = api.unit * KF, mx = (x - api.cx) / U, my = (y - api.cy - api.unit * 0.13) / U; let best = 0, bd = 1e9; for (let i = 0; i < poly.pts.length; i++) for (let k = 0; k < 8; k++) { const q = polyAt(poly, (poly.cum[i] + (poly.cum[Math.min(i + 1, poly.cum.length - 1)] - poly.cum[i]) * k / 8) / poly.len); const d = Math.hypot(q.x - mx, q.y - my); if (d < bd) { bd = d; best = (poly.cum[i]) / poly.len; } } if (G.ok) { bd = 1; for (let i = 0; i <= 160; i++) { const q = G.pj(G.ctl.drum(i / 160 * 0.999)), d = Math.hypot(q[0] - x, q[1] - y) / U; if (d < bd) { bd = d; best = i / 160 * 0.999; } } if (bd > 0.09) return; } if (bd < 0.16) { const s = ST[stOf(best)]; api.say('<b>' + s.n + '</b> · ' + s.h + '. ' + s.t, 12000); } } });
 
       /* drumuri netede pentru desen (aceleași puncte ca traseul mâncării) */
       const SMALL = A.pathSampler(PTS.slice(4, 15), false, 14);
@@ -129,8 +129,11 @@
         lastT = t;
         if (playing) { u = Math.min(1, u + dt * 0.045); sl.set(u); if (u >= 1) playing = false; }
         const U = api.unit * KF, cx = api.cx, cy = api.cy + api.unit * 0.13, X = (x) => cx + x * U, Y = (y) => cy + y * U;
+        const p = polyAt(poly, u), si = stOf(u), pk = U * 2.286, HI = ['tongue', 'esophagus|pharynx', 'stomach', 'small_intestine', 'colon', 'colon'];
+        const d3 = G.desen(dt, (c) => { const act = u > 0.001; c.stare({ show: { digestie: 1, piele: 'ghost' }, hi: act ? HI[si] : '', dim: act ? 0.42 : 0, u: Math.min(u, 0.9999), si: Math.min(si, 4), sw: si === 1 && act ? 1.47 - (t * 0.14 % 0.34) : -1, rot: Math.sin(t * 0.3) * 0.16 }); return { pas: 0, plan: { k: pk, x0: cx, y0: cy - 0.88 * U + 1.535 * pk, d: 3.2 } }; });
+        if (d3 && !G.ok) return;
+        if (d3) { ctx = api.gol; const q = G.pj(G.ctl.drum(Math.min(u, 0.9999))); p.x = (q[0] - cx) / U; p.y = (q[1] - cy) / U; }
         A.scene(ctx, api.W, api.H, 'body');
-        const p = polyAt(poly, u), si = stOf(u);
         /* gura: se mișcă atunci când mestecă */
         const chew = si === 0 && u > 0.002 ? 0.5 + 0.5 * Math.sin(t * 12) : 0;
         /* fața: clipit din când în când și privire care se mută lin (spre măr când mănâncă) */
@@ -202,21 +205,25 @@
             }
             /* bule de acid (explică amestecul cu acidul gastric) */
             for (let i = 0; i < 7; i++) { const ph = ((t * 0.5 + i / 7) % 1), bx = scx + Math.sin(i * 5.1) * U * 0.12, by = scy + U * 0.06 - ph * U * 0.14; ctx.strokeStyle = 'rgba(200,235,100,' + 0.7 * (1 - ph) * clamp(k * 2, 0, 1) + ')'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, TAU); ctx.stroke(); }
-            if (k > 0.2) A.label(ctx, 'acid + mișcări → pastă (chim)', X(0.36), Y(-0.37), { size: A.labelSize(U), align: 'left', color: '#e2f5a0', bg: A.LABEL_BG });
+            ctx = api.ctx; if (k > 0.2) A.label(ctx, 'acid + mișcări → pastă (chim)', X(0.36), Y(-0.37), { size: A.labelSize(U), align: 'left', color: '#e2f5a0', bg: A.LABEL_BG });
           }
         }
         /* nutrienți care trec în sânge (intestinul subțire) */
         if (si === 3) for (let i = 0; i < 10; i++) { const k = ((t * 0.8 + i / 10) % 1); ctx.fillStyle = 'rgba(220,60,70,' + (1 - k) + ')'; ctx.beginPath(); ctx.arc(X(p.x) + 0.14 * U * k * (i % 2 ? 1 : -1), Y(p.y) - 0.02 * U * k, Math.max(3.5, U * 0.014), 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(74,21,38,' + (1 - k) + ')'; ctx.lineWidth = 1.5; ctx.stroke(); }
+        ctx = api.ctx;
         const fsm = A.labelSize(U), LW = A.lineW(U);
         if (si === 3) A.label(ctx, 'nutrienți → sânge', X(0.42), Y(p.y), { size: fsm, align: 'left', color: '#ffc2c8', bg: A.LABEL_BG });
         if (si === 4) A.label(ctx, 'apa → sânge', X(0.42), Y(-0.1), { size: fsm, align: 'left', color: '#bfe6ff', bg: A.LABEL_BG });
         /* etichete */
         const lb = { size: A.labelSize(U), bg: A.LABEL_BG };
+        if (d3) { const Q = (x, y, z) => G.pj(G.ctl.punct(new G3.T.Vector3(x, y, z))), E = [['Gura', -0.2, -0.88, 0, 1.53, 0.07], ['Esofag', -0.2, -0.65, 0, 1.43, -0.012], ['Stomac', 0.44, -0.52, 0.085, 1.19, 0.05], ['Intestin subțire', -0.44, 0.08, -0.04, 1.04, 0.07], ['Intestin gros', 0.44, 0.3, 0.1, 1.0, 0.03]]; for (const e of E) { const q = Q(e[3], e[4], e[5]); A.label(ctx, e[0], X(e[1]), Y(e[2]), Object.assign({ align: e[1] < 0 ? 'right' : 'left', tx: q[0], ty: q[1] }, lb)); } }
+        else {
         A.label(ctx, 'Gura', X(-0.2), Y(-0.88), Object.assign({ align: 'right', tx: X(-0.06), ty: Y(-0.88) }, lb));
         A.label(ctx, 'Esofag', X(-0.2), Y(-0.65), Object.assign({ align: 'right', tx: X(-0.03), ty: Y(-0.65) }, lb));
         A.label(ctx, 'Stomac', X(0.44), Y(-0.52), Object.assign({ align: 'left', tx: X(0.24), ty: Y(-0.43) }, lb));
         A.label(ctx, 'Intestin subțire', X(-0.44), Y(0.08), Object.assign({ align: 'right', tx: X(-0.2), ty: Y(0.04) }, lb));
         A.label(ctx, 'Intestin gros', X(0.44), Y(0.3), Object.assign({ align: 'left', tx: X(0.33), ty: Y(0.3) }, lb));
+        }
         if (si !== lastSt) { lastSt = si; if (playing) api.say('<b>' + ST[si].n + '</b> · ' + ST[si].h + '. ' + ST[si].t, 8000); }
         info.innerHTML = '<b>' + ST[si].n + '</b> · <b>' + timeText() + '</b> după masă' + (si === 3 ? ' · intestinul subțire are ~6 m' : '');
       }

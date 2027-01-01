@@ -39,7 +39,7 @@
   defineModule({
     id: 'lungs', title: 'Plămânii și respirația', sub: 'Cum intră aerul și cum iese dioxidul de carbon',
     start: function (api) {
-      const ctx = api.ctx;
+      let ctx = api.ctx; const G = api.scena('plamani-app');
       let rate = 14, deep = 0.55, tt = 0, hold = false, holdT = 0, vol = 0, parts = [], deepS = 0.55;
       const r1 = api.row('');
       const sl = api.slider(r1, { label: 'Ritmul respirației', min: 6, max: 50, step: 1, value: rate, fmt: (v) => v + ' resp./min', onInput: (v) => { rate = v; } });
@@ -87,6 +87,10 @@
         const prevVol = vol; vol = v; const inhaling = !hold && (v - prevVol) >= 0;
         const d = deepS, s = 0.88 + 0.22 * v * d * 1.6;
 
+        const ar = clamp(U * 0.17, 40, 72), ax = api.freeW - ar - (api.W < 700 ? 74 : 26), ay = cy + 0.6 * U, pk = U * 3.9;
+        const d3 = G.desen(dt, (c) => { c.stare({ show: { plamani: 'plaman_r', respiratie: 'trachea|larynx|lung_l|diaphragm', schelet: 'ghost', piele: 'ghost', altele: 'heart' }, br: v * d * 1.7, ins: inhaling, hold: hold, rate: rate, rot: Math.sin(t * 0.25) * 0.16, m: [(ax - cx) / pk, 1.33 + (cy - ay) / pk, (ar + 8) / pk] }); return { pas: 0, plan: { k: pk, x0: cx, y0: cy + 1.33 * pk, d: 2.6 } }; });
+        if (d3 && !G.ok) return;
+        if (d3) ctx = api.gol;
         A.scene(ctx, api.W, api.H, 'body');
         torso(X, Y, U, v * d);
         /* coloana și coastele din spate */
@@ -146,6 +150,7 @@
         ctx.clip(); ctx.strokeStyle = 'rgba(255,200,190,0.22)'; ctx.lineWidth = 1.2;
         for (let i = -12; i <= 12; i++) { const x0 = X(i * 0.055); ctx.beginPath(); ctx.moveTo(x0, dy - 0.25 * U); ctx.lineTo(x0 + i * U * 0.012, dy + 0.25 * U); ctx.stroke(); }
         ctx.restore();
+        ctx = api.ctx;
         /* săgeți care arată mișcarea diafragmei */
         const dirA = inhaling ? 1 : -1, aA = 0.35 + 0.4 * Math.sin(Math.PI * v);
         if (!hold) for (const sg of [-1, 1]) { ctx.save(); ctx.globalAlpha = aA; A.arrow(ctx, X(sg * 0.5), dy + 0.12 * U - dirA * 0.06 * U, X(sg * 0.5), dy + 0.12 * U + dirA * 0.06 * U, { color: '#ffd2c4', width: Math.max(2, U * 0.01) }); ctx.restore(); }
@@ -153,6 +158,7 @@
         /* particule: O₂ (albastru) intră, CO₂ (portocaliu) iese */
         if (!hold && Math.random() < dt * 26) parts.push({ y: inhaling ? cy - 1.0 * U : cy - 0.12 * U, dir: inhaling ? 1 : -1, side: Math.random() < 0.5 ? -1 : 1, ph: Math.random() * 6 });
         parts = parts.filter((p) => { p.y += p.dir * dt * U * 0.55; return p.y > cy - 1.02 * U && p.y < cy - 0.08 * U; });
+        if (d3) ctx = api.gol;
         const spO = dotSprite('o2', '#9fd8ff'), spC = dotSprite('co2', '#ffb067'), pr = Math.max(3.5, U * 0.022);
         for (const p of parts) {
           const below = Math.max(0, p.y - (cy - 0.31 * U));
@@ -160,16 +166,17 @@
           ctx.drawImage(p.dir > 0 ? spO : spC, px - pr, p.y - pr, pr * 2, pr * 2);
         }
 
+        ctx = api.ctx;
         /* etichete */
         const fsz = A.labelSize(U);
         A.label(ctx, 'trahee', X(0.2), Y(-0.72), { size: fsz, tx: X(0.03), ty: Y(-0.72), bg: A.LABEL_BG });
         A.label(ctx, 'plămân', X(-0.36), Y(-0.02), { size: fsz, bg: A.LABEL_BG });
-        A.label(ctx, 'plămân', X(0.36), Y(-0.02), { size: fsz, bg: A.LABEL_BG });
+        A.label(ctx, 'plămân', X(d3 ? 0.46 : 0.36), Y(-0.02), { size: fsz, bg: A.LABEL_BG });
         A.label(ctx, 'diafragma', X(0), dy + 0.3 * U, { size: fsz, bg: A.LABEL_BG, color: '#ffe0d6' });
         if (!hold) A.text(ctx, inhaling ? 'inspiră…' : 'expiră…', X(-0.2), Y(-0.9), { size: A.fs(U, 0.04, 12), color: inhaling ? '#bfe6ff' : '#ffd0a0', align: 'right' });
 
         /* alveolă (mărită) într-un medalion */
-        const ar = clamp(U * 0.17, 40, 72), ax = api.freeW - ar - (api.W < 700 ? 74 : 26), ay = cy + 0.6 * U;
+        if (d3) ctx = api.gol;
         ctx.save();
         ctx.beginPath(); ctx.arc(ax, ay, ar + 10, 0, TAU); ctx.fillStyle = 'rgba(8,14,34,0.95)'; ctx.fill();
         ctx.strokeStyle = 'rgba(255,190,210,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax, ay, ar + 10, 0, TAU); ctx.stroke();
@@ -191,6 +198,7 @@
         for (let i = 0; i < 6; i++) { const u = ((t * 0.7 + i / 6) % 1), e = A.ease.inOut(u); const qx = ax + (i - 2.5) * ar * 0.17; ctx.globalAlpha = Math.sin(Math.PI * u); ctx.drawImage(spO, qx - pr * 0.8, lerp(ay - ar * 0.2, ay + ar * 0.62, e) - pr * 0.8, pr * 1.6, pr * 1.6); ctx.drawImage(spC, qx + ar * 0.08 - pr * 0.8, lerp(ay + ar * 0.62, ay - ar * 0.2, e) - pr * 0.8, pr * 1.6, pr * 1.6); }
         ctx.globalAlpha = 1;
         ctx.restore();
+        ctx = api.ctx;
         const fsm = A.fs(U, 0.036, 12);
         A.text(ctx, 'alveolă (mărită)', ax, ay - ar - 24, { size: fsm });
         A.text(ctx, 'O₂ → sânge', ax, ay + ar + 24, { size: fsm, color: '#9fd8ff' });

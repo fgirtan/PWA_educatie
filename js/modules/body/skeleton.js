@@ -6,7 +6,11 @@
   defineModule({
     id: 'skeleton', title: 'Scheletul', sub: '206 oase care ne țin în picioare',
     start: function (api) {
-      const ctx = api.ctx;
+      let ctx = api.ctx; const G = api.scena('schelet-app');
+      /* numele oaselor -> părțile modelului 3D; z = doar o zonă din mână (1) sau din picior (2) */
+      const M3 = { 'Craniul': ['skull'], 'Mandibula': ['mandible|teeth'], 'Coloana vertebrală': ['spine.*'], 'Coastele': ['ribs.*'], 'Sternul': ['sternum'], 'Clavicula': ['clavicle.*'], 'Omoplatul': ['scapula.*'], 'Humerus': ['humerus.*'], 'Radius și ulna': ['forearm.*'], 'Bazinul': ['pelvis'], 'Femurul': ['femur.*'], 'Rotula': ['patella.*'], 'Tibia și fibula': ['lower_leg.*'], 'Carpiene (încheietura)': ['hand.*', 1, 0.038, 9], 'Metacarpiene (palma)': ['hand.*', 1, -0.01, 0.038], 'Falangele mâinii (degetele)': ['hand.*', 1, -9, -0.01], 'Tarsiene (laba, călcâiul)': ['foot.*', 2, -9, 0], 'Metatarsiene (talpa)': ['foot.*', 2, 0, 0.055], 'Falangele piciorului (degetele)': ['foot.*', 2, 0.055, 9] };
+      const OMO = { n: 'Omoplatul', t: 'Osul lat și subțire din spatele umărului. Brațul se mișcă sprijinit de el.' };
+      const mij = (n) => { const p = G.ctl.parte(n); return [(p[3] + p[6]) / 2, (p[4] + p[7]) / 2, (p[5] + p[8]) / 2]; };
       let sel = null, quiz = null, score = 0, tries = 0, selT = 0;
       /* oase: tip 'e' (elipsă) sau 's' (segment), coordonate în unități; mirror = apare pe ambele părți
          (geometria e folosită și pentru atingere — desenul de mai jos respectă aceleași zone) */
@@ -53,6 +57,12 @@
       api.say('Un adult are <b>206 oase</b>; un nou-născut are ~300, dintre care multe se sudează pe parcurs. Cel mai mic os, <b>scărița</b> din ureche, are 3 mm. Atinge un os!', 12000);
       const pick = () => { const u = B.filter((b, i) => B.findIndex((c) => c.n === b.n) === i); return u[Math.floor(Math.random() * u.length)]; };
       function hit(x, y) {
+        if (G.ok) {
+          let h = G.ctl.atinge(G.raza(x, y)); for (let i = 1; !h && i < 17; i++) { const a = i * 2.4, r = 3 + i; h = G.ctl.atinge(G.raza(x + Math.cos(a) * r, y + Math.sin(a) * r)); }
+          if (!h) return null;
+          for (const n in M3) { const m = M3[n]; if (!new RegExp('^(' + m[0] + ')$').test(h.part)) continue; if (m[1]) { const c = mij(h.part), q = m[1] === 1 ? h.p.y - c[1] : h.p.z - c[2]; if (q < m[2] || q >= m[3]) continue; } return n === 'Omoplatul' ? OMO : B.find((b) => b.n === n); }
+          return null;
+        }
         const U = api.unit * 0.88, cx = api.cx, cy = api.cy - api.unit * 0.04; let best = null, bd = 1e9;
         for (const b of B) for (const sg of b.mirror ? [-1, 1] : [1]) {
           let d;
@@ -204,6 +214,10 @@
       function frame(dt, t) {
         selT += dt;
         const U = api.unit * 0.88, cx = api.cx, cy = api.cy - api.unit * 0.04;
+        const pk = U * 1.11, m3 = sel && M3[sel.n], rr = Math.sin(t * 0.35) * 0.42;
+        const d3 = G.desen(dt, (c) => { const z = m3 && m3[1] ? [m3[1], m3[2] + mij(m3[1] === 1 ? 'hand_r' : 'foot_r')[m3[1] === 1 ? 1 : 2], m3[3] + mij(m3[1] === 1 ? 'hand_r' : 'foot_r')[m3[1] === 1 ? 1 : 2]] : null; c.stare({ show: { schelet: 1, piele: 'ghost' }, hi: m3 ? m3[0] : '', dim: m3 ? 0.45 : 0, zona: z, rot: rr }); return { pas: 0, plan: { k: pk, x0: cx, y0: cy + 0.89 * pk, d: 5 } }; });
+        if (d3 && !G.ok) return;
+        if (d3) ctx = api.gol;
         A.scene(ctx, api.W, api.H, 'body');
         silhouette(U, cx, cy);
         A.groundShadow(ctx, cx, cy + 1.02 * U, U * 0.32, U * 0.05, 0.5);
@@ -237,7 +251,8 @@
           }
           ctx.restore();
         }
-        ON = false;
+        ON = false; ctx = api.ctx;
+        if (d3 && m3) { const n = { ribs: 'ribs_r', spin: 'spine_lumbar', mand: 'mandible' }[m3[0].slice(0, 4)] || (m3[0].indexOf('.*') > 0 ? m3[0].replace('.*', '_r') : m3[0]); const c = mij(n); if (m3[1] === 1) c[1] += (Math.max(-0.09, m3[2]) + Math.min(0.06, m3[3])) / 2; if (m3[1] === 2) c[2] += (Math.max(-0.09, m3[2]) + Math.min(0.1, m3[3])) / 2; selAnchor = G.pj(G.ctl.punct(new G3.T.Vector3(c[0], c[1], c[2]))); }
         /* evidențiere: etichetă cu linie spre osul atins */
         if (sel && selAnchor) {
           const lx = selAnchor[0] < cx ? Math.max(14, cx - 0.95 * U) : Math.min(api.freeW - 14, cx + 0.95 * U);

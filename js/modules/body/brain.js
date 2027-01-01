@@ -16,7 +16,7 @@
   defineModule({
     id: 'brain', title: 'Creierul', sub: 'Zone, reflexe și memorie',
     start: function (api) {
-      const ctx = api.ctx;
+      let ctx = api.ctx; const G = api.scena('creier-app');
       let mode = 'zones', sel = null, selT = 0;
       const bs = {};
       const rm = api.row('');
@@ -49,7 +49,13 @@
       function padRect(i) { const U = api.unit, s = Math.min(U * 0.84, api.freeW * 0.42), gx = s * 0.08; const x0 = api.cx - s - gx / 2, y0 = api.cy - s - gx / 2; return { x: x0 + (i % 2) * (s + gx), y: y0 + Math.floor(i / 2) * (s + gx), s: s }; }
       api.pointer({
         down: (x, y) => {
-          if (mode === 'zones') {
+          if (mode === 'zones' && G.ok) {
+            const h = G.ctl.atinge(G.raza(x, y)), prev = sel; if (!h) return;
+            if (h.part === 'cerebellum') sel = 'cerebel'; else if (h.part === 'brainstem' || h.part === 'spinal_cord') sel = 'stem';
+            else if (h.part === 'brain') { const a = -(h.p.z + 0.021) / 0.09, b = -(h.p.y - 1.622) / 0.086; sel = a < -0.15 && b < 0.15 ? 'frontal' : b >= 0.15 && a < 0.55 ? 'temporal' : a >= 0.5 ? 'occipital' : 'parietal'; }
+            if (sel !== prev) selT = 0;
+            if (sel) api.say('<b>' + REG[sel].n + '.</b> ' + REG[sel].t, 14000);
+          } else if (mode === 'zones') {
             const U = api.unit, nx = (x - api.cx) / (U * 0.95), ny = (y - (api.cy - U * 0.08)) / (U * 0.66);
             const prev = sel;
             if (Math.hypot((x - (api.cx + U * 0.5)), (y - (api.cy + U * 0.62))) < U * 0.22) sel = 'cerebel';
@@ -111,6 +117,17 @@
       function frame(dt, t) {
         selT += dt;
         const U = api.unit, cx = api.cx, cy = api.cy;
+        const pk = U * 9.6, by3 = cy - U * 0.1, H3 = Math.min(U * 1.34, api.freeW * 1.1);
+        if (mode === 'memory') for (let i = 0; i < 4; i++) padLit[i] = A.damp(padLit[i], mem.flash === i ? 1 : 0, mem.flash === i ? 30 : 10, dt);
+        const d3 = G.desen(dt, (c) => {
+          if (mode !== 'zones') { const S = (i) => { const r = padRect(i); return [(r.x + r.s / 2 - cx) / U, (cy - r.y - r.s / 2) / U, r.s / U, padLit[i]]; };
+            c.stare({ mod: mode, sem: [0, (U * 0.94 - H3 / 2) / U, H3 / U], lum: rf.s === 'wait' ? 0 : rf.s === 'early' ? 1 : rf.s === 'go' || rf.s === 'result' ? 2 : -1, pad: [0, 1, 2, 3].map(S) }); return { pas: 0, plan: { k: U, x0: cx, y0: cy, d: 6 } }; }
+          const ix = ['frontal', 'parietal', 'occipital', 'temporal'].indexOf(sel), gl = sel === 'cerebel' || sel === 'stem';
+          c.stare({ mod: 'zones', show: { creier: 'brain|cerebellum|brainstem|spinal_cord', piele: 'ghost' }, reg: ix >= 0 ? ix : gl ? 9 : -1, hi: sel === 'cerebel' ? 'cerebellum' : sel === 'stem' ? 'brainstem|spinal_cord' : '', dim: gl ? 0.45 : 0, rot: -Math.PI / 2 + 0.16 + Math.sin(t * 0.3) * 0.1 });
+          return { pas: 0, plan: { k: pk, x0: cx, y0: by3 + 1.622 * pk, d: 0.9 } };
+        });
+        if (d3 && !G.ok) return;
+        if (d3) ctx = api.gol;
         A.scene(ctx, api.W, api.H, 'body');
         if (mode === 'zones') {
           const by = cy - U * 0.08, rx = U * 0.95, ry = U * 0.66;
@@ -141,10 +158,11 @@
             });
             ctx.restore();
           }
+          ctx = api.ctx;
           /* etichete */
           const fsz = A.labelSize(U);
           const lab = (id, s, x, y) => A.label(ctx, s, x, y, { size: fsz, bg: A.LABEL_BG, border: sel === id ? A.rgba(REG[id].c, 0.9) : 'rgba(255,255,255,0.15)' });
-          lab('frontal', 'frontal', cx - rx * 0.6, by - ry * 0.25); lab('parietal', 'parietal', cx + rx * 0.15, by - ry * 0.45); lab('occipital', 'occipital', cx + rx * 0.76, by); lab('temporal', 'temporal', cx - rx * 0.1, by + ry * 0.55); lab('cerebel', 'cerebel', cx + U * 0.5, cy + U * 0.64); lab('stem', 'trunchi', cx + U * 0.12, cy + U * 0.95);
+          if (d3) { const L = { frontal: ['frontal', 0.045, 1.655, 0.045], parietal: ['parietal', 0.045, 1.69, -0.045], occipital: ['occipital', 0.035, 1.635, -0.093], temporal: ['temporal', 0.06, 1.595, 0.0], cerebel: ['cerebel', 0.04, 1.565, -0.065], stem: ['trunchi', 0.005, 1.545, -0.035] }; for (const id in L) { const p = G.pj(G.ctl.punct({ clone: () => new G3.T.Vector3(L[id][1], L[id][2], L[id][3]) })); lab(id, L[id][0], p[0], p[1]); } } else { lab('frontal', 'frontal', cx - rx * 0.6, by - ry * 0.25); lab('parietal', 'parietal', cx + rx * 0.15, by - ry * 0.45); lab('occipital', 'occipital', cx + rx * 0.76, by); lab('temporal', 'temporal', cx - rx * 0.1, by + ry * 0.55); lab('cerebel', 'cerebel', cx + U * 0.5, cy + U * 0.64); lab('stem', 'trunchi', cx + U * 0.12, cy + U * 0.95); }
           A.arrow(ctx, Math.max(46, cx - rx * 0.78), by - ry - 6, Math.max(10, cx - rx - 4), by - ry - 6, { color: 'rgba(255,255,255,0.75)', width: 2 });
           A.text(ctx, 'față', Math.max(52, cx - rx * 0.72), by - ry - 6, { size: A.fs(U, 0.038, 12), align: 'left', halo: false, color: 'rgba(255,255,255,0.85)' });
           info.innerHTML = sel ? '<b>' + REG[sel].n + '</b>' : 'Atinge o zonă a creierului.';
@@ -157,6 +175,7 @@
           A.roundRectPath(ctx, X0, Y0, W0, H0, W0 * 0.16); A.volumeFill(ctx, X0, 0, X0 + W0, 0, '#2c4a42', { hi: 0.14, lo: 0.2 });
           const eyes = (x, y, r, k) => { ctx.fillStyle = '#1d1420'; ctx.strokeStyle = '#1d1420'; ctx.lineWidth = r * 0.1; ctx.lineCap = 'round'; for (const q of [-1, 1]) { ctx.beginPath(); if (k === 'sleep') { ctx.arc(x + q * r * 0.36, y - r * 0.12, r * 0.14, 0.2, Math.PI - 0.2); ctx.stroke(); } else { ctx.arc(x + q * r * 0.36, y - r * 0.14, r * (k === 'go' ? 0.14 : 0.1), 0, 7); ctx.fill(); } } ctx.beginPath(); if (k === 'go') { ctx.arc(x, y + r * 0.12, r * 0.4, 0.1, Math.PI - 0.1); ctx.fill(); } else if (k === 'early') { ctx.arc(x, y + r * 0.44, r * 0.2, 0, 7); ctx.stroke(); } else { ctx.moveTo(x - r * 0.2, y + r * 0.3); ctx.lineTo(x + r * 0.2, y + r * 0.3); ctx.stroke(); } };
           [['#e2352f', now === 'wait', 'wait'], ['#f2a922', now === 'early', 'early'], ['#35b558', now === 'go' || now === 'result', 'go']].forEach(([c, on, k], i) => { const y = Y0 + H0 * (0.19 + i * 0.31); ctx.beginPath(); ctx.arc(cx, y, lr * 1.14, 0, 7); ctx.fillStyle = '#16241f'; ctx.fill(); if (on) A.glow(ctx, cx, y, lr * 2.2, c, 0.55); ctx.beginPath(); ctx.arc(cx, y, lr, 0, 7); ctx.fillStyle = on ? c : A.mix(c, '#22302b', 0.72); ctx.fill(); A.grainFill(ctx, cx - lr, y - lr, cx + lr, y + lr, { dark: 0.3, light: on ? 0.3 : 0.06 }); if (on) eyes(cx, y, lr, k); ctx.beginPath(); ctx.arc(cx, y, lr * 1.16, Math.PI * 1.06, Math.PI * 1.94); ctx.strokeStyle = '#1c302a'; ctx.lineWidth = lr * 0.26; ctx.stroke(); });
+          ctx = api.ctx;
           const txt = { idle: 'Atinge ca să începi', wait: 'Așteaptă verdele…', go: 'ACUM! Atinge!', early: 'Prea devreme!', result: Math.round(rf.ms) + ' ms' }[rf.s], big = Math.round(clamp(api.freeW * 0.05, 20, 34));
           A.label(ctx, txt, cx, Y0 + H0 + big * 1.1, { size: big, weight: 800, color: now === 'go' ? '#1f7a3c' : now === 'early' ? '#b3261f' : '#ffffff' });
           A.label(ctx, now === 'early' || now === 'result' ? 'atinge pentru încă o încercare' : rf.best ? 'cel mai bun timp: ' + Math.round(rf.best) + ' ms' : 'media oamenilor: ~250 ms', cx, Y0 + H0 + big * 2.7, { size: A.labelSize(U) });
@@ -166,14 +185,14 @@
           if (mem.state === 'show') { mem.flashT += 0; if (mem.flashT <= 0 && mem.flash === -1) { if (mem.pos < mem.seq.length) { mem.flash = mem.seq[mem.pos++]; mem.flashT = 0.5; } else { mem.state = 'input'; mem.idx = 0; } } }
           for (let i = 0; i < 4; i++) {
             const r = padRect(i), on = mem.flash === i;
-            padLit[i] = A.damp(padLit[i], on ? 1 : 0, on ? 30 : 10, dt);
+            if (d3) ctx = api.gol; else padLit[i] = A.damp(padLit[i], on ? 1 : 0, on ? 30 : 10, dt);
             const L = padLit[i];
             /* clapă de lemn vopsit, cu desen propriu (se recunoaște și fără culoare) */
             const d = r.s * 0.05 * (1 - L), px = r.x, py = r.y + r.s * 0.05 - d, c0 = PADC[i], mx = px + r.s / 2, my = py + r.s / 2, q = r.s * 0.27;
             ctx.fillStyle = A.shade(c0, -0.5); A.roundRectPath(ctx, px, r.y + r.s * 0.06, r.s, r.s * 0.96, r.s * 0.09); ctx.fill();
             A.roundRectPath(ctx, px, py, r.s, r.s * 0.96, r.s * 0.09); ctx.fillStyle = A.mix(A.shade(c0, -0.12), A.shade(c0, 0.28), L); ctx.fill(); A.grainFill(ctx, 0, py, 0, py + r.s * 1.1, { dark: 0.3 * (1 - L), light: 0.2 });
             ctx.strokeStyle = L > 0.5 ? '#fffdf0' : '#1d332d'; ctx.lineWidth = L > 0.5 ? 6 : 1.6; ctx.stroke();
-            ctx.save(); ctx.translate(mx, my); const gs = 1 + 0.16 * L; ctx.scale(gs, gs); ctx.fillStyle = '#fbf3dc'; ctx.strokeStyle = '#fbf3dc'; ctx.lineCap = 'round'; ctx.beginPath();
+            ctx = api.ctx; ctx.save(); ctx.translate(mx, my); const gs = 1 + 0.16 * L; ctx.scale(gs, gs); ctx.fillStyle = '#fbf3dc'; ctx.strokeStyle = '#fbf3dc'; ctx.lineCap = 'round'; ctx.beginPath();
             if (i === 0) { ctx.moveTo(0, q * 0.95); ctx.bezierCurveTo(-q * 1.7, -q * 0.15, -q * 0.75, -q * 1.25, 0, -q * 0.42); ctx.bezierCurveTo(q * 0.75, -q * 1.25, q * 1.7, -q * 0.15, 0, q * 0.95); ctx.fill(); }
             else if (i === 1) { ctx.moveTo(-q * 0.8, q * 0.8); ctx.bezierCurveTo(-q * 1.1, -q * 0.6, 0, -q * 1.1, q * 0.9, -q * 0.9); ctx.bezierCurveTo(q * 1.1, q * 0.2, q * 0.4, q * 1.0, -q * 0.8, q * 0.8); ctx.fill(); ctx.strokeStyle = A.shade(c0, -0.25); ctx.lineWidth = q * 0.1; ctx.beginPath(); ctx.moveTo(-q * 0.95, q * 0.95); ctx.lineTo(q * 0.55, -q * 0.55); ctx.stroke(); }
             else if (i === 2) { ctx.moveTo(0, -q * 1.15); ctx.bezierCurveTo(q * 0.3, -q * 0.4, q * 0.85, -q * 0.1, q * 0.8, q * 0.42); ctx.bezierCurveTo(q * 0.72, q * 1.2, -q * 0.72, q * 1.2, -q * 0.8, q * 0.42); ctx.bezierCurveTo(-q * 0.85, -q * 0.1, -q * 0.3, -q * 0.4, 0, -q * 1.15); ctx.fill(); }

@@ -28,7 +28,7 @@
   defineModule({
     id: 'heart', title: 'Inima și circulația', sub: 'Cum ajunge sângele peste tot în corp',
     start: function (api) {
-      const ctx = api.ctx;
+      let ctx = api.ctx; const G = api.scena('inima-app');
       let bpm = 70, phase = 0, flowU = 0, ecg = [], beatS = { x: 0, v: 0 };
       const r1 = api.row('');
       const sl = api.slider(r1, { label: 'Pulsul', min: 40, max: 200, step: 1, value: bpm, fmt: (v) => v + ' bătăi/min', onInput: (v) => { bpm = v; } });
@@ -140,6 +140,9 @@
         const U = api.unit, cx = api.cx, cy = api.cy;
         const X = (x) => cx + x * U, Y = (y) => cy + y * U;
 
+        const d3 = G.desen(dt, (c) => { c.stare({ f: flowU, a: Aa, v: clamp(squeeze, 0, 1), br: Math.sin(t * 1.6) }); return { pas: 0, plan: { k: U, x0: cx, y0: cy, d: 7 } }; });
+        if (d3 && !G.ok) return;
+        if (d3) { ctx = api.gol; const q = G.ctl.cam; [q.AD, q.VD, q.AS, q.VS].forEach((f, i) => { const p = G.pj(f()); CH[i].x = (p[0] - cx) / U; CH[i].y = (p[1] - cy) / U; }); }
         /* fundal: cel comun al secțiunii Corpul omenesc */
         A.scene(ctx, api.W, api.H, 'body');
 
@@ -148,8 +151,10 @@
         drawCells(X, Y, U, t);
         capillaryBed(X, Y, U, SEG[5], t, 1);
         capillaryBed(X, Y, U, SEG[0], t, -1);
+        if (d3) { ctx = api.ctx; A.label(ctx, 'Plămâni', X(0.84), Y(-0.9), { size: A.labelSize(U), bg: A.LABEL_BG, color: '#ffd3de' }); }
         A.label(ctx, 'Restul corpului', X(0), Y(0.96), { size: A.labelSize(U), bg: A.LABEL_BG });
 
+        if (d3) ctx = api.gol;
         /* vasele mari: tuburi curbe cu luciu; artera pulmonară sub aortă */
         const vw = (w) => w * U * (1 + 0.06 * squeeze);
         vessel(SEG[1].pts.map((p) => [X(p[0]), Y(p[1])]), vw(SEG[1].w), BLUE, SEG[1].smp, X, Y, t);
@@ -219,12 +224,14 @@
         /* globule în interiorul camerelor */
         for (const g of inside) drawRBC(g[0], g[1], g[2]);
 
+        ctx = api.ctx;
         /* etichete */
         const fsz = A.fs(U, 0.062, 14);
         for (const [c, t2] of [[CH[0], 'AD'], [CH[1], 'VD'], [CH[2], 'AS'], [CH[3], 'VS']]) A.text(ctx, t2, X(c.x), Y(c.y), { size: fsz, weight: 800 });
         const fsm = A.fs(U, 0.04, 12);
-        A.text(ctx, 'sept', X(0.02), Y(0.56), { size: fsm, color: '#ffd6dc' });
-        A.text(ctx, 'valve', X(0.02), Y(0.14), { size: fsm, color: '#fff0e0' });
+        const ps = d3 ? G.pj(G.ctl.cam.sept()) : [X(0.02), Y(0.56)], pv = d3 ? G.pj(G.ctl.cam.valve()) : [X(0.02), Y(0.14)];
+        A.text(ctx, 'sept', ps[0], ps[1], { size: fsm, color: '#ffd6dc' });
+        A.text(ctx, 'valve', pv[0], pv[1], { size: fsm, color: '#fff0e0' });
         A.label(ctx, 'din corp', X(-0.82), Y(-0.3), { size: A.labelSize(U), bg: A.LABEL_BG, color: '#c8d6ff' });
         A.label(ctx, 'spre corp', X(0.82), Y(-0.08), { size: A.labelSize(U), bg: A.LABEL_BG, color: '#ffd0d6' });
 
