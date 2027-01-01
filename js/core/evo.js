@@ -58,28 +58,31 @@
       api.say(cfg.intro, 15000);
       api.pointer({ down: (px, py) => { if (!L) return; for (let i = 0; i < N; i++) { const mx = L.mx(i); if (Math.hypot(px - mx, py - L.my) < Math.max(L.r + 6, L.step * 0.5)) { go(i, true); return; } } } });
 
+      /* înălțimea fișei: cât cere cel mai lung text (aceeași la toți pașii, ca scena să nu sară) */
+      const _nh = {};
+      function needH(w) { const fz = clamp(Art.fs(api.unit, 0.042, 13), 13, 17), key = Math.round(w) + '_' + fz; if (_nh[key]) return _nh[key]; let m = 0; ctx.save(); ctx.font = Art.font(fz, 500); for (const q of I) m = Math.max(m, wrapLines(ctx, q.t, w - 36).length * fz * 1.4 + (q.kmh ? fz * 2.3 : 0)); ctx.restore(); return (_nh[key] = Math.ceil(m + 36 + fz * 3.4)); }
       function layout() {
         const ph = api.panel ? api.panel.offsetHeight : 0, halfH = Math.max(api.unit, api.H - ph - api.cy);
         const W = api.freeW, top = api.cy - halfH + 6, bottom = api.cy + halfH - 6;
         const x0 = window.innerWidth >= 900 ? 80 : 14, w = W - x0 - 14;
         const r = clamp((w / N) * 0.36, 10, 24), step = (w - 2 * r) / Math.max(1, N - 1), fy = Art.fs(api.unit, 0.034, 11);
         const showYears = step > fy * (I[0].tag ? 4.4 : 3.2), my = top + r + 4, tlB = my + r + (showYears ? fy * 1.6 : 4) + 10;
-        const wide = W >= 820, areaH = bottom - tlB;
+        const wide = W >= 820, areaH = bottom - tlB, need = needH(w);
         let sc, cd;
         if (wide) {
           const swA = Math.min(w * 0.64, areaH * 1.75), shA = Math.min(areaH, swA * 0.6);           /* fișa în dreapta */
-          const shB = Math.min(w * 0.48, areaH - 210), swB = Math.min(w, shB / 0.48);               /* fișa dedesubt */
+          const shB = Math.min(w * 0.48, areaH - need - 10), swB = Math.min(w, shB / 0.48);               /* fișa dedesubt */
           if (shB > 120 && swB * shB > swA * shA) { sc = { x: x0 + (w - swB) / 2, y: tlB, w: swB, h: shB }; cd = { x: x0, y: tlB + shB + 10, w: w, h: areaH - shB - 10 }; }
           else { sc = { x: x0, y: tlB, w: swA, h: shA }; cd = { x: x0 + swA + 14, y: tlB, w: w - swA - 14, h: Math.max(shA, Math.min(areaH, 380)) }; }
         }
-        else { const ch = clamp(areaH * 0.38, 120, 230), sh = Math.max(90, Math.min(areaH - ch - 10, w * 0.7)); const sw = Math.min(w, sh * 2.6); sc = { x: x0 + (w - sw) / 2, y: tlB, w: sw, h: sh }; cd = { x: x0, y: tlB + sh + 10, w: w, h: bottom - (tlB + sh + 10) }; }
+        else { const ch = clamp(need, 110, areaH * 0.46), sh = Math.max(90, Math.min(areaH - ch - 10, w * 0.7)); const sw = Math.min(w, sh * 2.6); sc = { x: x0 + (w - sw) / 2, y: tlB, w: sw, h: sh }; cd = { x: x0, y: tlB + sh + 10, w: w, h: bottom - (tlB + sh + 10) }; }
         L = { W, x0, w, r, step, my, fy, showYears, sc, cd, wide, mx: (i) => x0 + r + step * i };
       }
-      function drawScene(c, i, w, h, t) { const k = Math.min(h / 165, w / 380), gy = h * 0.76; c.save(); I[i].draw(c, w, h, k, t, gy, w / 2); c.restore(); }
+      function drawScene(c, i, w, h, t) { const k = Math.min(h / 165, w / 380), gy = h * 0.76; c.save(); const z = I[i].cam || cfg.cam || 1; if (z !== 1) { const q = h * (I[i].camY || 0.56); c.translate(w / 2, q); c.scale(z, z); c.translate(-w / 2, -q); } I[i].draw(c, w, h, k, t, gy, w / 2); c.restore(); }
       /* miniatura pentru medalion: scena la t=0, mărită pe vehicul */
       function thumb(i, r, dpr) { const px = Math.round((r + 3) * 2 * dpr); return Art.cached('evo_' + cfg.id + '_' + i, px, px, (c, w) => {
         const R = r * dpr, D = R * 2; c.translate(w / 2, w / 2); c.beginPath(); c.arc(0, 0, R, 0, 7); c.save(); c.clip();
-        const z = I[i].zoom || 1, hh = D * 1.05 / z, ww = hh * 380 / 165; c.translate(-ww / 2, -hh * (I[i].thumbY || 0.6)); drawScene(c, i, ww, hh, 0); c.restore();
+        const z = I[i].zoom || 1, hh = D * 1.05 / z, ww = hh * 380 / 165; c.translate(-ww / 2, -hh * (I[i].thumbY || 0.6)); Art.mute = true; drawScene(c, i, ww, hh, 0); Art.mute = false; c.restore();
       }); }
 
       function frame(dt, t) {

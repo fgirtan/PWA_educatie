@@ -11,42 +11,9 @@
   }
   function mixHex(c1, c2, t) { const a = A.hex(c1), b = A.hex(c2), h = (v) => ('0' + Math.round(v).toString(16)).slice(-2); return '#' + h(lerp(a[0], b[0], t)) + h(lerp(a[1], b[1], t)) + h(lerp(a[2], b[2], t)); }
   /* microb: corp moale, cu volum, și tulpinițe cu căpăcel pe margine */
-  function germ(ctx, x, y, r, t, col, face, a) {
-    ctx.save(); ctx.globalAlpha = a === undefined ? 1 : a; ctx.translate(x, y);
-    const dk = A.shade(col, -0.4);
-    ctx.strokeStyle = dk; ctx.lineWidth = r * 0.2; ctx.lineCap = 'round'; ctx.beginPath();
-    for (let k = 0; k < 9; k++) { const an = k / 9 * TAU + t * 0.5; ctx.moveTo(Math.cos(an) * r * 0.9, Math.sin(an) * r * 0.9); ctx.lineTo(Math.cos(an) * r * 1.4, Math.sin(an) * r * 1.4); }
-    ctx.stroke();
-    ctx.beginPath(); for (let k = 0; k < 9; k++) { const an = k / 9 * TAU + t * 0.5, px = Math.cos(an) * r * 1.5, py = Math.sin(an) * r * 1.5; ctx.moveTo(px + r * 0.19, py); ctx.arc(px, py, r * 0.19, 0, TAU); }
-    ctx.fillStyle = A.shade(col, -0.1); ctx.fill(); ctx.strokeStyle = dk; ctx.lineWidth = Math.max(0.8, r * 0.07); ctx.stroke();
-    A.blob(ctx, 0, 0, r, t + x * 0.01, { amp: 0.12, points: 8 });
-    const g = ctx.createRadialGradient(-r * 0.38, -r * 0.42, r * 0.08, 0, 0, r * 1.15); g.addColorStop(0, A.shade(col, 0.5)); g.addColorStop(0.5, col); g.addColorStop(1, A.shade(col, -0.42));
-    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = dk; ctx.lineWidth = Math.max(1, r * 0.08); ctx.stroke();
-    ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.beginPath(); for (const [dx, dy, rr] of [[0.5, 0.42, 0.13], [-0.55, 0.38, 0.1], [0.1, 0.68, 0.09]]) { ctx.moveTo(dx * r + rr * r, dy * r); ctx.arc(dx * r, dy * r, rr * r, 0, TAU); } ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(-r * 0.42, -r * 0.55, r * 0.26, r * 0.12, -0.6, 0, TAU); ctx.fill();
-    if (face !== false) {
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.12, r * 0.21, 0, TAU); ctx.arc(r * 0.3, -r * 0.12, r * 0.21, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#1c2a1e'; ctx.beginPath(); ctx.arc(-r * 0.26, -r * 0.08, r * 0.1, 0, TAU); ctx.arc(r * 0.34, -r * 0.08, r * 0.1, 0, TAU); ctx.fill();
-      ctx.strokeStyle = '#1c2a1e'; ctx.lineWidth = r * 0.08; ctx.beginPath(); ctx.arc(0, r * 0.5, r * 0.22, Math.PI + 0.55, -0.55); ctx.stroke();
-    }
-    ctx.restore();
-  }
+  const germ = window.Fig.germ;
   /* globulă albă: celulă mare și moale, cu nucleu din mai mulți lobi */
-  function wbc(ctx, x, y, r, t) {
-    ctx.save();
-    A.blob(ctx, x, y, r, t * 1.4 + x * 0.01, { amp: 0.16, points: 10 });
-    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.12); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#e6e8f6'); g.addColorStop(1, '#a4aad0');
-    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#7b81aa'; ctx.lineWidth = Math.max(1, r * 0.05); ctx.stroke();
-    ctx.save(); ctx.clip();
-    ctx.fillStyle = 'rgba(150,130,200,0.38)'; ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i * 2.4 + 1, d = r * (0.52 + (i % 3) * 0.14), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d; ctx.moveTo(px + r * 0.045, py); ctx.arc(px, py, r * 0.045, 0, TAU); } ctx.fill();
-    const nx = x + r * 0.16, ny = y + r * 0.1, wob = Math.sin(t * 0.9 + x * 0.02) * 0.06;
-    ctx.beginPath(); for (const [dx, dy, rr] of [[-0.24, -0.04 + wob, 0.27], [0.1, 0.24, 0.28], [0.3, -0.14 - wob, 0.25]]) { ctx.moveTo(nx + (dx + rr) * r, ny + dy * r); ctx.arc(nx + dx * r, ny + dy * r, rr * r, 0, TAU); }
-    const ng = ctx.createRadialGradient(nx - r * 0.3, ny - r * 0.3, 0, nx, ny, r * 0.75); ng.addColorStop(0, '#bba6ee'); ng.addColorStop(0.6, '#8667cc'); ng.addColorStop(1, '#5d4399'); ctx.fillStyle = ng; ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = '#23263a'; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.3, r * 0.075, 0, TAU); ctx.arc(x - r * 0.05, y - r * 0.32, r * 0.075, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(x - r * 0.5, y - r * 0.56, r * 0.2, r * 0.09, -0.6, 0, TAU); ctx.fill();
-    ctx.restore();
-  }
+  const wbc = window.Fig.wbc;
   /* anticorp: cleștișor în formă de Y */
   function antibody(ctx, x, y, s, a, col) {
     col = col || '#ffd84a'; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round'; ctx.lineJoin = 'round';

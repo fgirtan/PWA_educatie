@@ -118,8 +118,7 @@
   }
   function sun(ctx, x, y, h) {
     const r = h / 2, cy = y - r; A.glow(ctx, x, cy, r * 1.35, '#ffb84a', 0.4);
-    const g = ctx.createRadialGradient(x, cy, r * 0.1, x, cy, r); g.addColorStop(0, '#fff6c8'); g.addColorStop(0.6, '#ffd257'); g.addColorStop(0.92, '#ffa42a'); g.addColorStop(1, '#ee7f16'); ctx.fillStyle = g; disc(ctx, x, cy, r); ctx.fill();
-    if (r > 30) { for (const [dx, dy, k] of [[-0.3, -0.18, 0.05], [0.25, 0.3, 0.038], [0.36, 0.24, 0.022]]) { ctx.fillStyle = 'rgba(190,90,20,0.55)'; ctx.beginPath(); ctx.ellipse(x + dx * r, cy + dy * r, k * r * 1.7, k * r * 1.3, 0.4, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(90,35,10,0.8)'; ctx.beginPath(); ctx.ellipse(x + dx * r, cy + dy * r, k * r, k * r * 0.75, 0.4, 0, TAU); ctx.fill(); } }
+    if (r < 5) { ctx.fillStyle = '#ffd65a'; disc(ctx, x, cy, r); ctx.fill(); return; } A.star(ctx, x, cy, r, performance.now() / 1000, ['#ffd65a', '#ffb340', '#ffa63d', '#f07a30'], { len: 0.22, face: true });
   }
   function betelgeuse(ctx, x, y, h) {
     const r = h / 2, cy = y - r; A.glow(ctx, x, cy, r * 1.3, '#ff6a3a', 0.35);

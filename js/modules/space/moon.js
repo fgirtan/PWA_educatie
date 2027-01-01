@@ -77,7 +77,7 @@
         /* vedere din lateral (nu e la scară) */
         const sx = L + U * 0.15, sr = U * 0.32;
         A.glow(ctx, sx, y0, sr * 2.2, '#ffb84a', 0.6);
-        const sg = ctx.createRadialGradient(sx, y0, 0, sx, y0, sr); sg.addColorStop(0, '#fff8d0'); sg.addColorStop(1, '#ff9a1f'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, y0, sr, 0, TAU); ctx.fill();
+        A.star(ctx, sx, y0, sr * 0.82, t, ['#ffd65a', '#ffb340', '#ffa63d', '#f07a30'], { len: 0.5, face: true });
         const k = Math.sin(ep * Math.PI), pass = (ep - 0.5) * 2;     // trecerea Lunii: -1 … 1
         let ex, mx, my, er = U * 0.13, mr = U * 0.045;
         if (ecl === 'solar') { ex = W - U * 0.35; mx = lerp(sx + sr, ex, 0.55); my = y0 + pass * U * 0.38; }

@@ -216,36 +216,9 @@ defineModule({
       ctx.strokeStyle = 'rgba(140,190,255,0.55)'; ctx.lineWidth = Math.max(1, r * 0.06);
       ctx.beginPath(); ctx.arc(x, y, r * 1.01, Math.PI * 0.75, Math.PI * 1.75); ctx.stroke();       // atmosfera, pe partea luminată
     }
-    function drawSun(x, y, r) {
-      const g = ctx.createRadialGradient(x, y, r * 0.9, x, y, r * 1.7); g.addColorStop(0, 'rgba(255,200,110,0.35)'); g.addColorStop(1, 'rgba(255,170,80,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.7, 0, TAU); ctx.fill();
-      const s = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, 0, x, y, r);
-      s.addColorStop(0, '#fffbe8'); s.addColorStop(0.55, '#ffd76a'); s.addColorStop(1, '#f08a2a');
-      ctx.fillStyle = s; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-    }
-    function drawAstronaut(x, y, s, t) {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(-0.35 + 0.08 * Math.sin(t * 0.6)); ctx.scale(s, s);
-      const suit = (path) => { const g = ctx.createLinearGradient(-20, -20, 20, 25); g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#dfe4ec'); g.addColorStop(1, '#a9b2c2'); ctx.fillStyle = g; path(); ctx.fill(); ctx.strokeStyle = '#8a93a5'; ctx.lineWidth = 1; ctx.stroke(); };
-      /* rucsac */
-      ctx.fillStyle = '#b8bfcc'; Art.roundRectPath(ctx, -15, -12, 30, 30, 5); ctx.fill(); ctx.strokeStyle = '#8a93a5'; ctx.stroke();
-      /* picioare */
-      suit(() => { ctx.beginPath(); Art.roundRectPath(ctx, -11, 14, 9, 22, 4); });
-      suit(() => { ctx.beginPath(); ctx.save(); ctx.translate(6, 14); ctx.rotate(-0.25); Art.roundRectPath(ctx, -3, 0, 9, 22, 4); ctx.restore(); });
-      ctx.fillStyle = '#6b7385'; Art.roundRectPath(ctx, -12, 32, 11, 6, 3); ctx.fill();
-      /* corp */
-      suit(() => { Art.roundRectPath(ctx, -12, -8, 24, 26, 8); });
-      ctx.fillStyle = '#5a7bd6'; Art.roundRectPath(ctx, -6, 0, 12, 8, 2); ctx.fill();
-      ctx.fillStyle = '#e04a4a'; ctx.beginPath(); ctx.arc(-3, 4, 1.3, 0, TAU); ctx.fill(); ctx.fillStyle = '#7ee08a'; ctx.beginPath(); ctx.arc(2, 4, 1.3, 0, TAU); ctx.fill();
-      /* brațe */
-      suit(() => { ctx.beginPath(); ctx.save(); ctx.translate(-11, -4); ctx.rotate(0.9); Art.roundRectPath(ctx, -4, 0, 8, 20, 4); ctx.restore(); });
-      suit(() => { ctx.beginPath(); ctx.save(); ctx.translate(11, -4); ctx.rotate(-1.9); Art.roundRectPath(ctx, -4, 0, 8, 20, 4); ctx.restore(); });
-      /* cască cu vizor auriu */
-      suit(() => { ctx.beginPath(); ctx.arc(0, -17, 12, 0, TAU); });
-      const v = ctx.createLinearGradient(-8, -24, 8, -10); v.addColorStop(0, '#ffe7a0'); v.addColorStop(0.5, '#d9a23a'); v.addColorStop(1, '#7a5418');
-      ctx.fillStyle = v; ctx.beginPath(); ctx.ellipse(1, -16, 8.5, 6.5, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.ellipse(-2.5, -18.5, 3, 1.6, -0.5, 0, TAU); ctx.fill();
-      ctx.restore();
-    }
+    function drawSun(x, y, r) { Art.star(ctx, x, y, r, performance.now() / 1000, ['#ffd65a', '#ffb340', '#ffa63d', '#e8642c'], { len: 0.6, face: true }); }
+    /* un copil astronaut care plutește și face cu mâna */
+    function drawAstronaut(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.3 + 0.1 * Math.sin(t * 0.6)); window.Astronaut(ctx, 0, 48 * s, 60 * s, t, false, { pose: { age: 'child', pose: 'wave', shadow: false } }); ctx.restore(); }
     /* fereastră de „zoom” din pânza cosmică spre Calea Lactee, Soare și Pământ */
     function drawInset(x, R, t) {
       const U = api.unit, show = clamp((x - 17.46) / 0.05, 0, 1); if (show <= 0) return;
@@ -269,7 +242,7 @@ defineModule({
         q = pa(0.95, 0.25); drawEarth(q[0], q[1], ir * 0.07, t);
       } else {
         drawEarth(ix + ir * 0.15, iy + ir * 0.38, ir * 0.62, t);
-        drawAstronaut(ix - ir * 0.35, iy - ir * 0.35, ir / 90, t);
+        drawAstronaut(ix - ir * 0.3, iy - ir * 0.25, ir / 90, t);
       }
       ctx.restore();
       ctx.strokeStyle = 'rgba(220,230,255,0.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ix, iy, ir, 0, TAU); ctx.stroke();

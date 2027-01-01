@@ -76,7 +76,7 @@
           if (S.sun > 0.02) {
             const sx = 800, sy = 112, a = S.sun; ctx.save(); ctx.globalAlpha = a;
             const hg = ctx.createRadialGradient(sx, sy, 30, sx, sy, 190); hg.addColorStop(0, 'rgba(255,244,190,0.6)'); hg.addColorStop(1, 'rgba(255,244,190,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(sx, sy, 190, 0, TAU); ctx.fill();
-            const sg = ctx.createRadialGradient(sx - 16, sy - 16, 3, sx, sy, 50); sg.addColorStop(0, '#fffad8'); sg.addColorStop(0.7, '#ffe066'); sg.addColorStop(1, '#ffc93a'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 50, 0, TAU); ctx.fill(); ctx.restore();
+            A.star(ctx, sx, sy, 46, t, ['#ffd65a', '#ffb340', '#ffa63d', '#f07a30'], { len: 0.8, face: true }); ctx.restore();
           }
           /* dealuri îndepărtate */
           { const pal = (p, al) => { if (al > 0.02) { ctx.save(); ctx.globalAlpha = Math.min(1, al); A.land(ctx, xa, xb, 492, 0.86, 0, { kind: 'sat', pal: p, shift: 300 }); ctx.restore(); } }; pal('vara', 1); pal('furtuna', dark); pal('iarna', snowG); }
@@ -142,10 +142,11 @@
             const cxAt = (u) => tx + Math.sin(u * 2.4 + t * 1.2) * 26 * u - u * u * 30, rAt = (u) => lerp(118, 15, Math.pow(u, 0.5)) * (0.5 + 0.5 * K);
             ctx.save(); ctx.globalAlpha = K;
             ctx.beginPath(); for (let i = 0; i <= N; i++) { const u = i / N, y = lerp(y0, y1, u); i ? ctx.lineTo(cxAt(u) - rAt(u), y) : ctx.moveTo(cxAt(u) - rAt(u), y); } for (let i = N; i >= 0; i--) { const u = i / N; ctx.lineTo(cxAt(u) + rAt(u), lerp(y0, y1, u)); } ctx.closePath();
-            const tg = ctx.createLinearGradient(tx - 120, 0, tx + 120, 0); tg.addColorStop(0, 'rgba(70,74,86,0.94)'); tg.addColorStop(0.38, 'rgba(150,154,162,0.94)'); tg.addColorStop(0.7, 'rgba(92,96,108,0.94)'); tg.addColorStop(1, 'rgba(52,56,68,0.94)'); ctx.fillStyle = tg; ctx.fill();
-            ctx.save(); ctx.clip(); ctx.lineCap = 'round';
-            for (let i = 0; i < 26; i++) { const u = (i / 26 + t * 0.04) % 1, y = lerp(y0, y1, u), rr = rAt(u) * 1.02, a0 = (t * (3 + u * 5) + i * 1.9) % TAU; ctx.strokeStyle = i % 2 ? 'rgba(40,42,52,0.4)' : 'rgba(215,218,226,0.28)'; ctx.lineWidth = lerp(5, 2.2, u); ctx.beginPath(); ctx.ellipse(cxAt(u), y, rr, Math.max(2, rr * 0.2), 0, a0, a0 + 1.5); ctx.stroke(); }
-            ctx.restore();
+            /* pâlnia: benzi de hârtie răsucite, una peste alta, care alunecă în jurul axei */
+            ctx.fillStyle = '#4b4f78'; ctx.fill(); const NB = 11;
+            for (let i = NB - 1; i >= 0; i--) { const u = (i + 0.5) / NB, y = lerp(y0, y1, u), q = rAt(u) * (1.06 + 0.07 * Math.sin(t * 5 + i * 1.7)), hb = (y1 - y0) / NB, sx2 = Math.sin(t * 4 + i * 0.9) * q * 0.1, x = cxAt(u) + sx2, tilt = 0.1 * Math.sin(t * 3 + i);
+              ctx.beginPath(); ctx.ellipse(x, y, q, Math.max(hb * 0.72, q * 0.24), tilt, 0, TAU); ctx.fillStyle = ['#8f97c4', '#6f76a8', '#b3b8d8'][i % 3]; ctx.fill(); A.grainFill(ctx, x - q, 0, x + q, 0, { dark: 0.5, light: 0.3 }); ctx.strokeStyle = '#33365c'; ctx.lineWidth = 1.6; ctx.stroke();
+              ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = lerp(5, 2, u); ctx.lineCap = 'round'; const a0 = (t * 5 + i * 1.3) % Math.PI; ctx.beginPath(); ctx.ellipse(x, y, q * 0.78, Math.max(hb * 0.45, q * 0.15), tilt, a0, a0 + 0.8); ctx.stroke(); }
             cloudV(ctx, tx - 30, y0 - 26, 124, 0.9, 1, lit); cloudV(ctx, tx + 96, y0 - 14, 92, 0.85, 1, lit);
             /* praf și bucăți ridicate de la pământ */
             if (K > 0.75) { const a = (K - 0.75) / 0.25, bx = cxAt(1); for (let i = 0; i < 9; i++) { const an = t * 2.6 + i * 0.7, rr = 26 + (i % 4) * 13, x = bx + Math.cos(an) * rr, y = y1 - 6 - (i % 3) * 7 + Math.sin(an) * 5, sr = 13 + (i % 3) * 6; const dg2 = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, sr); dg2.addColorStop(0, 'rgba(170,150,124,' + 0.6 * a + ')'); dg2.addColorStop(1, 'rgba(120,104,86,0)'); ctx.fillStyle = dg2; ctx.beginPath(); ctx.arc(x, y, sr, 0, TAU); ctx.fill(); }

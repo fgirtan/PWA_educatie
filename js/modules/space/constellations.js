@@ -19,6 +19,27 @@
       t: 'Un <b>scorpion</b> cu coada încârligată. În mijloc strălucește <b>Antares</b>, o stea roșie uriașă. Vara, la noi, se vede jos, aproape de orizont.' }
   ];
 
+  /* siluetele constelațiilor, în aceleași coordonate ca stelele (0..1), ca să se rotească odată cu cerul */
+  const FIG = {
+    uma: { col: '#c98a5a', tail: [[0.27, 0.40], [0.22, 0.36], [0.15, 0.37], [0.09, 0.43]], tw: 0.05, body: [[0.27, 0.35], [0.33, 0.30], [0.40, 0.29], [0.445, 0.315], [0.465, 0.285], [0.485, 0.31], [0.515, 0.345], [0.545, 0.385], [0.525, 0.415], [0.48, 0.42], [0.455, 0.45], [0.46, 0.545], [0.475, 0.58], [0.425, 0.585], [0.405, 0.495], [0.335, 0.495], [0.325, 0.56], [0.34, 0.595], [0.285, 0.595], [0.27, 0.51], [0.25, 0.42]], eye: [0.495, 0.36] },
+    umi: { col: '#e0a95c', tail: [[0.49, 0.12], [0.53, 0.16], [0.56, 0.21], [0.575, 0.28]], tw: 0.03, body: [[0.565, 0.27], [0.60, 0.245], [0.64, 0.245], [0.655, 0.225], [0.67, 0.24], [0.695, 0.265], [0.70, 0.29], [0.67, 0.30], [0.655, 0.32], [0.66, 0.38], [0.63, 0.385], [0.62, 0.34], [0.60, 0.34], [0.597, 0.385], [0.565, 0.39], [0.562, 0.33]], eye: [0.677, 0.262] },
+    cas: { col: '#f2b632', t: 0, body: [[0.69, 0.20], [0.70, 0.09], [0.74, 0.15], [0.782, 0.085], [0.822, 0.155], [0.872, 0.10], [0.885, 0.205]], gems: [[0.70, 0.085], [0.782, 0.08], [0.872, 0.095]], face: [0.787, 0.265, 0.055] },
+    ori: { col: '#8f7be0', limbs: [[[0.705, 0.60], [0.66, 0.55], [0.665, 0.46]], [[0.665, 0.47], [0.645, 0.38]], [[0.80, 0.60], [0.855, 0.63], [0.875, 0.57]], [[0.735, 0.70], [0.725, 0.77], [0.715, 0.85]], [[0.775, 0.69], [0.80, 0.75], [0.82, 0.84]]], lw: 0.04, body: [[0.69, 0.575], [0.75, 0.565], [0.81, 0.575], [0.79, 0.64], [0.79, 0.735], [0.725, 0.745], [0.72, 0.65]], face: [0.75, 0.515, 0.032] },
+    leo: { col: '#f2a13a', tail: [[0.45, 0.75], [0.495, 0.74], [0.50, 0.66]], tw: 0.018, body: [[0.23, 0.68], [0.32, 0.675], [0.42, 0.705], [0.47, 0.76], [0.47, 0.85], [0.435, 0.85], [0.43, 0.81], [0.34, 0.815], [0.28, 0.86], [0.17, 0.87], [0.165, 0.84], [0.215, 0.825], [0.20, 0.76]], mane: [0.24, 0.705, 0.075], face: [0.235, 0.71, 0.042] },
+    cyg: { col: '#e6ecff', body: [[0.085, 0.035], [0.12, 0.05], [0.155, 0.035], [0.142, 0.10], [0.15, 0.115], [0.19, 0.095], [0.245, 0.11], [0.235, 0.15], [0.22, 0.155], [0.215, 0.19], [0.195, 0.19], [0.185, 0.215], [0.165, 0.20], [0.14, 0.195], [0.128, 0.235], [0.136, 0.275], [0.128, 0.305], [0.12, 0.34], [0.111, 0.305], [0.105, 0.275], [0.112, 0.235], [0.10, 0.195], [0.075, 0.19], [0.055, 0.20], [0.045, 0.175], [0.025, 0.17], [0.022, 0.14], [0.005, 0.12], [0.0, 0.08], [0.05, 0.075], [0.09, 0.105], [0.10, 0.09]], eye: [0.127, 0.283] },
+    sco: { col: '#e8553c', tail: [[0.46, 0.78], [0.50, 0.82], [0.53, 0.87], [0.56, 0.91], [0.60, 0.92], [0.63, 0.89], [0.62, 0.85]], tw: 0.032, body: [[0.455, 0.70], [0.49, 0.74], [0.495, 0.80], [0.46, 0.83], [0.43, 0.80], [0.425, 0.74]], limbs: [[[0.44, 0.73], [0.41, 0.69], [0.425, 0.64]], [[0.48, 0.72], [0.50, 0.68], [0.485, 0.635]], [[0.43, 0.77], [0.39, 0.79]], [[0.435, 0.80], [0.40, 0.84]], [[0.49, 0.77], [0.525, 0.76]], [[0.495, 0.80], [0.535, 0.80]]], lw: 0.014, eye: [0.45, 0.725] }
+  };
+  function figure(c, q, P, sky) {
+    const f = FIG[q.id]; if (!f) return; const S = Math.min(sky.w, sky.h * 1.4), M = (l) => l.map((p) => P(p[0], p[1])), stroke = (l, w) => { c.beginPath(); A.smoothPath(c, M(l), false); c.strokeStyle = f.col; c.lineWidth = w * S; c.stroke(); };
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; if (f.tail) stroke(f.tail, f.tw); if (f.limbs) f.limbs.forEach((l) => stroke(l, f.lw));
+    if (f.mane) { const [x, y] = P(f.mane[0], f.mane[1]), r = f.mane[2] * S; c.fillStyle = '#b5542c'; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; c.beginPath(); c.arc(x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7, r * 0.36, 0, TAU); c.fill(); } }
+    A.cut(c, M(f.body), f.col, { t: f.t, dark: 0.45, light: 0.3 });
+    if (f.gems) for (const g of f.gems) { const p = P(g[0], g[1]); c.fillStyle = '#e8553c'; c.beginPath(); c.arc(p[0], p[1], S * 0.014, 0, TAU); c.fill(); }
+    if (f.face) { const p = P(f.face[0], f.face[1]), r = f.face[2] * S; c.fillStyle = q.id === 'leo' ? f.col : '#f0c09a'; c.beginPath(); c.arc(p[0], p[1], r, 0, TAU); c.fill(); c.fillStyle = c.strokeStyle = '#1a1030'; for (const s of [-1, 1]) { c.beginPath(); c.arc(p[0] + s * r * 0.36, p[1] - r * 0.1, r * 0.12, 0, TAU); c.fill(); } c.lineWidth = r * 0.1; c.beginPath(); c.arc(p[0], p[1] + r * 0.15, r * 0.32, 0.5, 2.64); c.stroke(); }
+    if (f.eye) { const p = P(f.eye[0], f.eye[1]); c.fillStyle = '#1a1030'; c.beginPath(); c.arc(p[0], p[1], S * 0.006, 0, TAU); c.fill(); }
+    c.restore();
+  }
+
   /* satul noaptea: dealuri, biserică, ferestre aprinse și un copil cu telescopul */
   function horizon(ctx, W, H, hy, U, FW, t) {
     const s = U / 380, top = (x) => hy + Math.sin(x / s * 0.011) * 9 * s + Math.sin(x / s * 0.027 + 1) * 5 * s;
@@ -38,7 +59,7 @@
   defineModule({
     id: 'constellations', title: 'Constelațiile', sub: 'Desenele de pe cerul nopții',
     start: function (api) {
-      const ctx = api.ctx; let sel = null, all = false, spin = false, ang = 0, glowT = 0;
+      const ctx = api.ctx; let sel = null, all = false, spin = false, ang = 0, figs = null, glowT = 0;
       const r1 = api.row(''), bs = {};
       C.forEach((c) => { bs[c.id] = api.button(r1, c.e + ' ' + c.n.split(',')[0], () => pick(c.id)); });
       const r2 = api.row('');
@@ -63,6 +84,12 @@
           for (const b of bgS) { const p = P(b[0], b[1]); ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.5 * b[2] * (0.6 + 0.4 * Math.sin(t * 2 + b[2] * 30))) + ')'; ctx.fillRect(p[0], p[1], b[2] > 0.85 ? 1.8 : 1.1, b[2] > 0.85 ? 1.8 : 1.1); }
           /* Calea Lactee */
           ctx.save(); const m1 = P(0.0, 0.0), m2 = P(0.3, 1.0); const mg = ctx.createLinearGradient(m1[0], m1[1], m2[0], m2[1]); mg.addColorStop(0, 'rgba(180,190,255,0)'); mg.addColorStop(0.5, 'rgba(180,190,255,0.08)'); mg.addColorStop(1, 'rgba(180,190,255,0)'); ctx.strokeStyle = mg; ctx.lineWidth = sky.w * 0.12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(m1[0], m1[1]); ctx.lineTo(m2[0], m2[1]); ctx.stroke(); ctx.restore();
+          /* desenele de demult: siluete decupate, în spatele stelelor */
+          if (all || (sel && sel !== 'pol')) {
+            if (!figs) figs = document.createElement('canvas'); const fw = Math.round(api.W), fh = Math.round(H); if (figs.width !== fw || figs.height !== fh) { figs.width = fw; figs.height = fh; }
+            const fc = figs.getContext('2d'); fc.clearRect(0, 0, fw, fh); for (const q of C) if (all || sel === q.id) figure(fc, q, P, sky);
+            ctx.save(); ctx.globalAlpha = (all ? 0.34 : 0.5) * clamp(glowT * 0.9, 0, 1); ctx.drawImage(figs, 0, 0); ctx.restore();
+          }
           /* liniile */
           for (const c of C) {
             const on = all || sel === c.id, k = sel === c.id ? clamp(glowT * 1.2, 0, 1) : 1;

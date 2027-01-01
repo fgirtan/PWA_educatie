@@ -105,7 +105,7 @@
   }
   function sun(ctx, x, y, r, k) {
     const g = ctx.createRadialGradient(x, y, r * 0.7, x, y, r * 3.2); g.addColorStop(0, 'rgba(255,240,180,' + 0.5 * k + ')'); g.addColorStop(1, 'rgba(255,240,180,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, TAU); ctx.fill();
-    const d = ctx.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, mix('#c9c6b4', '#fffbe6', k)); d.addColorStop(1, mix('#a9a48c', '#ffe48a', k)); ctx.fillStyle = d; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+A.star(ctx, x, y, r, performance.now() / 1000, [mix('#b9b6a4', '#ffd65a', k), mix('#a9a48c', '#ffb340', k), mix('#a09a84', '#ffa63d', k), mix('#8f8a78', '#f07a30', k)], { len: 0.7, face: true });
   }
 
   /* ==========================================================

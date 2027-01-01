@@ -55,22 +55,7 @@
     ctx.restore();
   }
   /* globulă albă: celulă mare, moale, cu nucleu din mai mulți lobi */
-  function wbcCell(ctx, x, y, r, t, seed) {
-    ctx.save();
-    A.blob(ctx, x, y, r, t * 1.2 + seed, { amp: 0.1, points: 11, seed: seed });
-    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.1); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#e6e8f6'); g.addColorStop(1, '#a9aed0');
-    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#7d83ab'; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.save(); ctx.clip();
-    ctx.fillStyle = 'rgba(150,130,200,0.4)'; for (let i = 0; i < 9; i++) { const a = i * 2.4 + seed, d = r * (0.5 + (i % 3) * 0.14); ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * 0.045, 0, TAU); ctx.fill(); }
-    /* nucleul */
-    const nx = x + r * 0.08, ny = y + r * 0.05, wob = Math.sin(t * 0.8 + seed) * 0.08;
-    ctx.beginPath(); for (const [dx, dy, rr] of [[-0.3, -0.12 + wob, 0.3], [0.08, 0.22, 0.31], [0.3, -0.2 - wob, 0.27]]) { ctx.moveTo(nx + (dx + rr) * r, ny + dy * r); ctx.arc(nx + dx * r, ny + dy * r, rr * r, 0, TAU); }
-    const ng = ctx.createRadialGradient(nx - r * 0.3, ny - r * 0.35, 0, nx, ny, r * 0.75); ng.addColorStop(0, '#b9a2ee'); ng.addColorStop(0.6, '#8566cc'); ng.addColorStop(1, '#5d4399');
-    ctx.fillStyle = ng; ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(x - r * 0.42, y - r * 0.5, r * 0.22, r * 0.11, -0.6, 0, TAU); ctx.fill();
-    ctx.restore();
-  }
+  function wbcCell(ctx, x, y, r, t, seed) { window.Fig.wbc(ctx, x, y, r * 0.9, t + (seed || 0)); }
   /* trombocit: bucățică mică, galbenă, neregulată */
   function platelet(ctx, x, y, r, t, seed) {
     A.blob(ctx, x, y, r, t * 0.6 + seed, { amp: 0.28, points: 6, seed: seed, sx: 1.2, sy: 0.85 });

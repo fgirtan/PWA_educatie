@@ -291,6 +291,7 @@
   function font(px, weight) { return (weight || 700) + ' ' + Math.round(px) + 'px ' + FONT; }
   /* text cu contur — lizibil peste orice desen. Pe planșele luminoase (Corpul) devine cerneală pe hârtie. */
   function text(ctx, s, x, y, o) {
+    if (window.Art.mute) return;
     o = o || {}; const lt = WLD.light && !o.raw, size = o.size || 15; s = String(s); ctx.save(); ctx.font = font(size, o.weight); ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.baseline || 'middle';
     const col = lt ? inkOf(o.color || '#ffffff', WLD.ink) : (o.color || C.text);
     const em = window.Glyphs && inlineGlyph(ctx, s, x, y, size, col); if (em) { s = em.s; x = em.x; ctx.textAlign = em.al; }
@@ -307,6 +308,7 @@
   /* etichetă, opțional cu linie spre un punct (tx,ty). Forma ține de lume: placă de alamă, bilețel de planșă, bandă embosată, hârtie decupată */
   const PAPER_L = { paper: 1, cut: 1 };
   function label(ctx, s, x, y, o) {
+    if (window.Art.mute) return { x: x, y: y, w: 0, h: 0 };
     o = o || {}; const k = WLD.label, size = o.size || 14, onPaper = PAPER_L[k], ink = WLD.ink; s = String(s); ctx.save(); ctx.font = font(size, o.weight || 700);
     ctx.textAlign = 'left'; const em = window.Glyphs && inlineGlyph(ctx, s, 0, y, size, '#000');
     const tw = em ? em.w : ctx.measureText(s).width, w = tw + size * (k === 'tape' ? 0.95 : 1.1), h = size * (k === 'tape' ? 1.62 : 1.72);

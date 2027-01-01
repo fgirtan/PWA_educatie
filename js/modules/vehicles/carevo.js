@@ -6,7 +6,10 @@
   function city(c, W, gy, k, t, sp, pal, seed) { const span = W + 140 * k; for (let i = 0; i < 12; i++) { const w = (30 + ((i * 37 + seed) % 26)) * k, h = (40 + ((i * 53 + seed) % 50)) * k, x = (((i * 64 * k - t * sp * k * 0.35) % span) + span) % span - 70 * k, col = pal[i % pal.length]; c.beginPath(); c.rect(x, gy - h, w, h + 2); H.fill(c, col, gy - h, gy, 'rgba(40,40,50,0.35)', 1); c.fillStyle = 'rgba(60,80,110,0.5)'; for (let r = 0; r < h / (12 * k) - 1; r++) for (let q = 0; q < w / (10 * k) - 1; q++) c.fillRect(x + 4 * k + q * 10 * k, gy - h + 5 * k + r * 12 * k, 5 * k, 6 * k); } }
   function trees(c, W, gy, k, t, sp, col) { const span = W + 80 * k; for (let i = 0; i < 9; i++) { const x = (((i * 71 * k - t * sp * k * 0.5) % span) + span) % span - 40 * k, h = (26 + (i * 13) % 16) * k; c.fillStyle = '#5a4030'; c.fillRect(x - 1.5 * k, gy - h * 0.4, 3 * k, h * 0.4); c.fillStyle = col; c.beginPath(); c.arc(x, gy - h * 0.6, h * 0.32, 0, 7); c.arc(x - h * 0.2, gy - h * 0.45, h * 0.24, 0, 7); c.arc(x + h * 0.2, gy - h * 0.45, h * 0.24, 0, 7); c.fill(); } }
   function pines(c, W, gy, k, t, sp, col) { const span = W + 80 * k; for (let i = 0; i < 12; i++) { const x = (((i * 47 * k - t * sp * k * 0.5) % span) + span) % span - 40 * k, h = (24 + (i * 17) % 18) * k; c.fillStyle = col; for (let j = 0; j < 3; j++) { const yy = gy - h * (0.15 + j * 0.27), ww = h * (0.24 - j * 0.05); c.beginPath(); c.moveTo(x - ww, yy); c.lineTo(x, yy - h * 0.42); c.lineTo(x + ww, yy); c.fill(); } } }
-  function glass(c, col) { const g = c.createLinearGradient(0, -60, 0, -20); g.addColorStop(0, col || '#9ac8e8'); g.addColorStop(1, S(col || '#9ac8e8', -0.35)); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(30,40,60,0.6)'; c.lineWidth = 1; c.stroke(); }
+  /* geam, cu oamenii din mașină în spatele lui: who = [[x, y, r, {opțiuni}], …] */
+  function glass(c, col, who, t) { const g = c.createLinearGradient(0, -60, 0, -20); g.addColorStop(0, col || '#9ac8e8'); g.addColorStop(1, S(col || '#9ac8e8', -0.35)); c.fillStyle = g; c.fill(); const edge = () => { c.strokeStyle = 'rgba(30,40,60,0.75)'; c.lineWidth = 1.4; c.stroke(); };
+    if (!who) return edge();
+    c.save(); c.clip(); for (const [x, y, r, o] of who) { c.fillStyle = o.shirt || '#e8a23a'; c.beginPath(); c.ellipse(x, y + r * 2, r * 1.3, r * 1.1, 0, 0, 7); c.fill(); window.People.head(c, x, y, r, t, Object.assign({ age: 'child', mouth: 'smile' }, o)); } c.restore(); edge(); }
   function puff(c, x, y, k, t, col) { for (let i = 0; i < 6; i++) { const u = ((t * 0.5 + i / 6) % 1), r = (4 + u * 10) * k; c.fillStyle = Art.rgba(col || '#f0f0f0', 0.55 * (1 - u)); c.beginPath(); c.arc(x - u * 40 * k, y - u * 34 * k, r, 0, 7); c.fill(); } }
   const sitter = (c, x, y, h, t, o) => H.person(c, x, y, h, t, Object.assign({ pose: 'sit', anchor: 'seat', turn: 0.9, shadow: false }, o));
 
@@ -110,14 +113,14 @@
         c.fillStyle = '#b8b0a4'; c.fillRect(0, gy - 4 * k, W, 4 * k); H.road(c, W, gy + 2 * k, k, t, 30);
         at(c, cx, gy + 22 * k, k, (c) => {
           const rot = t * 30 / 15, col = '#6ab0d8';
-          c.beginPath(); c.moveTo(-72, -26); c.bezierCurveTo(-74, -44, -60, -58, -40, -64); c.bezierCurveTo(-20, -82, 20, -80, 36, -58); c.bezierCurveTo(56, -54, 72, -46, 74, -28); c.lineTo(74, -24); c.lineTo(-72, -24); c.closePath(); H.fill(c, col, -82, -24);
-          c.beginPath(); c.moveTo(-34, -62); c.bezierCurveTo(-20, -76, 10, -76, 26, -60); c.lineTo(-30, -58); c.closePath(); glass(c);
+          c.beginPath(); c.moveTo(-72, -26); c.bezierCurveTo(-74, -44, -60, -58, -40, -64); c.bezierCurveTo(-20, -82, 20, -80, 36, -58); c.bezierCurveTo(56, -54, 72, -46, 74, -28); c.lineTo(74, -13); c.lineTo(-72, -13); c.closePath(); H.fill(c, col, -82, -13);
+          c.beginPath(); c.moveTo(-34, -62); c.bezierCurveTo(-20, -76, 10, -76, 26, -60); c.lineTo(-30, -58); c.closePath(); glass(c, '#bfe0ee', [[-18, -62, 7, { shirt: '#e8553c', hair: '#8a4a22' }], [10, -63, 7.5, { age: 'adult', shirt: '#2f8f98' }]], t);
           c.strokeStyle = S(col, -0.45); c.lineWidth = 1.4; c.beginPath(); c.moveTo(-4, -74); c.lineTo(-4, -58); c.stroke();
-          for (const x of [-46, 48]) { c.beginPath(); c.arc(x, -26, 20, Math.PI, 0); c.lineTo(x + 20, -24); c.lineTo(x - 20, -24); c.closePath(); H.fill(c, S(col, -0.08), -46, -24); }
+          for (const x of [-46, 48]) { c.beginPath(); c.arc(x, -22, 22, Math.PI, 0); c.lineTo(x + 23, -12); c.lineTo(x - 23, -12); c.closePath(); H.fill(c, S(col, -0.1), -46, -10); }
           c.fillStyle = '#e8e8e0'; c.beginPath(); c.ellipse(68, -40, 3, 4.6, 0, 0, 7); c.fill(); c.strokeStyle = '#8a8a8a'; c.lineWidth = 0.8; c.stroke();
           c.fillStyle = '#c8ccd0'; c.fillRect(-74, -27, 6, 3); c.fillRect(70, -27, 6, 3); c.fillRect(-26, -28, 52, 2.4);
           c.strokeStyle = S(col, -0.4); c.lineWidth = 0.8; c.beginPath(); c.moveTo(-28, -56); c.lineTo(-28, -28); c.moveTo(20, -56); c.lineTo(22, -28); c.stroke(); c.fillStyle = '#d8d8d8'; c.fillRect(12, -46, 6, 1.6);
-          c.fillStyle = 'rgba(30,40,60,0.75)'; c.beginPath(); c.arc(-20, -70, 3, 0, 7); c.fill();
+          
           H.wheel(c, -46, -16, 15, rot, { rim: 0.62, col: '#e8e8e8' }); H.wheel(c, 48, -16, 15, rot, { rim: 0.62, col: '#e8e8e8' });
         });
       } },
@@ -129,7 +132,7 @@
         c.fillStyle = '#9a9a8a'; c.fillRect(0, gy - 4 * k, W, 4 * k); H.road(c, W, gy + 2 * k, k, t, 28);
         at(c, cx, gy + 22 * k, k, (c) => {
           const rot = t * 28 / 15, col = '#c8302a';
-          c.beginPath(); c.moveTo(-76, -26); c.bezierCurveTo(-78, -40, -72, -46, -54, -48); c.lineTo(-40, -50); c.bezierCurveTo(-30, -72, 14, -74, 26, -52); c.lineTo(60, -48); c.bezierCurveTo(74, -46, 78, -38, 78, -26); c.lineTo(78, -22); c.lineTo(-76, -22); c.closePath(); H.fill(c, col, -74, -22);
+          c.beginPath(); c.moveTo(-76, -26); c.bezierCurveTo(-78, -40, -72, -46, -54, -48); c.lineTo(-40, -50); c.bezierCurveTo(-30, -72, 14, -74, 26, -52); c.lineTo(60, -48); c.bezierCurveTo(74, -46, 78, -38, 78, -26); c.lineTo(78, -11); c.lineTo(-76, -11); c.closePath(); H.fill(c, col, -74, -11);
           c.beginPath(); c.moveTo(-34, -52); c.bezierCurveTo(-26, -68, 10, -70, 20, -54); c.closePath(); glass(c);
           /* șoferul cu centura pusă */
           c.save(); c.beginPath(); c.moveTo(-34, -52); c.bezierCurveTo(-26, -68, 10, -70, 20, -54); c.closePath(); c.clip();
@@ -137,7 +140,7 @@
           c.strokeStyle = '#2a2a2a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-6, -62); c.lineTo(10, -40); c.stroke(); c.strokeStyle = '#4a4a4a'; c.lineWidth = 1; c.stroke();
           c.restore();
           c.strokeStyle = S(col, -0.45); c.lineWidth = 1.4; c.beginPath(); c.moveTo(-10, -66); c.lineTo(-10, -52); c.stroke();
-          for (const x of [-48, 52]) { c.beginPath(); c.arc(x, -24, 19, Math.PI, 0); c.fillStyle = '#2a1a1a'; c.fill(); }
+          for (const x of [-48, 52]) { c.beginPath(); c.arc(x, -15, 17.5, 2.9, 0.24); c.fillStyle = '#2a1a1a'; c.fill(); }
           c.fillStyle = '#d8dce0'; c.fillRect(-78, -27, 8, 3); c.fillRect(72, -27, 8, 3); c.fillRect(-68, -40, 140, 1.6);
           c.fillStyle = '#f4f0d0'; c.beginPath(); c.ellipse(76, -38, 2.4, 4, 0, 0, 7); c.fill();
           H.wheel(c, -48, -16, 15, rot, { rim: 0.62, col: '#e8e8e8' }); H.wheel(c, 52, -16, 15, rot, { rim: 0.62, col: '#e8e8e8' });
@@ -155,14 +158,14 @@
         c.fillStyle = '#9a9a8a'; c.fillRect(0, gy - 4 * k, W, 4 * k); H.road(c, W, gy + 2 * k, k, t, 28);
         at(c, cx, gy + 22 * k, k, (c) => {
           const rot = t * 28 / 15, col = '#ece6d4';
-          c.beginPath(); c.moveTo(-78, -26); c.lineTo(-78, -44); c.lineTo(-44, -48); c.lineTo(-30, -70); c.lineTo(18, -70); c.lineTo(34, -48); c.lineTo(76, -46); c.lineTo(80, -40); c.lineTo(80, -24); c.lineTo(-78, -24); c.closePath(); H.rpoly(c, [[-78, -24, 2], [-78, -44, 3], [-44, -48, 4], [-30, -70, 4], [18, -70, 4], [34, -48, 3], [76, -46, 3], [80, -40, 2], [80, -24, 2]], 3); H.fill(c, col, -70, -24, '#6a6458');
-          c.beginPath(); c.moveTo(-40, -48); c.lineTo(-28, -66); c.lineTo(-6, -66); c.lineTo(-6, -48); c.closePath(); glass(c);
-          c.beginPath(); c.moveTo(-2, -48); c.lineTo(-2, -66); c.lineTo(16, -66); c.lineTo(28, -48); c.closePath(); glass(c);
+          c.beginPath(); c.moveTo(-78, -26); c.lineTo(-78, -44); c.lineTo(-44, -48); c.lineTo(-30, -70); c.lineTo(18, -70); c.lineTo(34, -48); c.lineTo(76, -46); c.lineTo(80, -40); c.lineTo(80, -24); c.lineTo(-78, -24); c.closePath(); H.rpoly(c, [[-78, -11, 3], [-78, -44, 3], [-44, -48, 4], [-30, -70, 4], [18, -70, 4], [34, -48, 3], [76, -46, 3], [80, -40, 2], [80, -11, 3]], 3); H.fill(c, col, -70, -11, '#6a6458');
+          c.beginPath(); c.moveTo(-40, -48); c.lineTo(-28, -66); c.lineTo(-6, -66); c.lineTo(-6, -48); c.closePath(); glass(c, '#bfe0ee', [[-19, -55, 7, { shirt: '#f2b632', hair: '#8a4a22' }]], t);
+          c.beginPath(); c.moveTo(-2, -48); c.lineTo(-2, -66); c.lineTo(16, -66); c.lineTo(28, -48); c.closePath(); glass(c, '#bfe0ee', [[8, -56, 7.6, { age: 'adult', shirt: '#2f6f98' }]], t);
           c.fillStyle = '#c8ccd0'; c.fillRect(-80, -30, 10, 4); c.fillRect(72, -30, 10, 4); c.fillStyle = '#4a4a50'; c.fillRect(-70, -38, 142, 1.4);
           c.fillStyle = '#f4f0d0'; c.fillRect(76, -42, 4, 6); c.fillStyle = '#c8302a'; c.fillRect(-79, -42, 3, 6);
           c.strokeStyle = 'rgba(80,76,66,0.6)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-4, -46); c.lineTo(-4, -28); c.moveTo(30, -46); c.lineTo(32, -28); c.stroke(); c.fillStyle = '#9a9aa0'; c.fillRect(-14, -42, 6, 1.4); c.fillRect(20, -42, 6, 1.4);
-          for (const x of [-50, 52]) { c.beginPath(); c.arc(x, -24, 18, Math.PI, 0); c.fillStyle = '#2a2622'; c.fill(); }
-          c.fillStyle = 'rgba(30,40,60,0.7)'; c.beginPath(); c.arc(-14, -58, 3.4, 0, 7); c.fill(); c.beginPath(); c.arc(8, -58, 3.4, 0, 7); c.fill();
+          for (const x of [-50, 52]) { c.beginPath(); c.arc(x, -15, 17.5, 2.9, 0.24); c.fillStyle = '#2a2622'; c.fill(); }
+          
           H.wheel(c, -50, -15, 14, rot, { rim: 0.6, col: '#d8dce0' }); H.wheel(c, 52, -15, 14, rot, { rim: 0.6, col: '#d8dce0' });
           c.fillStyle = '#ffd400'; c.fillRect(-78, -34, 8, 4); c.fillStyle = '#2a4aa8'; c.fillRect(-78, -34, 2.6, 4); c.fillStyle = '#c8302a'; c.fillRect(-72.6, -34, 2.6, 4);
         });
@@ -174,10 +177,10 @@
         c.fillStyle = '#b8b0a4'; c.fillRect(0, gy - 4 * k, W, 4 * k); H.road(c, W, gy + 2 * k, k, t, 22);
         at(c, cx, gy + 22 * k, k, (c) => {
           const rot = t * 22 / 15, col = '#b8c4c8';
-          c.beginPath(); H.rpoly(c, [[-76, -24, 2], [-78, -44, 6], [-58, -52, 10], [-26, -72, 14], [12, -72, 12], [46, -50, 10], [76, -42, 8], [80, -24, 2]], 4); H.fill(c, col, -72, -24, '#5a6468');
-          c.beginPath(); H.rpoly(c, [[-56, -50, 4], [-28, -68, 8], [-4, -68, 2], [-4, -50, 2]], 3); glass(c);
-          c.beginPath(); H.rpoly(c, [[0, -50, 2], [0, -68, 2], [10, -68, 6], [38, -50, 3]], 3); glass(c);
-          for (const x of [-50, 52]) { c.beginPath(); c.arc(x, -24, 18, Math.PI, 0); c.fillStyle = '#2a2a2e'; c.fill(); }
+          c.beginPath(); H.rpoly(c, [[-76, -11, 3], [-78, -44, 6], [-58, -52, 10], [-26, -72, 14], [12, -72, 12], [46, -50, 10], [76, -42, 8], [80, -11, 3]], 4); H.fill(c, col, -72, -11, '#5a6468');
+          c.beginPath(); H.rpoly(c, [[-56, -50, 4], [-28, -68, 8], [-4, -68, 2], [-4, -50, 2]], 3); glass(c, '#bfe0ee', [[-22, -57, 7.4, { shirt: '#e8553c', hair: '#4a2530' }]], t);
+          c.beginPath(); H.rpoly(c, [[0, -50, 2], [0, -68, 2], [10, -68, 6], [38, -50, 3]], 3); glass(c, '#bfe0ee', [[11, -57, 7.6, { age: 'adult', shirt: '#7a4fb0', hairStyle: 'long', hair: '#7a3a1c' }]], t);
+          for (const x of [-50, 52]) { c.beginPath(); c.arc(x, -15, 17.5, 2.9, 0.24); c.fillStyle = '#2a2a2e'; c.fill(); }
           c.fillStyle = '#f4f0d0'; c.beginPath(); c.ellipse(76, -38, 3, 3, 0, 0, 7); c.fill(); c.fillStyle = '#d83a2a'; c.fillRect(-79, -42, 3, 6);
           /* „vedere prin caroserie”: motorul în față, bateria în spate, energia care curge */
           const brake = Math.sin(t * 0.6) < 0;
@@ -201,9 +204,9 @@
         c.fillStyle = '#5ee7a0'; for (let i = 0; i < 6; i++) { const u = ((t * 0.5 + i / 6) % 1), a = 1 - u; const bx = a * a * a * sx + 3 * a * a * u * (sx + 30 * k) + 3 * a * u * u * (ex - 20 * k) + u * u * u * ex, by = a * a * a * sy + 3 * a * a * u * (sy + 40 * k) + 3 * a * u * u * (ey + 30 * k) + u * u * u * ey; c.beginPath(); c.arc(bx, by, 1.8 * k, 0, 7); c.fill(); }
         at(c, cx, gy + 22 * k, k, (c) => {
           const col = '#d02a2a';
-          c.beginPath(); H.rpoly(c, [[-74, -24, 2], [-76, -40, 6], [-50, -44, 8], [-26, -60, 12], [8, -60, 10], [30, -44, 10], [72, -36, 10], [78, -24, 2]], 4); H.fill(c, col, -60, -24, '#5a0a0a');
-          c.beginPath(); H.rpoly(c, [[-22, -44, 2], [-20, -56, 6], [6, -56, 6], [24, -44, 2]], 3); glass(c, '#5a7a9a');
-          for (const x of [-48, 50]) { c.beginPath(); c.arc(x, -24, 17, Math.PI, 0); c.fillStyle = '#1a1a1e'; c.fill(); }
+          c.beginPath(); H.rpoly(c, [[-74, -11, 3], [-76, -40, 6], [-50, -44, 8], [-26, -60, 12], [8, -60, 10], [30, -44, 10], [72, -36, 10], [78, -11, 3]], 4); H.fill(c, col, -60, -11, '#5a0a0a');
+          c.beginPath(); H.rpoly(c, [[-22, -44, 2], [-20, -56, 6], [6, -56, 6], [24, -44, 2]], 3); glass(c, '#bcd6ea', [[-2, -49, 6.6, { age: 'adult', shirt: '#f2b632' }]], t);
+          for (const x of [-48, 50]) { c.beginPath(); c.arc(x, -15, 17.5, 2.9, 0.24); c.fillStyle = '#1a1a1e'; c.fill(); }
           c.fillStyle = '#2a2a2e'; c.fillRect(-60, -30, 120, 3);
           c.fillStyle = '#f4f4f0'; c.beginPath(); c.ellipse(72, -34, 4, 2, -0.2, 0, 7); c.fill();
           H.wheel(c, -48, -14, 14, 0, { rim: 0.7, col: '#9aa0a8' }); H.wheel(c, 50, -14, 14, 0, { rim: 0.7, col: '#9aa0a8' });
@@ -213,7 +216,7 @@
         c.fillStyle = lv > 0.2 ? '#5ee7a0' : '#ffd166'; c.fillRect(bx + 3 * k, by + 3 * k, (44 * k) * lv, 12 * k);
         Art.text(c, Math.round(lv * 100) + '%', bx + 25 * k, by + 9.5 * k, { size: Math.max(10, 7 * k), weight: 800 });
       } },
-    { y: 2020, n: 'Mașina care se conduce singură', lab: 'Taxiul fără șofer', zoom: 1, thumbY: 0.6,
+    { y: 2020, n: 'Mașina care se conduce singură', lab: 'Taxiul fără șofer', cam: 1, zoom: 1, thumbY: 0.6,
       t: 'Unele mașini pot merge fără șofer! Au camere, radar și un senzor care se învârte pe acoperiș (lidar) și „vede” tot ce e în jur cu raze de lumină. Un calculator recunoaște oamenii, semafoarele și celelalte mașini și hotărăște când să frâneze sau să vireze. Din 2020, în unele orașe din SUA, poți chema un taxi fără șofer.',
       draw(c, W, Hh, k, t, gy, cx) {
         H.sky(c, W, Hh, '#5aa0e4', '#dcecf8'); city(c, W, gy - 2 * k, k, t, 6, ['#c8d0d8', '#a8b8c8', '#d8c8b8', '#9ab0c0'], 17);
@@ -229,11 +232,11 @@
         c.strokeStyle = '#5ee7a0'; c.lineWidth = 2; c.strokeRect(px - 10 * k, py - 34 * k, 20 * k, 36 * k); Art.label(c, 'om: frânează', px, py - 42 * k, { size: Math.max(10, 6.5 * k), bg: 'rgba(20,90,50,0.92)', border: false });
         at(c, cx, gy + 22 * k, k, (c) => {
           const rot = t * 6 / 15, col = '#f2f4f6';
-          c.beginPath(); H.rpoly(c, [[-74, -24, 2], [-76, -60, 8], [-60, -74, 10], [16, -74, 10], [44, -54, 10], [74, -46, 8], [78, -24, 2]], 4); H.fill(c, col, -74, -24, '#6a7078');
-          c.beginPath(); H.rpoly(c, [[-66, -54, 3], [-58, -68, 5], [-20, -68, 2], [-20, -54, 2]], 3); glass(c, '#4a6a8a');
+          c.beginPath(); H.rpoly(c, [[-74, -11, 3], [-76, -60, 8], [-60, -74, 10], [16, -74, 10], [44, -54, 10], [74, -46, 8], [78, -11, 3]], 4); H.fill(c, col, -74, -11, '#6a7078');
+          c.beginPath(); H.rpoly(c, [[-66, -54, 3], [-58, -68, 5], [-20, -68, 2], [-20, -54, 2]], 3); glass(c, '#bfe0ee', [[-50, -59, 7.2, { shirt: '#e8553c' }], [-32, -60, 7.4, { age: 'old', shirt: '#4a9a58' }]], t);
           c.beginPath(); H.rpoly(c, [[-16, -54, 2], [-16, -68, 2], [12, -68, 6], [32, -54, 3]], 3); glass(c, '#4a6a8a');
-          c.fillStyle = 'rgba(200,220,240,0.35)'; c.beginPath(); c.arc(10, -60, 3.4, 0, 7); c.fill();
-          for (const x of [-50, 52]) { c.beginPath(); c.arc(x, -24, 18, Math.PI, 0); c.fillStyle = '#2a2a2e'; c.fill(); }
+          
+          for (const x of [-50, 52]) { c.beginPath(); c.arc(x, -15, 17.5, 2.9, 0.24); c.fillStyle = '#2a2a2e'; c.fill(); }
           c.fillStyle = '#2a8ad0'; c.fillRect(-74, -40, 152, 3);
           /* lidarul care se învârte, pe acoperiș */
           c.beginPath(); Art.roundRectPath(c, -14, -86, 16, 12, 3); H.fill(c, '#3a3a40', -86, -74, '#1a1a1e', 0.8); const sp = (t * 2.4) % 6.283; c.fillStyle = '#5ee7ff'; c.fillRect(-12 + ((Math.sin(sp) + 1) / 2) * 10, -83, 2, 6);
@@ -245,7 +248,7 @@
       } }
   ];
 
-  Evo.module({ id: 'carevo', title: 'Evoluția mașinilor', sub: 'De la carul cu abur la mașina care se conduce singură',
+  Evo.module({ id: 'carevo', cam: 1.25, title: 'Evoluția mașinilor', sub: 'De la carul cu abur la mașina care se conduce singură',
     intro: 'Cum s-au schimbat mașinile în 250 de ani? Apasă <b>Următor ›</b> sau <b>Derulează</b>: de la carul cu abur al lui Cugnot, la Ford T, la <b>Dacia 1300</b> și până la mașinile electrice și cele fără șofer. Bara de jos compară vitezele.',
     hold: 8, thumb: 6, items });
 })();

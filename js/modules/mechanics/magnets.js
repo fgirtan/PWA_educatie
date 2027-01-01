@@ -208,7 +208,7 @@
           if (it.stuck && d > 300) it.stuck = false;
           it.sw = A.damp(it.sw, it.stuck ? 1 : 0, 6, dt);
           if (it.sw < 0.5) A.groundShadow(ctx, it.x, 530, 26, 4, 0.3 * (1 - it.sw * 2));
-          ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.sw * Math.sin(t * 3 + it.hx) * 0.2); DRAW[it.q[1]](ctx); ctx.restore();
+          ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.sw * Math.sin(t * 3 + it.hx) * 0.2); ctx.scale(1.55, 1.55); DRAW[it.q[1]](ctx); ctx.restore();
         }
         horseshoe(ctx, mag.x, mag.y);
         /* numele obiectelor, pe rânduri decalate ca să nu se suprapună */

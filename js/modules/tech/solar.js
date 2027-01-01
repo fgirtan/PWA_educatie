@@ -45,35 +45,22 @@
       }
       const starField = () => A.cached('sol-stars', api.W, api.H, (c, w, h) => { let s = 17; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 90; i++) { const r = rnd() < 0.85 ? 0.8 : 1.4; c.fillStyle = 'rgba(255,255,255,' + (0.4 + rnd() * 0.5) + ')'; c.beginPath(); c.arc(rnd() * w, rnd() * h * 0.6, r, 0, TAU); c.fill(); } });
 
+      /* casa familiei: tencuială caldă, țigle solzi, ușă turcoaz; oamenii ies la geam */
       function house(hxl, hy, hw, hh, U, roofH) {
-        const hx = hxl + hw / 2;
-        A.groundShadow(ctx, hx + hw * 0.05, hy, hw * 0.62, hw * 0.06, 0.4);
-        /* coș */
-        ctx.fillStyle = '#8a5a48'; ctx.fillRect(hxl + hw * 0.7, hy - hh - roofH * 0.8, hw * 0.09, roofH * 0.6); ctx.fillStyle = '#6a4436'; ctx.fillRect(hxl + hw * 0.69, hy - hh - roofH * 0.82, hw * 0.11, roofH * 0.08);
-        /* pereți */
-        const wg = ctx.createLinearGradient(hxl, 0, hxl + hw, 0); wg.addColorStop(0, '#efe3c8'); wg.addColorStop(1, '#d4c3a0'); ctx.fillStyle = wg; ctx.fillRect(hxl, hy - hh, hw, hh);
-        ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(hxl, hy - hh * 0.08, hw, hh * 0.08);
-        /* acoperiș din țigle */
-        ctx.save(); ctx.beginPath(); ctx.moveTo(hxl - hw * 0.08, hy - hh); ctx.lineTo(hx, hy - hh - roofH); ctx.lineTo(hxl + hw * 1.08, hy - hh); ctx.closePath();
-        const rg = ctx.createLinearGradient(0, hy - hh - roofH, 0, hy - hh); rg.addColorStop(0, '#b4533a'); rg.addColorStop(1, '#8a3a2a'); ctx.fillStyle = rg; ctx.fill(); ctx.clip();
-        ctx.strokeStyle = 'rgba(60,20,10,0.35)'; ctx.lineWidth = 1; for (let y = hy - hh - roofH + 6; y < hy - hh; y += Math.max(5, roofH / 7)) { ctx.beginPath(); ctx.moveTo(hxl - hw * 0.1, y); ctx.lineTo(hxl + hw * 1.1, y); ctx.stroke(); }
-        ctx.restore();
-        ctx.strokeStyle = A.ink('#8a3a2a'); ctx.lineWidth = A.lineW(U) * 1.5; ctx.beginPath(); ctx.moveTo(hxl - hw * 0.08, hy - hh); ctx.lineTo(hx, hy - hh - roofH); ctx.lineTo(hxl + hw * 1.08, hy - hh); ctx.stroke();
-        /* ușa */
-        const dw = hw * 0.14, dh = hh * 0.55, dx = hx - dw / 2;
-        rrect(ctx, dx, hy - dh, dw, dh, dw * 0.12); const dg = ctx.createLinearGradient(dx, 0, dx + dw, 0); dg.addColorStop(0, '#7a5236'); dg.addColorStop(1, '#5a3a24'); ctx.fillStyle = dg; ctx.fill();
-        ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1; ctx.strokeRect(dx + dw * 0.18, hy - dh * 0.9, dw * 0.64, dh * 0.35); ctx.strokeRect(dx + dw * 0.18, hy - dh * 0.48, dw * 0.64, dh * 0.38);
-        ctx.fillStyle = '#d8b04a'; ctx.beginPath(); ctx.arc(dx + dw * 0.8, hy - dh * 0.5, Math.max(1.5, dw * 0.06), 0, TAU); ctx.fill();
+        const hx = hxl + hw / 2, LN = '#5a2c2c', lw = Math.max(1.5, U * 0.006);
+        A.groundShadow(ctx, hx + hw * 0.05, hy, hw * 0.62, hw * 0.06, 0.4); ctx.lineJoin = 'round';
+        A.cut(ctx, [[hxl + hw * 0.73, hy - hh - roofH * 0.95], [hxl + hw * 0.84, hy - hh - roofH * 0.95], [hxl + hw * 0.84, hy - hh], [hxl + hw * 0.73, hy - hh]], '#c98a5a', { t: 0, line: LN, lw });
+        A.cut(ctx, [[hxl, hy - hh], [hxl + hw, hy - hh], [hxl + hw, hy], [hxl, hy]], '#ffe3ae', { t: 0, line: LN, lw, dark: 0.3 });
+        ctx.fillStyle = '#c98a5a'; ctx.fillRect(hxl, hy - hh * 0.1, hw, hh * 0.1);
+        const roof = [[hxl - hw * 0.09, hy - hh], [hx - hw * 0.2, hy - hh - roofH], [hx + hw * 0.2, hy - hh - roofH], [hxl + hw * 1.09, hy - hh]];
+        A.cut(ctx, roof, '#d9573a', { t: 0, line: LN, lw }); ctx.save(); ctx.beginPath(); roof.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.clip(); ctx.strokeStyle = 'rgba(110,30,24,0.55)'; ctx.lineWidth = lw * 0.8;
+        const q = roofH / 5; for (let r = 0; r < 5; r++) { ctx.beginPath(); for (let x = hxl - hw * 0.1 - (r % 2) * q / 2; x < hxl + hw * 1.1; x += q) { ctx.moveTo(x + q, hy - hh - roofH + r * q); ctx.arc(x + q / 2, hy - hh - roofH + r * q, q / 2, 0, Math.PI); } ctx.stroke(); } ctx.restore();
+        const dw = hw * 0.17, dh = hh * 0.66, dx = hx - dw / 2; ctx.beginPath(); ctx.moveTo(dx, hy); ctx.lineTo(dx, hy - dh + dw / 2); ctx.arc(hx, hy - dh + dw / 2, dw / 2, Math.PI, 0); ctx.lineTo(dx + dw, hy); ctx.closePath(); ctx.fillStyle = '#2f8f98'; ctx.fill(); A.grainFill(ctx, dx, 0, dx + dw, 0, { dark: 0.35 }); ctx.strokeStyle = LN; ctx.lineWidth = lw; ctx.stroke();
+        ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(hx, hy - dh * 0.72, dw * 0.2, 0, TAU); ctx.fill(); ctx.fillStyle = '#f2b632'; ctx.beginPath(); ctx.arc(dx + dw * 0.8, hy - dh * 0.4, dw * 0.07, 0, TAU); ctx.fill();
       }
-      function windows(hxl, hy, hw, hh, lit, k) {
-        for (const fx of [0.12, 0.66]) {
-          const x = hxl + hw * fx, y = hy - hh * 0.7, w = hw * 0.22, h = hh * 0.38;
-          ctx.fillStyle = '#f4efe4'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
-          ctx.fillStyle = lit ? mix([42, 58, 90], [255, 222, 140], k) : '#2a3a5a'; ctx.fillRect(x, y, w, h);
-          if (!lit || k < 0.5) { ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * 0.45, y); ctx.lineTo(x, y + h * 0.6); ctx.closePath(); ctx.fill(); }
-          ctx.fillStyle = '#f4efe4'; ctx.fillRect(x + w / 2 - 1.5, y, 3, h); ctx.fillRect(x, y + h / 2 - 1.5, w, 3);
-          ctx.fillStyle = '#c9bfae'; ctx.fillRect(x - 5, y + h + 3, w + 10, 3);
-        }
+      function windows(hxl, hy, hw, hh, lit, k, t) {
+        window.Fig.win(ctx, hxl + hw * 0.09, hy - hh * 0.72, hw * 0.21, hh * 0.4, { lit: lit ? k : 0, t, who: { age: 'child', hair: '#8a4a22', seed: 1 }, shirt: '#4a9a58' });
+        window.Fig.win(ctx, hxl + hw * 0.7, hy - hh * 0.72, hw * 0.21, hh * 0.4, { lit: lit ? k : 0, t, who: { age: 'old', seed: 3 }, shirt: '#7a4fb0' });
       }
       /* panou solar realist (cadru de aluminiu, celule albastre, sticlă) — centrat, rotit cu înclinarea */
       function panel(pw, ph, P) {
@@ -98,7 +85,7 @@
         A.cylinder(ctx, bx + bw * 0.14, by - bh / 2 - bh * 0.1, bw * 0.16, bh * 0.12, '#c7ccd6', true);
         /* carcasa */
         rrect(ctx, bx - bw / 2, by - bh / 2, bw, bh, bw * 0.1);
-        const g = ctx.createLinearGradient(bx - bw / 2, 0, bx + bw / 2, 0); g.addColorStop(0, '#3a414f'); g.addColorStop(0.3, '#5a6272'); g.addColorStop(1, '#23272f'); ctx.fillStyle = g; ctx.fill();
+        const g = ctx.createLinearGradient(bx - bw / 2, 0, bx + bw / 2, 0); g.addColorStop(0, '#2f8f98'); g.addColorStop(0.3, '#3fa6ae'); g.addColorStop(1, '#1f6a74'); ctx.fillStyle = g; ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
         /* fereastra cu nivelul (animat lin) */
         const wx = bx - bw * 0.36, wy = by - bh * 0.32, ww = bw * 0.72, wh = bh * 0.62;
@@ -106,7 +93,8 @@
         const col = lv > 0.5 ? '#3cc46a' : lv > 0.2 ? '#e8c23a' : '#e2533e';
         if (lv > 0.005) { ctx.save(); rrect(ctx, wx, wy, ww, wh, 4); ctx.clip(); const fy = wy + wh * (1 - lv); const lg = ctx.createLinearGradient(wx, 0, wx + ww, 0); lg.addColorStop(0, A.shade(col, -0.2)); lg.addColorStop(0.5, A.shade(col, 0.15)); lg.addColorStop(1, A.shade(col, -0.25)); ctx.fillStyle = lg; ctx.fillRect(wx, fy, ww, wh); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(wx, fy, ww, 2); ctx.restore(); }
         /* fulger desenat */
-        ctx.save(); ctx.translate(bx, wy + wh / 2); const s = wh * 0.28; ctx.beginPath(); ctx.moveTo(s * 0.15, -s); ctx.lineTo(-s * 0.45, s * 0.12); ctx.lineTo(-s * 0.02, s * 0.12); ctx.lineTo(-s * 0.18, s); ctx.lineTo(s * 0.45, -s * 0.15); ctx.lineTo(s * 0.02, -s * 0.15); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill(); ctx.restore();
+        ctx.save(); ctx.translate(bx, wy + wh * 0.5); const s = wh * 0.3; ctx.lineCap = 'round'; for (const q of [-1, 1]) { ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(q * s, -s * 0.2, s * 0.5, 0, TAU); ctx.fill(); ctx.fillStyle = '#22162c'; ctx.beginPath(); if (lv < 0.12) ctx.rect(q * s - s * 0.3, -s * 0.24, s * 0.6, s * 0.12); else ctx.arc(q * s, -s * 0.15, s * 0.24, 0, TAU); ctx.fill(); }
+        ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = s * 0.17; ctx.beginPath(); if (lv < 0.2) ctx.arc(0, s * 1.15, s * 0.45, 1.2 * Math.PI, 1.8 * Math.PI); else ctx.arc(0, s * 0.35, s * 0.55, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); ctx.restore();
       }
 
       function frame(dt, t) {
@@ -126,7 +114,7 @@
         /* cer: noapte → răsărit (cald) → zi — culorile comune ale scenelor în aer liber (Art.SCENE night/dusk/day) */
         const SN = A.SCENE.night.map(A.hex), SD = A.SCENE.dusk.map(A.hex), SY = A.SCENE.day.map(A.hex);
         const day = clamp(Math.sin(b) * 1.4 + 0.1, 0, 1), dusk = sn.up ? clamp(1 - Math.abs(Math.sin(b)) * 3.2, 0, 1) : 0;
-        const hy = api.cy + U * 0.2;
+        const hy = api.cy + U * 0.42;
         const sky = ctx.createLinearGradient(0, 0, 0, hy);
         sky.addColorStop(0, mix(mix2(SN[0], SD[0], dusk), SY[0], day)); sky.addColorStop(1, mix(mix2(SN[1], SD[1], dusk), SY[1], day));
         ctx.fillStyle = sky; ctx.fillRect(0, 0, api.W, hy + 2);
@@ -136,23 +124,22 @@
         const sxp = lerp(W * 0.06, W * 0.94, (hour - 6) / 14), syp = hy - Math.sin(b) * U * 0.95, sr = clamp(U * 0.07, 14, 30);
         if (sn.up) {
           A.glow(ctx, sxp, syp, sr * 3, '#ffe9a0', 0.35 * (1 - cloud * 0.7));
-          const sg = ctx.createRadialGradient(sxp - sr * 0.3, syp - sr * 0.3, 0, sxp, syp, sr); sg.addColorStop(0, '#fffbe0'); sg.addColorStop(1, dusk > 0.3 ? '#ffb04a' : '#ffd84a'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sxp, syp, sr, 0, TAU); ctx.fill();
-          ctx.save(); ctx.strokeStyle = 'rgba(255,220,110,0.7)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + t * 0.08; ctx.beginPath(); ctx.moveTo(sxp + Math.cos(a) * sr * 1.3, syp + Math.sin(a) * sr * 1.3); ctx.lineTo(sxp + Math.cos(a) * sr * 1.65, syp + Math.sin(a) * sr * 1.65); ctx.stroke(); } ctx.restore();
+          A.star(ctx, sxp, syp, sr * 1.15, t, dusk > 0.3 ? ['#ffb04a', '#f5862c', '#f5862c', '#e8553c'] : ['#ffd84a', '#ffb33c', '#ffb33c', '#f58a2c'], { len: 0.8, face: true });
         }
         /* nori */
         if (cloud > 0.02) for (let i = 0; i < 5; i++) { const cxp = ((t * 10 * (0.6 + i * 0.2) + i * W * 0.3) % (W * 1.3)) - W * 0.15, cyp = api.cy - U * 0.7 + (i % 3) * 22; A.cloud(ctx, cxp + 50, cyp, 34 + (i % 3) * 8, 0.92 * cloud); }
         /* peisaj + casă, întunecate noaptea */
         ctx.drawImage(land(hy), 0, 0, api.W, api.H);
-        const hx = cx - U * 0.15, hw = U * 0.9, hh = U * 0.42, hxl = hx - hw / 2, roofH = U * 0.3;
+        const hx = cx - U * 0.15, hw = U * 1.06, hh = U * 0.5, hxl = hx - hw / 2, roofH = U * 0.3;
         house(hxl, hy, hw, hh, U, roofH);
         const dark = (1 - day) * 0.55;
         if (dark > 0.01) { ctx.fillStyle = 'rgba(8,12,34,' + dark + ')'; ctx.fillRect(0, 0, api.W, H); }
         /* geamuri: se aprind când bateria dă lumină */
         const lit = (!sn.up || P < LOAD) && bat > 0.01 || P > LOAD * 0.5;
-        windows(hxl, hy, hw, hh, lit, clamp(dark * 2, 0.35, 1));
+        windows(hxl, hy, hw, hh, lit, clamp(dark * 2, 0.35, 1), t);
         /* panoul pe acoperiș, pe un suport */
-        const px = hx, py = hy - hh - U * 0.14, pw = U * 0.5, ph = clamp(U * 0.06, 12, 24);
-        ctx.fillStyle = '#5b6272'; ctx.fillRect(px - 3, py + 4, 6, hy - hh - py - 2 + 8);
+        const px = hx, py = hy - hh - roofH - U * 0.1, pw = U * 0.72, ph = clamp(U * 0.085, 16, 34);
+        ctx.fillStyle = '#5b6272'; ctx.fillRect(px - 4, py + 4, 8, hy - hh - roofH - py);
         ctx.save(); ctx.translate(px, py); ctx.rotate(effTiltS * Math.PI / 180); panel(pw, ph, P); ctx.restore();
         A.sphere(ctx, px, py, 4, '#9aa3b2', { rim: false });
         /* fotoni de la soare la panou (lumina explică fenomenul) */
@@ -162,7 +149,7 @@
         for (const p of photons) { const x = lerp(sxp, px, p.k), y = lerp(syp, py, p.k), x2 = lerp(sxp, px, Math.max(0, p.k - 0.04)), y2 = lerp(syp, py, Math.max(0, p.k - 0.04)); ctx.strokeStyle = 'rgba(255,214,90,0.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill(); }
         ctx.restore();
         /* cabluri: panou → baterie → casă, cu electroni */
-        const bw = clamp(U * 0.2, 40, 80), bh = bw * 0.9, bx = hx + hw * 0.8, by = hy + bh * 0.55;
+        const bw = clamp(U * 0.27, 44, 110), bh = bw * 0.9, bx = hx + hw * 0.76, by = hy + bh * 0.55;
         const cab = [[px, py + 8], [px, hy - hh - 4], [hxl + hw + 4, hy - hh - 4], [hxl + hw + 4, hy + 10], [bx - bw * 0.22, by - bh / 2 - bh * 0.08]];
         ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.beginPath(); ctx.moveTo(cab[0][0], cab[0][1]); for (let i = 1; i < cab.length; i++) ctx.lineTo(cab[i][0], cab[i][1]);

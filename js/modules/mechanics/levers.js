@@ -111,8 +111,7 @@
         const msg = Math.abs(tE - tK) < 300 ? 'Echilibru!' : tK > tE ? 'Copilul ridică elefantul!' : 'Elefantul e prea greu…';
         const tall = topD < -60, y1 = tall ? topD + fsz(20) * 1.1 : 72;
         A.label(ctx, msg, 500, y1, { size: fsz(20), color: tK > tE ? '#b0ffcc' : '#fff', bg: A.LABEL_BG });
-        const y2 = lines(ctx, 'Elefantul e de 6 ori mai greu decât copilul', 500, y1 + fsz(20) * 1.1 + fsz(15) * 0.6, 960, fsz(15), { color: '#16324f', halo: false });
-        lines(ctx, 'Ca să-l ridice, brațul copilului trebuie să fie de peste 6 ori mai lung', 500, y2, 960, fsz(15), { color: '#16324f', halo: false });
+        const y2 = y1 + fsz(20) * 1.1 + fsz(15) * 1.1; A.label(ctx, 'Elefantul e de 6 ori mai greu decât copilul.', 500, y2, { size: fsz(15), bg: A.LABEL_BG }); A.label(ctx, 'Brațul copilului trebuie să fie de peste 6 ori mai lung!', 500, y2 + fsz(15) * 1.95, { size: fsz(15), bg: A.LABEL_BG });
       }
 
       function pulley(dt, t, fsz, topD) {

@@ -178,8 +178,14 @@
           rrect(ctx, gx - fr * 0.8, gy - fr * 1.4, gw + fr * 1.6, gh + fr * 2.8, fr * 1.9); ctx.fillStyle = '#0b0d12'; ctx.fill();
           ctx.fillStyle = '#05060a'; ctx.beginPath(); ctx.arc(gx + gw / 2, gy - fr * 0.7, fr * 0.22, 0, TAU); ctx.fill();
           rrect(ctx, gx - 2, gy - 2, gw + 4, gh + 4, 8); const sg = ctx.createLinearGradient(0, gy, 0, gy + gh); sg.addColorStop(0, '#1b2a48'); sg.addColorStop(1, '#101a30'); ctx.fillStyle = sg; ctx.fill();
+          /* ecranul pornit: o poză cu soare și dealuri și un rând de aplicații, sub plasa de electrozi */
+          ctx.save(); rrect(ctx, gx - 2, gy - 2, gw + 4, gh + 4, 8); ctx.clip(); ctx.globalAlpha = 0.92;
+          ctx.fillStyle = '#f7a65a'; ctx.fillRect(gx, gy, gw, gh); ctx.fillStyle = '#f5c878'; ctx.fillRect(gx, gy + gh * 0.3, gw, gh); A.star(ctx, gx + gw * 0.7, gy + gh * 0.3, gw * 0.13, t, ['#fff0a8', '#ffd65a', '#ffd65a', '#f5862c'], { len: 0.7, face: true });
+          [['#8a5fc0', 0.5, 0.1, 1], ['#2f8f98', 0.6, 0.08, 2.6], ['#4a9a58', 0.72, 0.05, 4.4]].forEach(([col, y, am, ph]) => { ctx.beginPath(); ctx.moveTo(gx, gy + gh); for (let x = 0; x <= gw; x += 6) ctx.lineTo(gx + x, gy + gh * (y - am * Math.sin(x / gw * 4 + ph))); ctx.lineTo(gx + gw, gy + gh); ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, 0, gy + gh * (y - am), 0, gy + gh, { dark: 0.3, light: 0.2 }); });
+          ['#e8553c', '#f2b632', '#2a6fd6', '#fffaf0'].forEach((col, i) => { const q = gw * 0.17, x = gx + gw * (0.07 + i * 0.23), y = gy + gh - q * 1.35, z = q / 2; rrect(ctx, x, y, q, q, q * 0.26); ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = i === 3 ? '#e8553c' : '#fffaf0'; ctx.beginPath(); if (i === 0) { ctx.moveTo(x + z * 0.7, y + z * 0.5); ctx.lineTo(x + z * 1.5, y + z); ctx.lineTo(x + z * 0.7, y + z * 1.5); } else if (i === 1) { ctx.ellipse(x + z, y + z * 0.9, z * 0.6, z * 0.45, 0, 0, TAU); ctx.moveTo(x + z * 0.6, y + z * 1.2); ctx.lineTo(x + z * 0.5, y + z * 1.65); ctx.lineTo(x + z, y + z * 1.3); } else if (i === 2) { ctx.arc(x + z, y + z, z * 0.55, 0, TAU); } else { ctx.moveTo(x + z, y + z * 1.55); ctx.bezierCurveTo(x - z * 0.1, y + z * 0.8, x + z * 0.5, y + z * 0.2, x + z, y + z * 0.7); ctx.bezierCurveTo(x + z * 1.5, y + z * 0.2, x + z * 2.1, y + z * 0.8, x + z, y + z * 1.55); } ctx.fill(); });
+          ctx.restore();
           /* electrozi transparenți: rânduri și coloane */
-          ctx.strokeStyle = 'rgba(140,180,240,0.22)'; ctx.lineWidth = Math.max(2, Math.min(cw, ch) * 0.12);
+          ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = Math.max(2, Math.min(cw, ch) * 0.12);
           for (let c = 0; c < cols; c++) { ctx.beginPath(); ctx.moveTo(gx + (c + 0.5) * cw, gy + 3); ctx.lineTo(gx + (c + 0.5) * cw, gy + gh - 3); ctx.stroke(); }
           for (let r = 0; r < rows; r++) { ctx.beginPath(); ctx.moveTo(gx + 3, gy + (r + 0.5) * ch); ctx.lineTo(gx + gw - 3, gy + (r + 0.5) * ch); ctx.stroke(); }
           let sx = 0, sy = 0, sw = 0;
@@ -187,7 +193,7 @@
             const nx = gx + (c + 0.5) * cw, ny = gy + (r + 0.5) * ch;
             const v = touch ? Math.exp(-(Math.pow(nx - touch[0], 2) + Math.pow(ny - touch[1], 2)) / Math.pow(Math.min(cw, ch) * 1.5, 2)) : 0;
             const rr = Math.min(cw, ch) * 0.26 + v * 6;
-            ctx.fillStyle = v > 0.04 ? 'rgba(' + Math.round(60 + 195 * v) + ',' + Math.round(120 + 80 * (1 - v)) + ',' + Math.round(255 - 200 * v) + ',' + (0.45 + 0.55 * v) + ')' : 'rgba(110,150,210,0.35)';
+            ctx.fillStyle = v > 0.04 ? 'rgba(' + Math.round(60 + 195 * v) + ',' + Math.round(120 + 80 * (1 - v)) + ',' + Math.round(255 - 200 * v) + ',' + (0.45 + 0.55 * v) + ')' : 'rgba(255,255,255,0.5)';
             ctx.beginPath(); ctx.moveTo(nx, ny - rr); ctx.lineTo(nx + rr, ny); ctx.lineTo(nx, ny + rr); ctx.lineTo(nx - rr, ny); ctx.closePath(); ctx.fill();
             sx += nx * v; sy += ny * v; sw += v;
           }

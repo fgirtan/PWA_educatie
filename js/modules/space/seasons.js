@@ -63,11 +63,7 @@
   }
   window.EarthGlobe = globe;
 
-  function sunDisk(ctx, x, y, r, t) {
-    A.glow(ctx, x, y, r * 3, '#ffcc55', 0.7);
-    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.6, '#ffd54a'); g.addColorStop(1, '#ff9a1f');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-  }
+  function sunDisk(ctx, x, y, r, t) { A.glow(ctx, x, y, r * 3, '#ffcc55', 0.45); A.star(ctx, x, y, r, t || 0, ['#ffd65a', '#ffb340', '#ffa63d', '#e8642c'], { len: 0.7, face: true }); }
   /* mic peisaj „la noi acasă” */
   function homeScene(ctx, x, y, w, h, o) {
     A.mat(ctx, x, y, w, h); ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
@@ -79,8 +75,8 @@
     A.land(ctx, x, x + w, gy + 2, h / 330, 0, { kind: 'sat', shift: 700, pal: o.snow ? 'iarna' : o.night ? 'furtuna' : o.tree === 'autumn' ? 'toamna' : o.tree === 'spring' ? 'primavara' : 'vara' }); ctx.fillStyle = o.ground; ctx.beginPath(); ctx.rect(x, gy, w, h); ctx.fill(); A.grainFill(ctx, 0, gy, 0, y + h * 1.1, { dark: 0.3, light: 0.14 });
     /* casa */
     const hx = x + w * 0.2, hw = w * 0.22, hh = h * 0.2;
-    ctx.fillStyle = '#e9d8b8'; ctx.fillRect(hx, gy - hh, hw, hh); ctx.fillStyle = '#b5452f'; ctx.beginPath(); ctx.moveTo(hx - hw * 0.12, gy - hh); ctx.lineTo(hx + hw / 2, gy - hh - hh * 0.75); ctx.lineTo(hx + hw * 1.12, gy - hh); ctx.fill();
-    ctx.fillStyle = o.night ? '#ffd56a' : '#6fb4e8'; ctx.fillRect(hx + hw * 0.15, gy - hh * 0.75, hw * 0.25, hh * 0.3); ctx.fillStyle = '#7a4a2a'; ctx.fillRect(hx + hw * 0.6, gy - hh * 0.6, hw * 0.24, hh * 0.6);
+    ctx.fillStyle = '#ffe3ae'; ctx.fillRect(hx, gy - hh, hw, hh); A.cut(ctx, [[hx - hw * 0.12, gy - hh], [hx + hw / 2, gy - hh * 1.75], [hx + hw * 1.12, gy - hh]], '#d9573a', { t: 0, line: '#7a2a22', lw: 1.4 });
+    window.Fig.win(ctx, hx + hw * 0.12, gy - hh * 0.8, hw * 0.36, hh * 0.5, { lit: o.night ? 1 : 0, t: o.t || 0, who: o.night ? null : { age: 'child' }, shirt: '#4a9a58' }); ctx.fillStyle = '#2f8f98'; ctx.fillRect(hx + hw * 0.66, gy - hh * 0.62, hw * 0.24, hh * 0.62);
     if (o.snow) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(hx - hw * 0.12, gy - hh); ctx.lineTo(hx + hw / 2, gy - hh - hh * 0.75); ctx.lineTo(hx + hw * 1.12, gy - hh); ctx.lineTo(hx + hw / 2, gy - hh - hh * 0.55); ctx.fill(); }
     /* copacul */
     if (o.tree) { const tx = x + w * 0.68, th = h * 0.42; ctx.strokeStyle = '#6a4a2e'; ctx.lineWidth = Math.max(3, w * 0.025); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx, gy); ctx.lineTo(tx, gy - th * 0.55); ctx.moveTo(tx, gy - th * 0.4); ctx.lineTo(tx - w * 0.06, gy - th * 0.72); ctx.moveTo(tx, gy - th * 0.45); ctx.lineTo(tx + w * 0.07, gy - th * 0.75); ctx.stroke();

@@ -552,7 +552,7 @@
     const g = c.createLinearGradient(0, ya, 0, yb); cols.forEach((q, i) => g.addColorStop(i / (cols.length - 1), q)); c.fillStyle = g; c.fill();
   }
   const ridge = (base, amp, f, seed) => (x) => base - amp * (0.5 + 0.5 * A.noise1(x * f + seed)) - amp * 0.3 * A.noise1(x * f * 2.7 + seed * 3);
-  function sunDisc(c, x, y, r) { const g = c.createRadialGradient(x, y, r * 0.6, x, y, r * 3.4); g.addColorStop(0, 'rgba(255,244,200,0.5)'); g.addColorStop(1, 'rgba(255,244,200,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 3.4, 0, TAU); c.fill(); const d = c.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, '#fffbe6'); d.addColorStop(1, '#ffe9a0'); c.fillStyle = d; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  function sunDisc(c, x, y, r) { A.star(c, x, y, r, 0.6, ['#ffe08a', '#ffc65a', '#ffbf58', '#f59a4a'], { len: 0.8, face: true }); }
   function rock(c, x, y, w, h, col, seed) {
     const R = rng(seed), P = [[-w / 2, 0], [-w * 0.46, -h * (0.5 + R() * 0.2)], [-w * 0.18, -h * (0.9 + R() * 0.1)], [w * 0.2, -h * (0.8 + R() * 0.2)], [w * 0.47, -h * (0.4 + R() * 0.2)], [w / 2, 0]].map((p) => [x + p[0], y + p[1]]);
     c.beginPath(); A.smoothPath(c, P, false, 0.5); c.closePath(); const g = c.createLinearGradient(x - w * 0.3, y - h, x + w * 0.3, y); g.addColorStop(0, sh(col, 0.3)); g.addColorStop(0.5, col); g.addColorStop(1, sh(col, -0.35)); c.fillStyle = g; c.fill(); c.strokeStyle = sh(col, -0.5); c.lineWidth = 1.2; c.stroke();

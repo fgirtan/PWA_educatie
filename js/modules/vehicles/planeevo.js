@@ -16,7 +16,7 @@
   function flame(c, x, y, len, w, t, cols) { const f = 1 + Math.sin(t * 30) * 0.08 + Math.sin(t * 47) * 0.05; (cols || ['rgba(255,140,40,0.85)', 'rgba(255,230,120,0.95)']).forEach((col, i) => { const L = len * f * (1 - i * 0.45), ww = w * (1 - i * 0.4); c.beginPath(); c.moveTo(x, y - ww); c.quadraticCurveTo(x - L * 0.6, y - ww * 0.8, x - L, y); c.quadraticCurveTo(x - L * 0.6, y + ww * 0.8, x, y + ww); c.closePath(); c.fillStyle = col; c.fill(); }); }
 
   const items = [
-    { y: 1783, n: 'Balonul cu aer cald', lab: 'Frații Montgolfier', zoom: 0.8, thumbY: 0.5,
+    { y: 1783, n: 'Balonul cu aer cald', lab: 'Frații Montgolfier', cam: 1.1, zoom: 0.8, thumbY: 0.5,
       t: 'Frații Montgolfier, din Franța, au observat că aerul cald urcă. Au făcut un balon uriaș din pânză și hârtie și au aprins un foc sub el. Primii pasageri au fost o oaie, o rață și un cocoș! Apoi, pe 21 noiembrie 1783, doi oameni au zburat peste Paris. Balonul nu are motor: merge încotro îl duce vântul.',
       draw(c, W, Hh, k, t, gy, cx) {
         H.sky(c, W, Hh, '#6aa4e0', '#f4e4c8'); H.clouds(c, W, k, t, 4, 14 * k, gy - 70 * k, 5);
@@ -341,7 +341,7 @@
       } }
   ];
 
-  Evo.module({ id: 'planeevo', title: 'Evoluția avioanelor', sub: 'De la balonul cu aer cald la avionul solar',
+  Evo.module({ id: 'planeevo', cam: 1.32, title: 'Evoluția avioanelor', sub: 'De la balonul cu aer cald la avionul solar',
     intro: 'Cum au ajuns oamenii să zboare? Apasă <b>Următor ›</b> sau <b>Derulează</b>: de la balonul fraților Montgolfier, la românii <b>Traian Vuia</b>, <b>Aurel Vlaicu</b> și <b>Henri Coandă</b>, până la avioanele uriașe și cele solare. Bara de jos compară vitezele.',
     hold: 8, thumb: 5, items });
 })();
