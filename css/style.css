@@ -317,7 +317,7 @@ body.sky-mode #speed-ctrl, body.sky-mode #zoom-ctrl, body.sky-mode #btn-play, bo
   #sec-earth .card, #sec-earth .card:nth-child(n) { grid-column: 1 / -1; }
   #ux-bar { min-height: 130px; gap: 6px 14px; } .ux-search { flex-basis: 100%; max-width: none; } #ux-progress { flex: 1 1 130px; } .ux-tools { gap: 4px; } #ux-bright { padding: 2px 11px; font-size: 14px; } #ux-size-val { display: none; } #ux-resume { flex: 1 1 100%; max-width: none; }
 }
-@media (max-width: 480px) { .titles { display: none; } .bar.top .tool-group .pill { width: 42px; min-width: 0; padding: 0; } .date-box span:last-child { font-size: 13.5px; } .bar.top .spacer { display: none; } .date-box { margin-left: auto; } #btn-full, #btn-home-view { display: none; } .toggles .pill span { display: none; } .toggles .pill { width: 44px; padding: 0; } }
+@media (max-width: 480px) { .titles { display: none; } .bar.top { gap: 4px; padding-left: 6px; padding-right: 6px; } .bar.top .tool-group .pill { width: 38px; min-width: 0; padding: 0; } .date-box span:last-child { font-size: 13.5px; } .bar.top .spacer { display: none; } .date-box { margin-left: auto; } #btn-full, #btn-home-view { display: none; } .toggles .pill span { display: none; } .toggles .pill { width: 44px; padding: 0; } }
 @media (max-height: 480px) { .bar.top, .bar.bottom { padding-top: 6px; padding-bottom: 6px; } .icon.big { width: 44px; height: 44px; flex-basis: 44px; } #info, #catalog { height: 94vh; } #tour { bottom: 74px; } .tablou { min-height: 440px; } }
 
 #ux-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60; transform: translate(-50%, 180%); max-width: min(92vw, 560px); padding: 14px 22px; background: #fdf0cf; color: #2b1a3a; font-weight: 700; font-size: 16.5px; line-height: 1.35; box-shadow: var(--shadow); transition: transform .4s var(--ease); pointer-events: none; --acc: #c8452f; border-radius: 3px; }
@@ -333,3 +333,4 @@ body.bright[data-section="body"] #mod-canvas { filter: contrast(1.14) saturate(1
 #ux-bright.on { background: #f8c56f; color: #2b1a3a; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+#sec-earth [data-module="human"] .card-art { background-position: 50% 12%; }

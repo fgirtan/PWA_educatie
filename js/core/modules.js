@@ -268,7 +268,7 @@
       }
       /* cercuri la atingere */
       for (let i = ripples.length - 1; i >= 0; i--) {
-        const r = ripples[i], a = (t - r.t) / 0.5; if (a >= 1) { ripples.splice(i, 1); continue; }
+        const r = ripples[i], a = Math.max(0, (t - r.t) / 0.5); if (a >= 1) { ripples.splice(i, 1); continue; }
         ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 * (1 - a)).toFixed(3) + ')'; ctx.lineWidth = 2.5 * (1 - a) + 0.5;
         ctx.beginPath(); ctx.arc(r.x, r.y, 8 + 26 * (1 - Math.pow(1 - a, 3)), 0, 6.2832); ctx.stroke(); ctx.restore();
       }

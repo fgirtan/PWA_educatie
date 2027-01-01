@@ -99,6 +99,8 @@ fără nuditate și fără violență explicită. Folosește ajutoarele din `js/
 Imaginea unui card se poate reface deschizând `http://localhost:8787/?nosw=1&thumb=1#m/<id>` la 1120×630
 (fără bare și panouri) și salvând captura ca `img/cards/m-<id>.jpg` (800×450).
 
+Starea redesignului, modul cu modul, e în [REDESIGN.md](REDESIGN.md).
+
 ### Testul rapid
 
 Deschide `http://localhost:8787/tests/smoke.html`: aplicația se încarcă în dreapta și sunt verificate, pe rând,
