@@ -4,7 +4,7 @@
    Întoarce false cât timp imaginea nu e gata (sau cu ?clasic): atunci modulul folosește desenul lui. Sursele: documentar/surse/ob.
    ============================================================ */
 (function () {
-  const A = window.Art, IMG = {}, Q = {"acadea": [174, 380], "anticorp": [420, 376], "auto_roata": [375, 375], "auto_rosu": [1500, 472], "auto_verde": [1500, 472], "bacil": [420, 149], "bacil2": [420, 170], "balon": [287, 380], "bec": [244, 380], "bec1": [244, 380], "branza": [380, 167], "c_creier": [700, 764], "c_digest": [1000, 1367], "c_ficat": [900, 656], "c_inima": [500, 444], "c_tors": [1000, 1367], "c_vase": [1000, 2472], "cactus": [230, 380], "cana": [359, 380], "ciuperca": [419, 281], "coci": [419, 404], "covrig": [380, 337], "gem": [265, 380], "inghetata": [236, 380], "lamaie": [380, 315], "lapte": [158, 380], "lumanare": [242, 380], "m_dos": [704, 945], "m_palma": [704, 945], "mar": [359, 380], "minge": [378, 380], "morcov": [380, 114], "neutro": [420, 411], "ou": [420, 231], "oua": [380, 245], "pepene": [380, 170], "piatra1": [420, 174], "piatra2": [420, 247], "piatra3": [420, 175], "pizza": [276, 380], "rbc0": [420, 416], "rbc1": [420, 399], "rbc2": [420, 337], "rbc3": [420, 242], "rbc4": [420, 124], "rosie": [380, 299], "saguaro": [454, 799], "sat": [300, 90], "suc": [208, 380], "tromb": [420, 386], "vierme": [420, 20], "virus": [415, 420], "virus2": [418, 420]}; let tm = 0; if (!A) return;
+  const A = window.Art, IMG = {}, Q = {"acadea": [174, 380], "anticorp": [420, 376], "apollo": [900, 357], "auto_roata": [375, 375], "auto_rosu": [1500, 472], "auto_verde": [1500, 472], "bacil": [420, 149], "bacil2": [420, 170], "balon": [287, 380], "baterie_perete": [269, 480], "bec": [244, 380], "bec1": [244, 380], "branza": [380, 167], "burj": [126, 900], "c_creier": [700, 764], "c_digest": [1000, 1367], "c_ficat": [900, 656], "c_inima": [500, 444], "c_tors": [1000, 1367], "c_vase": [1000, 2472], "cactus": [230, 380], "cana": [359, 380], "casa": [900, 898], "casa2": [900, 898], "casa_i": [695, 700], "casa_m": [603, 700], "casa_m2": [603, 700], "casa_n": [900, 898], "ciuperca": [419, 281], "coci": [419, 404], "covrig": [380, 337], "gem": [265, 380], "gps": [480, 213], "heli": [900, 232], "inghetata": [236, 380], "iss": [900, 372], "lamaie": [380, 315], "lapte": [158, 380], "lumanare": [242, 380], "luna": [700, 699], "m_dos": [704, 945], "m_palma": [704, 945], "manta": [1024, 512], "mar": [359, 380], "minge": [378, 380], "modul_lunar": [900, 842], "monitor": [825, 900], "morcov": [380, 114], "munte_batran": [1089, 288], "munte_everest": [1485, 584], "munte_mauna": [1089, 229], "munte_olimp": [1089, 256], "munte_vulcan": [1089, 387], "neutro": [420, 411], "ou": [420, 231], "oua": [380, 245], "pepene": [380, 170], "piatra1": [420, 174], "piatra2": [420, 247], "piatra3": [420, 175], "pizza": [276, 380], "rbc0": [420, 416], "rbc1": [420, 399], "rbc2": [420, 337], "rbc3": [420, 242], "rbc4": [420, 124], "roci": [1024, 1120], "rosie": [380, 299], "saguaro": [454, 799], "sat": [300, 90], "saturn5": [218, 1600], "suc": [208, 380], "tromb": [420, 386], "velier": [617, 899], "vierme": [420, 20], "virus": [415, 420], "virus2": [418, 420]}; let tm = 0; if (!A) return;
   const gata = () => { A.obN = (A.obN || 0) + 1; clearTimeout(tm); tm = setTimeout(() => { A.flush(); window.dispatchEvent(new Event('resize')); }, 120); };
   function im(n) {
     const r = IMG[n] || (IMG[n] = {});
@@ -17,6 +17,26 @@
     ctx.save(); ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot); if (o.flip) ctx.scale(-1, 1); if (o.a !== undefined) ctx.globalAlpha *= Math.max(0, Math.min(1, o.a)); ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(i, -w * (o.ax === undefined ? 0.5 : o.ax), -h * (o.ay === undefined ? 1 : o.ay), w, h); ctx.restore(); return true;
   };
+
+  /* ---------- roci și manta: straturi care se îndoaie odată cu scoarța ----------
+     X = pozițiile coloanelor; Y(b, i) = marginea de sus a stratului b în coloana i; ro = ce rând din textură are fiecare strat (0…6) */
+  A.strate = function (ctx, X, Y, ro, o) {
+    const im0 = A.obImg('roci'); if (!im0) return false; o = o || {}; const sc = o.sc || 1, of = o.off || 0, rh = im0.height / 7, W = im0.width;
+    ctx.save(); ctx.imageSmoothingQuality = 'medium'; const T = ctx.getTransform();
+    for (let b = 0; b < ro.length; b++) for (let i = 0; i < X.length - 1; i++) {
+      const w = X[i + 1] - X[i], a0 = Y(b, i), a1 = Y(b, i + 1), h0 = Y(b + 1, i) - a0, h1 = Y(b + 1, i + 1) - a1, h = Math.max(h0, h1); if (h < 0.5 || w <= 0) continue;
+      let sx = ((X[i] + of) * sc + b * 311) % (W - 40); if (sx < 0) sx += W - 40; const sw = Math.min(w * sc, W - sx), sk = (a1 - a0) / w;
+      ctx.setTransform(T.a, T.b + T.d * sk, T.c, T.d, T.a * X[i] + T.c * a0 + T.e, T.b * X[i] + T.d * a0 + T.f); ctx.drawImage(im0, sx, ro[b] * rh + 1, Math.max(1, sw), rh - 2, 0, 0, w + 0.7, h + 0.8);
+    }
+    ctx.restore(); return true;
+  };
+  A.manta = function (ctx, x0, x1, y0, y1, t) {
+    const i = A.obImg('manta'); if (!i) return false; const h = y1 - y0, w = h * 2.1; ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, h); ctx.clip();
+    for (let k = 0; k < 2; k++) { ctx.globalAlpha = k ? 0.5 + 0.12 * Math.sin(t * 0.5) : 1; const m = w * (k ? 1.3 : 1), of = ((k ? -1 : 1) * t * w * 0.006 % m + m) % m; for (let x = x0 - of; x < x1; x += m) ctx.drawImage(i, x, y0 + (k ? Math.sin(t * 0.3) * h * 0.02 - h * 0.03 : 0), m + 0.7, h * (k ? 1.06 : 1)); } ctx.restore(); return true;
+  };
+  /* munte modelat: (x, y) = mijlocul poalelor, h = înălțimea vârfului deasupra poalelor, k = cât de lat e față de proporția reală */
+  const MP = { everest: [0.20, 2.9], vulcan: [0.30, 3.2], batran: [0.35, 4.5], mauna: [0.42, 7], olimp: [0.42, 7] };
+  A.munte = function (ctx, n, x, y, h, o) { const i = A.obImg('munte_' + n); if (!i) return false; if (h < 1) return true; o = o || {}; const q = MP[n][0], H = h / (1 - q), w = H * i.width / i.height * (o.k || 1); ctx.save(); if (o.a !== undefined) ctx.globalAlpha *= Math.max(0, Math.min(1, o.a)); if (o.flip) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); } ctx.imageSmoothingQuality = 'high'; ctx.drawImage(i, x - w / 2, y - h, w, H); ctx.restore(); return true; };
 
   /* ---------- lumea microscopică: bacterii, viruși, viermișori, globule (r = raza corpului celulei) ---------- */
   const TAU = Math.PI * 2;

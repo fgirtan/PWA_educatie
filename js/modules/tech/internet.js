@@ -26,6 +26,7 @@
   function house(ctx, x, w, wallH, roofH, wall, roof, o) {
     o = o || {}; const top = GY - wallH;
     A.groundShadow(ctx, x + w / 2 + 6, GY + 2, w * 0.62, 7, 0.28);
+    if (A.ob(ctx, x < 500 ? 'casa_m' : 'casa_m2', x + w / 2, GY + 3, w * 1.19)) return true;
     if (o.chimney) { ctx.beginPath(); ctx.rect(x + w * o.chimney, top - roofH - 12, 14, 34); fillH(ctx, x + w * o.chimney, x + w * o.chimney + 14, '#a8644a'); }
     ctx.beginPath(); ctx.rect(x, top, w, wallH); fillH(ctx, x, x + w, wall, 0.14, -0.16);
     ctx.fillStyle = 'rgba(40,30,20,0.16)'; ctx.fillRect(x, top, w, 7);                 // umbra streșinii
@@ -244,9 +245,7 @@
 
           /* casa copilului, cu routerul la fereastră */
           house(ctx, 150, 150, 124, 52, '#f0dcb4', '#b8553e', { chimney: 0.7, box: [168, GY - 42, 68] });
-          door(ctx, 248, 38, 88, '#7a5236');
-          win(ctx, 172, GY - 100, 60, 52, true); mullion(ctx, 172, GY - 100, 60, 52);
-          ctx.fillStyle = '#c9a070'; ctx.fillRect(172, ROUTER[1] + 12, 60, 3); router(ctx, ROUTER[0], ROUTER[1] + 1, t);
+          if (!A.obImg('casa_m')) { door(ctx, 248, 38, 88, '#7a5236'); win(ctx, 172, GY - 100, 60, 52, true); mullion(ctx, 172, GY - 100, 60, 52); ctx.fillStyle = '#c9a070'; ctx.fillRect(172, ROUTER[1] + 12, 60, 3); } router(ctx, ROUTER[0], ROUTER[1] + 1, t);
           waves(ctx, ROUTER[0], ROUTER[1] - 6, Math.atan2(TAB[1] - ROUTER[1], TAB[0] - ROUTER[0]), t, '#2f7fe0', 3, 60);
           /* dulapul de stradă cu fibra orașului */
           cabinet(ctx, 330);
@@ -257,7 +256,7 @@
           satellite(ctx, SAT[0], SAT[1], t);
           /* malul bunicii: antena de telefonie și casa */
           house(ctx, 862, 150, 118, 48, '#e6e9d8', '#5f7a94', { chimney: 0.25, box: [876, GY - 40, 56] });
-          door(ctx, 952, 38, 88, '#3f6a5a'); win(ctx, 880, GY - 94, 48, 48, false); mullion(ctx, 880, GY - 94, 48, 48);
+          if (!A.obImg('casa_m2')) { door(ctx, 952, 38, 88, '#3f6a5a'); win(ctx, 880, GY - 94, 48, 48, false); mullion(ctx, 880, GY - 94, 48, 48); }
           tower(ctx, 820, TOP[1]);
           waves(ctx, TOP[0], TOP[1] + 8, Math.atan2(GPHONE[1] - TOP[1], GPHONE[0] - TOP[0]), t, '#2f7fe0', 3, 70);
 

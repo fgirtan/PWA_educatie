@@ -62,6 +62,12 @@
     const p = tint ? A.cached('n3' + v + tint, i.width, i.height, (c, w, h) => { c.drawImage(i, 0, 0, w, h); c.globalCompositeOperation = 'multiply'; c.fillStyle = tint; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0, w, h); }) : i;
     const w = s * 3.05, h = w * i.height / i.width; ctx.save(); ctx.globalAlpha *= a === undefined ? 0.95 : a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(p, x - w / 2, y + 0.52 * s - h * 0.93, w, h); ctx.restore();
   };
+  /* nor care se întunecă treptat (nor de ploaie): aceeași randare, trecută în gri-albastru */
+  A.nor = function (ctx, x, y, s, a, dark, lit) {
+    if (!A.REAL) return false; const i = im('nor' + (Math.abs(Math.round(s * 7.3)) % 3), 1); if (!i) return false; const d = Math.max(0, Math.min(1, dark || 0)), w = s * 3.3, h = w * i.height / i.width; if (!(s > 0.5)) return true;
+    const inchis = A.cached('norN' + Math.abs(Math.round(s * 7.3)) % 3, i.width, i.height, (c, W, H) => { c.drawImage(i, 0, 0, W, H); c.globalCompositeOperation = 'multiply'; const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8d97a8'); g.addColorStop(1, '#3c4456'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0, W, H); });
+    ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingQuality = 'high'; const X = x - w / 2, Y = y + 0.56 * s - h * 0.93; ctx.drawImage(i, X, Y, w, h); if (d > 0.01) { ctx.globalAlpha *= d; ctx.drawImage(inchis, X, Y, w, h); } ctx.restore(); return true;
+  };
   /* ---------- Soarele și stelele: miez orbitor, granulație, margine mai închisă, coroană ---------- */
   function zgomot(n, sd) { return A.cached('zg' + n + sd, n, n, (c) => { const d = c.createImageData(n, n), g = 24, r = (x, y) => { const q = Math.sin(((x % g) + g) % g * 127.1 + ((y % g) + g) % g * 311.7 + sd) * 43758.5453; return q - Math.floor(q); };
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let d1 = 9, d2 = 9; const u = x / n * g, v = y / n * g, a = Math.floor(u), b = Math.floor(v); for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const q = Math.hypot(a + k + r(a + k, b + j) - u, b + j + r(a + k + 57, b + j + 13) - v); if (q < d1) { d2 = d1; d1 = q; } else if (q < d2) d2 = q; } const m = Math.min(1, (d2 - d1) * 2.6), w = 0.5 + 0.5 * Math.sin(x / n * TAU * 2 + Math.sin(y / n * TAU * 3) * 1.5), i = (y * n + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255 * (0.35 + 0.65 * m) * (0.75 + 0.25 * w); d.data[i + 3] = 255; } c.putImageData(d, 0, 0); }); }

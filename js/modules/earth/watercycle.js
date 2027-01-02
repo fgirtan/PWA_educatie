@@ -5,7 +5,7 @@
   /* nor cu volum: aceleași „pufuri” ca Art.cloud, dar cu umbră dedesubt și culoare care se poate închide (nor de ploaie) */
   const LOBES = [[-1.05, 0.12, 0.42], [-0.55, -0.22, 0.6], [0.1, -0.4, 0.72], [0.7, -0.12, 0.56], [1.1, 0.14, 0.4], [0.1, 0.16, 0.6], [-0.5, 0.2, 0.5], [0.6, 0.2, 0.5]];
   function cloudV(ctx, x, y, s, dark, a) {
-    if (a <= 0.01) return; ctx.save(); ctx.globalAlpha *= a;
+    if (a <= 0.01) return; if (A.nor && A.nor(ctx, x, y, s, a, dark)) return; ctx.save(); ctx.globalAlpha *= a;
     const path = () => { ctx.beginPath(); for (const l of LOBES) { ctx.moveTo(x + l[0] * s + l[2] * s, y + l[1] * s); ctx.arc(x + l[0] * s, y + l[1] * s, l[2] * s, 0, TAU); } };
     /* trei foițe suprapuse: umbra, norul, luminile; iar norul are chip */
     path(); ctx.fillStyle = A.mix('#a9c3da', '#454e60', dark); ctx.fill();
@@ -26,6 +26,8 @@
   const ground = (x) => { if (x <= GR[0][0]) return GR[0][1]; for (let i = 1; i < GR.length; i++) if (x <= GR[i][0]) { const a = GR[i - 1], b = GR[i], u = (x - a[0]) / (b[0] - a[0]); return lerp(a[1], b[1], u * u * (3 - 2 * u)) + Math.sin(x * 0.045) * 1.5; } return GR[GR.length - 1][1]; };
   const MT = [[540, 428], [600, 392], [650, 340], [690, 306], [722, 262], [756, 222], [788, 176], [820, 146], [844, 172], [872, 204], [898, 240], [930, 262], [958, 244], [990, 268], [1032, 300], [1100, 328], [1210, 346], [1500, 352]];
   const mount = (x) => { if (x <= MT[0][0]) return 999; for (let i = 1; i < MT.length; i++) if (x <= MT[i][0]) { const a = MT[i - 1], b = MT[i]; return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return 352; };
+  /* cursul râului din peisajul randat (proiectat din model) */
+  const RAU = [[805, 237.5], [787, 262.3], [790, 294.8], [800, 318.0], [805, 338.4], [794, 360.6], [773, 381.8], [749, 401.4], [728, 419.3], [713, 434.4], [698, 448.6], [679, 460.8], [656, 472.4], [631, 482.6], [605, 491.5], [580, 497.9], [555, 504.2], [529, 511.0], [504, 517.2], [479, 522.2], [453, 527.9], [419, 536.5]], RS3 = A.pathSampler(RAU, false, 8);
   const RIVER = [[802, 238], [788, 262], [800, 288], [778, 316], [748, 340], [708, 356], [676, 380], [640, 404], [600, 424], [552, 438], [500, 446], [452, 452]];
 
   defineModule({
@@ -60,6 +62,18 @@
 A.star(ctx, sx, sY, sr, t, [cm('#ffdc5e', '#ffeeb0'), '#ffc23d', cm('#ffab3d', '#f6d79a'), cm('#ee6f34', '#e6bd8a')], { face: true, len: 0.55 + heatS * 0.55 });
           /* nori albi, departe */
           A.cloud(ctx, ((300 + t * 3 - xa) % (xb - xa + 200)) + xa - 100, 190, 30, 0.6); A.cloud(ctx, ((980 + t * 2 - xa) % (xb - xa + 200)) + xa - 100, 90, 26, 0.5);
+          const P3 = A.obImg && A.obImg('apa_vara'); if (P3) A.obImg('apa_iarna');
+          if (P3) {
+            /* peisajul randat: 2000 × 860, de la x = -450; în lateral se prelungește în oglindă */
+            const pune = (im, a) => { if (!im || a < 0.01) return; ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, -450, 100, 2000, 860); if (xa < -450) { ctx.save(); ctx.translate(-900, 0); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, im.width * 0.3, im.height, -450, 100, 600, 860); ctx.restore(); } ctx.restore(); };
+            pune(P3, 1); pune(A.obImg('apa_iarna'), coldK);
+            /* sclipiri pe valuri */
+            ctx.save(); ctx.lineCap = 'round'; for (let i = 0; i < 46; i++) { const u = (i * 0.618) % 1, y = 440 + Math.pow(u, 1.5) * 380, lim = 470 - Math.max(0, y - 520) * 0.3, x = xa + ((i * 131.7 + t * (4 + u * 10)) % Math.max(60, lim - 40 - xa)), a = Math.pow(Math.max(0, Math.sin(t * 1.3 + i * 2.1)), 3) * 0.55 * (1 - coldK * 0.4); if (a < 0.03) continue; ctx.strokeStyle = 'rgba(255,255,255,' + a + ')'; ctx.lineWidth = 1 + u; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 7 + u * 13, y); ctx.stroke(); } ctx.restore();
+            /* râul: lumina care alunecă la vale, mai tare când vorbim despre râuri */
+            const rk = hl(3), m = 24; ctx.save(); ctx.lineCap = 'round'; if (rk > 0) { ctx.strokeStyle = 'rgba(255,224,138,' + rk * 0.55 + ')'; ctx.lineWidth = px(16); ctx.beginPath(); RAU.forEach((p) => ctx.lineTo(p[0], p[1])); ctx.stroke(); ctx.strokeStyle = 'rgba(70,160,220,0.9)'; ctx.lineWidth = px(7); ctx.stroke(); }
+            for (let i = 0; i < m; i++) { const u = (t * 0.07 + i / m) % 1, p = RS3.at(u), q = RS3.at(Math.min(1, u + 0.02)); ctx.strokeStyle = 'rgba(255,255,255,' + 0.8 * Math.sin(u * Math.PI) + ')'; ctx.lineWidth = lerp(1.4, 3.4, u); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); } ctx.restore();
+            { const bx = 150 + Math.sin(t * 0.12) * 60, by = 512 + Math.sin(t * 1.1) * 1.5; A.ob(ctx, 'velier', bx, by, 0, 74, { rot: Math.sin(t * 1.1) * 0.02 }); ctx.save(); ctx.globalAlpha = 0.22; ctx.translate(bx, by - 2); ctx.scale(1, -0.35); A.ob(ctx, 'velier', 0, 0, 0, 74); ctx.restore(); }
+          } else {
           /* munți îndepărtați, șterși */
           const far = (pts, col) => { ctx.beginPath(); ctx.moveTo(pts[0][0], 460); for (const p of pts) ctx.lineTo(p[0], p[1]); ctx.lineTo(pts[pts.length - 1][0], 460); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
           far([[470, 440], [520, 404], [560, 372], [596, 388], [640, 344], [690, 372], [760, 330], [900, 300], [1010, 250], [1060, 282], [1120, 240], [1180, 286], [1260, 262], [1340, 300], [Math.max(xb, 1400), 310]], cm('#a9c1dc', '#c6d2e2'));
@@ -129,6 +143,7 @@ A.star(ctx, sx, sY, sr, t, [cm('#ffdc5e', '#ffeeb0'), '#ffc23d', cm('#ffab3d', '
           /* copaci */
           for (const [tx, th, sd] of [[556, 44, 0], [596, 52, 1], [700, 60, 2], [742, 50, 3], [884, 64, 4], [948, 54, 5]]) window.CreatureH(cold ? 'conifer' : (sd % 2 ? 'conifer' : 'tree'), ctx, tx, ground(tx) + 3, th, t, { seed: sd });
 
+          }
           /* vaporii care urcă din mare (discret; mai mulți când Soarele e puternic) */
           ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = px(1.8);
           for (const p of vap) {

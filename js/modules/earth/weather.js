@@ -31,7 +31,7 @@
   const LOBES = [[-1.05, 0.12, 0.42], [-0.55, -0.22, 0.6], [0.1, -0.4, 0.72], [0.7, -0.12, 0.56], [1.1, 0.14, 0.4], [0.1, 0.16, 0.6], [-0.5, 0.2, 0.5], [0.6, 0.2, 0.5]];
   /* nor cu volum: lumină sus-stânga, umbră dedesubt; „dark” îl face nor de ploaie */
   function cloudV(ctx, x, y, s, dark, a, lit, mood) {
-    if (a <= 0.01) return; ctx.save(); ctx.globalAlpha *= a; const ink = M('#4a5f86', '#1f2238', dark);
+    if (a <= 0.01) return; if (A.nor && A.nor(ctx, x, y, s, a, dark, lit)) return; ctx.save(); ctx.globalAlpha *= a; const ink = M('#4a5f86', '#1f2238', dark);
     /* conturul = aceeași formă, puțin mai mare, în tuș */
     const path = (e, dx, dy, k) => { ctx.beginPath(); for (const l of LOBES) { const r = l[2] * s * (k || 1) + e, X = x + l[0] * s + (dx || 0), Y = y + l[1] * s + (dy || 0); ctx.moveTo(X + r, Y); ctx.arc(X, Y, r, 0, TAU); } };
     path(Math.max(1.6, s * 0.035)); ctx.fillStyle = ink; ctx.fill();
@@ -104,6 +104,8 @@
           /* ---------- casa (văzută ușor din lateral) ---------- */
           const litK = sstep(0.3, 0.5, dark), wallF = dk('#fff3d6', 0.45), wallS = dk('#e6cfa2', 0.45), roofC = dk('#e8553c', 0.45), HI = '#2f2140', HL = 2.6;
           A.groundShadow(ctx, 270, 486, 130, 12, 0.22 * (1 - dark * 0.5));
+          if (A.ob(ctx, 'casa', 256, 490, 212)) { if (snowG > 0.02) A.ob(ctx, 'casa_i', 256, 490, 212, 0, { a: snowG }); if (litK > 0.02) A.ob(ctx, 'casa_n', 256, 490, 212, 0, { a: litK * (1 - snowG) }); }
+          else {
           /* peretele lateral */
           ctx.beginPath(); ctx.moveTo(290, 484); ctx.lineTo(290, 400); ctx.lineTo(352, 386); ctx.lineTo(352, 470); ctx.closePath(); const wg2 = ctx.createLinearGradient(290, 0, 352, 0); wg2.addColorStop(0, wallS); wg2.addColorStop(1, SHD(wallS, -0.14)); ctx.fillStyle = wg2; ctx.fill(); ctx.strokeStyle = HI; ctx.lineWidth = HL; ctx.lineJoin = 'round'; ctx.stroke();
           /* fațada cu fronton */
@@ -128,6 +130,7 @@
           const dg = ctx.createLinearGradient(228, 0, 264, 0); dg.addColorStop(0, dk('#3f9a94', 0.45)); dg.addColorStop(1, dk('#33857f', 0.45)); ctx.fillStyle = dg; A.roundRectPath(ctx, 230, 426, 34, 58, 3); ctx.fill(); ctx.strokeStyle = HI; ctx.lineWidth = HL; ctx.stroke(); ctx.strokeStyle = 'rgba(50,30,16,0.35)'; ctx.strokeRect(235, 432, 24, 20); ctx.strokeRect(235, 456, 24, 22); ctx.fillStyle = '#e8c46a'; ctx.beginPath(); ctx.arc(258, 456, 2.2, 0, TAU); ctx.fill();
           ctx.fillStyle = dk('#aaa498', 0.45); ctx.fillRect(224, 484, 46, 5);
           if (litK > 0.05) { ctx.save(); ctx.globalAlpha = litK * 0.22; ctx.fillStyle = '#ffd98a'; ctx.beginPath(); ctx.ellipse(189, 500, 34, 9, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+          }
 
           /* ---------- copacii (se leagănă după vânt) ---------- */
           const sway = Math.sin(swayP * 2.1) * 0.07 * S.wind + S.wind * 0.03;

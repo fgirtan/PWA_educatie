@@ -12,22 +12,26 @@
   ];
   const RO = [25, 46];
   /* globul pictat: harta lumii (WorldMap) înfășurată pe sferă, pixel cu pixel */
-  let MAP = null; const _gl = {};
+  let MAP = null; const _gl = {}, FOTO = {};
+  /* fotografiile NASA (zi / luminile nopții), încărcate la prima folosire */
+  function foto(n, w, h) {
+    if (!A.REAL) return null; const f = FOTO[n]; if (f) return f.m; const q = FOTO[n] = { m: null }, i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, w, h); if (n === 'noapte') { x.globalCompositeOperation = 'color-dodge'; x.globalAlpha = 0.5; x.drawImage(i, 0, 0, w, h); } q.m = { w, h, d: new Uint32Array(x.getImageData(0, 0, w, h).data.buffer) }; for (const k in _gl) delete _gl[k]; }; i.src = 'documentar/p/' + n + '.webp'; return null;
+  }
   function mapData() {
-    if (MAP || !window.WorldMap) return MAP; const M = window.WorldMap, c = document.createElement('canvas'), w = 900, h = 450; c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+    const fz = foto('zi', 1440, 720); if (fz) return fz; if (MAP || !window.WorldMap) return MAP; const M = window.WorldMap, c = document.createElement('canvas'), w = 900, h = 450; c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
     x.fillStyle = '#2f7fb4'; x.fillRect(0, 0, w, h); x.fillStyle = '#eef4f6'; x.fillRect(0, 0, w, 9); x.fillRect(0, h - 26, w, 26);
     const y0 = 5 / 180 * h, hh = 170 / 180 * h; x.drawImage(M.ocean(1, true), 0, y0, w, hh); x.drawImage(M.land(1), 0, y0, w, hh); MAP = { w, h, d: new Uint32Array(x.getImageData(0, 0, w, h).data.buffer) }; return MAP;
   }
   A.earthMap = mapData;                       // folosit și de straturi / Pământul în timp
-  function globeTex(ctx, R, rot) {
-    if (R < 6) return false; const m = mapData(); if (!m) return false;
+  function globeTex(ctx, R, rot, noapte) {
+    if (R < 6) return false; const m = noapte ? foto('noapte', 1440, 720) : mapData(); if (!m) return false;
     const T = ctx.getTransform(), n = Math.round(Math.min(460, Math.max(24, R * 2 * Math.hypot(T.a, T.b))) / 12) * 12;
-    let G = _gl[n]; if (!G) { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), img = x.createImageData(n, n), row = new Int32Array(n * n), lon = new Float32Array(n * n);
+    const ky = n + (noapte ? 'n' : ''); let G = _gl[ky]; if (!G) { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), img = x.createImageData(n, n), row = new Int32Array(n * n), lon = new Float32Array(n * n);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * 2 - 1, v = 1 - (j + 0.5) / n * 2, q = Math.sqrt(Math.min(1, u * u + v * v)), k = q > 0.999 ? 0.999 / q : 1, a = u * k, b = v * k, z = Math.sqrt(Math.max(0, 1 - a * a - b * b)); row[j * n + i] = Math.min(m.h - 1, Math.floor((0.5 - Math.asin(b) / Math.PI) * m.h)) * m.w; lon[j * n + i] = (Math.atan2(a, z) / TAU + 1.5) * m.w; }
-      G = _gl[n] = { c, x, img, px: new Uint32Array(img.data.buffer), row, lon, at: NaN }; }
+      G = _gl[ky] = { c, x, img, px: new Uint32Array(img.data.buffer), row, lon, at: NaN }; }
     const sh = ((-rot / 360 * m.w) % m.w + m.w) % m.w;
     if (Math.abs(sh - G.at) > 0.2 || G.at !== G.at) { G.at = sh; const { px, row, lon } = G, d = m.d, w = m.w; for (let i = 0; i < px.length; i++) px[i] = d[row[i] + ((lon[i] + sh) | 0) % w]; G.x.putImageData(G.img, 0, 0); }
-    ctx.drawImage(G.c, -R, -R, R * 2, R * 2); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); A.grainFill(ctx, -R, -R, R, R, { dark: 0.22, light: 0.16 }); return true;
+    ctx.drawImage(G.c, -R, -R, R * 2, R * 2); if (noapte) return true; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); A.grainFill(ctx, -R, -R, R, R, { dark: 0.22, light: 0.16 }); return true;
   }
   /* desenează globul: lumina vine din direcția (sx, sy) (vector pe ecran spre Soare) */
   function globe(ctx, gx, gy, R, rot, sun, tilt, opts) {
@@ -51,7 +55,8 @@
     const g = ctx.createLinearGradient(dx * R, dy * R, -dx * R, -dy * R);
     g.addColorStop(0, 'rgba(4,8,30,0)'); g.addColorStop(0.45, 'rgba(4,8,30,0)'); g.addColorStop(0.56, 'rgba(4,8,30,0.72)'); g.addColorStop(1, 'rgba(4,8,30,0.8)');
     ctx.fillStyle = g; ctx.fillRect(-R, -R, R * 2, R * 2);
-    if (opts.lights) for (const [lo, la] of LAND) { const L = (lo + rot) * D2R, B = la * D2R; if (Math.cos(B) * Math.cos(L) < 0.1 || Math.abs(la) > 62) continue; const x = Math.cos(B) * Math.sin(L) * R, y = -Math.sin(B) * R; if ((x * dx + y * dy) / R > -0.15) continue; ctx.fillStyle = 'rgba(255,214,120,0.85)'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x + ((k * 37 + lo) % 7 - 3) * R * 0.012, y + ((k * 53 + la) % 5 - 2) * R * 0.012, Math.max(1, R * 0.009), 0, TAU); ctx.fill(); } }
+    if (A.REAL && R > 30) { ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R * 1.5, Math.atan2(-dy, -dx) - 1.35, Math.atan2(-dy, -dx) + 1.35); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; globeTex(ctx, R, rot, true); ctx.restore(); }
+    else if (opts.lights) for (const [lo, la] of LAND) { const L = (lo + rot) * D2R, B = la * D2R; if (Math.cos(B) * Math.cos(L) < 0.1 || Math.abs(la) > 62) continue; const x = Math.cos(B) * Math.sin(L) * R, y = -Math.sin(B) * R; if ((x * dx + y * dy) / R > -0.15) continue; ctx.fillStyle = 'rgba(255,214,120,0.85)'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x + ((k * 37 + lo) % 7 - 3) * R * 0.012, y + ((k * 53 + la) % 5 - 2) * R * 0.012, Math.max(1, R * 0.009), 0, TAU); ctx.fill(); } }
     ctx.restore();
     const at = ctx.createRadialGradient(0, 0, R * 0.92, 0, 0, R * 1.08); at.addColorStop(0, 'rgba(120,190,255,0)'); at.addColorStop(0.5, 'rgba(120,190,255,0.35)'); at.addColorStop(1, 'rgba(120,190,255,0)');
     ctx.fillStyle = at; ctx.beginPath(); ctx.arc(0, 0, R * 1.08, 0, TAU); ctx.fill();

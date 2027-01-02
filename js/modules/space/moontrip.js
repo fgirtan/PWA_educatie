@@ -31,12 +31,17 @@
   }
 
   /* ---------- racheta cu 3 trepte (înălțime h, vârful sus). stages = câte trepte mai are (3, 2, 1, 0 = doar capsula) ---------- */
-  const SEGS = [[0.42, 1.0], [0.28, 0.92], [0.16, 0.8]];       // [înălțime, lățime relativă]
+  const SEGS = A.REAL ? [[0.436, 1.0], [0.234, 0.92], [0.15, 0.8]] : [[0.42, 1.0], [0.28, 0.92], [0.16, 0.8]], VF = A.REAL ? 0.18 : 0.14, S23 = SEGS[1][0] + SEGS[2][0];       // [înălțime, lățime relativă]
   function bells(ctx, i, w, h, yb) {
+    if (i === 0 && A.obImg('saturn5')) return;
     const n = i === 0 ? 3 : 1, bw = w * (i === 0 ? 0.3 : 0.42), bh = h * 0.03;
     for (let k = 0; k < n; k++) { const bx = (k - (n - 1) / 2) * w * 0.62; ctx.beginPath(); ctx.moveTo(bx - bw * 0.5, yb - bh * 0.2); ctx.quadraticCurveTo(bx - bw * 0.7, yb + bh * 0.5, bx - bw, yb + bh); ctx.lineTo(bx + bw, yb + bh); ctx.quadraticCurveTo(bx + bw * 0.7, yb + bh * 0.5, bx + bw * 0.5, yb - bh * 0.2); ctx.closePath(); const g = ctx.createLinearGradient(bx - bw, 0, bx + bw, 0); g.addColorStop(0, '#2a2e38'); g.addColorStop(0.35, '#7c8494'); g.addColorStop(1, '#1a1d24'); ctx.fillStyle = g; ctx.fill(); }
   }
+  /* Saturn V, randată: fiecare treaptă e o fâșie din aceeași imagine */
+  const SV = [[0.564, 1], [0.33, 0.564], [0.18, 0.33], [0, 0.18]];   // [sus, jos] pentru treapta 1, 2, 3 și vârf
+  function bucata(ctx, i, yt, yb, h) { const q = A.obImg('saturn5'); if (!q) return false; const s = SV[i], sy = s[0] * q.height, sH = (s[1] - s[0]) * q.height, W = h * q.width / q.height; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(q, 0, sy, q.width, sH, -W / 2, yt, W, yb - yt + 0.6); return true; }
   function stageBody(ctx, i, w, h, yb, lw) {
+    if (bucata(ctx, i, yb - SEGS[i][0] * h, yb, h)) return yb - SEGS[i][0] * h;
     const sH = SEGS[i][0] * h, sw = w * SEGS[i][1], yt = yb - sH, topW = i < 2 ? w * SEGS[i + 1][1] : w * 0.7, tp = sH * (i === 2 ? 0.24 : 0.1);
     if (i === 0) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * sw, yb - sH * 0.3); ctx.quadraticCurveTo(s * sw * 1.25, yb - sH * 0.16, s * sw * 1.7, yb); ctx.lineTo(s * sw, yb); ctx.closePath(); ctx.fillStyle = s < 0 ? '#cfd5de' : '#8e96a6'; ctx.fill(); ctx.strokeStyle = '#2a1c3a'; ctx.lineWidth = lw; ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(-sw, yb); ctx.lineTo(-sw, yt + tp); ctx.lineTo(-topW, yt); ctx.lineTo(topW, yt); ctx.lineTo(sw, yt + tp); ctx.lineTo(sw, yb); ctx.closePath();
@@ -52,6 +57,7 @@
     return yt;
   }
   function capsuleTop(ctx, w, h, yy, tower, lw) {
+    if (bucata(ctx, 3, yy - h * VF, yy, h)) return;
     const cw = w * 0.7, ch = h * 0.14, ys = yy - ch * 0.42, yt = yy - ch * 0.95;
     ctx.beginPath(); ctx.rect(-cw, ys, cw * 2, ch * 0.42); ctx.fillStyle = bodyG(ctx, cw, '#c9d0da'); ctx.fill(); ctx.strokeStyle = '#2a1c3a'; ctx.lineWidth = lw; ctx.stroke();
     ctx.strokeStyle = 'rgba(60,70,90,0.4)'; ctx.lineWidth = lw * 0.8; ctx.beginPath(); for (let k = -2; k <= 2; k++) { ctx.moveTo(k * cw * 0.36, ys); ctx.lineTo(k * cw * 0.36, yy); } ctx.stroke();
@@ -66,10 +72,10 @@
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
     const w = h * 0.1, lw = Math.max(0.7, h * 0.0035), parts = [];
     for (let i = 3 - stages; i < 3; i++) parts.push(i);
-    let total = 0.14; parts.forEach((i) => { total += SEGS[i][0]; });
+    let total = VF; parts.forEach((i) => { total += SEGS[i][0]; });
     let yy = total * h / 2;                                                    // centrat; yy = baza treptelor rămase
     const bottom = yy;
-    if (fl > 0) flame(ctx, bottom + h * 0.02, w * (stages === 3 ? 0.9 : 0.55), h * 0.3 * fl, t, stages < 3);
+    if (fl > 0) flame(ctx, bottom + h * 0.02, w * (A.REAL ? 0.55 : stages === 3 ? 0.9 : 0.55), h * 0.3 * fl, t, stages < 3);
     if (parts.length) bells(ctx, parts[0], w, h, bottom);
     for (const i of parts) yy = stageBody(ctx, i, w, h, yy, lw);
     capsuleTop(ctx, w, h, yy, stages > 0, lw);
@@ -85,6 +91,7 @@
   /* nava Apollo (modulul de comandă + de serviciu), vârful în sus; L = lungimea */
   function csm(ctx, x, y, L, fl, t, rot) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(L / 100, L / 100); ctx.lineJoin = 'round'; const ik = '#2a1c3a', O = { line: ik, lw: 1.5 };
+    if (A.obImg('apollo')) { if (fl > 0) flame(ctx, 56, 10, 80 * fl, t, true); A.ob(ctx, 'apollo', 0, 0, 118, 0, { ay: 0.5, rot: -Math.PI / 2 }); ctx.restore(); return; }
     if (fl > 0) flame(ctx, 50, 12, 80 * fl, t, true);
     A.cut(ctx, [[-8, 30], [8, 30], [17, 51], [-17, 51]], '#6b5a86', Object.assign({ t: 0 }, O));
     /* panouri mici și antenă */
@@ -101,6 +108,7 @@
   function lander(ctx, x, y, s, fl, t) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100);
     if (fl > 0) flame(ctx, -13, 9, 24 + 30 * fl, t, true);
+    if (A.ob(ctx, 'modul_lunar', 0, 3, 0, 112)) { ctx.restore(); return; }
     const strut = (pts, w, c) => { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.strokeStyle = sh(c, -0.5); ctx.lineWidth = w + 1.6; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); };
     const pad = (px) => { ctx.beginPath(); ctx.ellipse(px, -1.5, 10, 3.2, 0, 0, TAU); const g = ctx.createLinearGradient(px - 10, 0, px + 10, 0); g.addColorStop(0, '#e8cf7a'); g.addColorStop(1, '#8f7226'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#2a1c3a'; ctx.lineWidth = 1; ctx.stroke(); };
     /* picioarele din spate, apoi motorul */
@@ -150,7 +158,7 @@
   window.Astronaut = astronaut;
 
   /* ---------- Luna, ca glob (textură pre-randată: mări întunecate, cratere, raze) ---------- */
-  const moonTex = () => A.cached('mt-moon', 512, 512, (c) => {
+  const moonTex = () => (A.obImg && A.obImg('luna')) || A.cached('mt-moon', 512, 512, (c) => {
     const R = 256, r = rng(23); c.beginPath(); c.arc(R, R, R - 1, 0, TAU); c.clip();
     c.fillStyle = '#cdc9bf'; c.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 60; i++) { c.fillStyle = r() < 0.5 ? 'rgba(255,252,240,0.07)' : 'rgba(110,104,96,0.07)'; c.beginPath(); c.ellipse(r() * 512, r() * 512, 20 + r() * 60, 14 + r() * 40, r() * 3, 0, TAU); c.fill(); }
@@ -321,13 +329,13 @@
             const shake = step === 1 && k < 0.3 ? Math.sin(t * 60) * 2 : 0;
             const stages = step === 2 ? (k < 0.45 ? 2 : 1) : 3;
             let ry = step === 0 ? api.cy + RH * 0.05 : api.cy + RH * 0.05 - Math.min(k * 3, 1) * RH * 0.1;
-            if (step === 2) ry = api.cy - RH * 0.55 + (0.14 + (stages === 2 ? 0.44 : 0.16)) * RH / 2;      // vârful rămâne pe loc când cade o treaptă
+            if (step === 2) ry = api.cy - RH * 0.55 + (VF + (stages === 2 ? S23 : SEGS[2][0])) * RH / 2;      // vârful rămâne pe loc când cade o treaptă
             /* fumul: abur pe rampă, apoi coloana de gaze care se lovește de sol și se întinde */
             if (step === 0 && st > DUR[0] - 1.2) for (let i = 0; i < 3; i++) smoke.emit({ x: cx + (Math.random() - 0.5) * RH * 0.2, y: gy + RH * 0.03, vx: (Math.random() - 0.5) * RH * 1.1, vy: -Math.random() * RH * 0.05, size: RH * (0.03 + Math.random() * 0.04), grow: RH * 0.09, life: 2.6, color: '#eef0f2', drag: 1.3, floor: py + RH * 0.05, a: 0.7 });
             if (step === 1) for (let i = 0; i < 3; i++) smoke.emit({ x: cx + (Math.random() - 0.5) * RH * 0.07, y: ry + RH * (0.6 + Math.random() * 0.15), vx: (Math.random() - 0.5) * RH * 0.5, vy: RH * (0.5 + Math.random() * 0.5), size: RH * (0.035 + Math.random() * 0.03), grow: RH * 0.1, life: 2.4, color: alt > 0.5 ? '#aab0c0' : '#eceef2', drag: 1.5, floor: alt < 0.3 ? py + RH * 0.05 : undefined, a: 0.65 });
             smoke.update(dt); smoke.draw(ctx);
             /* treapta care cade */
-            if (step === 2) { const first = k < 0.45, fk = first ? k / 0.45 : (k - 0.45) / 0.55, e = fk * fk, by = ry + (0.14 + (first ? 0.44 : 0.16)) * RH / 2; spentStage(ctx, cx - e * RH * 0.35, by + SEGS[first ? 0 : 1][0] * RH / 2 + RH * 0.02 + e * RH * 1.0, RH, first ? 0 : 1, e * 1.3, 1 - fk * 0.75); if (fk < 0.25) puff(ctx, cx, by + RH * 0.02, RH * (0.04 + fk * 0.5), '#dfe4f0', 0.5 * (1 - fk * 4)); }
+            if (step === 2) { const first = k < 0.45, fk = first ? k / 0.45 : (k - 0.45) / 0.55, e = fk * fk, by = ry + (VF + (first ? S23 : SEGS[2][0])) * RH / 2; spentStage(ctx, cx - e * RH * 0.35, by + SEGS[first ? 0 : 1][0] * RH / 2 + RH * 0.02 + e * RH * 1.0, RH, first ? 0 : 1, e * 1.3, 1 - fk * 0.75); if (fk < 0.25) puff(ctx, cx, by + RH * 0.02, RH * (0.04 + fk * 0.5), '#dfe4f0', 0.5 * (1 - fk * 4)); }
             const fl = step === 0 ? (st > DUR[0] - 1 ? 0.5 : 0) : step === 2 ? ((k < 0.45 ? k / 0.45 : (k - 0.45) / 0.55) > 0.25 ? 1 : 0.15) : 1;
             if (fl > 0.3 && step < 2 && alt < 0.5) A.glow(ctx, cx, ry + RH * 0.56, RH * 0.3, '#ffb040', 0.35 * fl * (1 - alt * 2));
             rocket(ctx, cx + shake, ry, RH, stages, fl, t, 0);

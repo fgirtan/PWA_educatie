@@ -48,6 +48,7 @@
       /* casa familiei: tencuială caldă, țigle solzi, ușă turcoaz; oamenii ies la geam */
       function house(hxl, hy, hw, hh, U, roofH) {
         const hx = hxl + hw / 2, LN = '#5a2c2c', lw = Math.max(1.5, U * 0.006);
+        if (A.ob(ctx, 'casa', hx, hy + hw * 0.02, hw * 1.17)) { A.groundShadow(ctx, hx + hw * 0.05, hy + hw * 0.02, hw * 0.62, hw * 0.05, 0.3); return; }
         A.groundShadow(ctx, hx + hw * 0.05, hy, hw * 0.62, hw * 0.06, 0.4); ctx.lineJoin = 'round';
         A.cut(ctx, [[hxl + hw * 0.73, hy - hh - roofH * 0.95], [hxl + hw * 0.84, hy - hh - roofH * 0.95], [hxl + hw * 0.84, hy - hh], [hxl + hw * 0.73, hy - hh]], '#c98a5a', { t: 0, line: LN, lw });
         A.cut(ctx, [[hxl, hy - hh], [hxl + hw, hy - hh], [hxl + hw, hy], [hxl, hy]], '#ffe3ae', { t: 0, line: LN, lw, dark: 0.3 });
@@ -59,6 +60,7 @@
         ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(hx, hy - dh * 0.72, dw * 0.2, 0, TAU); ctx.fill(); ctx.fillStyle = '#f2b632'; ctx.beginPath(); ctx.arc(dx + dw * 0.8, hy - dh * 0.4, dw * 0.07, 0, TAU); ctx.fill();
       }
       function windows(hxl, hy, hw, hh, lit, k, t) {
+        if (A.obImg('casa')) { if (k > 0.01) A.ob(ctx, 'casa_n', hxl + hw / 2, hy + hw * 0.02, hw * 1.17, 0, { a: lit ? k : 0 }); return; }
         window.Fig.win(ctx, hxl + hw * 0.09, hy - hh * 0.72, hw * 0.21, hh * 0.4, { lit: lit ? k : 0, t, who: { age: 'child', hair: '#8a4a22', seed: 1 }, shirt: '#4a9a58' });
         window.Fig.win(ctx, hxl + hw * 0.7, hy - hh * 0.72, hw * 0.21, hh * 0.4, { lit: lit ? k : 0, t, who: { age: 'old', seed: 3 }, shirt: '#7a4fb0' });
       }
@@ -79,6 +81,12 @@
         if (P > 5) { ctx.fillStyle = 'rgba(255,250,200,' + clamp(P / PMAX, 0, 1) * 0.35 + ')'; ctx.fillRect(cx0, cy0, cw, chh); }
       }
       function battery(bx, by, bw, bh, lv) {
+        if (A.ob(ctx, 'baterie_perete', bx, by + bh * 0.5, 0, bh * 1.35)) {
+          /* nivelul: un ecran cu zece trepte pe fața bateriei */
+          const q = bh * 1.35, w0 = bw * 0.5, x0 = bx - w0 * 0.34, y0 = by + bh * 0.5 - q * 0.16, h0 = q * 0.44, c0 = lv > 0.5 ? '#3cc46a' : lv > 0.2 ? '#e8c23a' : '#e2533e'; rrect(ctx, x0, y0 - h0, w0, h0, 4); ctx.fillStyle = '#10151c'; ctx.fill();
+          for (let i = 0; i < 10; i++) { const on = clamp(lv * 10 - i, 0, 1); ctx.fillStyle = '#25303c'; ctx.fillRect(x0 + w0 * 0.12, y0 - h0 * (0.05 + (i + 1) * 0.09) + 1, w0 * 0.76, h0 * 0.07); if (on > 0) { ctx.globalAlpha = on; ctx.fillStyle = c0; ctx.fillRect(x0 + w0 * 0.12, y0 - h0 * (0.05 + (i + 1) * 0.09) + 1, w0 * 0.76, h0 * 0.07); ctx.globalAlpha = 1; } }
+          return;
+        }
         A.groundShadow(ctx, bx, by + bh / 2, bw * 0.7, bw * 0.08, 0.4);
         /* bornele */
         A.cylinder(ctx, bx - bw * 0.3, by - bh / 2 - bh * 0.1, bw * 0.16, bh * 0.12, '#c7ccd6', true);

@@ -34,12 +34,12 @@
   function rockTex() {
     return A.cached('tc-rock', 128, 128, (c, w, h) => { const d = c.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = (j * w + i) * 4, n = A.noise2(i * 0.18, j * 0.18) * 0.5 + A.noise2(i * 0.6 + 7, j * 0.6) * 0.35 + (((i * 73856093) ^ (j * 19349663)) & 255) / 255 * 0.3 - 0.15; const v = n > 0 ? 255 : 0; d.data[o] = d.data[o + 1] = d.data[o + 2] = v; d.data[o + 3] = Math.round(Math.min(1, Math.abs(n)) * 60); } c.putImageData(d, 0, 0); });
   }
-  const INK = '#2f2140';
+  const INK = A.REAL ? 'rgba(24,16,14,0.55)' : '#2f2140';
   /* cârlionți de rocă moale, se plimbă încet */
   function mantleTex() {
     return A.cached('tc-mantle2', 256, 128, (c, w, h) => { c.strokeStyle = 'rgba(255,232,170,0.5)'; c.lineWidth = 2.4; c.lineCap = 'round'; for (const [x, y, r, d] of [[40, 30, 12, 1], [120, 84, 15, -1], [200, 34, 10, -1], [226, 100, 12, 1], [70, 104, 9, 1]]) { c.beginPath(); for (let a = 0; a < 10; a += 0.35) c.lineTo(x + Math.cos(a * d) * r * (1 - a / 12), y + Math.sin(a * d) * r * (1 - a / 12)); c.stroke(); } });
   }
-  const CONT = ['#eab86e', '#b56a5a', '#f6e2b4', '#e07f4e', '#8f9f8a', '#7a5a78'], CONT2 = ['#dfb078', '#a8657a', '#f0dcc0', '#d8705a', '#7f9a94', '#6b4a70'], OCE = ['#8c68a0', '#6b4a7c', '#523a66'];
+  const CONT = ['#eab86e', '#b56a5a', '#f6e2b4', '#e07f4e', '#8f9f8a', '#7a5a78'], CONT2 = ['#dfb078', '#a8657a', '#f0dcc0', '#d8705a', '#7f9a94', '#6b4a70'], OCE = A.REAL ? ['#5f5b5c', '#474346', '#353235'] : ['#8c68a0', '#6b4a7c', '#523a66'];
 
   defineModule({
     id: 'tectonics', title: 'Plăcile tectonice', sub: 'Continentele se mișcă! Pangeea și cum se nasc munții',
@@ -104,12 +104,15 @@
         ctx.save(); v.apply(ctx);
         const xa = -v.ox / k - 4, xb = (api.W - v.ox) / k + 4, yb = (api.H - v.oy) / k + 4, sy = 300, pe = A.ease.inOut(push);
         for (const [cx, cy, cs, sp] of [[180, 90, 46, 5], [640, 60, 34, 3], [930, 120, 40, 4]]) A.cloud(ctx, ((cx + t * sp - xa) % (xb - xa + 200)) + xa - 100, cy, cs, 0.85);
+        const R3 = !!(A.obImg && A.obImg('roci') && A.obImg('munte_everest'));
         /* dealuri îndepărtate, șterse */
-        ctx.fillStyle = 'rgba(140,170,190,0.5)'; ctx.beginPath(); ctx.moveTo(xa, sy); for (let x = xa; x <= xb + 20; x += 20) ctx.lineTo(x, sy - 26 - Math.sin(x * 0.007 + 1) * 12 - Math.sin(x * 0.021) * 6); ctx.lineTo(xb, sy + 40); ctx.lineTo(xa, sy + 40); ctx.fill();
+        if (R3) A.land(ctx, xa, xb, sy - 4, 1, 0, { kind: 'wild', skip: kind === 'collide' ? 'near' : 'near', shift: 700 }); else {
+        ctx.fillStyle = 'rgba(140,170,190,0.5)'; ctx.beginPath(); ctx.moveTo(xa, sy); for (let x = xa; x <= xb + 20; x += 20) ctx.lineTo(x, sy - 26 - Math.sin(x * 0.007 + 1) * 12 - Math.sin(x * 0.021) * 6); ctx.lineTo(xb, sy + 40); ctx.lineTo(xa, sy + 40); ctx.fill(); }
 
         /* mantaua */
-        ['#b53a1f', '#d84a2c', '#e8653a', '#f0852e', '#f8a83a'].forEach((c, i) => { const y0 = sy + 20 + i * 62; ctx.beginPath(); ctx.moveTo(xa, yb + 4); for (let x = xa; x <= xb + 12; x += 12) ctx.lineTo(x, i ? y0 + Math.sin(x * 0.021 + i * 2 + t * 0.25) * 8 + Math.sin(x * 0.05 + i) * 3 : y0); ctx.lineTo(xb + 12, yb + 4); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); A.grainFill(ctx, 0, y0, 0, y0 + 90, { dark: 0.24, light: 0.22 }); });
+        if (!R3 || !A.manta(ctx, xa, xb, sy + 20, yb, t)) { ['#b53a1f', '#d84a2c', '#e8653a', '#f0852e', '#f8a83a'].forEach((c, i) => { const y0 = sy + 20 + i * 62; ctx.beginPath(); ctx.moveTo(xa, yb + 4); for (let x = xa; x <= xb + 12; x += 12) ctx.lineTo(x, i ? y0 + Math.sin(x * 0.021 + i * 2 + t * 0.25) * 8 + Math.sin(x * 0.05 + i) * 3 : y0); ctx.lineTo(xb + 12, yb + 4); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); A.grainFill(ctx, 0, y0, 0, y0 + 90, { dark: 0.24, light: 0.22 }); });
         ctx.save(); ctx.translate((t * 3) % 256, 0); ctx.fillStyle = ctx.createPattern(mantleTex(), 'repeat'); ctx.scale(1.6, 1.6); ctx.fillRect((xa - 260) / 1.6, (sy + 20) / 1.6, (xb - xa + 520) / 1.6, (yb - sy) / 1.6); ctx.restore();
+        }
         /* curenții din manta: se rotesc încet și împing plăcile */
         const cell = (cx, cy, rx, ry, dir) => {
           ctx.save(); ctx.strokeStyle = 'rgba(255,226,170,0.55)'; ctx.fillStyle = 'rgba(255,226,170,0.8)'; ctx.lineWidth = px(3); ctx.lineCap = 'round'; ctx.setLineDash([px(14), px(12)]); ctx.lineDashOffset = -dir * t * px(14);
@@ -121,7 +124,9 @@
         const rock = ctx.createPattern(rockTex(), 'repeat');
         /* bloc de scoarță în straturi, între curbele top(x) și bot(x) */
         const strata = (x0, x1, top, bot, cols) => {
-          const n = cols.length, st = 8, wav = (x, i) => i === 0 || i === n ? 0 : Math.sin(x * 0.017 + i * 2.1) * 3.5;
+          const n = cols.length;
+          if (R3) { const X = []; for (let x = x0; x < x1; x += 10) X.push(x); X.push(x1); const ro = cols === OCE ? [5, 6] : cols === CONT2 ? [3, 2, 1, 4, 5].slice(0, n) : [0, 1, 2, 3, 5].slice(0, n); while (ro.length < n) ro.push(6); const Yy = (b, i) => lerp(top(X[i]), bot(X[i]), b / n) + (b && b < n ? Math.sin(X[i] * 0.017 + b * 2.1) * 3.5 : 0); A.strate(ctx, X, Yy, ro, { sc: 1.5, off: -push * 60 * (x0 > 400 ? -1 : 1) }); ctx.strokeStyle = 'rgba(20,12,10,0.35)'; ctx.lineWidth = 1.2; for (let b = 1; b < n; b++) { ctx.beginPath(); for (let i = 0; i < X.length; i++) ctx.lineTo(X[i], Yy(b, i)); ctx.stroke(); } return; }
+          const st = 8, wav = (x, i) => i === 0 || i === n ? 0 : Math.sin(x * 0.017 + i * 2.1) * 3.5;
           for (let i = 0; i < n; i++) {
             ctx.beginPath(); let first = true;
             for (let x = x0; ; x += st) { const xx = Math.min(x, x1), y = lerp(top(xx), bot(xx), i / n) + wav(xx, i); if (first) { ctx.moveTo(xx, y); first = false; } else ctx.lineTo(xx, y); if (xx >= x1) break; }
@@ -134,13 +139,13 @@
         const edge = (x0, x1, fn, col, w) => { ctx.beginPath(); for (let x = x0; ; x += 6) { const xx = Math.min(x, x1); x === x0 ? ctx.moveTo(xx, fn(xx)) : ctx.lineTo(xx, fn(xx)); if (xx >= x1) break; } ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.stroke(); };
         /* iarbă / rocă / zăpadă pe suprafață, după înălțime */
         const cover = (x0, x1, top, base) => {
-          for (let x = x0; x < x1; x += 6) { const xe = Math.min(x1, x + 6.5), a = base - top(x + 3), c = a > 118 ? '#f6f8fb' : A.mix('#6ea651', '#8c8474', sstep(40, 95, a)), th = a > 118 ? 9 + (a - 118) * 0.22 + Math.sin(x * 0.4) * 3 : 7; ctx.beginPath(); ctx.moveTo(x, top(x)); ctx.lineTo(xe, top(xe)); ctx.lineTo(xe, top(xe) + th); ctx.lineTo(x, top(x) + th); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }
+          for (let x = x0; x < x1; x += 6) { const xe = Math.min(x1, x + 6.5), a = R3 ? 30 + 6 * Math.sin(x * 0.3) : base - top(x + 3), c = a > 118 ? '#f6f8fb' : A.mix('#6ea651', '#8c8474', sstep(40, 95, a)), th = a > 118 ? 9 + (a - 118) * 0.22 + Math.sin(x * 0.4) * 3 : 7; ctx.beginPath(); ctx.moveTo(x, top(x)); ctx.lineTo(xe, top(xe)); ctx.lineTo(xe, top(xe) + th); ctx.lineTo(x, top(x) + th); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }
           edge(x0, x1, top, INK, 2.8);
         };
         const water = (x0, x1, lvl, floor) => {
-          ctx.fillStyle = '#2f83cc';
+          ctx.fillStyle = '#2f83cc'; if (R3) { const g = ctx.createLinearGradient(0, lvl, 0, lvl + 46); g.addColorStop(0, '#3f93bf'); g.addColorStop(0.4, '#1d5f95'); g.addColorStop(1, '#0c2f5c'); ctx.fillStyle = g; }
           ctx.beginPath(); ctx.moveTo(x0, lvl); for (let x = x0; ; x += 10) { const xx = Math.min(x, x1); ctx.lineTo(xx, lvl + Math.sin(xx * 0.05 + t * 1.6) * 1.6); if (xx >= x1) break; } for (let x = x1; ; x -= 10) { const xx = Math.max(x, x0); ctx.lineTo(xx, floor(xx)); if (xx <= x0) break; } ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = '#eaf6fb'; ctx.lineWidth = 3; ctx.beginPath(); for (let x = x0; ; x += 10) { const xx = Math.min(x, x1), y = lvl + Math.sin(xx * 0.05 + t * 1.6) * 1.6; x === x0 ? ctx.moveTo(xx, y) : ctx.lineTo(xx, y); if (xx >= x1) break; } ctx.stroke();
+          ctx.strokeStyle = R3 ? 'rgba(225,242,250,0.75)' : '#eaf6fb'; ctx.lineWidth = R3 ? 1.6 : 3; ctx.beginPath(); for (let x = x0; ; x += 10) { const xx = Math.min(x, x1), y = lvl + Math.sin(xx * 0.05 + t * 1.6) * 1.6; x === x0 ? ctx.moveTo(xx, y) : ctx.lineTo(xx, y); if (xx >= x1) break; } ctx.stroke();
         };
         const bigArrow = (x0, y, x1) => { A.arrow(ctx, x0, y, x1, y, { color: 'rgba(60,40,20,0.55)', width: 10 }); A.arrow(ctx, x0, y, x1, y, { color: '#ffe08a', width: 6 }); };
         const lab = (s2, x, y, o) => A.label(ctx, s2, x, y, Object.assign({ size: px(LS), bg: A.LABEL_BG }, o || {}));
@@ -151,7 +156,8 @@
           const gap = lerp(90, 0, clamp(push / 0.3, 0, 1)), hgt = A.ease.inOut(clamp((push - 0.25) / 0.75, 0, 1)) * 185;
           const PK = [[500, 1, 78], [408, 0.56, 58], [590, 0.62, 54], [330, 0.26, 60], [668, 0.3, 60], [455, 0.5, 30], [548, 0.55, 28]];
           const M = (x) => { let m = 0; for (const p of PK) { const d = (x - p[0]) / p[2]; m += p[1] * Math.exp(-d * d); } return Math.min(1.04, m) * (0.94 + 0.06 * Math.sin(x * 0.19)); };
-          const top = (x) => sy - 8 - hgt * M(x) - Math.sin(x * 0.012) * 3, bot = (x) => sy + 88 + hgt * 0.5 * Math.exp(-Math.pow((x - 500) / 210, 2));
+          const top = (x) => sy - 8 - hgt * M(x) * (R3 ? 0.34 : 1) - Math.sin(x * 0.012) * 3, vf = sy - 8 - hgt, bot = (x) => sy + 88 + hgt * 0.5 * Math.exp(-Math.pow((x - 500) / 210, 2));
+          if (R3 && hgt > 4) A.munte(ctx, 'everest', 500, sy - 4, hgt, { k: 1.25 });
           /* o fâșie de mare între plăci, până se întâlnesc */
           if (gap > 2) { ctx.fillStyle = '#4b4e5c'; ctx.fillRect(500 - gap / 2 - 30, sy + 36, gap + 60, 30); water(500 - gap / 2 - 26, 500 + gap / 2 + 26, sy, () => sy + 38); }
           for (const sd of [-1, 1]) {
@@ -160,7 +166,7 @@
             bigArrow(x0 + sd * 330, sy + 46 + hgt * 0.02, x0 + sd * 240);
           }
           if (gap <= 2) { ctx.strokeStyle = 'rgba(50,35,28,0.6)'; ctx.lineWidth = LWu * 1.6; ctx.beginPath(); ctx.moveTo(500, top(500) + 10); for (let i = 1; i <= 8; i++) ctx.lineTo(500 + Math.sin(i * 2.3) * 5, lerp(top(500) + 10, bot(500), i / 8)); ctx.stroke(); }
-          if (hgt > 150) lab('munți', 500, top(500) - px(LS * 1.4), { tx: 500, ty: top(500) + 4 });
+          if (hgt > 150) lab('munți', 500, (R3 ? vf : top(500)) - px(LS * 1.4), { tx: 500, ty: (R3 ? vf : top(500)) + 4 });
           lab('placă', 150, sy + 46); lab('placă', 850, sy + 46);
           title = hgt > 100 ? 'S-au ridicat munți!' : 'Plăcile se împing';
         } else if (kind === 'subduct') {
@@ -170,7 +176,8 @@
           const SP = [[xa - 20, sy + 62], [300, sy + 62], [440, sy + 64], [520, sy + 78], [590, sy + 118], [650, sy + 180], [700, sy + 255], [735, sy + 330], [775, sy + 430]];
           const S = A.pathSampler(SP, false, 14);
           ctx.save(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-          ctx.lineCap = 'round'; for (const [c, w] of [[INK, 53], [OCE[1], 47], [OCE[0], 24]]) { ctx.beginPath(); A.smoothPath(ctx, SP, false); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }
+          ctx.lineCap = 'round'; if (R3) { const q = A.obImg('roci'), rh = q.height / 7, n = 90; for (let i = 0; i < n; i++) { const a = S.at(i / n), b = S.at((i + 1) / n), L2 = Math.hypot(b.x - a.x, b.y - a.y) + 1.6; ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.angle); ctx.drawImage(q, ((i * 13 - push * 300) % 980 + 980) % 980, 6 * rh + 2, 13, rh - 4, 0, -25, L2, 50); ctx.restore(); } const hg = ctx.createLinearGradient(0, sy + 150, 0, sy + 380); hg.addColorStop(0, 'rgba(255,90,20,0)'); hg.addColorStop(1, 'rgba(255,110,30,0.75)'); ctx.beginPath(); A.smoothPath(ctx, SP, false); ctx.strokeStyle = hg; ctx.lineWidth = 50; ctx.lineCap = 'butt'; ctx.stroke(); }
+          else for (const [c, w] of [[INK, 53], [OCE[1], 47], [OCE[0], 24]]) { ctx.beginPath(); A.smoothPath(ctx, SP, false); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }
           /* semne care arată cum alunecă placa */
           ctx.strokeStyle = 'rgba(230,230,240,0.5)'; ctx.lineWidth = px(2.4); ctx.lineCap = 'round';
           for (let i = 0; i < 14; i++) { const u = ((i / 14 + t * 0.018 + push * 0.12) % 1), p = S.at(u), a = clamp(u * 8, 0, 1) * clamp((0.86 - u) * 6, 0, 1); ctx.globalAlpha = a; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle); ctx.beginPath(); ctx.moveTo(-6, -7); ctx.lineTo(3, 0); ctx.lineTo(-6, 7); ctx.stroke(); ctx.restore(); }
@@ -183,12 +190,13 @@
           edge(548, xb, cbot, INK, 2.8);
           /* magma urcă din placa topită spre vulcan */
           const MP = [[690, sy + 232], [712, sy + 170], [748, sy + 110], [vx, sy + 56]];
-          if (push > 0.2) { const a = clamp((push - 0.2) / 0.2, 0, 1); ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.beginPath(); A.smoothPath(ctx, MP, false); ctx.strokeStyle = INK; ctx.lineWidth = 16; ctx.stroke(); ctx.strokeStyle = '#ffc23d'; ctx.lineWidth = 9; ctx.stroke(); ctx.restore(); }
-          if (push > 0.2) { const a = clamp((push - 0.2) / 0.25, 0, 1); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#f08a2e'; ctx.beginPath(); ctx.ellipse(vx, sy + 52, 40, 20, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(vx, sy + 40); ctx.lineTo(vx, C - vh * 0.9); ctx.strokeStyle = INK; ctx.lineWidth = 14; ctx.stroke(); ctx.strokeStyle = '#ffc23d'; ctx.lineWidth = 9; ctx.stroke(); A.face(ctx, vx, sy + 53, 9, push > 0.5 ? 'wow' : 'sleep', INK, 'rgba(232,85,60,0.7)'); ctx.restore(); }
+          if (push > 0.2) { const a = clamp((push - 0.2) / 0.2, 0, 1); ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.beginPath(); A.smoothPath(ctx, MP, false); for (const [c, w] of R3 ? [['rgba(230,70,16,0.35)', 26], ['#e8581c', 15], ['#ffa63a', 9], ['#ffedb0', 3.5]] : [[INK, 16], ['#ffc23d', 9]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); } ctx.restore(); }
+          if (push > 0.2) { const a = clamp((push - 0.2) / 0.25, 0, 1); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#f08a2e'; if (R3) { const g = ctx.createRadialGradient(vx, sy + 52, 0, vx, sy + 52, 42); g.addColorStop(0, '#fff0b4'); g.addColorStop(0.45, '#ffa63a'); g.addColorStop(1, '#c93c10'); ctx.fillStyle = g; } ctx.beginPath(); ctx.ellipse(vx, sy + 52, 40, 20, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = R3 ? 1.4 : 2.6; ctx.stroke(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(vx, sy + 40); ctx.lineTo(vx, C - vh * 0.9); ctx.strokeStyle = INK; ctx.lineWidth = 14; ctx.stroke(); ctx.strokeStyle = '#ffc23d'; ctx.lineWidth = 9; ctx.stroke(); A.face(ctx, vx, sy + 53, 9, push > 0.5 ? 'wow' : 'sleep', INK, 'rgba(232,85,60,0.7)'); ctx.restore(); }
           water(xa, 600, L, (x) => x < 470 ? sy + 40 : x < 548 ? sy + 40 + (x - 470) * 0.12 : ctop(x) + 2);
           cover(590, xb, ctop, C);
           /* conul vulcanului */
-          if (vh > 3) {
+          if (vh > 3 && R3) { A.munte(ctx, 'vulcan', vx, C + 6, vh, { k: 1.05 }); if (push > 0.5) { const a = clamp((push - 0.5) / 0.15, 0, 1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; A.glow(ctx, vx, C - vh + 2, 34, '#ff6a20', 0.7 * a); ctx.strokeStyle = 'rgba(255,120,30,' + a * 0.95 + ')'; ctx.lineCap = 'round'; for (const [w, q] of [[6, 0.35], [2.6, 1]]) { ctx.globalAlpha = q; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(vx - 5, C - vh + 4); ctx.bezierCurveTo(vx - 12, C - vh * 0.8, vx - 15, C - vh * 0.6, vx - 27, C - vh * (1 - 0.62 * a)); ctx.stroke(); } ctx.restore(); } }
+          else if (vh > 3) {
           const cw = 70 + vh * 0.55, cone = (x) => { const d = Math.abs(x - vx) / cw; return d >= 1 ? 0 : Math.pow(1 - d, 1.35) * vh; }, crater = (x) => ctop(x) - Math.min(cone(x), vh * 0.93 - Math.max(0, 9 - Math.abs(x - vx)) * 0.9);
           ctx.beginPath(); ctx.moveTo(vx - cw, ctop(vx - cw) + 4); for (let x = vx - cw; x <= vx + cw; x += 4) ctx.lineTo(x, crater(x)); ctx.lineTo(vx + cw, ctop(vx + cw) + 4); ctx.closePath();
           ctx.fillStyle = '#8c6a86'; ctx.fill(); A.grainFill(ctx, vx - cw * 0.6, C - vh, vx + cw * 0.7, C, { dark: 0.4, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = 2.8; ctx.lineJoin = 'round'; ctx.stroke();
@@ -211,8 +219,8 @@
           cell(250, my, 150, mry, -1); cell(750, my, 150, mry, 1);
           const gap = pe * 280, L = sy - 2, top = (x) => sy - 18 - Math.sin(x * 0.012 + 1) * 3, bot = () => sy + 78;
           /* magma care urcă pe sub crăpătură */
-          ctx.fillStyle = '#ffc23d';
-          ctx.beginPath(); ctx.moveTo(500 - 14, sy + 20); ctx.bezierCurveTo(500 - 26, sy + 120, 500 - 80, sy + 200, 500 - 110, yb); ctx.lineTo(500 + 110, yb); ctx.bezierCurveTo(500 + 80, sy + 200, 500 + 26, sy + 120, 500 + 14, sy + 20); ctx.closePath(); ctx.fill(); A.grainFill(ctx, 440, sy, 580, yb, { dark: 0.2, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke();
+          ctx.fillStyle = '#ffc23d'; if (R3) { const g = ctx.createLinearGradient(500 - 110, 0, 500 + 110, 0); g.addColorStop(0, 'rgba(226,70,16,0)'); g.addColorStop(0.26, 'rgba(240,104,26,0.85)'); g.addColorStop(0.42, '#ffb03c'); g.addColorStop(0.5, '#fff0b4'); g.addColorStop(0.58, '#ffb03c'); g.addColorStop(0.74, 'rgba(240,104,26,0.85)'); g.addColorStop(1, 'rgba(226,70,16,0)'); ctx.fillStyle = g; }
+          ctx.beginPath(); ctx.moveTo(500 - 14, sy + 20); ctx.bezierCurveTo(500 - 26, sy + 120, 500 - 80, sy + 200, 500 - 110, yb); ctx.lineTo(500 + 110, yb); ctx.bezierCurveTo(500 + 80, sy + 200, 500 + 26, sy + 120, 500 + 14, sy + 20); ctx.closePath(); ctx.fill(); if (!R3) { A.grainFill(ctx, 440, sy, 580, yb, { dark: 0.2, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke(); }
           for (let i = 0; i < 7; i++) { const u = ((t * 0.16 + i / 7) % 1), y = lerp(yb - 20, sy + 44, u), w = lerp(60, 8, u); ctx.fillStyle = 'rgba(255,236,160,' + (0.7 * Math.sin(u * Math.PI)) + ')'; ctx.beginPath(); ctx.ellipse(500 + Math.sin(i * 2.7 + t * 0.6) * w * 0.5, y, 7 - u * 2, 10 - u * 3, 0, 0, TAU); ctx.fill(); }
           /* scoarța nouă, de ocean: caldă la mijloc, mai rece spre margini */
           if (gap > 4) {
