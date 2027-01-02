@@ -87,6 +87,8 @@
         const z = I[i].zoom || 1, hh = D * 1.05 / z, ww = hh * 380 / 165; c.translate(-ww / 2, -hh * (I[i].thumbY || 0.6)); Art.mute = true; drawScene(c, i, ww, hh, 0); Art.mute = false; c.restore();
       }); }
 
+      /* eticheta aleasă nu iese din margine */
+      const marg = (s, x) => { ctx.save(); ctx.font = Art.font(L.fy * 1.12, 800); const q = ctx.measureText(s).width / 2 + 4; ctx.restore(); return clamp(x, q, L.W - q); };
       function frame(dt, t) {
         layout(); const dpr = api.DPR || window.devicePixelRatio || 1;
         Art.scene(ctx, api.W, api.H, 'lab');
@@ -101,7 +103,7 @@
           ctx.save(); ctx.globalAlpha = on ? 1 : 0.85; ctx.drawImage(thumb(i, L.r, dpr), x - r - 3, L.my - r - 3, (r + 3) * 2, (r + 3) * 2); ctx.restore();
           ctx.beginPath(); ctx.arc(x, L.my, r, 0, 7); ctx.lineWidth = on ? 3 : 1.4; ctx.strokeStyle = on ? AC : Art.rgba(AX, 0.85); ctx.stroke();
           if (I[i].ro) { const fx = x + r * 0.55, fy2 = L.my - r * 0.95, fw = Math.max(9, r * 0.7), fh = fw * 0.62; [['#2a4aa8', 0], ['#f4d03a', 1], ['#c8302a', 2]].forEach(([col, j]) => { ctx.fillStyle = col; ctx.fillRect(fx + j * fw / 3, fy2, fw / 3 + 0.5, fh); }); ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 0.8; ctx.strokeRect(fx, fy2, fw, fh); }
-          if (L.showYears || on) Art.text(ctx, I[i].tag || yTxt(I[i].y), x, L.my + L.r + L.fy * 0.95, { size: L.fy * (on ? 1.12 : 1), weight: on ? 800 : 600, raw: true, halo: false, color: on ? AC : AX }); }
+          if (L.showYears || on) Art.text(ctx, I[i].tag || yTxt(I[i].y), on ? marg(I[i].tag || yTxt(I[i].y), x) : x, L.my + L.r + L.fy * 0.95, { size: L.fy * (on ? 1.12 : 1), weight: on ? 800 : 600, raw: true, halo: false, color: on ? AC : AX }); }
         /* scena mare, cu trecere lină */
         const sc = L.sc, rr = 1;
         Art.mat(ctx, sc.x, sc.y, sc.w, sc.h);

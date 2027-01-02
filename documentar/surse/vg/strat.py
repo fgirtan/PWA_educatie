@@ -19,7 +19,7 @@ def inst(C,x,y,z,s,sq=1):
         M=Matrix.Translation((x+dx,y,z))@Matrix.Rotation(rg.random()*6.283,4,'Z')@Matrix.Diagonal((s*sq,s*sq,s,1))
         for o in C:i=bpy.data.objects.new('i',o.data);i.matrix_world=M;S.collection.objects.link(i)
 win=SZ=='iarna';aut=SZ=='toamna'
-EL=dict(ridge=6,fields=12,near=9,pajiste=24)[L]
+EL=dict(ridge=6,fields=12,near=9,pajiste=24 if KD in('sat','wild') else 17)[L]
 def foi(sd,**k):
     if win:return copac(sd,10,.40,.18,.95,4,frunza=False)
     if aut:c=[((.40,.10,.012),(.60,.28,.02)),((.45,.25,.02),(.62,.42,.05)),((.30,.06,.015),(.45,.13,.02))][sd%3]
@@ -90,6 +90,29 @@ elif L=='near':
             fn=mat('fan',(.34,.24,.08),(.50,.38,.15),.95,2.,.25,stretch=(1,1,.3))
             for x,h in((420,30),(462,25),(505,28),(1010,27),(1052,31)):
                 t=np.linspace(0,1,14);r=h*.36*np.sqrt(np.clip(1-t**1.7,0,1))*(1+.10*np.sin(t*5));V,F=tub(np.stack([0*t,0*t,h*t],1),np.maximum(r,.05),20);o=mesh('fan',V,F,fn,sm=True,link=True);o.location=(x,35,hf(x,35)-1);V,F=tub([[0,0,0],[0,0,h*1.13]],[.5,.35],6);o=mesh('par',V,F,BARK(),link=True);o.location=(x,35,hf(x,35))
+elif KD in('nisip','gheata','fund','savana'):   # solul habitatelor: 1600 x 420
+    def hf(x,y):
+        far=sm(np.array([y]),60,900)[0]
+        if KD=='nisip':r=rid(x,y*.8,.0030,1.6);return 40*far*r+10*r+.55*math.sin((y*.55+x*.16+14*nn(x,y,.02,2))*.9)*(1-.7*far)+1.2*nn(x,y,.05,3)
+        if KD=='gheata':r=rid(x,y,.006,4);return 46*far*max(0,r-.75)+4*nn(x,y,.02,4)+1.6*nn(x,y*2.2,.06,4)
+        if KD=='fund':r=rid(x,y,.006,4);return 60*far*max(0,r-.55)+7*nn(x,y,.012,4)+.7*math.sin((y*.5+x*.2+12*nn(x,y,.02,2))*.8)*(1-far)
+        return 8*far*nn(x,y,.006,3)+2.5*nn(x,y,.012,3)
+    P=dict(nisip=((.52,.30,.12),(.68,.43,.20)),gheata=((.72,.80,.90),(.93,.95,.98)),fund=((.40,.33,.20),(.58,.49,.31)),savana=((.26,.18,.06),(.40,.29,.11)))[KD]
+    def cf(V,sl):
+        n=np.array([nn(a%TW,b,.03,5,3) for a,b in V[:,:2]]);c=l3(*P,sm(n,-.35,.35))
+        if KD=='gheata':c=c*(1-(sm(sl,.15,.5)*.5)[:,None])+np.array((.30,.52,.74))*(sm(sl,.15,.5)*.5)[:,None]
+        return c
+    teren(hf,-60,1100,1500,900,cf,mat('m',(1,1,1),None,.9 if KD!='gheata' else .45,attr=True,bump=0))
+    if KD=='savana':
+        G=[iarba(40,1,.5,(.42,.30,.09),(.62,.48,.18),sd=i,w=.016) for i in range(4)]
+        for i in range(15000):y=-30+rg.random()*1100;x=rg.random()*TW;k=1.7-1.1*y/1100;inst(G[i%4],x,y,hf(x,y)-.1,(5+7*rg.random())*k)
+    if KD in('nisip','fund','savana'):
+        pt=mat('pt',dict(nisip=(.36,.21,.10),fund=(.20,.20,.18),savana=(.28,.22,.16))[KD],dict(nisip=(.52,.34,.18),fund=(.34,.33,.28),savana=(.42,.35,.26))[KD],.9,3.,.3);import bmesh;ro=[]
+        for q in range(4):
+            b=bmesh.new();bmesh.ops.create_icosphere(b,subdivisions=4,radius=1);me=bpy.data.meshes.new('p')
+            for v in b.verts:p=v.co*1.3+Vector((q*5,0,0));v.co*=1+.45*noise.fractal(p,1,2,5);v.co.z*=.62
+            b.to_mesh(me);me.materials.append(pt);[setattr(p_,'use_smooth',True) for p_ in me.polygons];ro.append([bpy.data.objects.new('p',me)])
+        for i in range(260):y=-20+rg.random()**1.6*900;x=rg.random()*TW;inst(ro[i%4],x,y,hf(x,y),(1.2+(9 if i%17==0 else 2.2)*rg.random())*(1.5-y/1100))
 else:   # pajistea din fata, vazuta oblic, opaca
     hf=lambda x,y:2.5*nn(x,y,.012,3)
     def cf(V,sl):n=np.array([nn(a%TW,b,.035,5,3) for a,b in V[:,:2]]);g=dict(vara=((.042,.092,.015),(.085,.145,.026)),toamna=((.15,.115,.032),(.22,.17,.055)),iarna=((.78,.82,.89),(.90,.92,.96)))[SZ];return l3(*g,sm(n,-.35,.35))
@@ -106,8 +129,8 @@ else:   # pajistea din fata, vazuta oblic, opaca
             for i in range(420):
                 y=-30+rg.random()*700;x=rg.random()*TW
                 if nn(x,y,.02,3,5)>.1:inst(fl[i%3],x,y,hf(x,y),(6+3*rg.random())*(1.5-.9*y/960))
-H_=dict(pajiste=340).get(L,250);H=int(W*H_/TW);e=math.radians(EL);cd=bpy.data.cameras.new('c');k=bpy.data.objects.new('c',cd);S.collection.objects.link(k);S.camera=k;cd.type='ORTHO';cd.ortho_scale=TW;cd.clip_end=6000
-bz=H_/2-(10 if L!='pajiste' else 0);up=Vector((0,math.sin(e),math.cos(e)));fw=Vector((0,math.cos(e),-math.sin(e)));y0=-6 if L!='pajiste' else -20;p=Vector((TW/2,y0,0))+up*bz-fw*2500;k.location=p;k.rotation_euler=(math.pi/2-e,0,0)
+H_=dict(pajiste=340 if KD in('sat','wild') else 420).get(L,250);H=int(W*H_/TW);e=math.radians(EL);cd=bpy.data.cameras.new('c');k=bpy.data.objects.new('c',cd);S.collection.objects.link(k);S.camera=k;cd.type='ORTHO';cd.ortho_scale=TW;cd.clip_end=6000
+bz=H_/2-(10 if L!='pajiste' else 0);up=Vector((0,math.sin(e),math.cos(e)));fw=Vector((0,math.cos(e),-math.sin(e)));y0=-6 if L!='pajiste' else -20;y0=y0 if KD in('sat','wild') else -40;p=Vector((TW/2,y0,0))+up*bz-fw*2500;k.location=p;k.rotation_euler=(math.pi/2-e,0,0)
 w_=bpy.data.worlds.new('w');S.world=w_;w_.use_nodes=True;N=w_.node_tree;E=N.nodes.new('ShaderNodeTexEnvironment');E.image=bpy.data.images.load('/home/user/pwa_educatie/documentar/l/sky.hdr');N.links.new(E.outputs[0],N.nodes['Background'].inputs[0]);N.nodes['Background'].inputs[1].default_value=.95
 s=bpy.data.lights.new('s','SUN');s.energy=4.8 if not win else 3.2;s.angle=.03;s.color=(1,.93,.82);so=bpy.data.objects.new('s',s);so.rotation_euler=Vector((-.62,-.50,.62)).to_track_quat('Z','Y').to_euler();S.collection.objects.link(so)
 R=S.render;R.engine='CYCLES';S.cycles.samples=SM;S.cycles.use_denoising=True;S.cycles.max_bounces=4;R.film_transparent=True;R.resolution_x=W;R.resolution_y=H;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.25 if not win else -.25;R.image_settings.color_mode='RGBA';R.filepath=f'out/s_{L}_{KD}_{SZ}.png';bpy.ops.render.render(write_still=True);print('gata',L,KD,SZ)

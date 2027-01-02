@@ -1,0 +1,15 @@
+import * as T from 'three';import {om} from './oameni.js';import {lumini} from './lume.js';
+const cv=document.getElementById('c'),R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.setClearColor(0,0);R.shadowMap.enabled=true;
+const out=[],sc=new T.Scene();await lumini(R,sc,{env:'studio',envK:.55,shadow:3,key:[-3,5,5,2.2]});
+const o=await om('baiat',{});sc.add(o.g);const wp=n=>{o.g.updateMatrixWorld(true);return o.B[n].getWorldPosition(new T.Vector3())};console.log(Object.keys(o.B).filter(n=>/wrist|finger3/.test(n)).join());
+const LZ=[];sc.traverse(x=>x.isDirectionalLight&&LZ.push(x));console.log('lumini',LZ.length);const ia=(nume,c,up,dir,r,w,h)=>{R.setSize(w,h,false);const cam=new T.OrthographicCamera(-r*w/h,r*w/h,r,-r,.01,4);cam.up.copy(up);cam.position.copy(c).addScaledVector(dir,1);cam.lookAt(c);const sx=new T.Vector3().crossVectors(up,dir).normalize();LZ.forEach((l,i)=>{l.castShadow=false;l.position.copy(c).addScaledVector(dir,i?.6:3).addScaledVector(up,i?-1:2.6).addScaledVector(sx,i?3:-2.6);l.target.position.copy(c);l.target.updateMatrixWorld()});R.render(sc,cam);out.push([nume,cv.toDataURL('image/png')])};
+o.pune({pumnL:.03,pumnR:.03,armR:[1,0,0],foreR:[1,0,0],armL:[-1,0,0],foreL:[-1,0,0]});const q={};for(const j of[1,2])q[j]=o.B['finger2-'+j+'.R'].quaternion.clone();
+o.pune({pumnL:.95,pumnR:.95,armR:[1,.0,0],foreR:[1,0,0],armL:[-1,0,0],foreL:[-1,0,0]});
+const w=wp('wrist.R'),f=wp('finger3-1.R'),e=wp('lowerarm01.R');for(const j of[1,2])o.B['finger2-'+j+'.R'].quaternion.copy(q[j]);
+const ax=f.clone().sub(w).normalize(),side=wp('finger2-1.R').sub(wp('finger5-1.R')).normalize(),n=new T.Vector3().crossVectors(ax,side).normalize();console.log('ax',ax.toArray(),'side',side.toArray(),'n',n.toArray(),e.distanceTo(w));
+o.g.updateMatrixWorld(true);const spre=(b,c,t)=>{o.g.updateMatrixWorld(true);const B=o.B[b],d0=wp(c).sub(wp(b)).normalize(),Q=new T.Quaternion().setFromUnitVectors(d0,t.clone().normalize()),P=B.parent.getWorldQuaternion(new T.Quaternion());B.quaternion.premultiply(P).premultiply(Q).premultiply(P.invert());o.g.updateMatrixWorld(true)};
+const v=(a,b,c)=>ax.clone().multiplyScalar(a).addScaledVector(n,b).addScaledVector(side,c);
+spre('finger2-1.R','finger2-2.R',v(1,.10,.05));
+spre('finger1-1.R','finger1-2.R',v(.9,-.25,.35));
+const up=n.clone(),d=side.clone().addScaledVector(up,.25).normalize(),u=up.clone().addScaledVector(d,-up.dot(d)).normalize();ia('dg0',w.clone().addScaledVector(ax,-.035),u,d,.058,2000,620);
+window.gata=out;

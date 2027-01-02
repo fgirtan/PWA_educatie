@@ -12,3 +12,4 @@ Douăzeci de lecții în stil realist. Cincisprezece dintre ele sunt folosite di
 - Dinozaurii din modulul aplicației (`dz/`): sculptați de noi și randați în Blender (`surse/dz`), fără Canva. Triceratops: scanarea 3D „Hatcher” a Smithsonian (CC0), cu piele și mușchi adăugați de noi. T. rex și Brachiosaurus: reconstituiți după măsurători publicate (pentru Brachiosaurus, oasele lui Giraffatitan MB.R.2181). Proporțiile sunt din fosile; culorile, dungile și textura pielii sunt presupuneri.
 - `offline.json`: fișierele pe care `sw.js` le aduce pentru folosirea fără internet. Se reface când se adaugă fișiere noi.
 - three.js: MIT. `surse/`: scripturile care refac modelele.
+- Animalele, oamenii, vehiculele și corpul: autorii și licențele sunt în `CREDITE.md`.

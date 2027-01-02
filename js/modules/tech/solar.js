@@ -122,14 +122,14 @@
         /* cer: noapte → răsărit (cald) → zi — culorile comune ale scenelor în aer liber (Art.SCENE night/dusk/day) */
         const SN = A.SCENE.night.map(A.hex), SD = A.SCENE.dusk.map(A.hex), SY = A.SCENE.day.map(A.hex);
         const day = clamp(Math.sin(b) * 1.4 + 0.1, 0, 1), dusk = sn.up ? clamp(1 - Math.abs(Math.sin(b)) * 3.2, 0, 1) : 0;
-        const hy = api.cy + U * 0.42;
+        const ingust = W < 640, hy = api.cy + U * (ingust ? 0.24 : 0.42);
         const sky = ctx.createLinearGradient(0, 0, 0, hy);
         sky.addColorStop(0, mix(mix2(SN[0], SD[0], dusk), SY[0], day)); sky.addColorStop(1, mix(mix2(SN[1], SD[1], dusk), SY[1], day));
         ctx.fillStyle = sky; ctx.fillRect(0, 0, api.W, hy + 2);
         if (day < 0.6) { ctx.save(); ctx.globalAlpha = 1 - day / 0.6; ctx.drawImage(starField(), 0, 0, api.W, api.H); ctx.restore(); }
         if (!sn.up) { const mx = W * 0.8, my = api.cy - U * 0.55, mr = clamp(U * 0.06, 12, 24); ctx.fillStyle = '#ece8d8'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(160,155,140,0.35)'; for (const [dx, dy, r] of [[-0.3, -0.2, 0.22], [0.25, 0.1, 0.16], [-0.05, 0.4, 0.12]]) { ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, r * mr, 0, TAU); ctx.fill(); } }
         /* soarele pe arc */
-        const sxp = lerp(W * 0.06, W * 0.94, (hour - 6) / 14), syp = hy - Math.sin(b) * U * 0.95, sr = clamp(U * 0.07, 14, 30);
+        const sxp = lerp(W * 0.06, W * 0.94, (hour - 6) / 14), syp = hy - Math.sin(b) * U * (ingust ? 1.15 : 0.95), sr = clamp(U * 0.07, 14, 30);
         if (sn.up) {
           A.glow(ctx, sxp, syp, sr * 3, '#ffe9a0', 0.35 * (1 - cloud * 0.7));
           A.star(ctx, sxp, syp, sr * 1.15, t, dusk > 0.3 ? ['#ffb04a', '#f5862c', '#f5862c', '#e8553c'] : ['#ffd84a', '#ffb33c', '#ffb33c', '#f58a2c'], { len: 0.8, face: true });
@@ -170,7 +170,7 @@
         A.label(ctx, 'baterie ' + Math.round(bat * 100) + '%', bx, by + bh / 2 + lab * 1.3, { size: lab, bg: A.LABEL_BG, color: '#fff', weight: 700 });
         A.label(ctx, 'panou solar', px, py - ph - lab, { size: lab, bg: A.LABEL_BG });
         /* grafic: puterea produsă în timpul zilei */
-        const gw = Math.min(W - 30, 360), gx = 14, gy = api.cy - U + 8, gh = 52;
+        const gw = Math.min(W - 30, 360), gx = 14, gh = ingust ? 34 : 52, gy = ingust ? Math.min(H, api.cy + U + 8) - gh - 30 : api.cy - U + 8;   /* pe telefon graficul stă jos, sub casă */
         A.panel(ctx, gx, gy, gw, gh + 24, { r: 10, bg: 'rgba(10,16,36,0.82)' });
         const ix = gx + 8, iw = gw - 16, iy = gy + 6, ih = gh - 6;
         ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ix, iy + ih); ctx.lineTo(ix + iw, iy + ih); ctx.stroke();

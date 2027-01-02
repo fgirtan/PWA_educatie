@@ -173,6 +173,8 @@ Dacă vrei să înlocuiești o poză cu alta, pune fișierul `photos/<id>.jpg` (
 și actualizează intrarea corespunzătoare din `credits.json`. Dacă un obiect nu are poză, aplicația
 afișează doar desenul generat de ea — nu apare niciun spațiu gol.
 
+Modelele 3D (animale, oameni, anatomie, vehicule, planete): autorii și licențele sunt în `documentar/CREDITE.md`.
+
 ## Precizie
 
 Distanțele dintre planete și formele orbitelor (elipse Kepler) sunt reale. Pentru a fi vizibile pe ecran:

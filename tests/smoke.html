@@ -96,7 +96,8 @@
   for (const id of ids) {
     w.location.hash = '#m/' + id; await wait(900);
     const open = !d.getElementById('module').classList.contains('hidden') && w.location.hash === '#m/' + id;
-    const drawn = notBlank(d.getElementById('mod-canvas')) || await notBlank3D();
+    /* imaginile randate se pot încărca mai greu: mai așteptăm până la 4 secunde */
+    let drawn = false; for (let i = 0; i < 12 && !drawn; i++) { drawn = notBlank(d.getElementById('mod-canvas')); if (!drawn && i === 2) drawn = await notBlank3D(); if (!drawn) await wait(330); }
     const title = d.getElementById('mod-title').textContent;
     const e = takeErrors();
     const why = [!open ? 'nu s-a deschis' : '', open && !drawn ? 'desenul pare gol' : ''].concat(e).filter(Boolean).join(' | ');

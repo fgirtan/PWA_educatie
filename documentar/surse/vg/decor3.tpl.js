@@ -13,7 +13,7 @@
   const gata = () => { clearTimeout(tm); tm = setTimeout(() => { A.flush(); window.dispatchEvent(new Event('resize')); }, 120); };
   function im(f, liv) {
     const r = IMG[f] || (IMG[f] = {});
-    if (!r.cer) { r.cer = 1; const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => { }).then(() => { r.img = i; if (!liv) gata(); }); }; i.onerror = () => { r.nu = 1; }; i.src = 'documentar/vg/' + f + '.webp'; }
+    if (!r.cer) { r.cer = 1; const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => { }).then(() => { r.img = i; A.vgN = (A.vgN || 0) + 1; if (!liv) gata(); }); }; i.onerror = () => { r.nu = 1; }; i.src = 'documentar/vg/' + f + '.webp'; }
     return r.img;
   }
   /* ---------- dealurile ---------- */
@@ -45,12 +45,28 @@
     ctx.restore();
   };
   const tivit = (i, v) => A.cached('tiv' + v, i.width, i.height, (c, w, h) => { c.drawImage(i, 0, 0, w, h); const g = c.createLinearGradient(0, 0, 0, h * 0.22); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'destination-out'; c.fillStyle = g; c.fillRect(0, 0, w, h * 0.22); });
+  /* ---------- soluri întregi: nisip, gheață, savană, fundul mării ---------- */
+  A.vgN = A.vgN || 0;
+  /* fâșia n (1600 unități pe lat) cu marginea de sus la y, repetată între x0 și x1; înălțimea cerută se acoperă cu rânduri; ton = culoare deasupra. false dacă nu e încărcată */
+  A.strat = function (ctx, n, x0, x1, y, y1, s, o) {
+    o = o || {}; const i0 = im('s_pajiste_' + n + '_vara'); if (!i0) return false;
+    const i = o.ton ? A.cached('st' + n + o.ton.join(), i0.width, i0.height, (c, w, h) => { c.drawImage(i0, 0, 0, w, h); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, o.ton[0]); g.addColorStop(1, o.ton[1]); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, w, h); }) : i0;
+    const w = TW * s, h = w * i.height / i.width, of = (((o.off || 0) * s) % w + w) % w;
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; for (let k = 0, yy = y; yy < y1 && k < 4; yy += h * (k ? 1.05 : 0.8), k++) { const m = k ? 1.35 : 1; for (let x = x0 - ((of + k * 437 * s) % (w * m)); x < x1; x += w * m) ctx.drawImage(k ? tivit(i, n + (o.ton ? o.ton.join() : '')) : i, x, yy - (k ? h * 0.1 : 0), w * m + 0.6, h * m); }
+    ctx.restore(); return true;
+  };
   /* ---------- norii ---------- */
   const cloud0 = A.cloud;
   A.cloud = function (ctx, x, y, s, a, tint) {
     if (!(s > 0.5)) return; const v = Math.abs(Math.round(s * 7.3)) % 3, i = im('nor' + v, 1); if (!i) return cloud0(ctx, x, y, s, a, tint);
     const p = tint ? A.cached('n3' + v + tint, i.width, i.height, (c, w, h) => { c.drawImage(i, 0, 0, w, h); c.globalCompositeOperation = 'multiply'; c.fillStyle = tint; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0, w, h); }) : i;
     const w = s * 3.05, h = w * i.height / i.width; ctx.save(); ctx.globalAlpha *= a === undefined ? 0.95 : a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(p, x - w / 2, y + 0.52 * s - h * 0.93, w, h); ctx.restore();
+  };
+  /* nor care se întunecă treptat (nor de ploaie): aceeași randare, trecută în gri-albastru */
+  A.nor = function (ctx, x, y, s, a, dark, lit) {
+    if (!A.REAL) return false; const i = im('nor' + (Math.abs(Math.round(s * 7.3)) % 3), 1); if (!i) return false; const d = Math.max(0, Math.min(1, dark || 0)), w = s * 3.3, h = w * i.height / i.width; if (!(s > 0.5)) return true;
+    const inchis = A.cached('norN' + Math.abs(Math.round(s * 7.3)) % 3, i.width, i.height, (c, W, H) => { c.drawImage(i, 0, 0, W, H); c.globalCompositeOperation = 'multiply'; const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8d97a8'); g.addColorStop(1, '#3c4456'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0, W, H); });
+    ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingQuality = 'high'; const X = x - w / 2, Y = y + 0.56 * s - h * 0.93; ctx.drawImage(i, X, Y, w, h); if (d > 0.01) { ctx.globalAlpha *= d; ctx.drawImage(inchis, X, Y, w, h); } ctx.restore(); return true;
   };
   /* ---------- Soarele și stelele: miez orbitor, granulație, margine mai închisă, coroană ---------- */
   function zgomot(n, sd) { return A.cached('zg' + n + sd, n, n, (c) => { const d = c.createImageData(n, n), g = 24, r = (x, y) => { const q = Math.sin(((x % g) + g) % g * 127.1 + ((y % g) + g) % g * 311.7 + sd) * 43758.5453; return q - Math.floor(q); };
