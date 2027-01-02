@@ -2,12 +2,13 @@
 // (o singura trecere pe cadru) si il asezam cu drawImage exact unde statea desenul vechi.
 import * as T from 'three';
 import {lumini,clamp,mix} from './lume.js';
+import {CURBA} from './stil.js';
 import {om} from './oameni.js';
 const LAT=2048,cv=document.createElement('canvas');cv.width=cv.height=LAT;let R=null;const sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,-20,20);let gata=false,rau=false;
 const tip={};export const inreg=(k,f)=>{tip[k]=f};
 const ob=new Map();let cer=[],nr={},acum=-1,cadru=0;
-async function porneste(){R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});R.setSize(LAT,LAT,false);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.setClearColor(0,0);R.autoClear=false;R.setScissorTest(true);R.localClippingEnabled=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
- const s=await lumini(R,sc,{env:'studio',envK:.5,shadow:3,key:[-3,5,5,2.2]});s.shadow.mapSize.set(1024,1024);s.shadow.bias=-.0006;s.shadow.normalBias=.006;const f=new T.DirectionalLight('#cfe2ff',.35);f.position.set(4,1,3);sc.add(f);gata=true}
+async function porneste(){R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});R.setSize(LAT,LAT,false);R.toneMapping=CURBA;R.toneMappingExposure=.92;R.setClearColor(0,0);R.autoClear=false;R.setScissorTest(true);R.localClippingEnabled=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
+ const s=await lumini(R,sc,{lum:'studio',envK:.5,shadow:3});s.shadow.mapSize.set(1024,1024);s.shadow.bias=-.0006;s.shadow.normalBias=.006;gata=true}
 porneste().catch(e=>{rau=true;console.warn('P3',e)});
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();rau=true});
 function foaie(){ // randeaza cererile cadrului trecut

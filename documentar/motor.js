@@ -4,7 +4,7 @@ const r=.45,L=1.5,PI=Math.PI,TOP=r+L+.34;let th=.6,rate=5,mode='run',G={},P,S,F,
 const py=a=>r*Math.cos(a)+Math.sqrt(L*L-(r*Math.sin(a))**2);
 const cu=(n)=>()=>{mode=n;th=n*PI+.02;hold=0};let hold=0;
 let EXT=null;export const ctl={stare(t){EXT=t},p:{piston:()=>V(-.47,G.pi.position.y+.1,.1),biela:()=>V(Math.sin(th)*r*.5,(py(th)+Math.cos(th)*r)/2,.16),cotit:()=>V(-Math.sin(th)*.3,-Math.cos(th)*.3,.25),in:[-1.6,3.3,-.1],ev:[1.6,3.3,-.1],bujie:[.06,3.55,.05]}};
-lume({env:'studio',envK:.75,bg:['#39434e','#1a2027','#07090c'],key:[-3,4,5,2.6],shadow:9,fov:26,min:1.5,max:20,steps:[
+lume({lum:'studio',envK:.9,bg:['#8d9aa6','#55616c','#2a323a'],shadow:9,fov:26,min:1.5,max:20,steps:[
  {h:'Inima mașinii',p:'Motorul arde benzină în explozii mici și le transformă în mișcare. L-am tăiat ca să vedem înăuntru.',v:[-.42,.16,10.8,0,1.55,0],on:()=>{mode='run';rate=5},spin:.16},
  {h:'Trage aer și benzină',p:'Pistonul coboară. Se deschide o ușiță, iar aerul intră.',v:[-.18,.1,7,0,2.25,0],on:cu(0),lb:[['Supapă','ușița de intrare',()=>G.vi.localToWorld(V(0,.5,0)),-.26,.13],['Piston','',()=>V(.42,G.pi.position.y+.1,.3),.26,-.04]]},
  {h:'Strânge tare',p:'Pistonul urcă și înghesuie aerul într-un loc mic.',v:[-.1,.08,6.6,0,2.25,0],on:cu(1),lb:[['Piston','urcă',()=>V(.42,G.pi.position.y+.1,.3),.26,-.04]]},

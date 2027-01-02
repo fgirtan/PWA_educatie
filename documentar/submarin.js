@@ -5,7 +5,7 @@ let fill=.12,tf=.12,y=-.05,vy=0,G={},B,M,hover=false,hd=0,auto=null,at=0,W,K,D=2
 const set=(v,h=false)=>{tf=v;hover=h;auto=null};const info=()=>fill>.54?'coboară':fill<.46?'urcă':'stă pe loc';
 const SL={t:'Apă în rezervoare',min:0,max:1,step:.01,val:.12,get:()=>fill,fmt:v=>Math.round(v*100)+'%, '+(y>-.35&&v<.5?'plutește':v>.54?'coboară':v<.46?'urcă':'stă pe loc'),on:v=>{set(v);fill=v}};
 let EXT=null;export const ctl={stare(s){if(!EXT){G.up.children.forEach(m=>{m.material.color.set('#3ddc84');m.material.emissive.set('#3ddc84')});G.dn.children.forEach(m=>{m.material.color.set('#ff5a6a');m.material.emissive.set('#ff5a6a')})}EXT=s},loc:(x,y,z)=>G.s.localToWorld(V(x,y,z))};
-lume({env:'sky',envK:.55,key:[-3,8,4,2.2],shadow:30,fov:32,min:5,max:70,near:.1,steps:[
+lume({lum:'adanc',shadow:30,fov:32,min:5,max:70,near:.1,steps:[
  {h:'Submarinul',p:'Un vapor care știe să se scufunde și să urce înapoi, de câte ori vrea.',v:[-.62,.12,27,0,.9,0],spin:.12,on:()=>{set(.1);y=-.05;vy=0}},
  {h:'Ce are în burtă?',p:'Oamenii stau în tubul din mijloc. De jur împrejur sunt rezervoare mari.',v:[-.35,.10,24,0,.2,0],on:()=>{set(.1)},cut:1,lb:[['Oamenii','stau aici',()=>G.s.localToWorld(V(1.2,.2,1.0)),.0,.26],['Rezervor','',()=>G.s.localToWorld(V(-4.2,-.95,1.3)),-.06,-.19]]},
  {h:'Ia apă și devine greu',p:'Deschide supapele, apa intră în rezervoare și submarinul coboară.',v:[-.3,.02,26,0,-1.2,0],cut:1,on:()=>{y=-.05;vy=0;fill=.1;set(.1);auto='jos';at=0},lb:[['Apa intră','',()=>G.s.localToWorld(V(-4.2,-1.25,1.2)),-.05,-.17]]},

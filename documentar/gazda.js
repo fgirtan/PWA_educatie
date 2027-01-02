@@ -1,7 +1,8 @@
 // Puntea dintre modulele aplicatiei si scenele 3D: o singura panza WebGL sub desenul vechi,
 // asezata exact in zona libera (fara sa intre sub text sau sub butoane) si legata de zoomul aplicatiei.
 import * as T from 'three';
-const cv=document.getElementById('mod-gl');let R=null,cur=null,sl=1;const gata={};
+import {CURBA,Final,cal} from './stil.js';
+const cv=document.getElementById('mod-gl');let R=null,cur=null,fn=null;const gata={};
 const P=()=>{if(!R){R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.shadowMap.type=T.PCFShadowMap}return R};
 const nota={i:-1,t:0,paused:false,say(){},go(){},steps:[]};
 globalThis.G3={T,get R(){return P()},
@@ -15,8 +16,8 @@ export async function deschide(nume){const m=await(gata[nume]??=(async()=>{G3.p=
 class Desen{
  constructor(a,ctl){this.a=a;this.ctl=ctl;this.pas=-1;this.a.cur=null;this.n=0;this.ms=0;this.rot=[0,0]}
  // ap = api-ul modulului; w = zoomul aplicatiei; pas = vederea; v = camera (optional)
- desen(ap,w,dt,rd,{pas=0,v,asp=1.45,spin=0,iute=2.2,plan}={}){const{a}=this,o=a.o,R=P(),W=ap.W,H=ap.H;if(cur!==this){cur=this;R.toneMapping=o.tm??T.ACESFilmicToneMapping;R.toneMappingExposure=o.expo||1;R.shadowMap.enabled=(o.shadow??12)>0;this.sz=''}
-  const k=[W,H,ap.DPR,sl].join();if(k!=this.sz){this.sz=k;R.setPixelRatio(Math.min(ap.DPR,2)*sl);R.setSize(W,H,false)}
+ desen(ap,w,dt,rd,{pas=0,v,asp=1.45,spin=0,iute=2.2,plan}={}){const{a}=this,o=a.o,R=P(),W=ap.W,H=ap.H;if(cur!==this){cur=this;R.toneMapping=o.tm??CURBA;R.toneMappingExposure=o.expo||1;R.shadowMap.enabled=(o.shadow??12)>0;this.sz=''}
+  const k=[W,H,ap.DPR,cal.sl].join();if(k!=this.sz){this.sz=k;R.setPixelRatio(Math.min(ap.DPR,2)*cal.sl);R.setSize(W,H,false)}
   const F=a.F,st=F.steps[pas]||{};a.port=ap.freeW<ap.freeH;if(pas!==this.pas){this.pas=pas;F.i=pas;F.t=0;st.on?.(a)}F.t+=dt;
   if(plan){this.ap=ap;this.w=w;this.plan(ap,w,plan)}
   const V=v||st.v||[0,.2,5,0,0,0],kv=V.join();if(kv!=this.kv||!a.cur){this.kv=kv;a.go(V,!a.cur)}
@@ -24,8 +25,8 @@ class Desen{
   o.tick?.(a,dt,F.t,pas,rd);
   if(!plan){const c=a.cur,g=a.goal;for(let i=0;i<6;i++)c[i]+=(g[i]-c[i])*(1-Math.exp(-rd*iute));const az=c[0]+this.rot[0]+Math.sin(F.t*.25)*spin,el=Math.max(-1.5,Math.min(1.5,c[1]+this.rot[1])),d=c[2]*a.k,t=a.oc.target.set(c[3],c[4],c[5]);if(a.follow)t.add(a.follow);
   a.cam.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d).add(t);a.cam.lookAt(t)}a.cam.updateMatrixWorld();this.ap=ap;this.w=w;a.cam.matrixWorldInverse.copy(a.cam.matrixWorld).invert();
-  a.gz={ap,w};if(o.randare)o.randare(a,R);else R.render(a.sc,a.cam);a.post?.();
-  this.ms+=rd;if(++this.n==40){if(this.ms/40>.034&&sl>.5)sl=Math.max(.5,sl*.8);this.n=this.ms=0}}
+  a.gz={ap,w};if(o.randare)o.randare(a,R);else if(cal.n>2&&o.final!==false)(fn??=new Final(R)).desen(a.sc,a.cam,o.final);else R.render(a.sc,a.cam);a.post?.();
+  this.ms+=rd;if(++this.n==40){cal.masoara(this.ms/40*1e3);this.n=this.ms=0}}
  // camera "de plan": planul z=0 al scenei cade exact peste desenul vechi. k = pixeli pe unitate, x0,y0 = unde cade originea, d = distanta, sus/lat = cat privim de sus / dintr-o parte
  plan(ap,w,{k,x0,y0,d=12,sus=0,lat=0,cx,cy}){const c=this.a.cam,X=s=>((s-w.ox)/w.z-x0)/k,Y=s=>(y0-(s-w.oy)/w.z)/k;const px=(cx??(ap.cx-x0)/k)+lat,py=(cy??(y0-ap.cy)/k)+sus,n=Math.max(.05,d*.04),f=this.a.o.far||2000;c.position.set(px,py,d);c.quaternion.identity();c.view=null;
   c.projectionMatrix.makePerspective((X(0)-px)*n/d,(X(ap.W)-px)*n/d,(Y(0)-py)*n/d,(Y(ap.H)-py)*n/d,n,f);c.projectionMatrixInverse.copy(c.projectionMatrix).invert()}

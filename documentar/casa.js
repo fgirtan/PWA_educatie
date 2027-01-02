@@ -29,4 +29,4 @@ export function casa(R,env){const sc=new T.Scene(),cam=new T.PerspectiveCamera(3
   disc.visible=q.alt>-8;pun(disc,q.sx,q.sy,q.sr);moon.visible=z<.35;pun(moon,.78,.2,.05);moon.material.uniforms.o.value=1-z*2.5;
   if(ful.visible){for(let i=0;i<nn;i++){const[a,b,c,d]=pr[i],f=(b+t*(.07+.05*d))%1;pp[i*3]=(a-.5)*16+Math.sin(t+i)*.3;pp[i*3+1]=7-f*7.5;pp[i*3+2]=-4+c*14}pg.attributes.position.needsUpdate=true}
   if(fc.visible){for(let i=0;i<14;i++){const[a,b,c]=pr[i],f=(b+t*.12)%1;o.position.set(2.9+(a-.5)*3+Math.sin(f*9+i)*.5,4.2-f*4.1,.3+(c-.5)*3);o.rotation.set(t*2+i,t+i,f*6);o.scale.setScalar(1);o.updateMatrix();fc.setMatrixAt(i,o.matrix);fc.setColorAt(i,C.set(i%2?'#e0902a':'#b8481f'))}fc.instanceMatrix.needsUpdate=true;fc.instanceColor.needsUpdate=true}
-  const tm=R.toneMapping,sh=R.shadowMap.enabled;R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.toneMapping=tm;R.shadowMap.enabled=sh}}}
+  const tm=R.toneMapping,sh=R.shadowMap.enabled;R.shadowMap.enabled=true;R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(null);R.toneMapping=tm;R.shadowMap.enabled=sh}}}

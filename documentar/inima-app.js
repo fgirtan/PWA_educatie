@@ -5,7 +5,7 @@ let E={f:0,a:0,v:0,br:0},G={};const H=new T.Group(),hk=.57;
 const pt=v=>H.localToWorld(v.clone());
 export const ctl={stare(e){E=e},cam:{AD:()=>pt(RA),VD:()=>pt(RV),AS:()=>pt(LA),VS:()=>pt(LV),sept:()=>pt(S(.006,-.03,0)),valve:()=>pt(MI)}};
 const q=(a,z=0)=>V(a[0],-a[1],z);
-lume({env:'studio',envK:.55,bg:['#3a1a18','#1c0c0d','#060304'],key:[-3,4,5,2.4],shadow:0,far:60,steps:[{v:[0,0,5,0,0,0]}],
+lume({lum:'studio',bg:['#3a1a18','#1c0c0d','#060304'],shadow:0,far:60,steps:[{v:[0,0,5,0,0,0]}],
  async setup({sc}){sc.add(H);H.scale.setScalar(hk);H.rotation.x=Math.atan2(nn.y,nn.z);H.position.set(0,-.17,0);const bk=await part('back',H,cale);H.updateMatrixWorld(true);
   const bl=mat('#2f3f8f',{r:.35,g:.3,s:6,bump:.01,coat:.6}),rd=mat('#b01f1c',{r:.35,g:.3,s:6,bump:.01,coat:.6});
   // drumul sangelui: aceleasi trasee ca in desenul vechi, in spatiu

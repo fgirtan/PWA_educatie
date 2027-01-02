@@ -5,7 +5,7 @@ import {HDRLoader} from 'three/addons/HDRLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/RoundedBoxGeometry.js';
 import {film,label,reduced,params as q} from './film.js';
 export {T,RoundedBoxGeometry,reduced,q};
-export const FIN=`vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}vec3 fin(vec3 c){return pow(aces(c),vec3(1./2.2));}`;
+export {FIN,MT,LUM,KEY} from './stil.js';import {LUM,KEY,CURBA,MT} from './stil.js';
 export const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.07+3.1;a*=.5;}return s;}`;
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 // caile (l/, p/, h/...) se citesc mereu de langa acest fisier, oriunde ar fi pagina
@@ -13,7 +13,9 @@ export const cale=u=>/^(blob:|data:|https?:|\/)/.test(u)?u:new URL(u,import.meta
 const tl=new T.TextureLoader();export const tex=(u,srgb=1)=>tl.loadAsync(u).then(t=>{t.anisotropy=8;t.wrapS=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;return t});
 export const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 // material realist: culoare + uzura fina din zgomot (in spatiul obiectului)
-export function mat(c,{r=.5,m=0,g=.25,s=6,bump=0,coat=0,...o}={}){const M=new T.MeshPhysicalMaterial({color:c,roughness:r,metalness:m,clearcoat:coat,clearcoatRoughness:.12,...o});
+// mat('#abc','otel') ia parametrii din biblioteca comuna; mat('#abc','otel',{r:.2}) ii ajusteaza
+export function mat(c,a={},b){return typeof a=='string'?mat0(c,{...MT[a],...b}):mat0(c,a)}
+function mat0(c,{r=.5,m=0,g=.25,s=6,bump=0,coat=0,...o}={}){const M=new T.MeshPhysicalMaterial({color:c,roughness:r,metalness:m,clearcoat:coat,clearcoatRoughness:.12,...o});
  M.onBeforeCompile=S=>{S.vertexShader=S.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');
   S.fragmentShader=S.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vO;${NOISE}`).replace('#include <color_fragment>',`#include <color_fragment>\nfloat gz=fbm(vO*${s.toFixed(2)}),gy=vn(vO*${(s*9).toFixed(2)});diffuseColor.rgb*=1.+${g.toFixed(3)}*(gz-.5)*1.4;`).replace('#include <roughnessmap_fragment>',`float roughnessFactor=clamp(roughness+${(g*.9).toFixed(3)}*(gz-.45)+${(g*.25).toFixed(3)}*(gy-.5),.03,1.);`);
   if(bump)S.fragmentShader=S.fragmentShader.replace('#include <normal_fragment_maps>',`{float hh=gy*.6+gz;vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float hx=dFdx(hh),hy=dFdy(hh);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*${bump.toFixed(4)});}`)};
@@ -40,15 +42,17 @@ export function stele(sc,n=3500,R=900){const p=new Float32Array(n*3),c=new Float
 export function fundal(g,bg){const C=bg.map(x=>new T.Color().setStyle(x,T.LinearSRGBColorSpace)),I=g.createImageData(512,512),n=C.length-1;for(let i=0;i<262144;i++){const x=i%512-320,y=(i>>9)-215,k=Math.min(.9999,Math.hypot(x,y)/390)*n,j=k|0,f=k-j,a=C[j],b=C[j+1];for(let q=0;q<3;q++){const w='rgb'[q];I.data[i*4+q]=(a[w]+(b[w]-a[w])*f)*255+Math.random()*1.0}I.data[i*4+3]=255}g.putImageData(I,0,0)}
 const ENV={};
 // fundal, lumina din jur (HDR) si soarele cu umbre
-export async function lumini(R,sc,{bg,env='studio',envK=.8,shadow=12,key=[-3,5,4,2.4],sky=false}){
+export async function lumini(R,sc,o){let{lum,bg,env='studio',envK=.8,shadow=12,key=[...KEY,2.4],sky=false}=o;const Q=LUM[lum];if(Q){env=Q.env;envK=o.envK??Q.e;key=Q.k?o.key||[...KEY,Q.k]:null}
  const h=env&&await(ENV[env]??=new HDRLoader().loadAsync(`l/${env}.hdr`).catch(()=>null));if(env&&!h)sc.add(new T.HemisphereLight('#eef4ff','#6a5f52',2));if(h){h.mapping=T.EquirectangularReflectionMapping;sc.environment=(h.pm??=new T.PMREMGenerator(R).fromEquirectangular(h)).texture;sc.environmentIntensity=envK;if(sky){sc.background=h;sc.backgroundBlurriness=sky}}
  if(bg){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');fundal(g,bg);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;sc.background=t}
- let sun=null;if(key){sun=new T.DirectionalLight('#fff3e4',key[3]);sun.position.set(key[0],key[1],key[2]).multiplyScalar((shadow||10)*.35);if(shadow){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const s=shadow/2;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.1,far:shadow*6});sun.shadow.bias=-.0004;sun.shadow.normalBias=shadow*.0016;sun.shadow.radius=4}sc.add(sun,sun.target)}
+ let sun=null;if(key){sun=new T.DirectionalLight(Q?.cul||'#fff3e4',key[3]);sun.position.set(key[0],key[1],key[2]).multiplyScalar((shadow||10)*.35);if(shadow){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const s=shadow/2;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.1,far:shadow*6});sun.shadow.bias=-.0004;sun.shadow.normalBias=shadow*.0016;sun.shadow.radius=4}sc.add(sun,sun.target)}
+ // umplerea rece si conturul: fara umbre, aceeasi asezare in toate scenele
+ if(Q&&key){const f=(c,k,x,y,z)=>{if(!k)return;const l=new T.DirectionalLight(c,k);l.position.set(x,y,z);sc.add(l)};f('#c9dcff',Q.u,6,2,4);f('#ffffff',Q.c,3,4,-6)}
  return sun}
 /* pas: {h,p,btn|btns:[[text,fn]],sl:[{t,min,max,val,step,fmt,on}],v:[az,el,dist,x,y,z],mv:(la fel, telefon),lb:[[text,sub,pozitie|functie,dx,dy,intarziere]],spin} */
 export async function lume({steps,setup,tick,bg,env='studio',envK=.8,fov=30,expo=1,shadow=12,key=[-3,5,4,2.4],near=.05,far=2000,off=.15,pk=1.6,min=.3,max=60,sky=false}){
  if(globalThis.G3)return G3.scena(arguments[0]);
- const cv=document.querySelector('#c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=expo;R.shadowMap.enabled=!!shadow;R.shadowMap.type=T.PCFShadowMap;
+ const cv=document.querySelector('#c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=CURBA;R.toneMappingExposure=expo;R.shadowMap.enabled=!!shadow;R.shadowMap.type=T.PCFShadowMap;
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(fov,1,near,far),sun=await lumini(R,sc,{bg,env,envK,shadow,key,sky});
  const oc=new OrbitControls(cam,cv);oc.enableDamping=true;oc.enablePan=false;oc.minDistance=min;oc.maxDistance=max;let free=false;oc.addEventListener('start',()=>free=true);
  {let pd=null;cv.addEventListener('pointerdown',e=>pd=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{const F=api.F,s=F?.steps[F.i];if(pd&&s?.tap&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<9){const rc=new T.Raycaster();rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);s.tap(rc,api)}pd=null})}

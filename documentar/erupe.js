@@ -12,7 +12,7 @@ const h3=(x,y,z)=>{const f=v=>v-Math.floor(v);x=f(x*.3183099+.1)*17;y=f(y*.31830
 const H=(r,a)=>{const c=Math.cos(a),s=Math.sin(a),base=3.5*Math.exp(-r/1.75),g=vn(c*7+9,s*7+9,r*.5)*.6+vn(c*16+9,s*16+9,r*.8)*.4;let h=base-.42*g*sm(.35,1.6,r)*Math.exp(-r/3.4)-.05*vn(c*r*3+20,s*r*3+20,4);const rim=2.62+.10*vn(c*3+5,s*3+5,1);if(r<.62)h=mix(rim-.85,Math.min(h,rim),sm(.16,.60,r));h+=.34*sm(3.6,6.5,r)*(vn(c*r*.7+30,s*r*.7+30,2)-.35);return h};
 let EXT=null;export const ctl={stare(s){EXT=s}};
 const R0=7.2,BOT=-3.1;
-lume({env:'park',envK:.38,key:[-4,4.5,5,3.1],shadow:20,fov:30,min:6,max:60,steps:[
+lume({lum:'camp',envK:.45,shadow:20,fov:30,min:6,max:60,steps:[
  {h:'Vulcanul tău',p:'Alege ce fel de magmă are, apoi pornește erupția.',v:[.74,.15,20,0,-1.0,0],mv:[.74,.2,15.5,0,.3,0],sl:[SV,SG,SP],btns:[['Pornește erupția',start]],lb:[['Cameră cu magmă','',[-.0,-1.55,.9],-.30,.13],['Horn','',[.05,.9,.05],.30,.10,1.8]],on:()=>{er=0;press=0;wait=0;fl=0}},
  {h:'Trei vulcani celebri',p:'Apasă pe fiecare și vezi cât de diferit erup.',v:[.74,.13,20,0,1.5,0],mv:[.74,.16,19,0,1.4,0],btns:[['Hawaii',fam(.1,.15,'Hawaii','Lavă subțire, care curge în râuri. Te poți uita de la distanță.')],['Vezuviu',fam(.75,.8,'Vezuviu','Magmă groasă și multe gaze. Cenușa lui a acoperit orașul Pompeii.')],['Krakatoa',fam(.95,1,'Krakatoa','Una dintre cele mai puternice explozii. S-a auzit la mii de kilometri!')]],on:()=>{er=0;press=0;wait=0;fl=0}}],
  setup(a){A=a;const{sc}=a;sc.add(cer({k:.45,sus:'#33518f',hz:'#e9b48d',jos:'#8d8078',sun:V(-.7,.28,.5).normalize()}));

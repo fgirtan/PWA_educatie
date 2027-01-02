@@ -10,7 +10,7 @@ export const uniforme=()=>{return {uT:{value:0},uBr:{value:0},uBend:{value:0},uE
 export function lumina(R,sc){
  {const s=new T.Scene();s.add(new T.Mesh(new T.SphereGeometry(20,32,16),new T.MeshBasicMaterial({color:0x121518,side:T.BackSide})));const box=(x,y,z,w,h,c,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
   box(-7,7,7,6,5,'#fff1e2',13);box(9,2,5,2.2,8,'#cfe0ff',7);box(2,9,-6,8,3,'#ffe0c8',11);box(-9,-1,-5,2.5,7,'#ffb08a',4);box(0,-8,3,9,5,'#3a2a26',1.4);const p=new T.PMREMGenerator(R);sc.environment=p.fromScene(s,.03).texture;sc.environmentIntensity=.55}
- const key=new T.DirectionalLight('#fff0e0',2.2),rim=new T.DirectionalLight('#cfe0ff',1.6),rig=new T.Group();key.position.set(-3,3.4,4.5);rim.position.set(3,2.5,-4);rig.add(key,rim,key.target,rim.target);sc.add(rig);
+ const key=new T.DirectionalLight('#fff0e0',2.2),rim=new T.DirectionalLight('#cfe0ff',1.6),rig=new T.Group();key.position.set(-3.2,4.4,4.2);rim.position.set(3,2.5,-4);rig.add(key,rim,key.target,rim.target);sc.add(rig);
  return rig}
 export async function strate(sc,layers,U){
  const LY={};
