@@ -126,7 +126,7 @@
   defineModule({
     id: 'dinosaurs', title: 'Dinozaurii', sub: 'Cât de mari erau, ce mâncau și ce s-a întâmplat cu ei',
     start: function (api) {
-      const ctx = api.ctx; let mode = 'gallery', sel = 0, st = 0, sand = null, found = 0;
+      const ctx = api.ctx; let fond = null, mode = 'gallery', sel = 0, st = 0, sand = null, found = 0;
       const rm = api.row(''), bs = {};
       [['gallery', '🦖 Dinozaurii'], ['meteor', '☄️ Meteoritul'], ['dig', '⛏️ Caută fosile']].forEach(([k, s]) => { bs[k] = api.button(rm, s, () => setMode(k)); });
       const rg = api.row(''), rmt = api.row(''), rdg = api.row('');
@@ -159,6 +159,12 @@
         ctx.strokeStyle = A.rgba('#3a2f4a', 0.14); ctx.lineWidth = 1.6; ctx.lineCap = 'round';
         for (let i = 0; i < 7; i++) { const s = (i - 3) / 3.6; ctx.beginPath(); ctx.moveTo(cx + s * hw * 0.07, top + h * 0.07); ctx.quadraticCurveTo(cx + s * hw * 0.2, base - h * 0.5, cx + s * hw * 0.62, base - h * 0.06); ctx.stroke(); }
         const hz = ctx.createLinearGradient(0, base - h * 0.45, 0, base); hz.addColorStop(0, A.rgba('#f4e6cc', 0)); hz.addColorStop(1, A.rgba('#f4e6cc', 0.5)); ctx.fillStyle = hz; ctx.fillRect(cx - hw * 1.1, base - h * 0.45, hw * 2.3, h * 0.45);
+      }
+      /* peisajul cretacic randat, pentru animalele sculptate (orizontul la y = 400) */
+      function peisaj() {
+        if (!fond) { fond = new Image(); fond.src = 'documentar/dz/peisaj.webp'; }
+        if (!fond.complete || !fond.naturalWidth) return false;
+        const w = Math.max(1900, X1 - X0 + 4), h = w * fond.naturalHeight / fond.naturalWidth; ctx.drawImage(fond, 500 - w / 2, 400 - 0.6 * h, w, h); return true;
       }
       function land(t, dark) {
         const D = (c) => dark > 0 ? A.mix(c, '#2a1c1a', dark) : c, HZ = 470;
@@ -200,7 +206,7 @@
           if (mode === 'gallery') {
             const d = DINO[sel], S = d.s, sea = S.plan === 'marine', fly = S.plan === 'ptero' && S.kind === 'fly', gy = sea ? 470 : 490;
             const ext = window.Dino.extent(d.k), len = ext[1] - ext[0], maxH = Math.max(fly ? S.flyH + 1.2 : S.top, 1.3), ppm = Math.min(330 / maxH, 640 / len);
-            const kh = 1.15 * ppm, dh = (sea ? S.L * S.D * 1.3 : fly ? S.flyH : d.h) * ppm, walk = Math.sin(st * 0.4) * 24;
+            const kh = 1.15 * ppm, dh = (sea ? S.L * S.D * 1.3 : fly ? S.flyH : d.h) * ppm, d3 = Dino.sculptat && Dino.sculptat(d.k), walk = d3 ? 0 : Math.sin(st * 0.4) * 24;
             const DX = 590 + walk - (ext[0] + ext[1]) / 2 * ppm * -1;
             if (sea) {
               const wg = ctx.createLinearGradient(0, -200, 0, 620); wg.addColorStop(0, '#2f8fd0'); wg.addColorStop(0.5, '#1a5a96'); wg.addColorStop(1, '#0b2a50'); ctx.fillStyle = wg; ctx.fillRect(X0, -1400, X1 - X0, 2800);
@@ -212,11 +218,11 @@
               A.label(ctx, 'tu (1,15 m)', 200, gy + 20 + F * 1.1, { size: F, bg: LB });
               A.label(ctx, 'lung: ' + S.L.toLocaleString('ro-RO') + ' m', narrow ? 10 : 140, 70, { size: fsz(15), align: 'left', bg: LB });
             } else {
-              land(t, 0); flora(t, false, 1);
-              if (!fly) A.groundShadow(ctx, DX - (ext[0] + ext[1]) / 2 * ppm, gy + 4, Math.min(340, len * ppm * 0.45), 12, 0.35); else A.groundShadow(ctx, DX, gy + 4, S.span * ppm * 0.2, 8, 0.15);
-              window.Dino.draw(ctx, d.k, DX, gy, ppm, t, { face: -1, walk: 0.6 });
+              const foto = d3 && peisaj(); if (!foto) { land(t, 0); flora(t, false, 1); }
+              if (d3) { /* umbra e în randare */ } else if (!fly) A.groundShadow(ctx, DX - (ext[0] + ext[1]) / 2 * ppm, gy + 4, Math.min(340, len * ppm * 0.45), 12, 0.35); else A.groundShadow(ctx, DX, gy + 4, S.span * ppm * 0.2, 8, 0.15);
+              window.Dino.draw(ctx, d.k, DX, gy, ppm, t, { face: -1, walk: 0.6, sosire: st });
               window.People.draw(ctx, 200, gy, kh, t, { age: 'child', pose: 'wave', shadow: true, seed: 3, hair: '#5a3824', hairStyle: 'short', shirt: '#ee5a5a', pants: '#3a5fb0', shorts: true, shoes: '#f0f0f4', look: [0.7, -0.5], mouth: 'open' });
-              flora(t, true, 1);
+              if (!foto) flora(t, true, 1);
               A.label(ctx, 'tu (1,15 m)', 200, gy + 10 + F * 1.1, { size: F, bg: LB });
               if (!fly) { ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(110, gy - dh); ctx.lineTo(920, gy - dh); ctx.stroke(); ctx.setLineDash([]); }
               A.label(ctx, (S.plan === 'ptero' ? 'aripi: ' + S.span.toLocaleString('ro-RO') + ' m' + (fly ? '' : ' · înalt: ' + d.h.toLocaleString('ro-RO') + ' m') : 'înalt: ' + d.h.toLocaleString('ro-RO') + ' m'), narrow ? 10 : 120, fly ? 70 : gy - dh - F * 1.15, { size: fsz(15), align: 'left', bg: LB });

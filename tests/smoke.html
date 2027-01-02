@@ -68,6 +68,21 @@
     } catch (e) { return true; }
   }
 
+  /* modulele 3D desenează în #mod-gl: copiem stratul chiar în cadrul în care a fost desenat și îi verificăm pixelii */
+  async function notBlank3D() {
+    for (let n = 0; n < 40; n++) {
+      const gl = d.querySelector('#mod-gl.on');
+      if (gl && gl.width) {
+        const ok = await new Promise((r) => w.requestAnimationFrame(() => w.requestAnimationFrame(() => {
+          const c = d.createElement('canvas'); c.width = 480; c.height = 280; c.getContext('2d').drawImage(gl, 0, 0, 480, 280); r(notBlank(c));
+        })));
+        if (ok) return true;
+      }
+      await wait(200);
+    }
+    return false;
+  }
+
   /* 2) secțiunile */
   for (const id of ['space', 'body', 'how', 'earth']) {
     w.location.hash = '#' + id; await wait(250);
@@ -81,7 +96,7 @@
   for (const id of ids) {
     w.location.hash = '#m/' + id; await wait(900);
     const open = !d.getElementById('module').classList.contains('hidden') && w.location.hash === '#m/' + id;
-    const drawn = notBlank(d.getElementById('mod-canvas'));
+    const drawn = notBlank(d.getElementById('mod-canvas')) || await notBlank3D();
     const title = d.getElementById('mod-title').textContent;
     const e = takeErrors();
     const why = [!open ? 'nu s-a deschis' : '', open && !drawn ? 'desenul pare gol' : ''].concat(e).filter(Boolean).join(' | ');

@@ -30,6 +30,7 @@ const ASSETS = [
   'js/core/people.js?v=74', 'js/core/figures.js?v=74', 'js/core/fauna.js?v=74', 'js/core/planes.js?v=74',
   'js/core/fit.js?v=74',
   'js/core/dinos.js?v=74',
+  'js/core/dino3.js?v=74',
   'js/core/dinoart.js?v=74',
   'js/core/evo.js?v=74',
   'js/core/modules.js?v=74',
@@ -178,6 +179,15 @@ async function cacheEverything() {
   } catch (e) { /* fără poze, aplicația merge mai departe */ }
 }
 
+/* scenele 3D sunt mari (zeci de MB): se aduc după instalare, pe rând, ca să nu întârzie aplicația.
+   Ce există deja în cache nu se mai descarcă. */
+async function cache3D() {
+  try {
+    const c = await caches.open(CACHE), list = await (await fetch('documentar/offline.json', { cache: 'no-cache' })).json();
+    for (const u of list) { if (!(await c.match(u, { ignoreSearch: true }))) await c.add(u).catch(() => { }); }
+  } catch (e) { /* fără ele se folosesc desenele clasice */ }
+}
+
 self.addEventListener('install', (e) => {
   e.waitUntil(cacheEverything().then(() => self.skipWaiting()));
 });
@@ -187,6 +197,7 @@ self.addEventListener('activate', (e) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+      .then(() => { cache3D(); })   // fără să-l așteptăm: altfel pagina ar sta până se descarcă tot
   );
 });
 
@@ -199,6 +210,7 @@ function isCode(req) {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  if (e.request.mode === 'navigate') e.waitUntil(cache3D());   // dacă descărcarea a fost întreruptă, continuă la următoarea deschidere
   if (isCode(e.request)) {
     e.respondWith(
       fetch(e.request, { cache: 'no-cache' }).then((res) => {
