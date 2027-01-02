@@ -222,7 +222,82 @@ def vas():   # nava de cercetare cu cadru in A la pupa (px de desen / 10)
         x=2.3+i*.17;b=np.interp(x,[q[0] for q in B],[q[2] for q in B]);z=punte(x);tub([(x,-b+.03,z),(x,-b+.03,z+.13),(x,-b+.03,z+.26)],.010,W,6)
     tub([(x,-np.interp(x,[q[0] for q in B],[q[2] for q in B])+.03,punte(x)+.26) for x in np.linspace(2.3,3.85,8)],.010,W,6)
     for x in(3.2,):cil(.05,.03,N,c=(x,.95),y=-.50)
-T=dict(sub_corp=sub_corp,sub_sfera=sub_sfera,vas=vas,cauciuc=cauciuc,spite=spite,cadru=cadru,foaie34=lambda:foaie(34),foaie50=lambda:foaie(50),rotita=rotita,manivela=manivela,pedala=pedala,brat=brat,**{f'pin{n}':(lambda n=n:pinion(n)) for n in(32,26,21,17,13)})
+
+# ---------- trusa de circuite: panou vazut din fata, 20 px de desen = 1 ----------
+AL_=lambda:mat((.80,.50,.16),.24,1)
+def placa_c(c):   # placa din lemn lacuit, colorata dupa piesa, cu doua borne de alama
+    M=mat(c,.38,c2=tuple(q*.72 for q in c),sc=3,coat=.5,wave='X',bump=.05);cutie((3.1,.30,3.4),M,(0,.15,.1),bev=.10,seg=6)
+    for x in(-1.22,1.22):
+        for z in(1.46,-1.26):surub(x,z,.115)
+def surub(x,z,r):
+    A=AL_();strung([(.0001,-.07),(r*.7,-.06),(r,-.02),(r,.03),(.0001,.03)],A,32,(x,0,z),(-pi/2,0,0),s=False);cutie((r*1.5,.03,r*.28),mat((.10,.06,.02),.5,.8),(x,-.062,z),(0,.6,0),bev=.004)
+def borna(x,z):
+    A=AL_();strung([(.0001,-.34),(.13,-.33),(.15,-.28),(.15,-.16),(.10,-.15),(.10,-.02),(.17,0),(.17,.03),(.0001,.03)],A,36,(x,0,z),(-pi/2,0,0),s=False)
+def cablu(P_,c=(.62,.03,.02),r=.055):tub(P_,r,mat(c,.35,coat=.3),14)
+def cc_bec(on=0):
+    placa_c((.045,.16,.26));N=mat((.02,.02,.022),.28,coat=.6);y=-.62;zc=.52;r=.80
+    # dulia de bachelita, filetul si clema
+    strung([(.0001,-1.42),(.40,-1.42),(.46,-1.36),(.46,-1.0),(.42,-.96),(.42,-.72),(.36,-.70),(.0001,-.70)],N,56,(0,y,0),s=False);cutie((1.5,.20,.24),N,(0,-.12,-1.20),bev=.05);cutie((.5,.5,.3),N,(0,-.3,-1.2),bev=.06)
+    A=AL_();P_=[(.0001,-.74)]
+    for i in range(5):z=-.70+i*.075;P_+=[(.33,z),(.36,z+.03),(.33,z+.06)]
+    strung(P_+[(.30,-.30),(.0001,-.30)],A,56,(0,y,0),s=False)
+    g=[(.27,-.34),(.29,-.22),(.42,.0),(.64,.20),(.77,.42),(.80,.56),(.77,.76),(.62,1.03),(.38,1.20),(.14,1.275),(.0001,1.285)]
+    strung(g,mat((.97,.98,1),.0,0,1,ior=1.18 if not on else 1.1),72,(0,y,0));strung([(max(.0001,q[0]-.018),q[1]-(.012 if q[0]<.5 else 0)) for q in g],mat((1,1,1),.0,0,1,ior=1.0),72,(0,y,0))
+    st=mat((.85,.90,.92),.1,0,.6);strung([(.14,-.34),(.10,-.15),(.075,.02),(.085,.10),(.0001,.13)],st,32,(0,y,0));O=OTEL();fi=mat((1,.62,.22),.4,emi=60) if on else mat((.16,.14,.13),.4,.8)
+    for s_ in(-1,1):tub([(.05*s_,y,.05),(.15*s_,y,.30),(.30*s_,y,.62)],.011,O,8)
+    for x in(-.1,.1):tub([(0,y,.12),(x*.6,y,.35),(x,y+.02,.60)],.005,O,6)
+    a=np.linspace(0,1,150);tub([(-.30+.60*u+.0*u,y+.028*math.cos(u*2*pi*22),.62+.05*math.sin(u*pi)*(-1)+.028*math.sin(u*2*pi*22)) for u in a],.008 if not on else .014,fi,6)
+    for s_ in(-1,1):borna(s_*1.22,-.55);tub([(s_*1.22,-.20,-.60),(s_*1.0,-.28,-.95),(s_*.60,-.22,-1.18)],.045,mat((.6,.04,.02) if s_<0 else (.03,.03,.035),.35),12)
+def cc_led(on=0):
+    placa_c((.62,.40,.10));y=-.62;R_c=(.75,.012,.010);M=mat(R_c if not on else (1,.10,.05),.05,0,.72 if not on else .3,coat=.6,ior=1.3,emi=0 if not on else 1.0)
+    strung([(.62,-.42),(.74,-.42),(.76,-.38),(.76,-.20),(.74,-.16),(.66,-.16),(.66,.35),(.62,.62),(.48,.86),(.26,1.0),(.0001,1.04)],M,72,(0,y,0),s=False);strung([(.0001,-.42),(.72,-.42)],M,72,(0,y,0),s=False)
+    A=OTEL()
+    extr([(-.34,-.40),(-.10,-.40),(-.10,.10),(.06,.34),(-.40,.34),(-.34,.1)],.10,A,(0,y,0),bev=.02);extr([(.12,-.40),(.30,-.40),(.30,.30),(.16,.34),(.10,.2)],.10,A,(0,y,0),bev=.02)
+    for x,z in((-.22,-1.28),(.22,-1.28)):tub([(x,y,-.40),(x,y,-.62),(x*1.5,y+.15,-.80),(x*3.2,-.22,-1.02),(x*5.2,-.22,-1.02)],.040,A,12)
+    for s_ in(-1,1):borna(s_*1.20,-1.02)
+def cc_rez():
+    placa_c((.10,.26,.13));y=-.34;B=mat((.72,.58,.38),.42,c2=(.66,.51,.32),sc=12);a=[(.0001,-1.0),(.20,-.99),(.36,-.92),(.42,-.80),(.42,-.62),(.33,-.50),(.31,-.40),(.31,.40),(.33,.50),(.42,.62),(.42,.80),(.36,.92),(.20,.99),(.0001,1.0)]
+    strung(a,B,64,(0,y,0),(0,pi/2,0))
+    for x,c,r in((-.72,(.20,.07,.02),.428),(-.26,(.01,.01,.012),.322),(.02,(.62,.03,.02),.318),(.70,(.70,.45,.10),.428)):strung([(r-.01,-.065),(r+.004,-.06),(r+.004,.06),(r-.01,.065)],mat(c,.4,.7 if x>.5 else 0),64,(x,y,0),(0,pi/2,0),s=False)
+    for s_ in(-1,1):borna(s_*1.26,0);tub([(s_*.98,y,0),(s_*1.12,y,0),(s_*1.3,-.24,0)],.035,OTEL(),12)
+def cc_fan():
+    placa_c((.42,.15,.06));N=mat((.03,.032,.035),.45);cutie((2.66,.55,2.66),N,(0,-.28,0),bev=.10,seg=5);cil(1.21,.03,mat((.006,.006,.008),.8),y=-.555,k=96);inel(1.22,.035,N,y=-.555,k=96)
+    for x in(-1.17,1.17):
+        for z in(-1.17,1.17):surub(x,z,.09);bpy.context.view_layer.update()
+def cc_pale():
+    M=mat((.06,.36,.50),.22,0,.25,coat=.7)
+    for k in range(7):
+        a0=k*2*pi/7;V=[];n=12
+        for i in range(n+1):
+            r=.30+.82*i/n
+            for j in range(9):q=a0+(j/8-.5)*(.78-.12*i/n)+.25*(i/n)**1.5;V.append((math.cos(q)*r,-.30+.20*(j/8-.5),math.sin(q)*r))
+        o=obj(V,[[i*9+j,i*9+j+1,i*9+j+10,i*9+j+9] for i in range(n) for j in range(8)],M);b=o.modifiers.new('s','SOLIDIFY');b.thickness=.03
+    strung([(.0001,-.20),(.26,-.19),(.33,-.14),(.34,.10),(.0001,.10)],mat((.05,.30,.42),.25,coat=.7),56,(0,-.32,0),(-pi/2,0,0),s=False);strung([(.0001,-.02),(.17,-.015),(.18,.01)],mat((.85,.85,.82),.35),40,(0,-.52,0),(-pi/2,0,0),s=False)
+def cc_gratar():
+    C=CROM(.15)
+    for r in(.42,.78,1.14):inel(r,.022,C,y=-.60,k=96)
+    for a in range(4):a=a*pi/2+pi/4;tub([(.40*math.cos(a),-.62,.40*math.sin(a)),(.9*math.cos(a),-.62,.9*math.sin(a)),(1.2*math.cos(a),-.60,1.2*math.sin(a)),(1.50*math.cos(a),-.58,1.50*math.sin(a))],.024,C,10)
+def cc_buz():
+    placa_c((.24,.09,.20));cu=mat((.62,.22,.08),.28,1);N=NEGRU()
+    for x in(-.34,.34):
+        cil(.26,.06,N,c=(x,-.36),y=-.2);strung([(.0001,0),(.25,0),(.25,.03),(.20,.04)]+[(.20+.012*(i%2),.04+.48*i/40) for i in range(41)]+[(.25,.53),(.25,.56),(.0001,.56)],cu,48,(x,-.32,-1.15),s=False)
+        for z in(-1.15,-.60):strung([(.0001,-.02),(.26,-.02),(.26,.02),(.0001,.02)],N,48,(x,-.32,z),s=False)
+    cutie((1.2,.12,.12),OTEL(),(0,-.32,-1.22),bev=.02);cutie((1.1,.05,.10),OTEL(),(0,-.32,-.48),bev=.02)
+    for s_ in(-1,1):borna(s_*1.20,-1.15)
+def cc_gong():
+    strung([(1.02,0),(1.04,-.04),(1.0,-.16),(.88,-.36),(.66,-.53),(.38,-.63),(.0001,-.66)],mat((.80,.52,.18),.16,1),96,(0,-.18,0),(-pi/2,0,0));strung([(1.03,.02),(1.06,-.02),(1.03,-.06)],AL_(),96,(0,-.18,0),(-pi/2,0,0));strung([(.0001,-.14),(.10,-.12),(.13,-.04),(.13,0)],CROM(.15),6,(0,-.84,0),(-pi/2,0,0),s=False)
+def cc_ciocan():tub([(0,-.34,-.50),(.35,-.36,-.30),(.95,-.38,.12),(1.10,-.38,.34)],.035,OTEL(),10);bila(.13,OTEL(),(1.13,-.38,.40),sub=4)
+def cc_bat():
+    R=.90;C=mat((.62,.30,.10),.22,1,coat=.5);N=mat((.018,.02,.024),.30,coat=.7);O=OTEL()
+    strung([(.0001,-1.90),(.62,-1.90),(.66,-1.87),(.66,-1.84),(R-.05,-1.83),(R,-1.76)],O,96,s=False);strung([(R,-1.76),(R,.72)],N,96,s=False);strung([(R,.72),(R,1.70),(R-.05,1.78),(.66,1.80)],C,96,s=False);strung([(.66,1.80),(.60,1.82),(.34,1.82),(.33,1.84),(.33,2.06),(.29,2.11),(.0001,2.12)],O,64,s=False);strung([(R+.006,.70),(R+.008,.71),(R+.006,.74)],mat((.85,.75,.5),.25,1),96,s=False)
+def cc_intr():
+    W=mat((.80,.78,.72),.14,coat=1);cutie((3.7,.34,1.14),W,(0,.1,0),bev=.14,seg=6);A=AL_()
+    for x in(-1.3,1.3):
+        cutie((.36,.10,.44),A,(x,-.10,0),bev=.03)
+        for z in(-.13,.13):cutie((.30,.34,.055),A,(x,-.28,z),bev=.015)
+def cc_maneta():
+    cutie((2.9,.10,.17),mat((.75,.36,.15),.2,1),(1.40,-.30,0),bev=.03);cil(.085,.36,AL_(),y=-.30,c=(0,0));strung([(.0001,0),(.10,0),(.14,.05),(.155,.30),(.13,.52),(.19,.72),(.19,.84),(.12,.93),(.0001,.95)],mat((.55,.02,.015),.16,coat=1),40,(2.72,-.30,0),(0,pi/2,0))
+T=dict(cc_bec=cc_bec,cc_bec1=lambda:cc_bec(1),cc_led=cc_led,cc_led1=lambda:cc_led(1),cc_rez=cc_rez,cc_fan=cc_fan,cc_pale=cc_pale,cc_gratar=cc_gratar,cc_buz=cc_buz,cc_gong=cc_gong,cc_ciocan=cc_ciocan,cc_bat=cc_bat,cc_intr=cc_intr,cc_maneta=cc_maneta,sub_corp=sub_corp,sub_sfera=sub_sfera,vas=vas,cauciuc=cauciuc,spite=spite,cadru=cadru,foaie34=lambda:foaie(34),foaie50=lambda:foaie(50),rotita=rotita,manivela=manivela,pedala=pedala,brat=brat,**{f'pin{n}':(lambda n=n:pinion(n)) for n in(32,26,21,17,13)})
 PX=float(__import__('os').environ.get('PX','2.4'))
 for n in NM:
     S=reset();T[n]();bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();V=[]

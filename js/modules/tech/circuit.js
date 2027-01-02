@@ -218,18 +218,41 @@
         face(ctx, 0, -7, 4.6, lvl > 0.03 ? { open: lvl } : { sleep: true });
         ctx.restore();
       }
+      /* piesele modelate 3D (documentar/bi/cc_*): 1 unitate de model = 20 px de desen → scara 0.2 */
+      const PC = ['cc_bec', 'cc_bec1', 'cc_led', 'cc_led1', 'cc_rez', 'cc_fan', 'cc_pale', 'cc_gratar', 'cc_buz', 'cc_gong', 'cc_ciocan', 'cc_bat', 'cc_intr', 'cc_maneta'], trusa = () => !!A.piese && A.piese.apply(null, PC);
+      function comp3(c, p, I, t, dt) {
+        const T = c.type, k = c.glow, P = (n, x, y, a) => A.piesa(ctx, n, x || 0, y || 0, a || 0, 0.2);
+        A.groundShadow(ctx, 3, 6, 37, 41, 0.5);
+        if (T === 'bec' || T === 'led') {
+          P('cc_' + T); const u = c.burnt ? 0 : clamp(k * 1.3, 0, 1), Y = T === 'bec' ? -11 : -6, col = T === 'bec' ? '#ffcf6a' : '#ff3a3a';
+          if (u > 0.01) { ctx.save(); ctx.globalAlpha *= u * (T === 'led' ? 0.6 : 1); P('cc_' + T + '1'); ctx.restore(); A.glow(ctx, 0, Y, 50 * (0.6 + 0.4 * Math.min(k, 2)), col, clamp(k * 0.5, 0, 0.75)); A.glow(ctx, 0, Y, T === 'bec' ? 17 : 13, T === 'bec' ? '#fff2cc' : '#ffb09a', clamp(k * 0.6, 0, 0.9)); }
+          if (c.burnt) { const g = ctx.createRadialGradient(1, Y - 2, 2, 0, Y, 17); g.addColorStop(0, 'rgba(16,12,12,0.85)'); g.addColorStop(0.7, 'rgba(24,18,16,0.55)'); g.addColorStop(1, 'rgba(24,18,16,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, Y, 17, 0, TAU); ctx.fill(); }
+        } else if (T === 'rez') {
+          const heat = clamp(p / 5, 0, 1); P('cc_rez'); if (heat > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 24); g.addColorStop(0, 'rgba(255,90,20,' + 0.6 * heat + ')'); g.addColorStop(0.6, 'rgba(255,70,10,' + 0.25 * heat + ')'); g.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = g; ctx.scale(1, 0.55); ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); ctx.fill(); ctx.restore(); aerCald(heat, t); }
+        } else if (T === 'fan') {
+          const spd = clamp(p, 0, 40) * 1.4; c.ang += dt * spd; P('cc_fan'); ctx.save(); const ga = ctx.globalAlpha;
+          if (spd > 14) { for (let i = 0; i < 4; i++) { ctx.globalAlpha = ga * 0.34; P('cc_pale', 0, 0, c.ang - i * 0.11); } } else P('cc_pale', 0, 0, c.ang); ctx.restore(); P('cc_gratar');
+        } else if (T === 'buz') {
+          const lvl = clamp(p / 4, 0, 1), jx = lvl > 0.03 ? Math.sin(t * 90) * lvl * 0.7 : 0; P('cc_buz');
+          if (lvl > 0.03) { ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const ph = (t * 1.6 + i / 3) % 1, a = Math.sin(ph * Math.PI) * lvl; ctx.strokeStyle = 'rgba(255,232,170,' + a * 0.9 + ')'; ctx.lineWidth = 2.4 - ph; for (const q of [0, Math.PI]) { ctx.beginPath(); ctx.arc(0, -8, 24 + ph * 22, q - 0.75, q + 0.75); ctx.stroke(); } } }
+          P('cc_ciocan', jx * 1.6, -3, lvl > 0.03 ? Math.sin(t * 60) * 0.07 * lvl : 0.03); P('cc_gong', jx, -8);
+        }
+      }
+      function aerCald(heat, t) { ctx.lineCap = 'round'; for (let k = 0; k < 3; k++) { const ph = (t * 0.7 + k / 3) % 1; ctx.strokeStyle = 'rgba(255,230,200,' + heat * 0.55 * Math.sin(ph * Math.PI) + ')'; ctx.lineWidth = 1.8; ctx.beginPath(); for (let i = 0; i <= 10; i++) { const y = -12 - ph * 16 - i * 1.4, x = -10 + k * 10 + Math.sin(i * 0.8 + t * 5 + k) * 2.5; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); } }
       function drawComp(c, x, y, p, I, t, dt, sc) {
         const T = c.type;
         c.pop = A.damp(c.pop, 1, 9, dt);
         const target = c.burnt ? 0 : T === 'bec' ? clamp(p / 6, 0, 2.2) : T === 'led' ? clamp(I / 0.04, 0, 3) : 0;
         c.glow = A.damp(c.glow, target, 10, dt);
         ctx.save(); ctx.translate(x, y); ctx.scale(sc * A.ease.back(clamp(c.pop, 0, 1)), sc * A.ease.back(clamp(c.pop, 0, 1)));
+        if (trusa()) comp3(c, p, I, t, dt); else {
         base({ bec: '#3f7f9a', led: '#f0c65a', rez: '#5f9a6a', fan: '#e0805a', buz: '#a8628a' }[T] || '#3f7f9a');
         if (T === 'bec') bulb(c, clamp(p / 6, 0, 2.2), t);
         else if (T === 'led') led(c, clamp(I / 0.04, 0, 3), t);
         else if (T === 'rez') resistor(c, p, t);
         else if (T === 'fan') fan(c, p, t, dt);
         else if (T === 'buz') buzzer(c, p, t);
+        }
         if (rmv) {
           const pul = 0.8;
           A.roundRectPath(ctx, -32, -36, 64, 72, 14); ctx.strokeStyle = 'rgba(255,90,90,' + pul + ')'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -309,6 +332,7 @@
         const sx = g.x0 + (g.x1 - g.x0) * 0.16, sy = g.y0;
         swAng = A.damp(swAng, on ? 0 : -0.75, 10, dt);
         ctx.save(); ctx.translate(sx, sy); ctx.scale(big(), big());
+        if (trusa()) { A.groundShadow(ctx, 2, 4, 42, 15, 0.55); A.piesa(ctx, 'cc_intr', 0, 0, 0, 0.2); if (Math.abs(swAng) > 0.02) A.groundShadow(ctx, 4, 2 - 18 * Math.min(1, -swAng), 30, 4, 0.3); A.piesa(ctx, 'cc_maneta', -26, 0, swAng, 0.2); } else {
         A.softShadow(ctx, () => { A.roundRectPath(ctx, -36, -11, 72, 22, 9); const pg = ctx.createLinearGradient(0, -11, 0, 11); pg.addColorStop(0, '#f1ebe0'); pg.addColorStop(1, '#bdb2a0'); ctx.fillStyle = pg; ctx.fill(); }, { blur: 8, dy: 3 });
         A.roundRectPath(ctx, -36, -11, 72, 22, 9); ctx.strokeStyle = A.ink('#bdb2a0'); ctx.lineWidth = A.lineW(U) / big(); ctx.stroke();
         screw(ctx, 26, 0, 5);
@@ -319,6 +343,7 @@
         A.sphere(ctx, 68, 0, 6.5, '#e8394f', { rim: false });
         ctx.restore();
         screw(ctx, -26, 0, 5.5);
+        }
         ctx.restore();
 
         /* pachet de baterii (în paralel), pe latura din stânga — baterii „reale” */
@@ -330,14 +355,22 @@
           if (shortK > 0.05) A.glow(ctx, g.x0, cy2, bH * 0.7, '#ff5a1f', 0.4 * shortK);
           /* baterie de hârtie: bornă, corp teal cu capăt galben, față care arată câtă energie mai are */
           const lc = S.short ? '#ff5a3a' : lv > 0.5 ? '#7fd06a' : lv > 0.2 ? '#ffc23d' : '#ff6a4a', lw2 = Math.max(2, 2.6 * bf), br = bw * 0.2;
+          const b3 = trusa();
+          if (b3) {
+            A.piesa(ctx, 'cc_bat', g.x0, cy2, 0, 0.2 * bf);
+            /* fereastra de sticlă: coloana luminoasă arată câtă energie mai are */
+            const fx = g.x0 - bw * 0.15, fw2 = bw * 0.3, fy = top + bH * 0.39, fh2 = bH * 0.47; A.roundRectPath(ctx, fx, fy, fw2, fh2, fw2 * 0.35); ctx.fillStyle = '#07090c'; ctx.fill(); ctx.save(); ctx.clip();
+            const q = ctx.createLinearGradient(fx, 0, fx + fw2, 0); q.addColorStop(0, A.shade(lc, -0.35)); q.addColorStop(0.35, A.shade(lc, 0.35)); q.addColorStop(1, A.shade(lc, -0.4)); ctx.fillStyle = q; ctx.fillRect(fx, fy + fh2 * (1 - lv), fw2, fh2); ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(fx + fw2 * 0.16, fy, fw2 * 0.16, fh2); ctx.restore(); A.roundRectPath(ctx, fx, fy, fw2, fh2, fw2 * 0.35); ctx.strokeStyle = 'rgba(190,200,210,0.6)'; ctx.lineWidth = Math.max(0.8, bf); ctx.stroke(); if (lv > 0.02) A.glow(ctx, g.x0, fy + fh2 * (1 - lv / 2), bw * 0.6, lc, 0.16);
+          } else {
           A.cut(ctx, (q) => A.roundRectPath(q, g.x0 - bw * 0.2, top - 7 * bf, bw * 0.4, 12 * bf, 3 * bf), '#fff3d6', { line: INK, lw: lw2 });
           A.cut(ctx, (q) => A.roundRectPath(q, x, top, bw, bH, br), '#2c5f6e', {});
           ctx.save(); A.roundRectPath(ctx, x, top, bw, bH, br); ctx.clip();
           ctx.fillStyle = lc; ctx.fillRect(x, top + bH * (0.3 + 0.7 * (1 - lv)), bw, bH); ctx.fillStyle = '#ffc23d'; ctx.fillRect(x, top, bw, bH * 0.3); ctx.fillStyle = INK; ctx.fillRect(x, top + bH * 0.3 - 1, bw, lw2 * 0.8); ctx.restore();
           A.roundRectPath(ctx, x, top, bw, bH, br); A.grainFill(ctx, x, top, x + bw, top + bw * 0.3, { dark: 0.4, light: 0.35 }); A.roundRectPath(ctx, x, top, bw, bH, br); ctx.strokeStyle = INK; ctx.lineWidth = lw2; ctx.stroke();
-          txt(ctx, '+', g.x0, top + bH * 0.16, { size: Math.max(12, 16 * bf), color: INK, halo: false, weight: 900 });
+          }
+          txt(ctx, '+', g.x0, top + bH * (b3 ? 0.2 : 0.16), { size: Math.max(12, 16 * bf), color: b3 ? '#fff6e6' : INK, halo: false, weight: 900 });
           face(ctx, g.x0, top + bH * 0.5, bw * 0.17, { dead: lv < 0.01 || S.short, sleep: lv < 0.2, col: lv > 0.52 ? INK : '#fff3d6' });
-          txt(ctx, '−', g.x0, top + bH * 0.95 - 6 * bf, { size: Math.max(12, 14 * bf), color: lv > 0.06 ? INK : '#fff3d6', halo: false, weight: 900 });
+          txt(ctx, '−', g.x0, top + bH * 0.95 - 6 * bf, { size: Math.max(12, 14 * bf), color: lv > 0.06 && !b3 ? INK : '#fff3d6', halo: false, weight: 900 });
           txt(ctx, Math.round(lv * 100) + '%', g.x0 + bw / 2 + 6, cy2, { size: pctSize, align: 'left', color: lv > 0.2 ? '#7dffb0' : '#ff8a7a', halo: false });
           if (S.short && Math.random() < dt * 6) { const a = -Math.random() * Math.PI; sparks.emit({ x: g.x0 + (Math.random() - 0.5) * bw, y: top + Math.random() * bH, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, g: 420, drag: 1.5, life: 0.4 + Math.random() * 0.4, size: 5, color: Math.random() < 0.5 ? '#fff1a8' : '#ffb347' }); }
         });
