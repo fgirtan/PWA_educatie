@@ -308,6 +308,8 @@
     }
   };
 
+  window.FundMarin = (c, b) => A.REAL && BG3.ocean(c, b);   // folosit și la reptilele marine
+
   /* ==========================================================
      HABITATELE: plante (vii, se leagănă), crengi și animale
      animal: e = emoji (doar în text), n = nume, x,y,r = zona de atingere,

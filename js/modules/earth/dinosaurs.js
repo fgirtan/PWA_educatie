@@ -116,6 +116,7 @@
   /* asteroidul: o stâncă neregulată, încinsă pe partea din față */
   function asteroid(ctx, x, y, r, t, dirx, diry) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.8);
+    if (A.REAL && A.ob && A.ob(ctx, 'piatra1', 0, 0, r * 2.5, 0, { ay: 0.5 })) { const g = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 1.7); g.addColorStop(0, 'rgba(255,170,70,0.25)'); g.addColorStop(0.6, 'rgba(255,120,30,0.55)'); g.addColorStop(1, 'rgba(255,90,20,0)'); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.7, 0, TAU); ctx.fill(); ctx.restore(); return; }
     A.blob(ctx, 0, 0, r, 0, { seed: 5, amp: 0.3, points: 10 }); const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.1); g.addColorStop(0, '#8a7868'); g.addColorStop(0.6, '#5c4c40'); g.addColorStop(1, '#30261f'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#231a14'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = 'rgba(30,22,16,0.5)'; for (const [a, b, c] of [[-0.3, 0.2, 0.2], [0.35, -0.25, 0.15], [0.1, 0.45, 0.11], [-0.45, -0.3, 0.1]]) { ctx.beginPath(); ctx.ellipse(a * r, b * r, c * r, c * r * 0.8, 0, 0, TAU); ctx.fill(); }
     ctx.restore();
@@ -204,14 +205,16 @@
           const fsz = (px) => Math.max(px, 12 / V.k), F = fsz(14), LB = A.LABEL_BG, narrow = V.k < 0.6;
           X0 = -V.ox / V.k - 20; X1 = (api.W - V.ox) / V.k + 20;
           if (mode === 'gallery') {
-            const d = DINO[sel], S = d.s, sea = S.plan === 'marine', fly = S.plan === 'ptero' && S.kind === 'fly', gy = sea ? 470 : 490;
+            const d = DINO[sel], S = d.s, sea = S.plan === 'marine', fly = S.plan === 'ptero' && S.kind === 'fly', gy = sea ? 375 : 490, py = fly && Dino.sculptat && Dino.sculptat(d.k) ? 330 : gy;
             const ext = window.Dino.extent(d.k), len = ext[1] - ext[0], maxH = Math.max(fly ? S.flyH + 1.2 : S.top, 1.3), ppm = Math.min((Dino.sculptat && Dino.sculptat(d.k) && V.k >= 0.6 ? 300 : 330) / maxH, 640 / len);
             const kh = 1.15 * ppm, dh = (sea ? S.L * S.D * 1.3 : fly ? S.flyH : d.h) * ppm, d3 = Dino.sculptat && Dino.sculptat(d.k), walk = d3 ? 0 : Math.sin(st * 0.4) * 24;
             const DX = 590 + walk - (ext[0] + ext[1]) / 2 * ppm * -1;
             if (sea) {
+              const fm = window.FundMarin && A.cached('dino-mare-' + Math.round(api.W) + 'x' + Math.round(api.H) + '-' + (A.vgN || 0), api.W, api.H, (c) => { V.apply(c); window.FundMarin(c, { x0: X0, x1: X1, y0: -V.oy / V.k - 5, y1: (api.H - V.oy) / V.k + 5 }); });
+              if (fm) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fm, 0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); } else {
               const wg = ctx.createLinearGradient(0, -200, 0, 620); wg.addColorStop(0, '#2f8fd0'); wg.addColorStop(0.5, '#1a5a96'); wg.addColorStop(1, '#0b2a50'); ctx.fillStyle = wg; ctx.fillRect(X0, -1400, X1 - X0, 2800);
               for (let i = 0; i < 8; i++) { const x = X0 + ((i * 197 + t * 8) % (X1 - X0)); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.moveTo(x, -200); ctx.lineTo(x + 60, -200); ctx.lineTo(x - 80, 620); ctx.lineTo(x - 130, 620); ctx.fill(); }
-              ctx.fillStyle = '#c8a86a'; ctx.beginPath(); ctx.moveTo(X0, 700); for (let x = X0; x <= X1; x += 40) ctx.lineTo(x, 560 + Math.sin(x * 0.02) * 10); ctx.lineTo(X1, 700); ctx.fill();
+              ctx.fillStyle = '#c8a86a'; ctx.beginPath(); ctx.moveTo(X0, 700); for (let x = X0; x <= X1; x += 40) ctx.lineTo(x, 560 + Math.sin(x * 0.02) * 10); ctx.lineTo(X1, 700); ctx.fill(); }
               for (let i = 0; i < 14; i++) { const u = ((t * 0.15 + i / 14) % 1); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X0 + ((i * 131) % (X1 - X0)), 560 - u * 700, 3 + i % 3, 0, TAU); ctx.stroke(); }
               window.Dino.draw(ctx, d.k, DX, gy, ppm, t, { face: -1 });
               window.People.draw(ctx, 200, gy - 40 + Math.sin(t) * 4, kh, t, { age: 'child', pose: 'float', seed: 3, hair: '#5a3824', hairStyle: 'short', shirt: '#ee5a5a', pants: '#3a5fb0', shorts: true, look: [0.7, 0] });
@@ -220,7 +223,7 @@
             } else {
               const foto = d3 && peisaj(); if (!foto) { land(t, 0); flora(t, false, 1); }
               if (d3) { /* umbra e în randare */ } else if (!fly) A.groundShadow(ctx, DX - (ext[0] + ext[1]) / 2 * ppm, gy + 4, Math.min(340, len * ppm * 0.45), 12, 0.35); else A.groundShadow(ctx, DX, gy + 4, S.span * ppm * 0.2, 8, 0.15);
-              window.Dino.draw(ctx, d.k, DX, gy, ppm, t, { face: -1, walk: 0.6, sosire: st });
+              window.Dino.draw(ctx, d.k, DX, py + (py < gy ? Math.sin(t * 0.8) * 9 : 0), ppm, t, { face: -1, walk: 0.6, sosire: st });
               window.People.draw(ctx, 200, gy, kh, t, { age: 'child', pose: 'wave', shadow: true, seed: 3, hair: '#5a3824', hairStyle: 'short', shirt: '#ee5a5a', pants: '#3a5fb0', shorts: true, shoes: '#f0f0f4', look: [0.7, -0.5], mouth: 'open' });
               if (!foto) flora(t, true, 1);
               A.label(ctx, 'tu (1,15 m)', 200, gy + 10 + F * 1.1, { size: F, bg: LB });
@@ -236,7 +239,12 @@
             rows.forEach(([a, b, c], i) => { const y = cy0 + cf * ct + lh * (i + 0.5); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx0 + cf * 1.3, y, cf * 0.3, 0, TAU); ctx.fill(); A.text(ctx, a, cx0 + cf * 2.1, y, { size: cf, align: 'left', halo: false, color: 'rgba(226,234,255,0.8)' }); A.text(ctx, b, cx0 + cw - cf, y, { size: cf, align: 'right', color: '#ffffff', halo: false }); });
           } else if (mode === 'meteor') {
             const k = st; const flash = k > 4.5 && k < 5.4 ? 1 - Math.abs(k - 4.9) * 2 : 0, dark = clamp((k - 5) / 3, 0, 0.85) * (k > 13 ? clamp(1 - (k - 13) / 4, 0.1, 1) : 1);
-            land(t, dark); flora(t, false, k < 5 ? 1 : clamp(1 - (k - 5) / 2, k > 14 ? 0 : 0.25, 1) * (k > 14 ? 0 : 1));
+            const foto = A.REAL && peisaj();
+            if (foto) {
+              const um = clamp((k - 5) / 2, 0, 1), rev = clamp((k - 14) / 2.5, 0, 1); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = Math.max(0, um * (1 - rev * 0.72)); ctx.fillStyle = '#4a3a34'; ctx.fillRect(X0, -1400, X1 - X0, 2800); ctx.restore();
+              if (um > 0) { ctx.fillStyle = 'rgba(94,80,72,' + 0.45 * um * (1 - rev * 0.8) + ')'; ctx.fillRect(X0, -1400, X1 - X0, 2800); }
+            }
+            if (!foto) land(t, dark); if (!foto) flora(t, false, k < 5 ? 1 : clamp(1 - (k - 5) / 2, k > 14 ? 0 : 0.25, 1) * (k > 14 ? 0 : 1));
             if (k < 5) { for (let i = 0; i < 3; i++) { const x = 200 + i * 260 + Math.sin(t * 0.3 + i) * 20, hh = [200, 70, 90][i]; A.groundShadow(ctx, x, 484, hh * 0.9, 9, 0.28); window.CreatureH(['sauropod', 'trike', 'stego'][i], ctx, x, 480, hh, t, { face: i % 2 ? 1 : -1, walk: 0.4 }); } window.CreatureH('ptero', ctx, 700 + Math.sin(t) * 40, 180, 50, t, {}); }
             /* asteroidul, cu dâra de foc */
             if (k > 1.5 && k < 4.8) {
@@ -257,9 +265,9 @@
               /* craterul */
               ctx.fillStyle = 'rgba(40,28,22,' + 0.7 * Math.min(1, u * 4) + ')'; ctx.beginPath(); ctx.ellipse(560, 480, 90, 13, 0, 0, TAU); ctx.fill();
             } else if (k >= 9) { ctx.fillStyle = 'rgba(40,28,22,0.6)'; ctx.beginPath(); ctx.ellipse(560, 480, 90, 13, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(150,130,110,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(560, 480, 96, 15, 0, Math.PI, TAU); ctx.stroke(); }
-            if (k > 6) { ctx.fillStyle = 'rgba(60,50,45,' + dark * 0.6 + ')'; ctx.fillRect(X0, -1400, X1 - X0, 2800); }
+            if (k > 6 && !foto) { ctx.fillStyle = 'rgba(60,50,45,' + dark * 0.6 + ')'; ctx.fillRect(X0, -1400, X1 - X0, 2800); }
             if (k > 9 && k < 14) { const a = clamp(Math.min(k - 9, 14 - k), 0, 1); for (let i = 0; i < 60; i++) { const y = ((i * 61 + t * (34 + (i % 5) * 7)) % 700) - 60, x = X0 + ((i * 197 + Math.sin(t * 0.7 + i) * 18 + 9000) % (X1 - X0)); ctx.fillStyle = 'rgba(236,238,246,' + 0.75 * a + ')'; ctx.beginPath(); ctx.arc(x, y, 1.6 + (i % 3) * 0.7, 0, TAU); ctx.fill(); } ctx.fillStyle = 'rgba(232,236,244,' + 0.2 * a + ')'; ctx.fillRect(X0, 470, X1 - X0, 1400); }
-            if (k > 14) { const a = clamp((k - 14) / 1.5, 0, 1); ctx.save(); ctx.globalAlpha = a; window.CreatureH('fern', ctx, 300, 486, 26, t, { seed: 1 }); window.CreatureH('fern', ctx, 700, 490, 34, t, { seed: 3 }); window.CreatureH('fern', ctx, 880, 484, 22, t, { seed: 4 }); window.CreatureH('fern', ctx, 150, 494, 30, t, { seed: 2 }); window.CreatureH('palm', ctx, 470, 500, 30, t, { seed: 5, v: 'cycad' }); A.groundShadow(ctx, 400, 487, 22, 4, 0.3); window.CreatureH('mouse', ctx, 400, 485, 22, t, { walk: 1 }); window.CreatureH('bird', ctx, 600 + Math.sin(t) * 30, 300, 40, t, {}); ctx.restore(); }
+            if (k > 14) { const a = clamp((k - 14) / 1.5, 0, 1); ctx.save(); ctx.globalAlpha = a; window.CreatureH('fern', ctx, 300, 486, 26, t, { seed: 1 }); window.CreatureH('fern', ctx, 700, 490, 34, t, { seed: 3 }); window.CreatureH('fern', ctx, 880, 484, 22, t, { seed: 4 }); window.CreatureH('fern', ctx, 150, 494, 30, t, { seed: 2 }); window.CreatureH('palm', ctx, 470, 500, 30, t, { seed: 5, v: 'cycad' }); A.groundShadow(ctx, 400, 487, 22, 4, 0.3); window.CreatureH('mouse', ctx, 400, 485, 22, t, { walk: 1 }); window.CreatureH('bird', ctx, 600 + Math.sin(t) * 30, 300, 40, t, { v: 'archae' }); ctx.restore(); }
             if (flash > 0) { ctx.fillStyle = 'rgba(255,240,200,' + flash + ')'; ctx.fillRect(X0, -1400, X1 - X0, 2800); }
             const cap = k < 1.5 ? 'Dinozaurii trăiesc liniștiți…' : k < 4.8 ? 'Un asteroid uriaș se apropie!' : k < 9 ? 'Bum! Praful acoperă cerul' : k < 14 ? 'Se face întuneric și frig, ani la rând' : 'Mamiferele mici și păsările au supraviețuit!';
             A.label(ctx, cap, 500, narrow ? 60 - F : 60, { size: narrow ? F : fsz(20), bg: LB });

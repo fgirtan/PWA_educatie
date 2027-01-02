@@ -106,19 +106,32 @@
         if (P.hot) {
           /* Luna abia formată, foarte aproape de Pământ */
           const mx = sx + sw * 0.2, my = sy + sh * 0.2, mr = sh * 0.13;
+          if (Art.REAL && Art.ob && Art.ob(ctx, 'luna', mx, my, mr * 2, 0, { ay: 0.5 })) { ctx.fillStyle = 'rgba(190,70,40,0.35)'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill(); } else {
           const mg = ctx.createRadialGradient(mx - mr * 0.35, my - mr * 0.35, mr * 0.1, mx, my, mr); mg.addColorStop(0, '#e8d8c8'); mg.addColorStop(1, '#8a6a5e'); ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill();
           ctx.fillStyle = 'rgba(90,60,54,0.35)'; for (const [dx, dy, r] of [[-0.3, 0.1, 0.2], [0.25, -0.3, 0.14], [0.2, 0.35, 0.17], [-0.1, -0.45, 0.09], [0.5, 0.05, 0.1]]) { ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, r * mr, 0, 7); ctx.fill(); }
+          }
           /* meteoriți */
           ctx.lineCap = 'round';
           for (let i = 0; i < 3; i++) { const u = (t * 0.22 + i * 0.37) % 1, x0 = sx + sw * (0.34 + i * 0.2), y0 = sy - sh * 0.05, x = x0 + u * sw * 0.16, y = y0 + u * (gy - sy) * 0.95, a = Math.min(1, u * 5) * (1 - u * u);
             const tg = ctx.createLinearGradient(x - sw * 0.05, y - (gy - sy) * 0.3, x, y); tg.addColorStop(0, 'rgba(255,190,110,0)'); tg.addColorStop(1, 'rgba(255,214,150,' + (0.85 * a).toFixed(2) + ')'); ctx.strokeStyle = tg; ctx.lineWidth = Math.max(2, sh * 0.008); ctx.beginPath(); ctx.moveTo(x - sw * 0.05, y - (gy - sy) * 0.3); ctx.lineTo(x, y); ctx.stroke();
             ctx.fillStyle = 'rgba(255,240,210,' + a.toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x, y, Math.max(2, sh * 0.009), 0, 7); ctx.fill(); }
         }
-        if (P.volc) { /* vulcan precambrian */ const vx = sx + sw * 0.7, vb = gy + 1, vh = sh * 0.3; ctx.fillStyle = Creatures.mix(far, '#3a2a2a', 0.35); ctx.beginPath(); ctx.moveTo(vx - sh * 0.35, vb); ctx.quadraticCurveTo(vx - sh * 0.1, vb - vh * 0.6, vx - sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.05, vb - vh); ctx.quadraticCurveTo(vx + sh * 0.1, vb - vh * 0.6, vx + sh * 0.35, vb); ctx.fill(); ctx.fillStyle = '#e8743a'; ctx.beginPath(); ctx.moveTo(vx - sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.02, vb - vh + sh * 0.05); ctx.lineTo(vx - sh * 0.025, vb - vh + sh * 0.07); ctx.closePath(); ctx.fill(); }
+        if (P.volc && Art.REAL && Art.munte && Art.munte(ctx, 'vulcan', sx + sw * 0.72, gy + sh * 0.02, sh * 0.34, {})) { const vx = sx + sw * 0.72, vy = gy - sh * 0.30; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(vx, vy, 0, vx, vy, sh * 0.16); g.addColorStop(0, 'rgba(255,150,60,' + (0.55 + 0.2 * Math.sin(t * 3)) + ')'); g.addColorStop(1, 'rgba(255,90,20,0)'); ctx.fillStyle = g; ctx.fillRect(vx - sh * 0.2, vy - sh * 0.2, sh * 0.4, sh * 0.4); ctx.restore(); for (let i = 0; i < 6; i++) { const u = (t * 0.06 + i / 6) % 1; ctx.save(); ctx.globalAlpha = 0.5 * (1 - u) * Math.min(1, u * 6); Art.smoke(ctx, vx + u * sh * 0.25 + Math.sin(i * 2) * sh * 0.02, vy - u * sh * 0.26, sh * (0.03 + u * 0.09), '#6a5c58', i); ctx.restore(); } }
+        else if (P.volc) { /* vulcan precambrian */ const vx = sx + sw * 0.7, vb = gy + 1, vh = sh * 0.3; ctx.fillStyle = Creatures.mix(far, '#3a2a2a', 0.35); ctx.beginPath(); ctx.moveTo(vx - sh * 0.35, vb); ctx.quadraticCurveTo(vx - sh * 0.1, vb - vh * 0.6, vx - sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.05, vb - vh); ctx.quadraticCurveTo(vx + sh * 0.1, vb - vh * 0.6, vx + sh * 0.35, vb); ctx.fill(); ctx.fillStyle = '#e8743a'; ctx.beginPath(); ctx.moveTo(vx - sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.05, vb - vh); ctx.lineTo(vx + sh * 0.02, vb - vh + sh * 0.05); ctx.lineTo(vx - sh * 0.025, vb - vh + sh * 0.07); ctx.closePath(); ctx.fill(); }
         /* sol pe uscat */
         const gnd = P.pl.length && !P.snow ? Creatures.mix(P.bot, '#4a8a3a', 0.25) : P.bot;
         const gg = ctx.createLinearGradient(0, gy, 0, sy + sh); gg.addColorStop(0, Creatures.shade(gnd, 0.12)); gg.addColorStop(1, Creatures.shade(gnd, -0.25));
         ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(sx + seaW - sh * 0.04, gy); ctx.lineTo(sx + sw, gy); ctx.lineTo(sx + sw, sy + sh); ctx.lineTo(sx + seaW + sh * 0.1, sy + sh); ctx.quadraticCurveTo(sx + seaW - sh * 0.02, gy + sh * 0.2, sx + seaW - sh * 0.04, gy); ctx.fill(); Art.grainFill(ctx, 0, gy - sh * 0.1, 0, sy + sh * 1.1, { dark: 0.34, light: 0.16 });
+        /* solul randat: rocă și nisip gol la început, apoi pajiște, gheață */
+        if (Art.REAL && Art.strat) {
+          ctx.save(); ctx.beginPath(); ctx.moveTo(sx + seaW - sh * 0.04, gy - sh * 0.06); ctx.lineTo(sx + sw, gy - sh * 0.06); ctx.lineTo(sx + sw, sy + sh); ctx.lineTo(sx + seaW + sh * 0.1, sy + sh); ctx.quadraticCurveTo(sx + seaW - sh * 0.02, gy + sh * 0.2, sx + seaW - sh * 0.04, gy); ctx.closePath(); ctx.clip();
+          const x0 = sx + seaW - sh * 0.06, x1 = sx + sw, k = sh / 470;
+          if (P.snow) Art.strat(ctx, 'gheata', x0, x1, gy - sh * 0.03, sy + sh, k, { off: idx * 311 });
+          else if (P.pl.length && idx > 6) { if (P.n === 'Permian' || P.n === 'Triasic' || P.n === 'Neogen') Art.strat(ctx, 'savana', x0, x1, gy - sh * 0.03, sy + sh, k, { off: idx * 311 }); else Art.field(ctx, x0, x1, gy - sh * 0.02, sy + sh, k, idx * 311, {}); }
+          else Art.strat(ctx, 'nisip', x0, x1, gy - sh * 0.03, sy + sh, k, { off: idx * 311, ton: P.hot ? ['rgba(44,20,16,0.86)', 'rgba(70,24,14,0.8)'] : P.pre ? ['rgba(78,58,50,0.72)', 'rgba(52,38,34,0.7)'] : ['rgba(122,106,84,0.45)', 'rgba(92,76,58,0.5)'] });
+          if (P.hot) { ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const lx = x0 + (x1 - x0) * ((i * 0.37 + 0.1) % 1), ly = gy + sh * (0.06 + 0.06 * i), lw = sh * (0.12 + 0.05 * (i % 3)), q = 0.55 + 0.25 * Math.sin(t * 1.3 + i * 2); ctx.strokeStyle = 'rgba(255,' + (96 + i * 8) + ',24,' + q + ')'; ctx.lineWidth = sh * 0.008 * (1 + i * 0.25); ctx.lineJoin = 'round'; ctx.shadowColor = '#ff6a1a'; ctx.shadowBlur = sh * 0.03; ctx.beginPath(); ctx.moveTo(lx - lw, ly); ctx.lineTo(lx - lw * 0.4, ly + sh * 0.02); ctx.lineTo(lx + lw * 0.1, ly - sh * 0.006); ctx.lineTo(lx + lw * 0.5, ly + sh * 0.025); ctx.lineTo(lx + lw, ly + sh * 0.008); ctx.stroke(); } }
+          ctx.restore();
+        }
         /* apă: secțiune prin mare, lumina scade cu adâncimea */
         const wt = gy - sh * 0.02;
         const wg = ctx.createLinearGradient(0, wt, 0, sy + sh); wg.addColorStop(0, P.hot ? '#ff9a3a' : P.pre ? '#3a7a8a' : '#3a8cc0'); if (P.hot) wg.addColorStop(0.25, '#c8421a'); wg.addColorStop(1, P.hot ? '#3a120c' : '#0c2c58');
@@ -131,6 +144,12 @@
         ctx.fillStyle = P.hot ? '#2a1612' : P.pre ? '#5a4a3e' : '#6a5a44'; ctx.beginPath(); ctx.moveTo(sx, sy + sh); ctx.lineTo(sx, fb);
         for (let i = 0; i <= 12; i++) { const u = i / 12; ctx.lineTo(sx + u * (seaW + sh * 0.06), fb + Math.sin(u * 9 + idx) * sh * 0.012 + u * u * sh * 0.03); }
         ctx.lineTo(sx + seaW + sh * 0.1, sy + sh); ctx.closePath(); ctx.fill();
+        if (Art.REAL && Art.strat && !P.hot) {
+          ctx.save(); ctx.beginPath(); ctx.moveTo(sx, wt); ctx.lineTo(sx + seaW - sh * 0.04, wt); ctx.quadraticCurveTo(sx + seaW - sh * 0.02, gy + sh * 0.2, sx + seaW + sh * 0.1, sy + sh); ctx.lineTo(sx, sy + sh); ctx.closePath(); ctx.clip();
+          Art.strat(ctx, 'nisip', sx, sx + seaW + sh * 0.12, fb - sh * 0.035, sy + sh + 4, sh / 620, { off: idx * 173, ton: ['rgba(20,70,104,0.62)', 'rgba(16,48,74,0.4)'] });
+          ctx.globalCompositeOperation = 'screen'; for (let i = 0; i < 5; i++) { const rx = sx + seaW * (0.1 + i * 0.2) + Math.sin(t * 0.25 + i) * sh * 0.02, g = ctx.createLinearGradient(0, wt, 0, fb); g.addColorStop(0, 'rgba(190,230,245,' + (0.2 - (i % 2) * 0.07) + ')'); g.addColorStop(1, 'rgba(190,230,245,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(rx, wt); ctx.lineTo(rx + sh * 0.07, wt); ctx.lineTo(rx - sh * 0.02, fb); ctx.lineTo(rx - sh * 0.16, fb); ctx.fill(); }
+          ctx.restore();
+        }
         return fb;
       }
       function frame(dt, t) {

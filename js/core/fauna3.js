@@ -83,5 +83,30 @@
     };
     window.CreatureW = function (n, h, o) { const d = des(n, o); if (!d) return W0(n, h, o); const q = Q[d[0]]; return h * 1.04 * q[0] / q[1]; };
   }
+  /* dinozaurii mici, din scenele cu mai multe animale: nume: [foaie, lățime, înălțime, mijloc x, talpa y, înălțimea animalului, zboară] */
+  const DM = {"sauropod": ["bra", 420, 308, 208.6, 304.5, 301.1, 0], "trike": ["tri", 420, 155, 215.9, 149.3, 147.9, 0], "stego": ["stego", 420, 206, 209.8, 200.4, 199.5, 0], "trex": ["rex", 420, 166, 210.0, 163.4, 163.4, 0], "ptero": ["ptera", 420, 324, 210.0, 323.5, 323.5, 1], "raptor": ["velo", 420, 184, 210.2, 181.9, 180.2, 0], "trex:allo": ["allo", 420, 165, 209.6, 162.2, 160.9, 0], "dolphin:ichthyo": ["ihtio", 420, 165, 223.5, 164.7, 164.7, 1], "plesio": ["plesio", 420, 166, 210.4, 166.5, 166.5, 1]}, DI = {};
+  const chei = (n, o) => o && o.v ? n + ':' + o.v : n, dino = (n) => { const d = DM[n]; if (!d || !(window.Art && Art.REAL)) return null; const r = DI[n] || (DI[n] = {}); if (!r.cer) { r.cer = 1; const i = new Image(); i.onload = () => { r.img = i; }; i.onerror = () => { r.nu = 1; }; i.src = 'documentar/dz/mini_' + d[0] + '.webp'; } return r.nu ? null : r; };
+  if (window.CreatureH) {
+    const H1 = window.CreatureH, W1 = window.CreatureW;
+    window.CreatureH = function (n, c, x, y, h, t, o) {
+      const z = chei(n, o), r = dino(z); if (!r) return H1(n, c, x, y, h, t, o); o = o || {}; const d = DM[z], k = h / d[5]; if (!r.img) return { w: d[1] * k, h: h };
+      const cad = (i, a) => { if (a <= 0) return; const q = c.globalAlpha; c.globalAlpha = q * a; c.drawImage(r.img, (i % 4) * d[1], Math.floor(i / 4) * d[2], d[1], d[2], -d[3] * k, -d[4] * k, d[1] * k, d[2] * k); c.globalAlpha = q; };
+      c.save(); c.translate(x, y); c.scale(o.face || 1, 1); if (o.alpha !== undefined) c.globalAlpha *= o.alpha; c.imageSmoothingQuality = 'high';
+      if (d[6] || o.walk) cad(Math.floor((((t || 0) * (d[6] ? 0.7 : 0.55) + (o.seed || 0) * 0.37) % 1 + 1) % 1 * 10), 1); else { c.scale(1, 1 + 0.006 * Math.sin((t || 0) * 1.6 + (o.seed || 0))); cad(10, 1); }
+      c.restore(); return { w: d[1] * k, h: h };
+    };
+    window.CreatureW = function (n, h, o) { const z = chei(n, o), r = dino(z); return r ? DM[z][1] * h / DM[z][5] : W1(n, h, o); };
+  }
+  /* aceleași foi și pentru desenul direct: Creatures.trex(ctx, x, y, mărime, t, o) — mărime ≈ lungimea animalului */
+  if (window.Creatures) for (const n of ['sauropod', 'trike', 'stego', 'trex', 'ptero', 'dolphin', 'plesio']) {
+    const v0 = window.Creatures[n]; if (!v0) continue;
+    window.Creatures[n] = function (c, x, y, size, t, o) {
+      const z = chei(n, o), r = dino(z); if (!r) return v0(c, x, y, size, t, o); if (!r.img) return; o = o || {};
+      const d = DM[z], k = size * 1.1 / d[1], us = !d[6], i = us ? (o.moving ? Math.floor(((o.ph || 0) * 0.11 % 1 + 1) % 1 * 10) : 10) : Math.floor((((t || 0) * 0.55 + (o.seed || 0) * 0.37) % 1 + 1) % 1 * 10);
+      let f = o.face === undefined ? 1 : o.face; if (Math.abs(f) < 0.08) f = f < 0 ? -0.08 : 0.08;
+      c.save(); c.translate(x, y); c.scale(f, 1); if (o.alpha !== undefined) c.globalAlpha *= o.alpha; c.imageSmoothingQuality = 'high';
+      c.drawImage(r.img, (i % 4) * d[1], Math.floor(i / 4) * d[2], d[1], d[2], -d[3] * k, us ? -d[4] * k : -d[2] * k / 2, d[1] * k, d[2] * k); c.restore();
+    };
+  }
   window.Fauna3 = { T: T, Q: Q, foaie: foaie, old: old };
 })();

@@ -111,6 +111,8 @@
         const ns = mode === 'num' ? Math.max(28, L.cell * 1.3) : Math.max(36, L.cell * 1.6);
         const pw = mode === 'num' ? ns * 2.6 : ns * 1.5, ph = mode === 'num' ? ns * 1.25 : ns * 1.3;
         const ptop = cellsBot + pad * 1.35 + (mode !== 'col' && A.obImg('monitor') ? ph * 0.42 : 0), ny = ptop + ph * 0.5;      // centrul panoului cu rezultatul
+        /* locul textului: sub monitor dacă încape, altfel în dreapta lui */
+        const ry = ptop + ph + Math.max(10, ph * 0.13) * 3.3 + 16 + (A.obImg('monitor') ? ph * 0.62 : 0), RX = ry < api.H - 14 ? { x: W / 2, y: ry, a: 'center' } : { x: W / 2 + pw * 0.84 + 14, y: ny, a: 'left' };
         /* trasee de la biți spre rezultat (cu impulsuri luminoase pe biții aprinși) */
         if (mode !== 'col') {
           const ty = ptop + 2;
@@ -142,7 +144,7 @@
           computer(W / 2 - pw / 2, ptop, pw, ph, t);
           A.panel(ctx, W / 2 - pw / 2, ptop, pw, ph, { r: 14, bg: 'rgba(6,12,28,0.88)', border: 'rgba(255,209,102,0.35)' });
           txt(ctx, String(sv), W / 2, ny + ns * 0.03, { size: ns, weight: 800, color: '#ffe7a8', halo: false });
-          txt(ctx, terms.length ? terms.join(' + ') + ' = ' + v : 'toți biții sunt 0', W / 2, ptop + ph + Math.max(10, ph * 0.13) * 3.3 + 16 + (A.obImg('monitor') ? ph * 0.62 : 0), { size: Math.max(13, A.fs(U, 0.05, 13)), color: 'rgba(235,240,255,0.9)', weight: 600, halo: false });
+          txt(ctx, terms.length ? terms.join(' + ') + ' = ' + v : 'toți biții sunt 0', RX.x, RX.y, { align: RX.a, size: RX.a === 'left' ? Math.max(15, Math.min(ns * 0.34, (W - RX.x - 12) / 11)) : Math.max(13, A.fs(U, 0.05, 13)), color: 'rgba(235,240,255,0.9)', weight: 600, halo: false });
           info.innerHTML = 'Valoare: <b>' + v + '</b> · în hexazecimal: <b>' + v.toString(16).toUpperCase().padStart(2, '0') + '</b>';
         } else if (mode === 'chr') {
           const ch = v >= 32 && v < 127 ? String.fromCharCode(v) : '·';
@@ -154,7 +156,7 @@
           ctx.restore();
           const sc = 0.85 + 0.15 * A.ease.back(clamp(modeK, 0, 1));
           ctx.save(); ctx.translate(W / 2, ny + ns * 0.03); ctx.scale(sc, sc); txt(ctx, ch, 0, 0, { size: ns, weight: 800, color: '#ffd166', halo: false }); ctx.restore();
-          txt(ctx, 'cod ' + v + (v < 32 ? ' (caracter de control, nu se vede)' : ''), W / 2, ptop + ph + Math.max(10, ph * 0.13) * 3.3 + 16 + (A.obImg('monitor') ? ph * 0.62 : 0), { size: Math.max(13, A.fs(U, 0.05, 13)), color: 'rgba(235,240,255,0.9)', weight: 600 });
+          txt(ctx, 'cod ' + v + (v < 32 ? ' (caracter de control, nu se vede)' : ''), RX.x, RX.y, { align: RX.a, size: RX.a === 'left' ? Math.max(15, Math.min(ns * 0.34, (W - RX.x - 12) / 11)) : Math.max(13, A.fs(U, 0.05, 13)), color: 'rgba(235,240,255,0.9)', weight: 600 });
           info.innerHTML = 'Cod: <b>' + v + '</b> → <b>' + ch + '</b> · „' + 'ABC'.split('').map((c) => c + '=' + c.charCodeAt(0)).join(', ') + '”';
         } else {
           const R = byte(0), G = byte(1), B = byte(2);

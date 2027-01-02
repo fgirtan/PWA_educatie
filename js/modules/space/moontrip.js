@@ -431,7 +431,7 @@
             if (k > 0.9) A.label(ctx, 'Bun venit acasă!', cx, api.cy - U * 0.75, { size: A.fs(U, 0.06, 15), bg: LB, color: '#ffe08a' });
           }
           /* bara cu pași */
-          const n = STEPS.length, bw = Math.min(W - padL() - 30, 520), bx = padL() + (W - padL() - bw) / 2, by = 82;
+          const n = STEPS.length, bw = Math.min(W - padL() - 30, 520), bx = padL() + (W - padL() - bw) / 2, by = api.H < 420 ? 20 : 26;
           for (let i = 0; i < n; i++) { const x = bx + bw * i / (n - 1); ctx.fillStyle = i < step ? 'rgba(139,123,255,0.9)' : i === step ? '#ffcf4a' : 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.arc(x, by, i === step ? 7 : 5, 0, TAU); ctx.fill(); if (i < n - 1) { ctx.fillStyle = i < step ? 'rgba(139,123,255,0.6)' : 'rgba(255,255,255,0.15)'; ctx.fillRect(x + 7, by - 1, bw / (n - 1) - 14, 2); } }
           A.text(ctx, NAMES[step], bx + bw / 2, by + 22, { size: A.fs(U, 0.045, 13) });
         }

@@ -138,7 +138,7 @@
   }
   /* galaxia spirală, pictată o singură dată */
   const galaxyTex = () => A.cached('scale-galaxy3', 900, 900, (c, w) => { c.translate(w / 2, w / 2); A.galaxy(c, w / 2, ['#2f6fd6', '#a9ccff', '#ffc23d', '#fff3c8'], { arms: 4, ink: '#1a1230', dots: 60 }); });
-  function galaxy(ctx, x, y, h, t) { const r = h / 2, tex = galaxyTex(); ctx.save(); ctx.translate(x, y - r); ctx.rotate(t * 0.012); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(tex, -r, -r, h, h); ctx.restore(); if (r > 20 && !A.REAL) A.face(ctx, x, y - r - r * 0.03, r * 0.085, 'smile', INK, 'rgba(232,85,60,0.5)'); }
+  function galaxy(ctx, x, y, h, t) { const r = h / 2; if (A.REAL && A.ob && A.ob(ctx, 'galaxie', x, y - r, h * 1.06, h * 1.06, { ay: 0.5, rot: -t * 0.012 })) return; const tex = galaxyTex(); ctx.save(); ctx.translate(x, y - r); ctx.rotate(t * 0.012); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(tex, -r, -r, h, h); ctx.restore(); if (r > 20 && !A.REAL) A.face(ctx, x, y - r - r * 0.03, r * 0.085, 'smile', INK, 'rgba(232,85,60,0.5)'); }
 
   const OBJ = [
     { n: 'Furnica', h: 0.005, w: 0.009, f: ob3('furnica', ant) },
@@ -151,7 +151,7 @@
     { n: 'Turnul Eiffel', h: 330, w: 125, f: ob3('eiffel', eiffel, { k: 1.02 }) },
     { n: 'Zgârie-norul cel mai înalt', h: 828, w: 120, f: ob3('burj', burj) },
     { n: 'Muntele Everest', h: 8849, w: 25000, f: (c, x, y, h, t) => { if (!(A.munte && A.obImg('munte_everest') && A.munte(c, 'everest', x, y + h * 0.05, h * 1.05) !== false)) everest(c, x, y, h, t); } },
-    { n: 'Luna', h: 3.474e6, w: 3.474e6, f: function (ctx, x, y, h) { window.MoonFace ? window.MoonFace(ctx, x, y - h / 2, h / 2, 180) : A.sphere(ctx, x, y - h / 2, h / 2, '#ccc'); } },
+    { n: 'Luna', h: 3.474e6, w: 3.474e6, f: function (ctx, x, y, h) { if (A.REAL && A.ob && A.ob(ctx, 'luna', x, y, 0, h)) return; window.MoonFace ? window.MoonFace(ctx, x, y - h / 2, h / 2, 180) : A.sphere(ctx, x, y - h / 2, h / 2, '#ccc'); } },
     { n: 'Pământul', h: 1.2742e7, w: 1.2742e7, f: function (ctx, x, y, h, t) { if (window.EarthGlobe) window.EarthGlobe(ctx, x, y - h / 2, h / 2, t * 10, [-0.7, -0.5], 0, {}); else A.sphere(ctx, x, y - h / 2, h / 2, '#2a7ad0'); } },
     { n: 'Jupiter', h: 1.398e8, w: 1.398e8, f: ob3('jupiter', jupiter) },
     { n: 'Soarele', h: 1.3927e9, w: 1.3927e9, f: sun },
