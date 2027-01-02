@@ -206,14 +206,14 @@
           lab('Plămânii: sângele ia oxigen', 500, -42); lab('Inima — pompa', 340, 96, { tx: H[0] - 12, ty: H[1] - 4 });
           legend('cu oxigen', 392, 628, RED, '#ffb0b8'); legend('fără oxigen', 608, 628, BLUE, '#b8c4ff');
           const s1 = Math.round(hr * 60 * 24).toLocaleString('ro-RO') + ' de bătăi pe zi'; ctx.font = A.font(ls); const w1 = ctx.measureText(s1).width;
-          heartIcon(ctx, 500 - w1 / 2 - ls * 0.2, 672, ls * 0.5, RED); A.text(ctx, s1, 500 + ls * 0.6, 672, { size: ls });
-          A.text(ctx, 'ai ~5 litri de sânge (cât 2 sticle mari de apă)', 500, 672 + ls * 1.5, { size: ls * 0.86, color: 'rgba(255,255,255,0.8)' });
+          heartIcon(ctx, 500 - w1 / 2 - ls * 0.2, 672, ls * 0.5, RED); A.text(ctx, s1, 500 + ls * 0.6, 672, { size: ls, raw: true });
+          A.text(ctx, 'ai ~5 litri de sânge (cât 2 sticle mari de apă)', 500, 672 + ls * 1.5, { size: ls * 0.86, raw: true, color: 'rgba(255,255,255,0.8)' });
         } else {
           lab('Inima — pompa', 230, 268, { tx: H[0] - 20, ty: H[1] + 4 }); lab('Plămânii: sângele ia oxigen', 210, 150, real ? { tx: 476, ty: 158 } : { tx: 452, ty: 196 });
           legend('cu oxigen', 830, 250, RED, '#ffb0b8'); legend('fără oxigen', 830, 250 + ls * 2.2, BLUE, '#b8c4ff');
           const s1 = Math.round(hr * 60 * 24).toLocaleString('ro-RO') + ' de bătăi pe zi'; ctx.font = A.font(ls); const w1 = ctx.measureText(s1).width;
-          heartIcon(ctx, 830 - w1 / 2 - ls * 0.2, 384, ls * 0.5, RED); A.text(ctx, s1, 830 + ls * 0.6, 384, { size: ls });
-          A.text(ctx, 'ai ~5 litri de sânge', 830, 384 + ls * 1.7, { size: ls }); A.text(ctx, '(cât 2 sticle mari de apă)', 830, 384 + ls * 3.1, { size: ls * 0.88, color: 'rgba(255,255,255,0.72)' });
+          heartIcon(ctx, 830 - w1 / 2 - ls * 0.2, 384, ls * 0.5, RED); A.text(ctx, s1, 830 + ls * 0.6, 384, { size: ls, raw: true });
+          A.text(ctx, 'ai ~5 litri de sânge', 830, 384 + ls * 1.7, { size: ls, raw: true }); A.text(ctx, '(cât 2 sticle mari de apă)', 830, 384 + ls * 3.1, { size: ls * 0.88, raw: true, color: 'rgba(255,255,255,0.72)' });
         }
       }
       function wall(xa, xb, y, dir) {            // dir = -1: peretele de sus, +1: peretele de jos; y = marginea dinspre sânge
@@ -271,7 +271,7 @@
         items.forEach((it, i) => { const b = lab('        ' + it[0], pos[i][0], pos[i][1], { color: it[1] }); it[2](b.x + ls * 1.1, pos[i][1]); });
         if (N) { lab('peretele vasului', 640, y0 - 25); lab('plasmă: lichidul în care plutesc', 500, 660); }
         else { lab('peretele vasului', 800, y0 - 26, { tx: 700, ty: y0 - 22 }); lab('plasmă: lichidul în care plutesc globulele', 770, 582, { tx: 760, ty: y1 - 46 }); }
-        A.arrow(ctx, N ? 290 : 60, N ? 712 : 582, N ? 400 : 190, N ? 712 : 582, { color: 'rgba(255,255,255,0.6)', width: 3 }); A.text(ctx, 'sângele curge așa', N ? 545 : 290, N ? 712 : 582, { size: ls * 0.94, color: 'rgba(255,255,255,0.8)' });
+        A.arrow(ctx, N ? 290 : 60, N ? 712 : 582, N ? 400 : 190, N ? 712 : 582, { color: 'rgba(255,255,255,0.6)', width: 3 }); A.text(ctx, 'sângele curge așa', N ? 545 : 290, N ? 712 : 582, { size: ls * 0.94, raw: true, color: 'rgba(255,255,255,0.8)' });
       }
       setMode('map');
       return {

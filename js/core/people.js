@@ -296,7 +296,7 @@
       const all = [LL[0], LL[1], LR[0], LR[1], AL[0], hL, AR[0], hR, HC, hipL], xs = all.map((p) => p[0]), ys = all.map((p) => p[1]), m = 0.17;
       const p3 = Object.assign(fata3(F), { side: side, lean: lean, ht: ht, sit: pose === 'sit', hip: [0, hipY], sol: groundY, talpi: anchor === 'feet' && !o.stepL && !o.stepR, ua: o.reachL || o.reachR ? 0 : 1, LL: [hipL, LL[0], LL[1]], LR: [hipR, LR[0], LR[1]], AL: [shL, AL[0], wL], AR: [shR, AR[0], wR],
         tL: o.reachL && toL(o.reachL), tR: o.reachR && toL(o.reachR), pL: o.stepL && toL(o.stepL), pR: o.stepR && toL(o.stepR), grL: o.gripL, grR: o.gripR || o.cane, opL: D.openL || o.openL, opR: D.openR || o.openR });
-      in3 = P3.omul(ctx, ay, { om: o.om, style: F.style, hair: F.hair, skin: skin, shirt: shirt, pants: pants, shorts: o.shorts, skirt: o.skirt, glasses: o.glasses, sleeve: sleeve }, p3, [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]);
+      in3 = P3.omul(ctx, ay, { om: o.om, style: F.style, hair: F.hair, skin: skin, shirt: shirt, pants: pants, shorts: o.shorts, skirt: o.skirt, sclera: o.sclera, glasses: o.glasses, sleeve: sleeve }, p3, [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]);
       if (in3 && o.cane) { ctx.strokeStyle = ink('#8a5a34'); ctx.lineWidth = 0.02; const bx = hR[0] + 0.03; ctx.beginPath(); ctx.moveTo(bx, groundY); ctx.lineTo(hR[0], hR[1] - 0.01); ctx.stroke(); }
     }
     if (!in3) {

@@ -72,8 +72,14 @@
     if (o.look !== undefined) q.look = o.look; if (o.sad) q.look = [0, 0.55];
     window.People.head(c, x, y, r, t, q);
     /* ochi roșii: vinișoare în colțuri */
-    if (o.red) { c.strokeStyle = '#d8303f'; c.lineWidth = Math.max(1, r * 0.03); c.lineCap = 'round'; c.beginPath(); for (const sd of [-1, 1]) for (let i = -1; i <= 1; i++) { c.moveTo(x + sd * r * 0.62, y + r * (0.08 + i * 0.09)); c.lineTo(x + sd * r * 0.52, y + r * (0.08 + i * 0.05)); } c.stroke(); }
+    if (o.red && !(Art.REAL && window.P3)) { c.strokeStyle = '#d8303f'; c.lineWidth = Math.max(1, r * 0.03); c.lineCap = 'round'; c.beginPath(); for (const sd of [-1, 1]) for (let i = -1; i <= 1; i++) { c.moveTo(x + sd * r * 0.62, y + r * (0.08 + i * 0.09)); c.lineTo(x + sd * r * 0.52, y + r * (0.08 + i * 0.05)); } c.stroke(); }
     return { mouth: [x, y + r * 0.5], nose: [x, y + r * 0.2], eyeL: [x - r * 0.36, y - r * 0.08], eyeR: [x + r * 0.36, y - r * 0.08] };
+  }
+  /* bust: copilul întreg, mărit, cu picioarele sub marginea scenei (r = raza capului) */
+  function bust(c, x, y, r, t, o) {
+    o = Object.assign({ age: 'child', skin: '#f0b48a', hair: '#4a2530', smile: 0.9, seed: 1 }, o); if (!(Art.REAL && window.P3)) return face(c, x, y, r, t, o);
+    const h = r * 10; H.person(c, x, y - r - h * 0.0895, h, t, Object.assign({ pose: 'stand', anchor: 'head', shadow: false }, o));
+    return { mouth: [x, y + r * 0.4], nose: [x, y + r * 0.14], eyeL: [x - r * 0.24, y - r * 0.1], eyeR: [x + r * 0.24, y - r * 0.1] };
   }
   const O = (c, n, x, y, w, h, o) => !!(Art.ob && Art.ob(c, n, x, y, w, h, o));
   function bgRoom(c, W, Hh, gy, top, bot, fel) { if (Art.cam && Art.cam(c, fel || 'camera', W, Hh, gy)) return; H.sky(c, W, Hh, top || '#f4e8d8', bot || '#e8d4bc'); c.fillStyle = 'rgba(160,120,80,0.08)'; for (let x = 0; x < W; x += 26) c.fillRect(x, 0, 13, gy); H.ground(c, W, Hh, gy, '#b88a5a', '#8a6440'); }
@@ -128,7 +134,7 @@ const sx = cx - 120 * k; c.strokeStyle = '#d04a3a'; c.lineWidth = 4 * k; c.lineC
       draw(c, W, Hh, k, t, gy, cx) {
         bgRoom(c, W, Hh, gy + 20 * k, '#e8f0f8', '#d8e4f0');
         const fr = 58 * k, fx = cx, fy = gy - 50 * k, cyc = (t * 0.25) % 1, door = Math.floor(t * 0.25) % 3;
-        const F = face(c, fx, fy, fr, t, { mouth: door === 0 && cyc > 0.35 && cyc < 0.75 ? 'open' : 'smile', look: 0.3 });
+        const F = bust(c, fx, fy, fr, t, { mouth: door === 0 && cyc > 0.35 && cyc < 0.75 ? 'open' : 'smile', look: 0.3 });
         const tgt = door === 0 ? F.mouth : door === 1 ? F.nose : F.eyeR, reach = Math.sin(Math.min(1, cyc / 0.5) * Math.PI / 2) * (cyc < 0.8 ? 1 : (1 - cyc) / 0.2);
         const hx0 = cx + 150 * k, hy0 = gy + 60 * k, hx = hx0 + (tgt[0] + 30 * k - hx0) * reach, hy = hy0 + (tgt[1] + 34 * k - hy0) * reach;
         for (let i = 0; i < 6; i++) { const u = clamp01((cyc - 0.35 - i * 0.05) / 0.3); if (u <= 0 || u >= 1) continue; germ(c, hx - 24 * k + (tgt[0] - hx + 24 * k) * u, hy - 30 * k + (tgt[1] - hy + 30 * k) * u, 3.4 * k * (1 - u * 0.5), t, i % 2 ? 'virus' : 'bact', i, { alpha: 1 - u * 0.6 }); }
@@ -266,11 +272,12 @@ c.beginPath(); c.moveTo(0, gy - 70 * k); c.bezierCurveTo(W * 0.3, gy - 110 * k, 
       draw(c, W, Hh, k, t, gy, cx) {
         if (!(Art.cam && Art.cam(c, 'camera', W, Hh, Math.min(Hh * 0.93, gy + 46 * k)))) H.sky(c, W, Hh, '#eef2f6', '#dde4ec');
         const y = gy - 40 * k, r = 50 * k, yel = 0.5 + 0.5 * Math.sin(t * 0.5 - 1.6);
-        face(c, cx - 95 * k, y, r, t, { mouth: 'smile' });
-        const skin = Art.mix ? Art.mix('#f2c8a2', '#e6cf5a', 0.4 + yel * 0.6) : '#e6cf5a', scl = Art.mix ? Art.mix('#ffffff', '#f2dc4a', 0.4 + yel * 0.6) : '#f2dc4a';
-        face(c, cx + 95 * k, y, r, t + 1.3, { mouth: 'sad', sad: true, skin, sclera: scl, hair: '#3a2a1a' });
+        bust(c, cx - 95 * k, y, r, t, { mouth: 'smile', shirt: '#3f8fc8' });
+        /* același copil, palid și apoi îngălbenit: galbenul crește și scade încet */
+        const xg = cx + 95 * k, gb = { mouth: 'sad', sad: true, look: [0, 0.3], shirt: '#8a9ab0', skin: '#e8cf5c', sclera: '#f2dc4a' };
+        bust(c, xg, y, r, t + 1.3, Object.assign({}, gb, { skin: '#f0c49c', sclera: '#fff6d8' })); c.save(); c.globalAlpha *= 0.35 + 0.65 * yel; bust(c, xg, y, r, t + 1.3, gb); c.restore();
         badge(c, 'sănătos', cx - 95 * k, gy + 30 * k, k, 'rgba(30,110,60,0.92)'); badge(c, 'cu îngălbeneală', cx + 95 * k, gy + 30 * k, k, 'rgba(160,120,10,0.95)');
-        Art.label(c, 'albul ochilor: galben', cx + 30 * k, y - 76 * k, { size: Math.max(11, 6.8 * k), tx: cx + 95 * k - r * 0.36, ty: y - r * 0.08 });
+        Art.label(c, 'albul ochilor: galben', cx + 30 * k, y - 76 * k, { size: Math.max(11, 6.8 * k), tx: cx + 95 * k - r * (Art.REAL ? 0.27 : 0.36), ty: y - r * (Art.REAL ? 0.1 : 0.08) });
         /* bilirubina: picăturile galbene care rămân în sânge */
         for (let i = 0; i < 8; i++) { const a = t * 0.6 + i * 0.8, rr = 64 * k + Math.sin(i * 2) * 6 * k; c.fillStyle = 'rgba(240,200,40,' + (0.3 + yel * 0.5) + ')'; c.beginPath(); c.arc(cx + 95 * k + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.9, 3.4 * k, 0, TAU); c.fill(); }
       } },
@@ -283,8 +290,8 @@ c.beginPath(); c.moveTo(0, gy - 70 * k); c.bezierCurveTo(W * 0.3, gy - 110 * k, 
         P.forEach(([s, col], i) => { const x = x0 + i * (pw + 10 * k), y = y0;
           c.beginPath(); Art.roundRectPath(c, x, y, pw, ph, 10 * k); c.fillStyle = Art.shade(col, 0.55); c.fill(); Art.grainFill(c, 0, y, 0, y + ph, { dark: 0.3, light: 0.2 }); c.strokeStyle = Art.shade(col, -0.45); c.lineWidth = 2; c.stroke(); c.save(); c.clip(); c.fillStyle = Art.shade(col, -0.3); c.fillRect(x, y + ph - 30 * k, pw, 30 * k); c.restore();
           const fx = x + pw / 2, fy = y + 46 * k;
-          if (i === 0) { face(c, fx, fy, 28 * k, t, { mouth: 'sad', sad: true }); c.fillStyle = 'rgba(160,220,120,0.8)'; const d = (t * 0.8) % 1; c.beginPath(); c.ellipse(fx + 1 * k, fy + 10 * k + d * 8 * k, 2.2 * k, 3 * k * (0.6 + d), 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); Art.roundRectPath(c, fx + 14 * k, fy + 2 * k, 16 * k, 14 * k, 3 * k); c.fill(); germ(c, fx - 20 * k, fy - 24 * k, 4 * k, t, 'virus', i); }
-          if (i === 1) { face(c, fx, fy, 28 * k, t, { mouth: 'sad', red: true, sclera: '#f6b0b0' }); c.fillStyle = 'rgba(120,190,255,0.8)'; const d = (t * 0.6) % 1; c.beginPath(); c.arc(fx + 12 * k, fy + d * 18 * k, 1.8 * k, 0, TAU); c.fill(); germ(c, fx + 22 * k, fy - 24 * k, 4 * k, t, 'bact', i); }
+          if (i === 0) { face(c, fx, fy, 28 * k, t, { mouth: 'sad', sad: true }); c.fillStyle = 'rgba(160,220,120,0.8)'; const d = (t * 0.8) % 1; c.beginPath(); c.ellipse(fx + 1 * k, fy + 10 * k + d * 8 * k, 2.2 * k, 3 * k * (0.6 + d), 0, 0, TAU); c.fill(); if (!Art.REAL) { c.fillStyle = '#fff'; c.beginPath(); Art.roundRectPath(c, fx + 14 * k, fy + 2 * k, 16 * k, 14 * k, 3 * k); c.fill(); } germ(c, fx - 20 * k, fy - 24 * k, 4 * k, t, 'virus', i); }
+          if (i === 1) { face(c, fx, fy, 28 * k, t, { mouth: 'sad', red: true, sclera: Art.REAL ? '#ff8c86' : '#f6b0b0' }); if (Art.REAL) { c.save(); c.globalCompositeOperation = 'multiply'; for (const d of [-1, 1]) { const ex = fx + d * 7.4 * k, ey = fy - 2.6 * k, g = c.createRadialGradient(ex, ey, 0, ex, ey, 6 * k); g.addColorStop(0, 'rgba(226,40,48,.75)'); g.addColorStop(0.5, 'rgba(226,50,60,.5)'); g.addColorStop(1, 'rgba(226,60,70,0)'); c.fillStyle = g; c.fillRect(ex - 6 * k, ey - 6 * k, 12 * k, 12 * k); } c.restore(); } c.fillStyle = 'rgba(120,190,255,0.8)'; const d = (t * 0.6) % 1; c.beginPath(); c.arc(fx + 12 * k, fy + d * 18 * k, 1.8 * k, 0, TAU); c.fill(); germ(c, fx + 22 * k, fy - 24 * k, 4 * k, t, 'bact', i); }
           if (i === 2) { if (Art.obImg && Art.obImg('intestin')) { c.save(); c.beginPath(); c.ellipse(fx, fy, 32 * k, 28 * k, 0, 0, TAU); c.clip(); O(c, 'intestin', fx + 20 * k, fy, 0, 62 * k, { ay: 0.5 }); c.restore(); } else { c.beginPath(); c.ellipse(fx, fy, 26 * k, 22 * k, 0, 0, TAU); H.fill(c, '#e88a8a', fy - 22 * k, fy + 22 * k, '#a04a4a', 1.4); } for (let j = 0; j < 4; j++) germ(c, fx - 14 * k + j * 9 * k, fy + Math.sin(t + j) * 6 * k, 3.4 * k, t, j % 2 ? 'virus' : 'bact', j); }
           if (i === 3) { c.beginPath(); c.ellipse(fx, fy + 12 * k, 32 * k, 12 * k, 0, 0, TAU); H.fill(c, '#e8d098', fy, fy + 24 * k, '#b89a58', 1); for (const [px, py] of [[-18, 8], [-4, 16], [8, 6]]) { c.fillStyle = 'rgba(110,80,40,0.55)'; c.beginPath(); c.ellipse(fx + px * k, fy + py * k, 3.4 * k, 2.6 * k, 0, 0, TAU); c.fill(); for (let q = 0; q < 4; q++) { c.beginPath(); c.arc(fx + px * k + (q - 1.5) * 2.4 * k, fy + py * k - 3.6 * k - Math.abs(q - 1.5) * -0.6 * k, 1.1 * k, 0, TAU); c.fill(); } } germ(c, fx + 18 * k, fy + 12 * k, 3 * k, t, 'egg', 1); germ(c, fx + 24 * k, fy + 16 * k, 3 * k, t, 'egg', 2); }
           Art.text(c, s, fx, y + ph - 15 * k, { size: Math.max(9, Math.min(8 * k, 13 * k / Math.max(1, s.length / 9))), weight: 800, raw: true, halo: false, color: '#ffffff' }); });
