@@ -35,9 +35,10 @@
     Art.skyFill(ctx, 'car', W, gy, api.H);
     Art.land(ctx, 0, W, gy + 2, U / 300, dist * 16, { pal: 'toamna' });
     Art.field(ctx, 0, W, gy, api.H, U / 300, dist * 18, { top: '#b9974a', bot: '#7a6236' });
+    if (!(Art.drum && Art.drum(ctx, 0, W, gy + U * 0.012, gy + U * 0.328, dist * 18, { per: U * 0.5 }))) {
     ctx.beginPath(); ctx.rect(0, gy + U * 0.05, W, U * 0.24); ctx.fillStyle = '#565a66'; ctx.fill(); Art.grainFill(ctx, 0, gy - U * 0.1, 0, gy + U * 0.34, { dark: 0.34, light: 0.1 });
     ctx.fillStyle = '#d9dcdf'; ctx.fillRect(0, gy + U * 0.05, W, 2); ctx.fillRect(0, gy + U * 0.29 - 2, W, 2);
-    ctx.fillStyle = '#f2f2ee'; const per = U * 0.7; for (let x = -((dist * 18) % per); x < W; x += per) ctx.fillRect(x, gy + U * 0.17 - 1.5, per * 0.4, 3);
+    ctx.fillStyle = '#f2f2ee'; const per = U * 0.7; for (let x = -((dist * 18) % per); x < W; x += per) ctx.fillRect(x, gy + U * 0.17 - 1.5, per * 0.4, 3); }
     const pp = U * 1.4; for (let x = -((dist * 12) % pp); x < W + pp; x += pp) { ctx.fillStyle = '#e9ecef'; ctx.fillRect(x, gy - U * 0.07, U * 0.018, U * 0.1); ctx.fillStyle = '#e0533b'; ctx.fillRect(x, gy - U * 0.06, U * 0.018, U * 0.015); }
   }
 

@@ -55,6 +55,18 @@
     ctx.save(); ctx.imageSmoothingQuality = 'high'; for (let k = 0, yy = y; yy < y1 && k < 4; yy += h * (k ? 1.05 : 0.8), k++) { const m = k ? 1.35 : 1; for (let x = x0 - ((of + k * 437 * s) % (w * m)); x < x1; x += w * m) ctx.drawImage(k ? tivit(i, n + (o.ton ? o.ton.join() : '')) : i, x, yy - (k ? h * 0.1 : 0), w * m + 0.6, h * m); }
     ctx.restore(); return true;
   };
+  /* ---------- șoseaua: asfalt randat, acostament de pietriș, linii vopsite ---------- */
+  /* se întinde între y0 și y1 (cu tot cu acostament); off = cât a mers drumul, în unitățile lui ctx; o.linii:false = fără linii; o.oras = fără acostament. false dacă nu e încărcată.
+     o.per = distanța dintre două linii întrerupte; implicit se ține proporția imaginii */
+  A.drum = function (ctx, x0, x1, y0, y1, off, o) {
+    o = o || {}; const i = im(o.linii === false ? 's_drum0' : 's_drum'); if (!i) return false; const sy = o.oras ? i.height * 0.13 : 0, sh = i.height - 2 * sy, h = y1 - y0, w = i.width * (o.per ? o.per / 200 : h / sh), f = ((off || 0) % w + w) % w;
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; for (let x = x0 - f; x < x1; x += w) if (x + w > x0) ctx.drawImage(i, 0, sy, i.width, sh, x, y0, w + 0.6, h);
+    if (o.ton) { ctx.beginPath(); ctx.rect(x0, y0 + h * (o.oras ? 0 : 0.11), x1 - x0, h * (o.oras ? 1 : 0.78)); ctx.fillStyle = o.ton; ctx.fill(); } ctx.restore(); return true;
+  };
+  /* ---------- umbra de contact: miez închis chiar sub obiect + penumbră moale, aceeași peste tot ---------- */
+  const um = () => A.cached('umb3', 256, 64, (c, w, h) => { c.translate(w / 2, h / 2); c.scale(1, h / w); const g = c.createRadialGradient(0, 0, 0, 0, 0, w / 2); [[0, 1], [0.35, 0.86], [0.6, 0.48], [0.8, 0.16], [1, 0]].forEach(([p, a]) => g.addColorStop(p, 'rgba(14,16,20,' + a + ')')); c.fillStyle = g; c.beginPath(); c.arc(0, 0, w / 2, 0, TAU); c.fill(); });
+  A.umbra = function (ctx, x, y, rx, ry, a) { if (!(rx > 0)) return; const g = ctx.globalAlpha; a = a === undefined ? 0.3 : a; ctx.globalAlpha = g * Math.min(1, a * 1.15); ctx.drawImage(um(), x - rx * 1.12 + rx * 0.05, y - ry * 1.15, rx * 2.24, ry * 2.3); ctx.globalAlpha = g * Math.min(1, a * 0.95); ctx.drawImage(um(), x - rx * 0.86, y - ry * 0.62, rx * 1.72, ry * 1.24); ctx.globalAlpha = g; };
+  A.groundShadow = A.umbra;
   /* ---------- norii ---------- */
   const cloud0 = A.cloud;
   A.cloud = function (ctx, x, y, s, a, tint) {

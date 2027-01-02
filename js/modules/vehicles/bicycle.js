@@ -120,6 +120,23 @@
     /* cablul de frână și sonerie */
     ctx.strokeStyle = 'rgba(30,32,38,0.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(BAR[0] + 6, BAR[1] + 6); ctx.bezierCurveTo(BAR[0] + 26, BAR[1] + 50, HB[0] + 22, HB[1] - 6, HB[0] + 8, HB[1] + 22); ctx.stroke();
   }
+  /* bicicleta modelată 3D și randată pe piese (documentar/bi, sursa: documentar/surse/ob/bici.py): fiecare piesă are colțul, lățimea și înălțimea față de axul ei */
+  const BQ = {"brat":[-7.0,-8.6,13.9,63.2],"cadru":[-222.0,-279.5,395.5,203.0],"cauciuc":[-102.3,-102.3,204.6,204.5],"foaie34":[-37.0,-36.9,74.0,73.7],"foaie50":[-52.2,-52.1,104.4,104.2],"manivela":[-9.0,-7.7,68.0,15.4],"pedala":[-20.0,-6.7,40.0,13.4],"pin13":[-16.7,-17.0,33.7,33.9],"pin17":[-20.6,-20.8,41.4,41.6],"pin21":[-24.4,-24.6,49.1,49.2],"pin26":[-29.4,-29.2,58.8,58.4],"pin32":[-35.1,-35.1,70.2,70.2],"rotita":[-12.7,-13.1,25.9,26.2],"spite":[-86.1,-86.1,172.2,172.2]}, BI = {}; let bn = 0;
+  function bici() { if (!A.REAL) return false; if (!BI.cer) { BI.cer = 1; for (const n in BQ) { const i = new Image(); i.onload = () => { BI[n] = i; bn++; }; i.src = 'documentar/bi/' + n + '.webp'; } } return bn === Object.keys(BQ).length; }
+  function piesa(ctx, n, x, y, a, s) { const q = BQ[n]; ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); if (s) ctx.scale(s, s); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(BI[n], q[0], q[1], q[2], q[3]); ctx.restore(); }
+  function roata3(ctx, p, ang, blur) {
+    if (blur > 0.02) { ctx.fillStyle = 'rgba(190,196,204,' + 0.16 * blur + ')'; ctx.beginPath(); ctx.arc(p[0], p[1], 84, 0, TAU); ctx.fill(); }
+    const g = ctx.globalAlpha; for (let i = 0; i < 1 + 2 * (blur > 0.15); i++) { ctx.globalAlpha = g * (blur > 0.15 ? 0.42 : 1); piesa(ctx, 'spite', p[0], p[1], ang - i * 0.05 * blur); } ctx.globalAlpha = g;
+    piesa(ctx, 'cauciuc', p[0], p[1], 0);
+  }
+  /* inelul colorat arată ce roată dințată lucrează (aceeași culoare ca în panou) */
+  function ales(ctx, x, y, r, col) { ctx.strokeStyle = col; ctx.globalAlpha = 0.85; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, Math.max(4, r - 6), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+  function lant3(ctx, fr, rr, travel) {
+    const G = chainGeom(fr, rr), j1 = G.j1, j2 = G.j2, nu = G.nu, path = () => { ctx.beginPath(); ctx.arc(HR[0], HR[1], rr, 0.9, nu + TAU); ctx.arc(BB[0], BB[1], fr, nu, PI * 0.56); ctx.lineTo(j2[0] + 1, j2[1] + 8); ctx.arc(j2[0], j2[1], 8, PI * 0.5, PI * 1.15); ctx.arc(j1[0], j1[1], 8, PI * 0.15, -PI * 0.45, true); ctx.closePath(); };
+    ctx.save(); ctx.lineJoin = 'round'; const L = (c, w, d, o) => { ctx.setLineDash(d); ctx.lineDashOffset = -travel % 12 + (o || 0); ctx.strokeStyle = c; ctx.lineWidth = w; path(); ctx.stroke(); };
+    L('rgba(16,18,22,0.9)', 5.6, []); L('#8d939b', 4.4, [4.6, 1.4]); ctx.translate(-0.3, -0.7); L('rgba(236,240,246,0.75)', 1.2, [4.2, 1.8]); ctx.translate(0.3, 0.7); ctx.lineCap = 'round'; L('#2b2f36', 1.9, [0.01, 5.99], -2.3); ctx.restore(); return G;
+  }
+
   /* casca: se desenează peste capul întors de People */
   function helmet(ctx, hd, top, chin, col) {
     const r = hd.r, a = Math.atan2(top.x - hd.x, -(top.y - hd.y));
@@ -214,12 +231,16 @@
           /* lumea înclinată cu panta: câmp, copaci, drum, bicicletă */
           ctx.save(); ctx.translate(bx, gy); ctx.rotate(lean); ctx.scale(k, k);
           const span = (W / k) * 0.75 + 300, lw = A.lineW(api.unit) / k;
+          const real = A.REAL && A.drum && A.drum(ctx, 0, 0, 0, 1, 0);
+          if (real) A.field(ctx, -span, span, -150, 2400, 0.9, scroll * 0.7); else {
           /* câmpul */
           const fg = ctx.createLinearGradient(0, -150, 0, -50); fg.addColorStop(0, '#93b77c'); fg.addColorStop(1, '#7fa968'); ctx.fillStyle = fg;
           ctx.beginPath(); ctx.moveTo(-span, 2400); for (let x = -span; x <= span + 60; x += 60) { const X = x + scroll * 0.7; ctx.lineTo(x, -150 - 12 * Math.sin(X * 0.004) - 6 * Math.sin(X * 0.011 + 2)); } ctx.lineTo(span + 60, 2400); ctx.closePath(); ctx.fill();
+          }
           /* copacii de pe marginea drumului (rămân verticali și pe pantă) */
           const TP = 540, s8 = scroll * 0.7, i0 = Math.floor((s8 - span) / TP), i1 = Math.ceil((s8 + span) / TP);
           for (let i = i0; i <= i1; i++) { const sd = ((i % 7) + 7) % 7, tx = i * TP - s8 + (sd * 53) % 160, sz = 215 + (sd * 37) % 70; ctx.save(); ctx.translate(tx, -128 + (sd % 3) * 9); ctx.rotate(-lean); window.Creatures.draw('tree', ctx, 0, 0, sz, t, { seed: sd, flip: sd % 2 === 0 }); ctx.restore(); }
+          if (real) { A.drum(ctx, -span, span, -76, 52, scroll, {}); A.field(ctx, -span, span, 60, 2600, 1.25, scroll * 1.2); } else {
           /* drumul */
           const rg = ctx.createLinearGradient(0, -60, 0, 36); rg.addColorStop(0, '#7b808a'); rg.addColorStop(1, '#5a5f69'); ctx.fillStyle = rg; ctx.fillRect(-span, -60, span * 2, 96);
           ctx.fillStyle = 'rgba(40,44,52,0.35)'; ctx.fillRect(-span, -62, span * 2, 3);
@@ -233,12 +254,13 @@
           for (let i = g0; i <= g1; i++) { const sd = ((i * 7) % 11 + 11) % 11, x = i * GP - s12, y = 62 + sd * 13; for (let j = -1; j <= 1; j++) { ctx.moveTo(x + j * 4, y); ctx.quadraticCurveTo(x + j * 6, y - 9, x + j * 9 + Math.sin(t * 1.3 + i) * 1.5, y - 15 - (j === 0 ? 5 : 0)); } }
           ctx.stroke();
 
+          }
           /* umbra */
-          A.groundShadow(ctx, -5, 4, 260, 15, 0.3);
+          const B3 = bici(); A.groundShadow(ctx, -5, 2, 262, 15, 0.3); if (B3) for (const q of [HR, HF]) A.groundShadow(ctx, q[0], 0, 42, 6, 0.55);
           /* pedalele */
           const p1 = [BB[0] + Math.cos(crank) * CRANK, BB[1] + Math.sin(crank) * CRANK], p2 = [BB[0] - Math.cos(crank) * CRANK, BB[1] - Math.sin(crank) * CRANK];
           const ank = (p) => [p[0] - 30, p[1] - 21];
-          crankArm(ctx, p2, true); pedal(ctx, p2, true);
+          if (B3) { piesa(ctx, 'manivela', BB[0], BB[1], crank + PI); piesa(ctx, 'pedala', p2[0], p2[1], 0); } else { crankArm(ctx, p2, true); pedal(ctx, p2, true); }
           /* copilul: picioarele urmăresc pedalele, mâinile țin ghidonul */
           const bob = Math.sin(crank * 2) * 0.012 * clamp(cad / 40, 0, 1);
           const PO = { age: 'child', anchor: 'seat', turn: 0.8, lean: 0.5 + bob + 0.05 * clamp(effS, 0, 1.4), seed: 2, shirt: '#e8604f', pants: '#2c3f66', shorts: true, shoes: '#f1efe9', hair: '#5a3824',
@@ -247,10 +269,24 @@
           helmet(ctx, P.head, P.top, P.chin, '#f2c230');
           /* roțile și cadrul */
           const blur = clamp((wc * ratio - 11) / 16, 0, 1);
+          if (B3) { roata3(ctx, HR, wheel, blur); roata3(ctx, HF, wheel, blur); piesa(ctx, 'cadru', 0, 0); } else {
           drawWheel(ctx, HR[0], HR[1], wheel, blur); drawWheel(ctx, HF[0], HF[1], wheel, blur);
           frame(ctx);
+          }
           /* pinioanele, foile și lanțul — lanțul stă pe roata dințată aleasă */
           const nearR = REAR.reduce((b, n, i) => Math.abs(n * TR - rrS) < Math.abs(REAR[b] * TR - rrS) ? i : b, 0), bigOn = frS > (FRONT[0] + FRONT[1]) * TR / 2;
+          if (B3) {
+            for (let i = 0; i <= nearR; i++) piesa(ctx, 'pin' + REAR[i], HR[0], HR[1], wheel);
+            piesa(ctx, 'foaie34', BB[0], BB[1], crank); if (bigOn) piesa(ctx, 'foaie50', BB[0], BB[1], crank);
+            const G = lant3(ctx, frS, rrS, travel);
+            for (let i = nearR + 1; i < REAR.length; i++) piesa(ctx, 'pin' + REAR[i], HR[0], HR[1], wheel);
+            if (!bigOn) piesa(ctx, 'foaie50', BB[0], BB[1], crank);
+            ales(ctx, HR[0], HR[1], rrS, '#f0b23c'); ales(ctx, BB[0], BB[1], frS, '#f0703c');
+            { const g = ctx.createRadialGradient(HR[0] - 2, HR[1] - 2, 0, HR[0], HR[1], 5); g.addColorStop(0, '#f2f4f7'); g.addColorStop(1, '#5d636c'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(HR[0], HR[1], 4.6, 0, TAU); ctx.fill(); }
+            const br = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]) - PI / 2); ctx.scale(0.8, d / 48); piesa(ctx, 'brat', 0, 0); ctx.restore(); };
+            br([HR[0] + 4, HR[1] + 6], G.j1); piesa(ctx, 'rotita', G.j1[0], G.j1[1], wheel * 3, 0.78); piesa(ctx, 'rotita', G.j2[0], G.j2[1], wheel * 3, 0.78); br(G.j1, G.j2);
+            piesa(ctx, 'manivela', BB[0], BB[1], crank); piesa(ctx, 'pedala', p1[0], p1[1], 0);
+          } else {
           for (let i = 0; i <= nearR; i++) sprocket(ctx, REAR[i], wheel, i === ri);
           chainring(ctx, FRONT[0], crank, fi === 0); if (bigOn) chainring(ctx, FRONT[1], crank, fi === 1);
           const G = chain(ctx, frS, rrS, travel);
@@ -260,6 +296,7 @@
           derailleur(ctx, G, wheel);
           crankArm(ctx, p1, false); pedal(ctx, p1, false);
           A.sphere(ctx, BB[0], BB[1], 7, '#d5dae2', { rim: false });
+          }
           /* piciorul și brațul dinspre noi trec prin fața cadrului */
           ctx.save(); ctx.beginPath();
           const cap = (a, b, r) => { const th = Math.atan2(b.y - a.y, b.x - a.x); ctx.moveTo(a.x + Math.cos(th + PI / 2) * r, a.y + Math.sin(th + PI / 2) * r); ctx.arc(a.x, a.y, r, th + PI / 2, th - PI / 2); ctx.arc(b.x, b.y, r, th - PI / 2, th + PI / 2); ctx.closePath(); };
