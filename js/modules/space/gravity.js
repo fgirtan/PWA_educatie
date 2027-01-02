@@ -114,6 +114,7 @@ defineModule({
     function drawStar(cx, cy, R, t) {
       /* lumina stelei (reținută) + coroana: un singur strat moale */
       Art.glow(ctx, cx, cy, R * 3.4, '#ffb347', 0.3 + flash * 0.2);
+      if (Art.REAL && Art.ob && Art.ob(ctx, 'sun', cx, cy, R * 2.5, R * 2.5, { ay: 0.5, rot: t * 0.03 })) return;
       /* coroana: două rânduri de flăcări tăiate din hârtie, care se rotesc invers */
       for (const [n, q, col, sp] of [[14, 1.62, '#e8642c', 0.05], [11, 1.38, '#ffa63d', -0.07]]) {
         ctx.beginPath(); for (let i = 0; i < n; i++) { const a = (i / n) * TAU + t * sp, b = TAU / n, h = R * q * (1 + 0.07 * Math.sin(i * 2.4 + t * 1.2)); const p = (k, e) => [cx + Math.cos(a + b * k) * e, cy + Math.sin(a + b * k) * e], p0 = p(-0.5, R * 0.98), p1 = p(0.12, h), p2 = p(0.5, R * 0.98), c1 = p(-0.2, R * 1.16), c2 = p(0.2, R * 1.12); i ? ctx.lineTo(p0[0], p0[1]) : ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(c1[0], c1[1], p1[0], p1[1]); ctx.quadraticCurveTo(c2[0], c2[1], p2[0], p2[1]); }

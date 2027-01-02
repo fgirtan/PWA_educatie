@@ -138,7 +138,7 @@
         {
           /* aerul ca fire de fum, în aceleași locuri ca în desen */
           const kk = Lp / 38, aer = [];
-          for (let i = -7; i <= 7; i++) { if (!i) continue; const y0 = i * U * 0.095, near = Math.exp(-Math.pow(y0 / (chord * 0.6), 2)); for (let j = 0; j < 170; j++) { const q = 1 - ((j / 170 + flowT * 0.42) % 1), sx = q * W, e = Math.min(1, q * 6, (1 - q) * 6); aer.push([(sx - cx) / kk, (cy - wcy - flowY(sx - wcx, y0, t, i)) / kk, e * (0.25 + 0.4 * near) * (0.35 + 0.65 * ((j % 17) / 17)), stall && i < 0 && sx < wcx]); } }
+          for (let i = -7; i <= 7; i++) { if (!i) continue; const y0 = i * U * 0.095, near = Math.exp(-Math.pow(y0 / (chord * 0.6), 2)); for (let j = 0; j < 170; j++) { const q = 1 - ((j / 170 + flowT * 0.42) % 1), sx = q * W, e = Math.min(1, q * 6, (1 - q) * 6); aer.push([(sx - cx) / kk, (cy - wcy - flowY(sx - wcx, y0, t, i)) / kk, e * (0.03 + 0.55 * near) * (0.35 + 0.65 * ((j % 17) / 17)), stall && i < 0 && sx < wcx]); } }
           d3 = G.desen(dt, (c) => { c.stare({ alt: alt, v: v, a: a, y: (cy - py) / kk, tr: stall, aer: aer }); return { pas: 6, plan: { k: kk, x0: cx, y0: cy, d: 105, sus: 9, lat: 6 } }; });
           if (d3 && !G.ok) return;
           ctx = d3 ? api.gol : api.ctx;

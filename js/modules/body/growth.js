@@ -28,6 +28,7 @@
   ];
   /* camera: perete, plintă și podea de lemn — desenate o singură dată */
   function room(ctx, x0, y0, x1, y1, gy) {
+    if (A.REAL && A.cam) { ctx.save(); x0 += 590; x1 -= 590; y0 += 390; y1 -= 390; ctx.translate(x0, y0); const ok = A.cam(ctx, 'camera_c', x1 - x0, y1 - y0, gy + 14 - y0); ctx.restore(); if (ok) return; }
     /* tapet cu avioane de hârtie, lambriu de lemn vopsit, fereastră și jucării */
     ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, gy - y0); ctx.fillStyle = '#f0d9a6'; ctx.fill(); A.grainFill(ctx, 0, y0, 0, gy + 200, { dark: 0.08, light: 0 });
     for (let j = 0, y = gy - 196; y > y0; y -= 84, j++) for (let x = Math.ceil(x0 / 120) * 120 + (j % 2) * 60; x < x1; x += 120) { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.35 + (j % 3) * 0.2); ctx.fillStyle = 'rgba(196,110,60,0.26)'; ctx.beginPath(); ctx.moveTo(-15, -3); ctx.lineTo(17, 0); ctx.lineTo(-11, 10); ctx.lineTo(-7, 2); ctx.fill(); ctx.fillStyle = 'rgba(196,110,60,0.14)'; ctx.beginPath(); ctx.moveTo(-7, 2); ctx.lineTo(17, 0); ctx.lineTo(-11, 10); ctx.fill(); ctx.restore(); }

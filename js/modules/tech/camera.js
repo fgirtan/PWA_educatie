@@ -74,7 +74,9 @@
         const lab = Math.max(12, A.fs(U, 0.045, 12)), LS = A.labelSize(U);
         /* corpul aparatului, în secțiune */
         const bx0 = cx - U * 0.16, bx1 = cx + 2.1 * F + U * 0.14, by0 = cy - U * 0.6, by1 = cy + U * 0.6;
+        const fi = A.REAL && A.obImg && A.obImg('foto');
         ctx.save();
+        if (fi) { const sx1 = (bx1 - bx0) / 1.05, sy1 = (by1 - by0) / 1.1175; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(fi, (bx0 + bx1) / 2 - 373.5 / 697.5 * sx1, cy + 0.01375 * sy1 - 511.03 / 697.5 * sy1, 747 / 697.5 * sx1, 900 / 697.5 * sy1); } else {
         rrect(ctx, bx0, by0, bx1 - bx0, by1 - by0, U * 0.08);
         /* aparat retro: carcasă colorată, tăiată pe mijloc, cu interiorul negru în care ajunge lumina */
         const hx = bx1 - (bx1 - bx0) * 0.55, line = '#2b1a2b', ow = Math.max(2, U * 0.01);
@@ -82,7 +84,7 @@
         A.cut(ctx, (c) => A.roundRectPath(c, bx1 - U * 0.2, by0 - U * 0.055, U * 0.13, U * 0.08, U * 0.02), '#e2503f', { line: line, lw: ow });
         A.cut(ctx, (c) => A.roundRectPath(c, bx0, by0, bx1 - bx0, by1 - by0, U * 0.08), '#3f9aa0', { box: [bx0, by0, bx0 + U * 0.5, by1], line: line, lw: ow });
         ctx.fillStyle = '#e9d6a8'; ctx.fillRect(bx0 + ow / 2, by0 + U * 0.085, bx1 - bx0 - ow, U * 0.03); ctx.fillRect(bx0 + ow / 2, by1 - U * 0.115, bx1 - bx0 - ow, U * 0.03);
-        A.cut(ctx, (c) => A.roundRectPath(c, bx0 + U * 0.045, by0 + U * 0.14, bx1 - bx0 - U * 0.09, by1 - by0 - U * 0.28, U * 0.04), '#231526', { box: [0, by1, 0, by0], dark: 0.4, light: 0.08, line: line, lw: ow });
+        A.cut(ctx, (c) => A.roundRectPath(c, bx0 + U * 0.045, by0 + U * 0.14, bx1 - bx0 - U * 0.09, by1 - by0 - U * 0.28, U * 0.04), '#231526', { box: [0, by1, 0, by0], dark: 0.4, light: 0.08, line: line, lw: ow }); }
         ctx.restore();
         A.label(ctx, 'aparatul foto (în secțiune)', (bx0 + bx1) / 2, by1 + LS * 1.2, { size: LS, bg: A.LABEL_BG, color: 'rgba(200,215,255,0.85)', weight: 600 });
         /* axa optică */
@@ -115,7 +117,7 @@
         ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx - lw * 0.35, cy - LH * 0.15, lw * 0.35, LH * 0.6, 0, 3.6, 4.6); ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.ellipse(cx - lw * 0.3, cy - LH * 0.55, 2.2, 5, 0, 0, TAU); ctx.fill();
         ctx.restore();
-        [cy - LH * 1.06 - 12, cy + LH * 1.06 - 2].forEach((yy) => A.cut(ctx, (c) => A.roundRectPath(c, cx - lw - 9, yy - 1, lw * 2 + 18, 16, 6), '#ffc23d', { box: [cx - lw, yy, cx + lw, yy + 16], line: '#2a1420', lw: 2.5 }));
+        [cy - LH * 1.06 - 12, cy + LH * 1.06 - 2].forEach((yy) => { if (fi) { const g = ctx.createLinearGradient(cx - lw - 9, 0, cx + lw + 9, 0); g.addColorStop(0, '#1c1e22'); g.addColorStop(0.3, '#8e9298'); g.addColorStop(0.45, '#d4d7db'); g.addColorStop(0.7, '#4b4e54'); g.addColorStop(1, '#15171a'); ctx.fillStyle = g; A.roundRectPath(ctx, cx - lw - 9, yy - 1, lw * 2 + 18, 16, 3); ctx.fill(); return; } A.cut(ctx, (c) => A.roundRectPath(c, cx - lw - 9, yy - 1, lw * 2 + 18, 16, 6), '#ffc23d', { box: [cx - lw, yy, cx + lw, yy + 16], line: '#2a1420', lw: 2.5 }); });
         A.label(ctx, 'lentila', cx, cy - LH * 1.06 - LS * 1.6, { size: LS, bg: A.LABEL_BG, color: '#bfe3ff' });
         /* focarele */
         for (const sg of [-1, 1]) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + sg * F, cy, 3.5, 0, TAU); ctx.fill(); txt(ctx, 'F', cx + sg * F, cy + lab * 1.3, { size: lab }); }

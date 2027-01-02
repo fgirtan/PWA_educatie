@@ -74,12 +74,12 @@
       /* fundal: cer blând, oraș discret în depărtare, câmp (cache pe mărime) */
       function scene() {
         const U = api.unit, gy = api.cy + U * 0.2;
-        return A.cached('ph-scene-day-' + Math.round(gy), api.W, api.H, (c, w, h) => {
+        return A.cached('ph-scene-day-' + Math.round(gy) + '-' + (A.REAL ? (A.obN || 0) + '.' + (A.vgN || 0) : ''), api.W, api.H, (c, w, h) => {
           A.skyFill(c, 'phone', w, gy, h);
           /* dealuri și oraș, desaturate */
           A.land(c, 0, w, gy + 2, U / 300, 0, { skip: 'near' });
           let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-          for (let x = w * 0.28; x < w * 0.72;) { const bw = U * (0.05 + rnd() * 0.06), bh = U * (0.08 + rnd() * 0.2); c.fillStyle = ['#c9785a', '#dfc18a', '#6f8f9c', '#a9655a', '#4f6f80'][Math.floor(rnd() * 5)]; c.fillRect(x, gy - bh, bw, bh); c.fillStyle = 'rgba(255,240,200,0.6)'; for (let yy = gy - bh + 5; yy < gy - 6; yy += 7) for (let xx = x + 3; xx < x + bw - 4; xx += 6) c.fillRect(xx, yy, 2.5, 3); x += bw + 2; }
+          if (!(A.REAL && A.ob && A.ob(c, 'oras_b', w * 0.5, gy + 4, Math.min(w * 0.62, U * 1.9), 0))) for (let x = w * 0.28; x < w * 0.72;) { const bw = U * (0.05 + rnd() * 0.06), bh = U * (0.08 + rnd() * 0.2); c.fillStyle = ['#c9785a', '#dfc18a', '#6f8f9c', '#a9655a', '#4f6f80'][Math.floor(rnd() * 5)]; c.fillRect(x, gy - bh, bw, bh); c.fillStyle = 'rgba(255,240,200,0.6)'; for (let yy = gy - bh + 5; yy < gy - 6; yy += 7) for (let xx = x + 3; xx < x + bw - 4; xx += 6) c.fillRect(xx, yy, 2.5, 3); x += bw + 2; }
           A.field(c, 0, w, gy, h, U / 300, 0);
         });
       }
@@ -88,16 +88,16 @@
         const top = T.y - 26, H = gy - top, bw = clamp(H * 0.2, 18, 46), tw = bw * 0.22;
         A.groundShadow(ctx, T.x, gy, bw * 0.9, bw * 0.18, 0.35);
         const L = (u) => lerp(T.x - bw / 2, T.x - tw / 2, u), R = (u) => lerp(T.x + bw / 2, T.x + tw / 2, u), Y = (u) => lerp(gy, top + H * 0.12, u);
-        ctx.save(); ctx.lineCap = 'round';
+        const ah = H * 0.17, aw = Math.max(6, bw * 0.22); ctx.save(); ctx.lineCap = 'round';
+        if (!(A.REAL && A.ob && A.ob(ctx, 'turn_t', T.x, gy + 3, 0, (H + 10) * 1.04))) {
         /* turn roșu-alb, pe segmente, ca în cărțile cu poze */
         const INK = '#2f2140', n = 5, lw = Math.max(1.6, bw * 0.05); for (let k = 0; k < n; k++) { const u0 = k / n, u1 = (k + 1) / n, col = k % 2 ? '#fff3d6' : '#e8553c', b = Math.max(3.4, bw * 0.13);
           const bar = (pts, w, c2) => { ctx.beginPath(); pts.forEach((q, j) => j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = w + lw * 1.5; ctx.stroke(); ctx.strokeStyle = c2; ctx.lineWidth = w; ctx.stroke(); };
           bar([[L(u0), Y(u0)], [R(u1), Y(u1)]], b * 0.45, col); bar([[R(u0), Y(u0)], [L(u1), Y(u1)]], b * 0.45, col); bar([[L(u0), Y(u0)], [L(u1), Y(u1)], [R(u1), Y(u1)], [R(u0), Y(u0)]], b, col); }
         ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(T.x, Y(1)); ctx.lineTo(T.x, top - 4); ctx.stroke();
-        const ah = H * 0.17, aw = Math.max(6, bw * 0.22);
         [-1, 1, 0].forEach((d) => A.cut(ctx, (c) => rrect(c, T.x + d * aw * 1.35 - aw / 2, top + 2, aw, ah, aw * 0.4), '#fff6e3', { box: [T.x - aw, top, T.x + aw * 2, top + ah], line: INK, lw: lw }));
         A.cut(ctx, (c) => { c.ellipse(T.x + bw * 0.2, top + H * 0.36, aw * 0.8, aw * 1.5, 0.15, 0, TAU); }, '#3f9a94', { box: [T.x, top + H * 0.3, T.x + bw * 0.5, top + H * 0.45], line: INK, lw: lw }); ctx.fillStyle = '#ffc23d'; ctx.beginPath(); ctx.arc(T.x + bw * 0.2, top + H * 0.36, aw * 0.28, 0, TAU); ctx.fill();
-        ctx.fillStyle = active ? '#ffc23d' : '#e8553c'; ctx.beginPath(); ctx.arc(T.x, top - 7, 5, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke();
+        ctx.fillStyle = active ? '#ffc23d' : '#e8553c'; ctx.beginPath(); ctx.arc(T.x, top - 7, 5, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke(); }
         ctx.restore();
         /* acoperire (celulă) */
         ctx.strokeStyle = 'rgba(40,70,130,' + (active ? 0.35 : 0.14) + ')'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.arc(T.x, T.y + 40, api.unit * 0.62, Math.PI, 0); ctx.stroke(); ctx.setLineDash([]);

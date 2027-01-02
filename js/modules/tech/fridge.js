@@ -132,6 +132,14 @@
   /* ---------- tot ce nu se mișcă: carcasa, izolația, rafturile, alimentele, condensatorul ---------- */
   function drawStatic(c) {
     A.groundShadow(c, 470, 572, 290, 12, 0.35);
+    if (A.REAL && A.obk && A.obk(c, 'frig', 0, 0, 100, [1298, 1300, -587.7, -109.22, 243.925])) {
+      for (const [n, x, h, r] of [['mar', 276, 40, 0], ['lamaie', 316, 32, 0], ['rosie', 354, 35, 0]]) A.ob(c, n, x, 52, 0, h);
+      tubes(c, false); const pune = (fn, x, y) => { c.save(); c.translate(x, y); fn(c); c.restore(); };
+      pune(jar, 318, 232); pune(milk, 312, 328); pune(cheese, 398, 328); pune(eggs, 500, 328); pune(apple, 320, 430); pune(melon, 428, 430); pune(juice, 548, 430); pune(icecream, 318, 530); pune(carrot, 432, 530);
+      const sg = c.createLinearGradient(260, 452, 522, 532); sg.addColorStop(0, 'rgba(235,246,252,0.42)'); sg.addColorStop(0.35, 'rgba(210,232,244,0.14)'); sg.addColorStop(1, 'rgba(235,246,252,0.30)');
+      rr(c, 258, 450, 266, 82, 6); c.fillStyle = sg; c.fill(); c.strokeStyle = 'rgba(245,252,255,0.75)'; c.lineWidth = 1.6; c.stroke(); rr(c, 256, 446, 270, 9, 3); c.fillStyle = 'rgba(226,236,242,0.92)'; c.fill(); rr(c, 356, 458, 70, 7, 3.5); c.fillStyle = 'rgba(255,255,255,0.75)'; c.fill();
+      return;
+    }
     /* interiorul */
     poly(c, INSIDE); c.fillStyle = '#cfe8ec'; c.fill(); A.grainFill(c, 620, 530, 300, 90, { dark: 0.14, light: 0.4 }); poly(c, INSIDE); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke();
     c.save(); poly(c, INSIDE); c.clip(); const bw = c.createLinearGradient(540, 0, 624, 0); bw.addColorStop(0, 'rgba(90,120,150,0)'); bw.addColorStop(1, 'rgba(90,120,150,0.22)'); c.fillStyle = bw; c.fillRect(540, 76, 84, 460);
@@ -190,18 +198,25 @@
       api.say('Frigiderul nu „face” frig: el <b>mută căldura</b> din interior afară! Prin niște țevi circulă un lichid special. Înăuntru, el <b>se evaporă</b> și ia căldura cu el (la fel cum te răcorești când ieși ud din apă). Apoi <b>compresorul</b> îl strânge și îl trimite în spate, unde lasă căldura afară. Pune mâna pe spatele frigiderului: e cald!');
 
       const pick = (k) => { const S = clamp(Math.ceil(k * (window.devicePixelRatio || 1) * 2) / 2, 1, 2.5); return S; };
-      const layer = (name, S, fn) => A.cached('fridge-' + name + '-' + S, 1000 * S, 620 * S, (c) => { c.scale(S, S); c.translate(0, 10); fn(c); });
+      const layer = (name, S, fn) => A.cached('fridge-' + name + '-' + S + '-' + (A.REAL ? A.obN || 0 : 0), 1000 * S, 620 * S, (c) => { c.scale(S, S); c.translate(0, 10); fn(c); });
 
       /* ușa: închisă se vede pe muchie (în secțiune); deschisă, se rotește spre spate și i se vede fața */
       function drawDoor() {
         const th = door * 1.3, sn = Math.sin(th), cs = Math.cos(th), Wd = 150, ew = 34 * cs, xe = 250 - ew;
         if (sn > 0.01) {
           ctx.save(); ctx.transform(-sn, -0.1 * sn, 0, 1, xe, 0);
+          if (A.REAL && A.obImg && A.obImg('usa_f')) { const ui = A.obImg('usa_f'); ctx.drawImage(ui, 0, 50, Wd, 510); ctx.fillStyle = 'rgba(20,10,20,' + 0.18 * (1 - sn) + ')'; ctx.fillRect(0, 50, Wd, 510); } else {
           rr(ctx, 0, 50, Wd, 510, 9); ctx.fillStyle = A.shade('#e8654f', -0.08 * sn); ctx.fill(); A.grainFill(ctx, 0, 60, Wd, 300, { dark: 0.4, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
           /* desenul copilului, prins cu magneți */
           ctx.save(); ctx.translate(58, 190); ctx.rotate(-0.05); ctx.fillStyle = '#fff8e6'; ctx.fillRect(-36, -44, 72, 88); ctx.fillStyle = '#8fd0ea'; ctx.fillRect(-30, -38, 60, 44); ctx.fillStyle = '#7ab85a'; ctx.fillRect(-30, 6, 60, 32); ctx.fillStyle = '#ffcf3d'; ctx.beginPath(); ctx.arc(16, -24, 9, 0, TAU); ctx.fill(); ctx.fillStyle = '#e8654f'; ctx.fillRect(-20, -6, 26, 22); ctx.fillStyle = '#8a4636'; ctx.beginPath(); ctx.moveTo(-25, -6); ctx.lineTo(-7, -23); ctx.lineTo(11, -6); ctx.fill(); ctx.fillStyle = '#3f9a94'; ctx.beginPath(); ctx.arc(0, -43, 6, 0, TAU); ctx.fill(); ctx.restore();
-          rr(ctx, Wd - 30, 200, 11, 130, 5); vol(ctx, '#ffc23d', Wd - 30, 0, Wd - 19, 0, { hi: 0.5, lo: 0.4 });
+          rr(ctx, Wd - 30, 200, 11, 130, 5); vol(ctx, '#ffc23d', Wd - 30, 0, Wd - 19, 0, { hi: 0.5, lo: 0.4 }); }
           ctx.restore();
+        }
+        if (A.REAL && A.obImg && A.obImg('frig')) {
+          const g = ctx.createLinearGradient(xe, 0, xe + ew, 0); g.addColorStop(0, '#7e1a12'); g.addColorStop(0.3, '#d8392a'); g.addColorStop(0.5, '#c52f22'); g.addColorStop(1, '#8c1d14'); rr(ctx, xe, 50, ew, 510, Math.min(8, ew / 2)); ctx.fillStyle = g; ctx.fill();
+          if (ew > 12) { const f = ctx.createLinearGradient(xe + 6, 0, xe + ew - 4, 0); f.addColorStop(0, '#b79f6a'); f.addColorStop(0.4, '#e6d5a6'); f.addColorStop(1, '#a8905c'); rr(ctx, xe + 6, 57, ew - 11, 496, 3); ctx.fillStyle = f; ctx.fill(); }
+          if (door < 0.5) { ctx.globalAlpha = 1 - door * 2; const m = ctx.createLinearGradient(203, 0, 215, 0); m.addColorStop(0, '#6d7178'); m.addColorStop(0.35, '#f4f6f8'); m.addColorStop(1, '#7c8087'); rr(ctx, 204, 210, 9, 120, 4.5); ctx.fillStyle = m; ctx.fill(); rr(ctx, 208, 216, 10, 7, 2); ctx.fill(); rr(ctx, 208, 317, 10, 7, 2); ctx.fill(); ctx.globalAlpha = 1; }
+          ctx.fillStyle = '#3a3d44'; ctx.fillRect(247.5, 58, 3.5, 494 * (1 - door)); return;
         }
         /* muchia ușii: tablă, spumă, garnitură */
         rr(ctx, xe, 50, ew, 510, Math.min(8, ew / 2)); ctx.fillStyle = '#e8654f'; ctx.fill();
@@ -211,7 +226,7 @@
         ctx.fillStyle = '#5b6370'; ctx.fillRect(247.5, 58, 3.5, 494 * (1 - door));
       }
       function drawCompressor(t) {
-        const vib = run * Math.sin(t * 46) * 0.45, x = 600, y = 522 + vib;
+        const vib = run * Math.sin(t * 46) * 0.45, x = 600, y = 522 + vib; if (A.REAL && A.obk && A.obk(ctx, 'compresor', x, y, 98, [315, 320, 157.5, 185.16, 326.04])) return;
         rr(ctx, 558, 552, 92, 6, 2); vol(ctx, '#ffc23d', 0, 552, 0, 558);
         for (const fx of [574, 626]) { rr(ctx, fx - 7, 543, 14, 10, 3); ctx.fillStyle = '#1c1f26'; ctx.fill(); }
         ctx.beginPath(); ctx.moveTo(x - 36, y + 22); ctx.lineTo(x - 36, y - 4); ctx.bezierCurveTo(x - 36, y - 36, x + 36, y - 36, x + 36, y - 4); ctx.lineTo(x + 36, y + 22); ctx.quadraticCurveTo(x + 36, y + 27, x + 30, y + 27); ctx.lineTo(x - 30, y + 27); ctx.quadraticCurveTo(x - 36, y + 27, x - 36, y + 22); ctx.closePath();

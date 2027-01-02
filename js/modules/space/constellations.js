@@ -41,7 +41,14 @@
   }
 
   /* satul noaptea: dealuri, biserică, ferestre aprinse și un copil cu telescopul */
+  /* satul randat 3D, sub cer */
+  function horizon3(ctx, W, H, hy, U) {
+    const i = A.obImg('ist_noapte'); if (!i) return false;
+    const r = i.height / i.width, w = Math.max(W, Math.min((H - hy) / (r * 0.36), W * 2.2)), h = w * r, x = w > W * 1.3 ? -w * 0.10 : (W - w) / 2, y = hy - h * 0.60;
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(i, x, y, w, h); if (y + h < H) { ctx.fillStyle = '#060a10'; ctx.fillRect(0, y + h - 1, W, H - y - h + 1); } ctx.restore(); return true;
+  }
   function horizon(ctx, W, H, hy, U, FW, t) {
+    if (A.REAL && A.ob && horizon3(ctx, W, H, hy, U, FW, t)) return;
     const s = U / 380, top = (x) => hy + Math.sin(x / s * 0.011) * 9 * s + Math.sin(x / s * 0.027 + 1) * 5 * s;
     { const g = ctx.createLinearGradient(0, hy - 150 * s, 0, hy + 10); g.addColorStop(0, 'rgba(92,110,190,0)'); g.addColorStop(1, 'rgba(120,120,190,0.3)'); ctx.fillStyle = g; ctx.fillRect(0, hy - 150 * s, W, 170 * s); }
     ctx.fillStyle = '#1b2547'; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 30; x += 30) ctx.lineTo(x, hy - (30 + 26 * Math.sin(x / s * 0.006 + 0.6) + 14 * Math.sin(x / s * 0.017)) * s); ctx.lineTo(W, H); ctx.fill();

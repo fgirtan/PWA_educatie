@@ -178,8 +178,13 @@
   /* medalionul unui reper, randat o singură dată în cache (la rezoluția ecranului) */
   function medal(ic, r, on, dpr) {
     const px = Math.round((r + 3) * 2 * dpr);
-    return Art.cached('civ_' + ic + '_' + (on ? 1 : 0) + '_' + px, px, px, (c, w) => {
+    return Art.cached('civ_' + ic + '_' + (on ? 1 : 0) + '_' + px + '_' + (Art.REAL ? Art.obN || 0 : ''), px, px, (c, w) => {
       const R = r * dpr, n = Object.keys(ICON).indexOf(ic), bg = ['#ffd98a', '#a9dcd2', '#f8b8a0', '#bcd3f2', '#f6c3d2', '#cfe0a0'][n % 6]; c.translate(w / 2, w / 2);
+      if (Art.REAL && Art.obImg && Art.obImg('med_' + ic)) {
+        c.save(); c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); c.clip(); Art.ob(c, 'med_' + ic, 0, 0, R * 2.02, 0, { ay: 0.5 }); if (ic === 'fire' && Art.foc) Art.foc(c, R * 0.02, R * 0.62, R * 0.9, 1.3);
+        const g = c.createRadialGradient(0, 0, R * 0.7, 0, 0, R); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(20,10,5,0.35)'); c.fillStyle = g; c.fillRect(-R, -R, 2 * R, 2 * R); c.restore();
+        c.beginPath(); c.arc(0, 0, R, 0, 7); c.lineWidth = Math.max(1.6, (on ? 3.4 : 2) * dpr); c.strokeStyle = on ? '#ff6a45' : '#f3e6c4'; c.stroke(); return;
+      }
       c.beginPath(); c.arc(0, 0, R, 0, 7); c.fillStyle = bg; c.fill(); Art.grainFill(c, -R, -R, R, R, { dark: 0.18, light: 0.3 });
       c.lineWidth = Math.max(1.4, (on ? 3 : 1.8) * dpr); c.strokeStyle = on ? '#e8553c' : INK; c.stroke();
       c.save(); c.beginPath(); c.arc(0, 0, R - 1, 0, 7); c.clip(); c.scale(R * 0.68, R * 0.68); c.lineJoin = 'round'; ICON[ic](c); c.restore();
@@ -610,6 +615,110 @@
       person(c, cx + 14 * k, gy + 32 * k, 56 * k, '#4a7ac0', '#c89a72', t, 1); person(c, cx - 34 * k, gy + 32 * k, 40 * k, '#e05a5a', '#d8a882', t, 4);
     } },
   ];
+  /* ================= scenele modelate 3D (documentar/ob/ist_*.webp) =================
+     Fundalul fiecărei epoci e o randare; focul, fumul, norii, valurile, vehiculele și animalele se mișcă aici.
+     Coordonatele P(fx, fy) sunt fracții din randare; `m` = lățimea unui metru la adâncimea respectivă. */
+  const ASP = 2.6, TAU3 = Math.PI * 2;
+  function cadru(W, H) { const h = Math.max(H, W / ASP), w = h * ASP, x = (W - w) / 2, y = H - h; const P = (fx, fy) => [x + fx * w, y + fy * h]; P.w = w; P.h = h; P.x = x; P.y = y; return P; }
+  function placa(c, n, P) { const i = Art.obImg(n); if (!i) return false; c.imageSmoothingQuality = 'high'; c.drawImage(i, P.x, P.y, P.w, P.h); return true; }
+  const CER = { zi: ['#2f6fb5', '#7fb2dc', '#dfeaf0'], cald: ['#3d7ab8', '#9cc0d8', '#f0e4cc'], amurg: ['#33406e', '#c47a62', '#f6c48c'], ploios: ['#6f8296', '#a9b3ba', '#d9d4c8'], noapte: ['#03060f', '#0b1a38', '#2a3a5e'] };
+  function cer3(c, W, H, fel, t, nori) {
+    const q = CER[fel], g = c.createLinearGradient(0, 0, 0, H * 0.72); g.addColorStop(0, q[0]); g.addColorStop(0.6, q[1]); g.addColorStop(1, q[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (fel === 'noapte') { c.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { const x = (i * 73.13) % 1 * W + ((i * 197) % 97) / 97 * W % W, y = ((i * 131) % 89) / 89 * H * 0.55; c.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(t * 0.6 + i * 2.1)) * ((i % 5) / 5 + 0.2); const r = 0.5 + (i % 4) * 0.28; c.beginPath(); c.arc(x % W, y, r, 0, 7); c.fill(); } c.globalAlpha = 1; return; }
+    const tn = fel === 'amurg' ? '#f0b090' : fel === 'ploios' ? '#c0c4c8' : undefined;
+    for (let i = 0; i < (nori === undefined ? 4 : nori); i++) { const s = H * (0.13 + 0.05 * (i % 3)), sp = W + s * 8, x = ((i * 0.37 * sp + t * H * (0.006 + 0.002 * i)) % sp) - s * 4; Art.cloud(c, x, H * (0.16 + 0.13 * ((i * 2) % 3)), s, fel === 'amurg' ? 0.75 : 0.85, tn); }
+  }
+  const foc3 = (c, x, y, s, t) => Art.foc(c, x, y, s, t), palpaie = (c, x, y, r, t, a) => Art.palpaie(c, x, y, r, t, a);
+  function fum3(c, x, y, s, t, col, v) { for (let i = 0; i < 9; i++) { const u = (t * 0.09 * (v || 1) + i / 9) % 1; c.save(); c.globalAlpha = Math.min(1, u * 8) * (1 - u) * 0.62; Art.smoke(c, x + u * u * s * 7 + Math.sin(i * 3 + u * 5) * s * 0.25, y - u * s * 5.5, s * (0.5 + u * 2.1), col || '#8c8a88', i + u); c.restore(); } }
+  function steag3(c, x, y, s, t, col, ph) { c.save(); const n = 12; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1.15) / n, o = (q) => Math.sin(t * 3.4 - q * 5 + (ph || 0)) * s * 0.13 * q, sh = Math.cos(t * 3.4 - a * 5 + (ph || 0)); c.fillStyle = S(col, sh * 0.16); c.beginPath(); c.moveTo(x + a * s, y + o(a) + a * s * 0.1); c.lineTo(x + b * s, y + o(b) + b * s * 0.1); c.lineTo(x + b * s, y + s * 0.5 + o(b) - b * s * 0.08); c.lineTo(x + a * s, y + s * 0.5 + o(a) - a * s * 0.08); c.fill(); } c.restore(); }
+  function pasari3(c, W, H, t, n, y0) { c.save(); c.strokeStyle = 'rgba(40,44,52,0.65)'; c.lineWidth = Math.max(0.8, H * 0.0035); c.lineCap = 'round'; for (let i = 0; i < n; i++) { const s = H * (0.016 + 0.006 * (i % 3)), x = ((t * H * 0.05 + i * W * 0.23) % (W * 1.2)) - W * 0.1, y = H * (y0 + 0.05 * Math.sin(i * 2.3 + t * 0.3)), f = Math.sin(t * 6 + i * 1.7) * 0.5; c.beginPath(); c.moveTo(x - s, y - s * f); c.quadraticCurveTo(x - s * 0.4, y - s * 0.35, x, y); c.quadraticCurveTo(x + s * 0.4, y - s * 0.35, x + s, y - s * f); c.stroke(); } c.restore(); }
+  /* obiect randat cu originea lumii cunoscută: [px origine, py origine, pixeli/metru, lățime, înălțime] */
+  const OB3 = { caruta: [241.7, 338.1, 155.3, 900, 263], barca: [449.5, 561, 129.7, 899, 648], caravela: [367.3, 654.4, 37.87, 900, 712], loco: [567.7, 396.1, 97.7, 900, 413], flyer: [519.8, 318, 95.54, 900, 404], astronaut: [187, 875.7, 445.6, 461, 900], auto30: [424, 391.1, 218.6, 900, 415] };
+  function pune3(c, n, x, y, m, o) { const q = OB3[n]; return Art.ob(c, 'x_' + n, x, y, q[3] / q[2] * m, 0, Object.assign({ ax: q[0] / q[3], ay: q[1] / q[4] }, o)); }
+  function caruta3(c, x, y, m, t, v) {          /* căruța cu roți pline, trasă de un cal */
+    const r = 0.56, rot = t * v / r, rt = (dx, dy, z) => Art.ob(c, 'x_roata_l', x + dx * m, y + dy * m - r * m, r * 2.04 * m * z, 0, { ay: 0.5, rot: rot });
+    c.fillStyle = 'rgba(50,30,10,0.22)'; c.beginPath(); c.ellipse(x + 1.4 * m, y + 0.02 * m, 3.4 * m, 0.2 * m, 0, 0, 7); c.fill();
+    rt(-0.66, -0.16, 0.94); rt(0.84, -0.16, 0.94); pune3(c, 'caruta', x, y, m); rt(-0.82, 0.04, 1); rt(0.68, 0.04, 1);
+    if (window.Creatures) window.Creatures.draw('horse', c, x + 4.1 * m, y + 0.03 * m, 2.15 * m, t * 1.1, { face: 1, speed: 1 });
+  }
+  const R3 = {
+    'Oamenii cavernelor'(c, W, H, k, t, P) {
+      cer3(c, W, H, 'amurg', t, 3); const [x0, y0] = P(0.55, 0.70), [x1] = P(1.0, 0.7), hz = P(0, 0.685)[1], jos = P(0, 0.9)[1];
+      Art.munte(c, 'batran', P(0.80, 0)[0], hz + P.h * 0.02, P.h * 0.26, { a: 0.75 }); const g = c.createLinearGradient(0, hz, 0, jos); g.addColorStop(0, '#9a8a66'); g.addColorStop(1, '#6a5a3c'); c.fillStyle = g; c.fillRect(x0, hz, x1 - x0, jos - hz); Art.strat(c, 'savana', x0, x1, hz, jos, P.h * 0.0011, {});
+      if (window.Creatures) { const mx = P(0.79 + Math.sin(t * 0.05) * 0.045, 0)[0]; window.Creatures.draw('elephant', c, mx, P(0, 0.80)[1], P.h * 0.21, t * 0.4, { v: 'mammoth', face: Math.cos(t * 0.05) > 0 ? 1 : -1 }); }
+      placa(c, 'ist_pestera', P); const [fx, fy] = P(0.433, 0.925); palpaie(c, fx, fy - P.h * 0.25, P.h * 0.95, t, 0.16); foc3(c, fx, fy, P.h * 0.115, t);
+    },
+    'Tabără de vânători'(c, W, H, k, t, P) { cer3(c, W, H, 'amurg', t, 4); placa(c, 'ist_tabara', P); const [fx, fy] = P(0.505, 0.925); fum3(c, fx, fy - P.h * 0.13, P.h * 0.03, t, '#9a948e', 1.2); palpaie(c, fx, fy - P.h * 0.08, P.h * 0.5, t, 0.16); foc3(c, fx, fy, P.h * 0.095, t); pasari3(c, W, H, t, 3, 0.2); },
+    'Göbekli Tepe'(c, W, H, k, t, P) { cer3(c, W, H, 'cald', t, 3); placa(c, 'ist_gobekli', P); pasari3(c, W, H, t, 4, 0.16); },
+    'Sat de agricultori'(c, W, H, k, t, P) {
+      cer3(c, W, H, 'zi', t); placa(c, 'ist_sat', P); pasari3(c, W, H, t, 4, 0.14);
+      const i = Art.obImg('ist_sat'); if (i) { const n = 16, fx0 = 0.625, fy0 = 0.655, fy1 = 0.955, sw = i.width, sh = i.height;      /* grâul se leagănă în vânt: vârfurile se mișcă, rădăcinile nu */
+        for (let q = 0; q < n; q++) { const a = fy0 + (fy1 - fy0) * q / n, b = fy0 + (fy1 - fy0) * (q + 1) / n, am = (1 - q / n) * P.h * 0.006 * Math.sin(t * 1.3 - q * 0.22) * Math.min(1, q / 2), sx = fx0 * sw; c.drawImage(i, sx, a * sh, sw - sx, (b - a) * sh + 0.5, P.x + fx0 * P.w + am, P.y + a * P.h, (1 - fx0) * P.w, (b - a) * P.h + 0.5); } }
+    },
+    'Sat mare (Çatalhöyük, Cucuteni)'(c, W, H, k, t, P) { cer3(c, W, H, 'zi', t); placa(c, 'ist_satmare', P); pasari3(c, W, H, t, 4, 0.14); },
+    'Sumer: zigurat și scriere'(c, W, H, k, t, P) { cer3(c, W, H, 'cald', t, 3); placa(c, 'ist_sumer', P); const m = P.w * 0.0362, sp = 1.5, x = ((t * 0.55 * 0.0362 + 0.28) % sp) - 0.25; caruta3(c, P(x, 0)[0], P(0, 0.795)[1], m, t, 0.55); placa(c, 'ist_sumer_f', P); },
+    'Roata'(c, W, H, k, t, P) {
+      cer3(c, W, H, 'cald', t, 3); placa(c, 'ist_roata', P); const m = P.w * 0.0555, sp = 1.7, x = ((t * 0.7 * 0.0555 + 0.5) % sp) - 0.3; caruta3(c, P(x, 0)[0], P(0, 0.858)[1], m, t, 0.7); placa(c, 'ist_roata_f', P);
+      const [rx, ry] = P(0.2475, 0.828), rw = P.w * 0.0285; c.save(); c.strokeStyle = 'rgba(70,60,50,0.5)'; c.lineWidth = Math.max(0.8, P.h * 0.0035); for (let i = 0; i < 3; i++) { const a = t * 5 + i * TAU3 / 3; c.beginPath(); c.ellipse(rx, ry, rw * 0.9, rw * 0.13, 0, a, a + 0.9); c.stroke(); } c.restore();
+    },
+    'Egiptul Antic'(c, W, H, k, t, P) { cer3(c, W, H, 'cald', t, 2); placa(c, 'ist_egipt', P); const m = P.w * 0.0335, x = ((t * 0.010 + 0.52) % 1.4) - 0.2, bob = Math.sin(t * 1.1) * P.h * 0.003; c.save(); c.globalAlpha = 0.28; const w0 = P(0, 0.722)[1]; c.fillStyle = '#0c1c1c'; c.beginPath(); c.ellipse(P(x, 0)[0], w0, 3 * m, 0.22 * m, 0, 0, 7); c.fill(); c.restore(); pune3(c, 'barca', P(x, 0)[0], w0 + bob + 0.1 * m, m, { rot: Math.sin(t * 0.9) * 0.012 }); placa(c, 'ist_egipt_f', P); pasari3(c, W, H, t, 3, 0.2); },
+    'Grecia antică'(c, W, H, k, t, P) { cer3(c, W, H, 'zi', t, 3); placa(c, 'ist_grecia', P); pasari3(c, W, H, t, 4, 0.1); },
+    'Roma: apeduct și drum'(c, W, H, k, t, P) { cer3(c, W, H, 'zi', t, 3); pasari3(c, W, H, t, 5, 0.35); placa(c, 'ist_roma', P); },
+    'Evul Mediu: castel'(c, W, H, k, t, P) { cer3(c, W, H, 'zi', t); [[0.3755, 0.0648, '#a82018'], [0.6437, 0.0648, '#a82018'], [0.4788, 0.1492, '#c89020'], [0.5404, 0.1492, '#c89020']].forEach((q, i) => { const p = P(q[0], q[1]); steag3(c, p[0], p[1], P.h * 0.07, t, q[2], i * 1.3); }); placa(c, 'ist_castel', P); pasari3(c, W, H, t, 5, 0.12); },
+    'Port și corăbii'(c, W, H, k, t, P) {
+      cer3(c, W, H, 'zi', t); placa(c, 'ist_port', P); const m = P.w * 0.0152, x = 0.74 + Math.sin(t * 0.06) * 0.06, wy = P(0, 0.752)[1], bob = Math.sin(t * 0.9) * P.h * 0.004;
+      c.save(); c.beginPath(); c.rect(P(0.472, 0)[0], 0, W, H); c.clip(); c.save(); c.beginPath(); c.rect(0, 0, W, wy + P.h * 0.004); c.clip(); pune3(c, 'caravela', P(x, 0)[0], wy + 0.9 * m + bob, m, { rot: Math.sin(t * 0.9 + 1) * 0.018 }); c.restore();
+      c.globalAlpha = 0.34; for (let i = 0; i < 5; i++) { const y = wy + P.h * (0.004 + 0.011 * i); c.fillStyle = i ? '#1c1712' : '#dfe8ea'; c.beginPath(); c.ellipse(P(x, 0)[0] + Math.sin(t * 1.4 + i * 1.7) * m * 0.5, y, (10.5 - i * 1.5) * m, P.h * (i ? 0.0045 : 0.003), 0, 0, 7); c.fill(); } c.restore(); pasari3(c, W, H, t, 6, 0.24);
+    },
+    'Revoluția industrială'(c, W, H, k, t, P) {
+      cer3(c, W, H, 'ploios', t, 4); [[0.333, 0.1052], [0.4112, 0.0993], [0.642, 0.0997]].forEach((q, i) => { const p = P(q[0], q[1]); fum3(c, p[0], p[1] + P.h * 0.012, P.h * 0.042, t + i * 3.1, '#6e6a68'); }); placa(c, 'ist_industrie', P);
+      const m = P.w * 0.0594, v = 1.5, sp = 2.3, x = ((t * v * 0.0594 + 0.62) % sp) - 0.35, X = P(x, 0)[0], Y = P(0, 0.8405)[1]; fum3(c, X + 2.32 * m, Y - 4.0 * m, 0.26 * m, t * 2.2, '#c9c9c6', 1.4); pune3(c, 'loco', X, Y, m);
+      for (const q of [-1.22, 0.42]) Art.ob(c, 'x_roata_f', X + (q * 0.988 + 0.115) * m, Y - (0.79 - 0.064) * m, 1.62 * m, 0, { ay: 0.5, rot: t * v / 0.79 }); { const a = t * v / 0.79, bx = Math.cos(a) * 0.33 * m, by = Math.sin(a) * 0.33 * m; c.strokeStyle = '#b9bcc0'; c.lineWidth = 0.085 * m; c.lineCap = 'round'; c.beginPath(); c.moveTo(X + (-1.22 * 0.988 + 0.115) * m + bx, Y - 0.726 * m + by); c.lineTo(X + (0.42 * 0.988 + 0.115) * m + bx, Y - 0.726 * m + by); c.lineTo(X + 1.9 * m, Y - 0.80 * m); c.stroke(); }
+      placa(c, 'ist_industrie_f', P);
+    },
+    'Orașul secolului XX'(c, W, H, k, t, P) { cer3(c, W, H, 'zi', t, 3); const ax = ((t * 0.022 + 0.35) % 1.5) - 0.25; pune3(c, 'flyer', P(ax, 0)[0], P(0, 0.17)[1], P.w * 0.011); placa(c, 'ist_oras', P); const m = P.w * 0.048, x = ((t * 0.11 + 0.45) % 1.6) - 0.3, X = P(x, 0)[0], Y = P(0, 0.836)[1]; c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(X, Y, 2 * m, 0.16 * m, 0, 0, 7); c.fill(); pune3(c, 'auto30', X, Y + Math.sin(t * 11) * m * 0.006, m); placa(c, 'ist_oras_f', P); },
+    'Lumea conectată'(c, W, H, k, t, P) {
+      cer3(c, W, H, 'noapte', t); const lu = P(0.90, 0.13); Art.ob(c, 'luna', lu[0], lu[1], P.h * 0.13, 0, { ay: 0.5 }); placa(c, 'ist_net', P);
+      const a = t * 0.05, sx = P(0.5 + Math.cos(a) * 0.38, 0)[0], sy = P(0, 0.10 + Math.sin(a) * 0.03)[1]; Art.ob(c, 'gps', sx, sy, P.h * 0.17, 0, { ay: 0.5, rot: -0.15 });
+      const N = [[0.228, 0.69], [0.3287, 0.0615], [0.5103, 0.1339], [0.6965, 0.1273], [0.754, 0.69]].map((q) => P(q[0], q[1])).concat([[sx, sy]]), L = [[0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [5, 3]]; c.save(); c.globalCompositeOperation = 'lighter';
+      L.forEach((l, i) => { const A = N[l[0]], B = N[l[1]], mx = (A[0] + B[0]) / 2, my = Math.min(A[1], B[1]) - P.h * 0.07; c.strokeStyle = 'rgba(90,190,255,0.35)'; c.lineWidth = Math.max(1, P.h * 0.004); c.beginPath(); c.moveTo(A[0], A[1]); c.quadraticCurveTo(mx, my, B[0], B[1]); c.stroke(); for (let j = 0; j < 3; j++) { let u = (t * 0.28 + i * 0.37 + j / 3) % 1; if (j === 1) u = 1 - u; const x = (1 - u) * (1 - u) * A[0] + 2 * u * (1 - u) * mx + u * u * B[0], y = (1 - u) * (1 - u) * A[1] + 2 * u * (1 - u) * my + u * u * B[1], r = P.h * 0.022, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(220,250,255,0.95)'); g.addColorStop(0.3, 'rgba(90,200,255,0.5)'); g.addColorStop(1, 'rgba(60,150,255,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); } }); c.restore();
+    },
+    'Picturile din peșteri'(c, W, H, k, t, P) { c.fillStyle = '#1a0f07'; c.fillRect(0, 0, W, H); placa(c, 'ist_picturi', P); for (const q of R3.torte) { const p = P(q[0], q[1]); palpaie(c, p[0], p[1], P.h * 0.75, t + q[0] * 9, 0.13); foc3(c, p[0], p[1], P.h * 0.05, t + q[0] * 9); } },
+    'Atelierul de tipar'(c, W, H, k, t, P) { c.fillStyle = '#1c120a'; c.fillRect(0, 0, W, H); placa(c, 'ist_tipar', P); const s = Math.sin(t * 0.9), pr = s > 0 ? Math.pow(s, 0.6) : 0, i = Art.obImg('ist_tipar_p'); if (i) c.drawImage(i, P.x, P.y + pr * 0.27 * 0.1605 * P.h, P.w, P.h); },
+    'Becul electric'(c, W, H, k, t, P) {
+      cer3(c, W, H, 'noapte', t); const u = (t % 14) / 14, on = u < 0.12 ? 0 : u < 0.16 ? (u - 0.12) / 0.04 : u < 0.95 ? 1 : 1 - (u - 0.95) / 0.05; placa(c, 'ist_bec0', P); if (on > 0.01) { c.save(); c.globalAlpha = on; placa(c, 'ist_bec', P); c.restore(); }
+      const [bx, by] = P(0.5, 0.30), s = P.h * 0.40; if (on > 0.01) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(bx, by - s * 0.1, 0, bx, by - s * 0.1, s * 1.5); g.addColorStop(0, 'rgba(255,205,120,' + 0.6 * on + ')'); g.addColorStop(0.35, 'rgba(255,170,70,' + 0.2 * on + ')'); g.addColorStop(1, 'rgba(255,140,40,0)'); c.fillStyle = g; c.fillRect(bx - s * 1.5, by - s * 1.6, s * 3, s * 3); c.restore(); } Art.ob(c, 'bec', bx, by, 0, s, { ay: 0.5 }); Art.ob(c, 'bec1', bx, by, 0, s, { ay: 0.5, a: on });
+    },
+    'Primul avion'(c, W, H, k, t, P) {
+      cer3(c, W, H, 'zi', t); placa(c, 'ist_avion', P); const m = P.w * 0.0638 * 0.62, sp = 1.7, u = (t * 0.07 + 0.42) % sp - 0.35, sus = Math.pow(Math.max(0, Math.min(1, (u - 0.12) / 0.5)), 1.6), X = P(u, 0)[0], Y0 = P(0, 0.862)[1], Y = Y0 - sus * P.h * 0.34 + Math.sin(t * 2) * P.h * 0.006 * sus;
+      c.fillStyle = 'rgba(60,40,20,' + (0.28 - 0.18 * sus) + ')'; c.beginPath(); c.ellipse(X, Y0 + P.h * 0.012, 4 * m, 0.35 * m, 0, 0, 7); c.fill(); pune3(c, 'flyer', X, Y, m, { rot: -0.05 * sus + Math.sin(t * 2) * 0.012 * sus });
+      c.save(); c.globalAlpha = 0.25; c.strokeStyle = '#5a4428'; c.lineWidth = m * 0.07; for (const q of [[-2.05, 1.55], [-1.05, 1.3]]) { const r = Math.abs(Math.cos(t * 31 + q[0])) * 1.2 * m; c.beginPath(); c.ellipse(X + q[0] * m, Y - q[1] * m, 0.34 * m, Math.max(1, r), 0, 0, 7); c.stroke(); } c.restore();
+      if (u > -0.25 && u < 0.5) { const f = Math.floor(t * 5) % 2, wx = X - 1.1 * P.w * 0.0638, dr = Math.abs(Math.sin(t * 5 * Math.PI)) * P.h * 0.008; Art.ob(c, 'x_wilbur' + f, wx, P(0, 0.925)[1] - dr, 0, P.w * 0.0638 * 1.74, {}); }
+      placa(c, 'ist_avion_f', P); pasari3(c, W, H, t, 3, 0.15);
+    },
+    'Penicilina'(c, W, H, k, t, P) {
+      c.fillStyle = '#3a342c'; c.fillRect(0, 0, W, H); placa(c, 'ist_lab', P); const [px, py] = P(0.415, 0.36), r = P.h * 0.325; c.save(); c.shadowColor = 'rgba(0,0,0,0.5)'; c.shadowBlur = P.h * 0.05; c.shadowOffsetY = P.h * 0.02; c.fillStyle = '#c9a860'; c.beginPath(); c.arc(px, py, r * 0.98, 0, 7); c.fill(); c.restore(); Art.ob(c, 'x_petri', px, py, r * 2.02, 0, { ay: 0.5 });
+      const q = 0.5 + 0.5 * Math.sin(t * 1.1); c.save(); c.setLineDash([P.h * 0.016, P.h * 0.012]); c.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.5 * q) + ')'; c.lineWidth = Math.max(1.2, P.h * 0.006); c.beginPath(); c.arc(px - r * 0.38, py - r * 0.34, r * (0.47 + 0.015 * q), 0, 7); c.stroke(); c.restore();
+    },
+    'Omul pe Lună'(c, W, H, k, t, P) {
+      cer3(c, W, H, 'noapte', t); c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0, 0, W, H); const pa = P(0.79, 0.20), R = P.h * 0.13; if (window.EarthGlobe) window.EarthGlobe(c, pa[0], pa[1], R, t * 3, [-0.75, -0.25], 0.2);
+      const i = Art.obImg('luna_sol'), hz = P(0, 0.60)[1]; if (i) { const w = Math.max(W, (H - hz) / (i.height / i.width) * 1.15), h = w * i.height / i.width; c.drawImage(i, (W - w) / 2, hz, w, Math.max(h, H - hz)); }
+      const gy = P(0, 0.87)[1], m = P.h * 0.165; const sh = (x, y, a, b) => { c.fillStyle = 'rgba(0,0,0,0.55)'; c.beginPath(); c.ellipse(x, y, a, b, 0.05, 0, 7); c.fill(); }; const lx = P(0.30, 0)[0]; sh(lx + P.h * 0.22, gy, P.h * 0.38, P.h * 0.03); Art.ob(c, 'modul_lunar', lx, gy + P.h * 0.02, 0, P.h * 0.58);
+      const fx = P(0.50, 0)[0], fy = gy + P.h * 0.02, fh = P.h * 0.33; sh(fx + P.h * 0.08, fy, P.h * 0.1, P.h * 0.006); c.strokeStyle = '#d8dade'; c.lineWidth = P.h * 0.009; c.lineCap = 'round'; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy - fh); c.lineTo(fx + fh * 0.62, fy - fh); c.stroke();
+      { const w = fh * 0.60, h = fh * 0.36, n = 24; for (let q = 0; q < n; q++) { const u = q / n, dy = Math.sin(u * 13) * h * 0.02, l = 0.5 + 0.5 * Math.cos(u * 13 + 0.6); for (let s = 0; s < 13; s++) { c.fillStyle = (u < 0.4 && s < 7) ? '#1d2f63' : s % 2 ? '#e9e7e2' : '#a8202c'; c.fillRect(fx + u * w, fy - fh + dy + s * h / 13, w / n + 0.6, h / 13 + 0.5); } c.fillStyle = 'rgba(0,0,0,' + 0.32 * (1 - l) + ')'; c.fillRect(fx + u * w, fy - fh + dy, w / n + 0.6, h); } c.fillStyle = '#fff'; for (let a = 0; a < 9; a++) for (let b = 0; b < 6; b++) if ((a + b) % 2 === 0) { c.beginPath(); c.arc(fx + w * (0.03 + a * 0.042), fy - fh + h * (0.05 + b * 0.085), h * 0.014, 0, 7); c.fill(); } }
+      const u = (t * 0.55) % 1, hop = 4 * u * (1 - u) * P.h * 0.13, ax = P(0.70 + Math.sin(t * 0.14) * 0.08, 0)[0], ay = gy + P.h * 0.05; sh(ax + P.h * 0.03 + hop * 0.4, ay, P.h * 0.085 * (1 - hop / P.h), P.h * 0.014); pune3(c, 'astronaut', ax, ay - hop, P.h * 0.24, { rot: Math.sin(t * 1.7) * 0.03, flip: Math.cos(t * 0.14) < 0 });
+    },
+    'Inteligența artificială'(c, W, H, k, t, P) {
+      c.fillStyle = '#8a929c'; c.fillRect(0, 0, W, H); placa(c, 'ist_ia', P);
+      const L = [4, 5, 5, 3], a = P(0.335, 0.30), b = P(0.545, 0.64), nx = (i) => a[0] + (b[0] - a[0]) * (i / 3), ny = (i, q) => (a[1] + b[1]) / 2 + (q - (L[i] - 1) / 2) * (b[1] - a[1]) * 0.235, ph = (t * 0.7) % 4; c.save();
+      c.fillStyle = 'rgba(16,28,48,0.88)'; Art.roundRectPath(c, a[0] - P.h * 0.05, a[1] - P.h * 0.07, b[0] - a[0] + P.h * 0.10, b[1] - a[1] + P.h * 0.14, P.h * 0.03); c.fill();
+      for (let i = 0; i < 3; i++) for (let q = 0; q < L[i]; q++) for (let s = 0; s < L[i + 1]; s++) { const on = Math.max(0, 1 - Math.abs(ph - i - 0.5) * 1.5) * (((q * 3 + s * 5 + i) % 3) ? 0.35 : 1); c.strokeStyle = 'rgba(' + (90 + 90 * on) + ',' + (140 + 90 * on) + ',200,' + (0.22 + 0.6 * on) + ')'; c.lineWidth = Math.max(0.6, P.h * 0.0022 * (1 + on)); c.beginPath(); c.moveTo(nx(i), ny(i, q)); c.lineTo(nx(i + 1), ny(i + 1, s)); c.stroke(); }
+      for (let i = 0; i < 4; i++) for (let q = 0; q < L[i]; q++) { const on = Math.max(0, 1 - Math.abs(ph - i) * 1.3), r = P.h * 0.019, x = nx(i), y = ny(i, q), g = c.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r); g.addColorStop(0, on > 0.1 ? '#ffffff' : '#b9c8dc'); g.addColorStop(1, on > 0.1 ? 'rgb(60,' + Math.round(140 + 70 * on) + ',235)' : '#47618a'); if (on > 0.1) { c.shadowColor = '#58c0ff'; c.shadowBlur = P.h * 0.04 * on; } c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.shadowBlur = 0; }
+      c.restore(); const e0 = P(0.5783, 0.503), e1 = P(0.6967, 0.6741), ew = e1[0] - e0[0], eh = e1[1] - e0[1], st = Math.floor(t * 0.6) % 6; c.fillStyle = '#eef3f8'; c.fillRect(e0[0], e0[1], ew, eh); [[0, 0.62], [1, 0.72], [0, 0.48], [1, 0.8]].forEach((q, i) => { if (i >= st) return; const w = ew * q[1] * 0.92, h = eh * 0.17, x = q[0] ? e1[0] - w - ew * 0.04 : e0[0] + ew * 0.04, y = e0[1] + eh * (0.06 + i * 0.235); c.fillStyle = q[0] ? '#2f7de0' : '#d3dce6'; Art.roundRectPath(c, x, y, w, h, h * 0.4); c.fill(); c.fillStyle = q[0] ? 'rgba(255,255,255,0.85)' : 'rgba(50,60,80,0.6)'; c.fillRect(x + w * 0.08, y + h * 0.28, w * 0.78, h * 0.12); c.fillRect(x + w * 0.08, y + h * 0.58, w * 0.5, h * 0.12); });
+      const ro = P(0.80, 0.975); c.fillStyle = 'rgba(20,14,8,0.28)'; c.beginPath(); c.ellipse(ro[0], ro[1] - P.h * 0.008, P.h * 0.10, P.h * 0.016, 0, 0, 7); c.fill(); Art.ob(c, 'x_robot', ro[0], ro[1] + Math.sin(t * 2) * P.h * 0.003, 0, P.h * 0.36, { rot: Math.sin(t * 1.1) * 0.02 });
+    },
+  };
+  R3.torte = [[0.215, 0.5], [0.72, 0.5]];
   const sceneAt = (yr) => { let i = 0; for (let j = 0; j < SCENES.length; j++) if (SCENES[j].from !== undefined && yr >= SCENES[j].from) i = j; return i; };
   const sceneByName = (n) => SCENES.findIndex((q) => q.name === n);
   const MSC = { fire: 'Oamenii cavernelor', cave: 'Picturile din peșteri', wheat: 'Sat de agricultori', wheel: 'Roata', tablet: 'Sumer: zigurat și scriere', pyramid: 'Egiptul Antic', temple: 'Grecia antică', aqueduct: 'Roma: apeduct și drum', castle: 'Evul Mediu: castel', book: 'Atelierul de tipar', ship: 'Port și corăbii', factory: 'Revoluția industrială', bulb: 'Becul electric', plane: 'Primul avion', pill: 'Penicilina', moon: 'Omul pe Lună', web: 'Lumea conectată', ai: 'Inteligența artificială' };
@@ -649,7 +758,7 @@
       api.pointer({ down: (px, py) => { if (!lay) layout(); if (py >= lay.perY - 4 && py <= lay.perY + lay.perH + 4) { const yy = yearOf(clamp((px - lay.x0) / lay.w, 0, 1)), p = PER.find((q) => yy >= q[1] && yy < q[2]) || PER[PER.length - 1]; x = xOf(Math.max(p[1], -40000) + 1); sl.set(x); play = false; api.say('<b>' + p[0] + '.</b> ' + (PERT[p[0]] || ''), 20000); return; } let best = -1, bd = Math.max(22, lay.medR * 1.5); M.forEach((m, i) => { const mx = lay.x0 + lay.w * xOf(m.y), my = markY(i), d = Math.hypot(px - mx, py - my); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { sel = best; x = xOf(M[best].y); sl.set(x); play = false; bP.innerHTML = '▶ Derulează'; api.say(M[best].e + ' <b>' + M[best].n + '</b> (' + yTxt(M[best].y) + '). ' + M[best].t, 22000); } else if (py > lay.perY) { x = clamp((px - lay.x0) / lay.w, 0, 1); sl.set(x); play = false; } } });
       /* diorama: scena curentă + trecere lină spre următoarea (randată separat, apoi suprapusă) */
       let off = null, sceneA = -1, fadeK = 1, prevScene = -1;
-      function drawScene(c, i, w, h, t) { const k = Math.min(h / 165, w / 380), gy = h * 0.76; SCX = w / 2; LWK = k; LWC = Math.max(0.8, Art.lineW(api.unit) * 0.6); c.save(); SCENES[i].draw(c, w, h, k, t, gy, w / 2); c.restore(); }
+      function drawScene(c, i, w, h, t) { const k = Math.min(h / 165, w / 380), gy = h * 0.76; SCX = w / 2; LWK = k; LWC = Math.max(0.8, Art.lineW(api.unit) * 0.6); c.save(); const r3 = Art.REAL && Art.obImg && R3[SCENES[i].name]; if (r3) { c.beginPath(); c.rect(0, 0, w, h); c.clip(); r3(c, w, h, k, t, cadru(w, h)); } else SCENES[i].draw(c, w, h, k, t, gy, w / 2); c.restore(); }
       let lastInfo = '';
       function frame(dt, t) {
         if (play) { if (hold > 0) hold -= dt; else { const nx = M.map((m) => xOf(m.y)).find((v) => v > x + 1e-4), tg = nx === undefined ? 1 : nx; x = Math.min(tg, x + dt * 0.012); if (x >= tg - 1e-6) { x = tg; hold = 6; if (nx === undefined) { play = false; bP.innerHTML = '↺ De la început'; } } } sl.set(x); }

@@ -94,7 +94,15 @@
   }
 
   /* ---------- un hominin ilustrat, din profil, cu picioarele în (0,0); s = înălțimea în px ---------- */
+  /* corpurile modelate 3D: 0 = stă, 1–8 = ciclul de mers; [lățime, înălțime, origine x, origine y] în pixeli, 442 px = înălțimea speciei */
+  const HOM = { sahel: [296, 439, 136, 435.5], ardi: [280, 446, 121, 442.5], lucy: [287, 455, 128, 451.5], paran: [357, 493, 128, 450.5], habilis: [273, 452, 124, 448.5], erectus: [277, 462, 128, 458.5], heidel: [280, 550, 128, 546.5], naledi: [273, 451, 126, 447.5], neander: [288, 572, 130, 566.5], denisova: [283, 555, 129, 549.5], flores: [283, 489, 124, 485.5], sapiens: [277, 560, 128, 554.5], azi: [280, 463, 132, 458.5] }, HID = ['sahel', 'ardi', 'lucy', 'paran', 'habilis', 'erectus', 'heidel', 'naledi', 'neander', 'denisova', 'flores', 'sapiens'];
+  function hominin3(ctx, i, s, t, walk, phase, modern) {
+    const id = modern ? 'azi' : HID[i], q = HOM[id], im = Art.REAL && q && Art.obImg && Art.obImg('hom_' + id); if (!im) return false;
+    const k = s / 442, f = walk > 0.25 ? 1 + ((Math.floor(phase / (Math.PI * 2) * 8) % 8) + 8) % 8 : 0, r = im.width / (q[0] * 3), b = 1 + (f ? 0 : 0.004 * Math.sin(t * 1.5 + i));
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.scale(1, b); ctx.drawImage(im, (f % 3) * q[0] * r, Math.floor(f / 3) * q[1] * r, q[0] * r, q[1] * r, -q[2] * k, -q[3] * k, q[0] * k, q[1] * k); ctx.restore(); return true;
+  }
   function drawHominin(ctx, st, s, t, walk, phase, modern, an) {
+    if (hominin3(ctx, ST.indexOf(st), s, t, walk, phase, modern)) return;
     an = an || { open: 1, gx: 0, gy: 0, tilt: 0 };
     const seed = st.seed, breathe = Math.sin(t * 1.5 + seed) * 0.5 + 0.5;
     const skin = st.skin, furC = st.furC, body = Art.mix(skin, furC, st.fur), limbC = Art.mix(skin, furC, st.fur * 0.95);
@@ -395,7 +403,23 @@
     }
     c.restore();
   }
+  /* peisajul randat 3D: cer, munți, copaci; solul (viu, curge la mers) e desenat separat */
+  const REAL = () => Art.REAL && Art.munte && Art.strat && window.CreatureH && !!HOM;
+  function paintReal(c, W, H, gy, top, v) {
+    const sh = Math.max(40, gy - top), S3 = { forest: ['#4f8fc4', '#a9cfe0', '#e4efe6'], savanna: ['#3f83c4', '#a9cbe0', '#f6e6c4'], ice: ['#6f8fb0', '#b3c6d6', '#eef1f0'], today: ['#3583cc', '#9ccbe8', '#e6f2f4'] }[v];
+    const g = c.createLinearGradient(0, top, 0, gy); g.addColorStop(0, S3[0]); g.addColorStop(0.6, S3[1]); g.addColorStop(1, S3[2]); c.fillStyle = g; c.fillRect(0, 0, W, gy + 2);
+    for (const [x, y, k] of [[0.16, 0.22, 0.2], [0.55, 0.14, 0.16], [0.88, 0.3, 0.22]]) Art.cloud(c, W * x, top + sh * y, sh * k, 0.85);
+    Art.munte(c, v === 'ice' ? 'ascutit' : 'batran', W * 0.72, gy + sh * 0.02, sh * (v === 'ice' ? 0.52 : 0.3), { k: 1.7, a: 0.85 }); Art.munte(c, 'batran', W * 0.18, gy + sh * 0.02, sh * 0.24, { k: 2, a: 0.8, flip: true });
+    const L = { forest: [['tree', { v: 'stejar' }, 0.66], 11], savanna: [['tree', { v: 'acacia' }, 0.42], 5], ice: [['tree', { v: 'pine' }, 0.46], 9], today: [['tree', {}, 0.46], 6] }[v];
+    for (let i = 0; i < L[1]; i++) { const d = (i * 0.618) % 1, x = (i + 0.3 + d * 0.4) / L[1] * W, k = 0.45 + 0.55 * d; window.CreatureH(L[0][0], c, x, gy + sh * 0.01 * d, sh * L[0][2] * k, 0, Object.assign({ seed: i + 1 }, L[0][1])); }
+    const hz = c.createLinearGradient(0, gy - sh * 0.45, 0, gy); hz.addColorStop(0, 'rgba(230,236,232,0)'); hz.addColorStop(1, 'rgba(230,236,226,0.34)'); c.fillStyle = hz; c.fillRect(0, gy - sh * 0.45, W, sh * 0.45);
+  }
+  function solReal(c, W, H, gy, v, sc, s) {
+    if (v === 'savanna') { const g = c.createLinearGradient(0, gy, 0, H); g.addColorStop(0, '#b39a5c'); g.addColorStop(1, '#7a6236'); c.fillStyle = g; c.fillRect(0, gy - 5 * s, W, H - gy + 6 * s); if (Art.strat(c, 'savana', 0, W, gy - 34 * s, H, 0.62 * s, { off: sc })) return; }
+    Art.field(c, 0, W, gy - 4 * s, H, 0.62 * s, sc, { forest: { top: '#5f8a44', bot: '#2f4a22' }, ice: { top: '#a8a070', bot: '#6a6448' }, savanna: { top: '#c8a458', bot: '#7a5a28' }, today: { top: '#7cab57', bot: '#3f6a2c' } }[v]);
+  }
   function paintBg(c, W, H, gy, top, v) {
+    if (REAL()) return paintReal(c, W, H, gy, top, v);
     const V = VAR[v], sh = Math.max(40, gy - top);
     const SKY = Art.SCENE.day, g = c.createLinearGradient(0, top, 0, gy); g.addColorStop(0, SKY[0]); g.addColorStop(1, SKY[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
     /* munți îndepărtați — o singură siluetă plată */
@@ -474,7 +498,7 @@
       /* cache de fundal (cel mult câteva variante păstrate) */
       const bgCache = new Map();
       function bgFor(v) {
-        const D = Math.min(api.DPR || 1, 1.5), key = v + '|' + Math.round(api.W) + 'x' + Math.round(api.H) + '|' + Math.round(lay.groundY) + '|' + Math.round(lay.sceneTop) + '|' + Math.round(lay.W);
+        const D = Math.min(api.DPR || 1, 1.5), key = v + '|' + Math.round(api.W) + 'x' + Math.round(api.H) + '|' + Math.round(lay.groundY) + '|' + Math.round(lay.sceneTop) + '|' + Math.round(lay.W) + '|' + (REAL() ? (Art.obN || 0) + '.' + (Art.vgN || 0) : '');
         let c = bgCache.get(key);
         if (!c) {
           for (const k of Array.from(bgCache.keys())) if (k.split('|').slice(1).join('|') !== key.split('|').slice(1).join('|') || bgCache.size > 3) bgCache.delete(k);
@@ -498,6 +522,7 @@
         const ws = [['forest', wF], ['savanna', wS], ['ice', wI], ['today', wT]].filter((w) => w[1] > 0.004).sort((a, b) => b[1] - a[1]).slice(0, 3);
         let acc = 0; ctx.save();
         ws.forEach((w, k) => { acc += w[1]; ctx.globalAlpha = k === 0 ? 1 : w[1] / acc; ctx.drawImage(bgFor(w[0]), 0, 0, api.W, api.H); });
+        if (REAL()) { let ac = 0; ws.forEach((w, k) => { ac += w[1]; ctx.globalAlpha = k === 0 ? 1 : w[1] / ac; solReal(ctx, api.W, api.H, L.groundY, w[0], scroll * 1.6, Math.max(0.5, api.unit / 400)); }); }
         ctx.restore();
         /* ----- scena: figuri la scară reală ----- */
         const alive = aliveAt(age), n = alive.length;
@@ -524,7 +549,7 @@
           const fx = L.W - 10 - fireW * 0.5, fy = L.groundY, fsz = Math.min(fireW * 0.45, pxPerM * 0.3) * fireA;
           ctx.save(); ctx.globalAlpha = fireA;
           for (const [a, c] of [[-0.35, '#5a3a20'], [0.35, '#6a4426']]) limb(ctx, fx - Math.cos(a) * fsz, fy - 1 + Math.sin(a) * fsz * 0.1, fx + Math.cos(a) * fsz, fy - fsz * 0.25, fsz * 0.25, fsz * 0.22, c, 'rgba(0,0,0,0.35)');
-          for (const [k, c] of [[1, '#f26a2a'], [0.6, '#ffc24a']]) {
+          if (Art.REAL && Art.foc) Art.foc(ctx, fx, fy - fsz * 0.1, fsz * 1.25, t); else for (const [k, c] of [[1, '#f26a2a'], [0.6, '#ffc24a']]) {
             ctx.fillStyle = c; ctx.beginPath();
             const hh = fsz * 2.0 * k * (1 + 0.05 * Math.sin(t * 2.2 + k * 3)), ww = fsz * 0.7 * k, tip = Math.sin(t * 1.4 + k) * ww * 0.15;
             ctx.moveTo(fx - ww, fy - fsz * 0.15); ctx.bezierCurveTo(fx - ww, fy - hh * 0.5, fx + tip - ww * 0.2, fy - hh * 0.7, fx + tip, fy - hh); ctx.bezierCurveTo(fx + tip + ww * 0.3, fy - hh * 0.6, fx + ww, fy - hh * 0.45, fx + ww, fy - fsz * 0.15); ctx.closePath(); ctx.fill();
