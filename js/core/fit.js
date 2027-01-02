@@ -19,6 +19,7 @@
   /* creier mic (simbol), văzut din lateral */
   window.MiniBrain = function (ctx, x, y, r, glow, t) {
     const A = window.Art; if (glow > 0) A.glow(ctx, x, y, r * 2.2, '#ffe36a', 0.6 * glow);
+    if (A.ob && A.ob(ctx, 'c_creier', x, y + r * 0.1, r * 2.35, 0, { ay: 0.5 })) return;
     ctx.save(); ctx.translate(x, y); ctx.scale(r, r); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     /* trunchiul, cerebelul și emisfera cu marginea ondulată */
     A.cut(ctx, [[0.18, 0.5], [0.44, 0.46], [0.5, 0.8], [0.42, 1.12], [0.24, 1.1], [0.2, 0.8]], '#c9688a', { line: '#7a2c52', lw: 0.05 });

@@ -49,6 +49,7 @@
 
   /* ---------- periuța de dinți (din lateral; capul e în origine, perii în sus) ---------- */
   function toothbrush(ctx, x, y, flip) {
+    if (A.obImg && A.obImg('periuta')) { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.2); ctx.scale(1, flip); A.ob(ctx, 'periuta', 0, 14, 430, 0, { ax: 0.11, ay: 1 }); ctx.restore(); return; }
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.25); ctx.scale(1, flip); const o = (q) => Object.assign({ line: TINK, lw: 3 }, q);
     A.cut(ctx, [[14, -9], [70, -8], [130, -19], [300, -19], [330, 0], [300, 19], [130, 18], [70, 9], [14, 9]], '#e8553c', o());
     for (let i = 0; i < 4; i++) { ctx.fillStyle = '#ffc23d'; A.roundRectPath(ctx, 150 + i * 32, -11, 18, 22, 9); ctx.fill(); ctx.strokeStyle = TINK; ctx.lineWidth = 2; ctx.stroke(); }
@@ -56,6 +57,7 @@
     A.cut(ctx, (c) => A.roundRectPath(c, -60, -11, 92, 24, 12), '#e8553c', o({ box: [-60, -11, 32, 13] })); ctx.restore();
   }
   function candy(ctx, x, y, s, rot, a) {
+    if (A.obImg && A.obImg('bomboana')) { ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); A.ob(ctx, 'bomboana', 0, 0, s * 5, 0, { ay: 0.5 }); ctx.restore(); return; }
     ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(rot); s *= 1.5;
     for (const sd of [-1, 1]) A.cut(ctx, [[sd * s * 0.7, 0], [sd * s * 1.7, -s * 0.7], [sd * s * 1.45, 0], [sd * s * 1.7, s * 0.7]], '#ffc23d', { line: TINK, lw: 2.4, t: 0.15 });
     const B = (c) => c.ellipse(0, 0, s, s * 0.78, 0, 0, TAU); A.cut(ctx, B, '#e8553c', { box: [-s, -s, s, s] }); ctx.save(); ctx.beginPath(); B(ctx); ctx.clip(); ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = s * 0.24; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * s * 0.7 - s * 0.3, -s); ctx.quadraticCurveTo(i * s * 0.7 + s * 0.3, 0, i * s * 0.7 - s * 0.3, s); ctx.stroke(); } ctx.restore(); ctx.beginPath(); B(ctx); ctx.strokeStyle = TINK; ctx.lineWidth = 2.6; ctx.stroke(); ctx.restore();
@@ -114,7 +116,8 @@
         return la;
       }
       function mouth(t) {
-        const ar = getArches();
+        const ar = getArches(), g3 = A.obImg && A.obImg(adult ? 'gura_d' : 'gura_l');
+        if (g3) { const q = V.inv(0, 0), q2 = V.inv(api.W, api.H); ctx.fillStyle = '#b08d7b'; ctx.fillRect(q[0], q[1], q2[0] - q[0], q2[1] - q[1]); ctx.drawImage(g3, -420, -170, 1840, 950); return ar; }
         /* fața copilului, văzută de aproape: obraji, nas, pistrui, bărbie */
         A.cut(ctx, [[500, -420], [900, -330], [1090, -40], [1060, 320], [880, 590], [640, 690], [500, 702], [360, 690], [120, 590], [-60, 320], [-90, -40], [100, -330]], '#f5c29c', { line: '#b06a4a', lw: 3, box: [-60, -100, 1050, 690], dark: 0.07, light: 0.12 });
         ctx.fillStyle = 'rgba(236,112,96,0.42)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(500 + sd * 430, 130, 104, 74, sd * 0.2, 0, TAU); ctx.fill(); }
@@ -153,6 +156,14 @@
         const XL = Math.min(0, V.inv(0, 0)[0] - 20), XR = Math.max(1000, V.inv(api.W, 0)[0] + 20), YB = Math.max(700, V.inv(0, api.H)[1] + 20);
         const bump = (x) => { let b = 0; for (const c of centers) { const d = (Math.abs(x - c) - 100) / 28; b += Math.exp(-d * d); } return Math.min(1, b); };
         const gumY = (x) => cy + 10 - 36 * bump(x), boneY = (x) => cy + 56 - 22 * bump(x);
+        if (A.obImg && A.obImg('os') && A.obImg('gingie')) {
+          ctx.beginPath(); ctx.moveTo(XL, boneY(XL)); for (let x = XL; x <= XR; x += 10) ctx.lineTo(x, boneY(x)); ctx.lineTo(XR, YB); ctx.lineTo(XL, YB); ctx.closePath(); A.textura(ctx, 'os', XL, XR, cy + 30, Math.max(420, YB - cy - 30));
+          ctx.fillStyle = '#7c4a3c'; ctx.fillRect(XL, cy + 256, XR - XL, 42); const cs = ctx.createLinearGradient(0, cy + 252, 0, cy + 302); cs.addColorStop(0, 'rgba(40,10,8,0.75)'); cs.addColorStop(0.3, 'rgba(40,10,8,0.1)'); cs.addColorStop(0.85, 'rgba(255,220,180,0.05)'); cs.addColorStop(1, 'rgba(255,230,200,0.5)'); ctx.fillStyle = cs; ctx.fillRect(XL, cy + 252, XR - XL, 50);
+          ctx.lineCap = 'round'; for (const [dy, c0, c1] of [[266, '#8f1420', '#f0707a'], [277, '#b98a22', '#ffe9a0'], [288, '#22347e', '#8aa0f4']]) for (const [c, w, o] of [[c0, 6, 0], [c1, 1.6, -1.2]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let x = XL; x <= XR; x += 24) { const y = cy + dy + o + Math.sin(x * 0.02 + dy) * 1.6; x === XL ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
+          ctx.beginPath(); ctx.moveTo(XL, gumY(XL)); for (let x = XL; x <= XR; x += 8) ctx.lineTo(x, gumY(x)); for (let x = XR; x >= XL; x -= 10) ctx.lineTo(x, boneY(x)); ctx.closePath(); A.textura(ctx, 'gingie', XL, XR, cy - 34, 100);
+          for (const [dy, c, w] of [[1.5, 'rgba(120,30,38,0.45)', 3], [6, 'rgba(255,235,235,0.5)', 3.5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let x = XL; x <= XR; x += 8) ctx.lineTo(x, gumY(x) + dy); ctx.stroke(); }
+          return;
+        }
         /* osul */
         ctx.beginPath(); ctx.moveTo(XL, boneY(XL)); for (let x = XL; x <= XR; x += 10) ctx.lineTo(x, boneY(x)); ctx.lineTo(XR, YB); ctx.lineTo(XL, YB); ctx.closePath();
         const bg = ctx.createLinearGradient(0, cy + 40, 0, cy + 420); bg.addColorStop(0, A.shade(BONE, 0.12)); bg.addColorStop(0.2, BONE); bg.addColorStop(1, A.shade(BONE, -0.3)); ctx.fillStyle = bg; ctx.fill();
@@ -171,13 +182,21 @@
       const at = (P, cx, cy) => P.map((q) => [cx + q[0], cy + q[1]]);
       /* dinte întreg (vecinii): doar forma, cu smalț pe coroană */
       function wholeTooth(cx, cy, t) {
+        if (A.ob && A.ob(ctx, 'dinte_i', cx, cy + 230, 230, 420)) return;
         const P = at(T_OUT, cx, cy); A.cut(ctx, P, '#fffdf4', { t: 0.45, box: [cx - 60, cy - 180, cx + 90, cy + 120], dark: 0.14, light: 0 }); ctx.save(); smooth(P); ctx.clip(); ctx.fillStyle = '#f6dca0'; ctx.fillRect(cx - 130, cy + 8, 260, 260); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(cx - 78, cy - 104, 8, 30, 0.15, 0, TAU); ctx.fill(); ctx.restore();
         smooth(P); ctx.strokeStyle = TINK; ctx.lineWidth = 3.4; ctx.stroke(); toothFace(ctx, cx, cy - 88, 52, t || 0, 0);
       }
       /* dinte tăiat pe mijloc: smalț, dentină, pulpă; k = cât de avansată e caria (0..1) */
       function cutTooth(cx, cy, t, k, hot) {
-        const out = at(T_OUT, cx, cy);
+        const out = at(T_OUT, cx, cy), d3 = A.ob && A.obImg('dinte_s');
         ctx.save();
+        if (d3) {
+          smooth(out); ctx.strokeStyle = 'rgba(110,40,46,0.55)'; ctx.lineWidth = 6; ctx.stroke(); ctx.drawImage(d3, cx - 115, cy - 190, 230, 420);
+          if (k > 0) { ctx.save(); smooth(out); ctx.clip(); ctx.fillStyle = 'rgba(214,178,96,' + 0.3 * k + ')'; ctx.fillRect(cx - 120, cy - 190, 240, 196); ctx.restore(); }
+          if (hot) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; A.glow(ctx, cx, cy - 45, 75, '#ff3020', 0.45 + 0.25 * Math.sin(t * 4)); ctx.restore(); }
+          if (k > 0.25) { const hk = (k - 0.25) / 0.75, px = cx - 58 + hk * 20, py = cy - 172 + hk * 44, cr = 9 + hk * 33; ctx.save(); smooth(out); ctx.clip(); const hg = ctx.createRadialGradient(px, py, cr * 0.5, px, py, cr * 2); hg.addColorStop(0, 'rgba(92,54,20,0.9)'); hg.addColorStop(0.5, 'rgba(150,98,42,0.6)'); hg.addColorStop(1, 'rgba(190,140,70,0)'); ctx.fillStyle = hg; A.blob(ctx, px, py, cr * 1.9, 2, { amp: 0.25, points: 9, seed: 3, sy: 1 + hk * 0.5 }); ctx.fill(); const ig = ctx.createRadialGradient(px + cr * 0.2, py - cr * 0.3, 1, px, py, cr * 1.3); ig.addColorStop(0, '#0c0603'); ig.addColorStop(0.7, '#22120a'); ig.addColorStop(1, '#5a3418'); ctx.fillStyle = ig; A.blob(ctx, px, py - 2, cr, 1, { amp: 0.25, points: 9, seed: 5, sy: 1 + hk * 0.6 }); ctx.fill(); ctx.strokeStyle = 'rgba(214,168,104,0.55)'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore(); }
+          ctx.restore(); return;
+        }
         /* ligamentul care ține rădăcina în os */
         smooth(out); ctx.strokeStyle = 'rgba(120,60,70,0.6)'; ctx.lineWidth = 7; ctx.stroke();
         /* smalțul (tot conturul), apoi dentina peste */
@@ -233,7 +252,7 @@
           } else if (mode === 'caries') {
             if (sugar > 0) sugar = Math.max(0, sugar - dt * 0.3);
             const k = clamp(days / 30, 0, 1), cx = N ? 500 : 390, cy = 330;
-            jaw(cx, cy, [cx]); feeders(cx, cy); cutTooth(cx, cy, t, k, k >= 0.85); toothFace(ctx, cx + 6, cy - 58, 50, t, k < 0.25 ? 0 : k < 0.85 ? 0.5 : 1);
+            jaw(cx, cy, [cx]); feeders(cx, cy); cutTooth(cx, cy, t, k, k >= 0.85); if (!(A.obImg && A.obImg('dinte_s'))) toothFace(ctx, cx + 6, cy - 58, 50, t, k < 0.25 ? 0 : k < 0.85 ? 0.5 : 1);
             if (k >= 0.85) window.NervePulse(ctx, [[cx - 20, cy - 86], [cx - 26, cy - 10], [cx - 40, cy + 100], [cx - 53, cy + 196], [cx - 58, cy + 250], [cx - 110, cy + 277], [cx - 300, cy + 277]], t, { n: 3, nerve: 'rgba(255,220,120,0)', r: 7, speed: 0.7, color: '#ffb36a' });
             /* placa: strat lipicios pe coroană */
             ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(226,204,126,' + (0.2 + k * 0.6) + ')'; ctx.lineWidth = 5 + k * 11; ctx.beginPath(); A.smoothPath(ctx, [[-98, -112], [-80, -162], [-50, -182], [-24, -170], [-4, -156]].map((q) => [cx + q[0], cy + q[1]]), false); ctx.stroke(); ctx.restore();

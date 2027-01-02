@@ -205,7 +205,7 @@
           X0 = -V.ox / V.k - 20; X1 = (api.W - V.ox) / V.k + 20;
           if (mode === 'gallery') {
             const d = DINO[sel], S = d.s, sea = S.plan === 'marine', fly = S.plan === 'ptero' && S.kind === 'fly', gy = sea ? 470 : 490;
-            const ext = window.Dino.extent(d.k), len = ext[1] - ext[0], maxH = Math.max(fly ? S.flyH + 1.2 : S.top, 1.3), ppm = Math.min(330 / maxH, 640 / len);
+            const ext = window.Dino.extent(d.k), len = ext[1] - ext[0], maxH = Math.max(fly ? S.flyH + 1.2 : S.top, 1.3), ppm = Math.min((Dino.sculptat && Dino.sculptat(d.k) && V.k >= 0.6 ? 300 : 330) / maxH, 640 / len);
             const kh = 1.15 * ppm, dh = (sea ? S.L * S.D * 1.3 : fly ? S.flyH : d.h) * ppm, d3 = Dino.sculptat && Dino.sculptat(d.k), walk = d3 ? 0 : Math.sin(st * 0.4) * 24;
             const DX = 590 + walk - (ext[0] + ext[1]) / 2 * ppm * -1;
             if (sea) {
