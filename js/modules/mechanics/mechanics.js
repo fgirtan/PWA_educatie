@@ -130,7 +130,7 @@
         const ing = W < 640 && api.H > W * 0.6, F0 = Art.labelSize(U), sus = ing ? api.cy - U + 6 + F0 * 1.45 * 5 + 24 : 0, loc = ing ? Math.max(70, Math.min(api.H, api.cy + U) - sus - F0 * 3.2) : 1e9;
         const m = Math.max(1, Math.min(loc / 2 / (nMax / 2 + 2.6), U * 0.12, (W - 30) / ((nA + nB + nC) * 0.5 + 8) * 0.5, U * 0.6 / (nMax / 2 + 1)));   // „modulul”: raza = m·n/2
         const rA = m * nA / 2, rB = m * nB / 2, rC = m * nC / 2;
-        const total = rA * 2 + rB * 2 + rC * 2, x0 = cx - total / 2 + rA, xB = x0 + rA + rB, xC = xB + rB + rC, gy = ing ? sus + (nMax / 2 + 2.6) * m : cy + U * 0.14;
+        const total = rA * 2 + rB * 2 + rC * 2, x0 = cx - total / 2 + rA, xB = x0 + rA + rB, xC = xB + rB + rC, gy = ing ? sus + (nMax / 2 + 2.6) * m : cy + U * 0.22;
         const thB = Math.PI + Math.PI / nB - thA * nA / nB, thC = Math.PI + Math.PI / nC - thB * nB / nC;
         /* placa din spate (exponat), cu nituri și axe */
         const rMax = (nMax / 2 + 1) * m, px = Math.max(8, cx - total / 2 - m * 3), pw = Math.min(W - 16, total + m * 6), ptop = gy - rMax - m * 2.5, ph = rMax * 2 + m * 5;

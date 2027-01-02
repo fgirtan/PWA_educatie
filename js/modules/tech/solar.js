@@ -170,7 +170,7 @@
         A.label(ctx, 'baterie ' + Math.round(bat * 100) + '%', bx, by + bh / 2 + lab * 1.3, { size: lab, bg: A.LABEL_BG, color: '#fff', weight: 700 });
         A.label(ctx, 'panou solar', px, py - ph - lab, { size: lab, bg: A.LABEL_BG });
         /* grafic: puterea produsă în timpul zilei */
-        const gw = Math.min(W - 30, 360), gx = 14, gh = ingust ? 34 : 52, gy = ingust ? Math.min(H, api.cy + U + 8) - gh - 30 : api.cy - U + 8;   /* pe telefon graficul stă jos, sub casă */
+        const gw = Math.min(W - 30, 360, ingust ? 1e9 : Math.max(190, px - lab * 4 - 30)), gx = 14, gh = ingust ? 34 : 52, gy = ingust ? Math.min(H, api.cy + U + 8) - gh - 30 : api.cy - U + 8;   /* pe telefon graficul stă jos, sub casă */
         A.panel(ctx, gx, gy, gw, gh + 24, { r: 10, bg: 'rgba(10,16,36,0.82)' });
         const ix = gx + 8, iw = gw - 16, iy = gy + 6, ih = gh - 6;
         ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ix, iy + ih); ctx.lineTo(ix + iw, iy + ih); ctx.stroke();
