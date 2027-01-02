@@ -87,8 +87,18 @@
     for (let j = 0; j < h; j++) { const v = j / h0, w = v <= 1 ? v : v < 1.7 ? 1 : 0, u = flip ? 1 - w : w, p = Math.pow(Math.max(0, (u - 0.18) / 0.82), 1.7); for (let i = 0; i < 97; i++) { s = (s * 16807) % 2147483647; const o = (j * 97 + i) * 4; d.data[o] = rgb[0]; d.data[o + 1] = rgb[1]; d.data[o + 2] = rgb[2]; d.data[o + 3] = s / 2147483647 < p ? 255 : 0; } }
     x.putImageData(d, 0, 0); return c;
   }
+  /* aspect realist (implicit): umbrire lină, fără granule, benzi de hârtie sau fețe; cu ?clasic rămâne aspectul vechi */
+  const REAL = !/[?&]clasic\b/.test(location.search);
+  /* volum lin pe drumul curent: lumină spre (x0,y0), umbră spre (x1,y1) */
+  function realFill(ctx, x0, y0, x1, y1, o) {
+    const ga = ctx.globalAlpha, d = o.dark === 0 ? 0 : o.dark || 0.3, l = o.light === 0 ? 0 : o.light || 0.26, g = rawLin.call(ctx, x0, y0, x1, y1), c = o.skin ? '110,40,20' : '10,12,24';
+    if (l) { g.addColorStop(0, 'rgba(255,250,236,' + (l * 0.9).toFixed(3) + ')'); g.addColorStop(0.18, 'rgba(255,250,236,' + (l * 0.5).toFixed(3) + ')'); g.addColorStop(0.42, 'rgba(255,250,236,0)'); }
+    if (d) { g.addColorStop(l ? 0.421 : 0, 'rgba(' + c + ',0)'); g.addColorStop(0.72, 'rgba(' + c + ',' + (d * 0.42).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c + ',' + (d * 1.05).toFixed(3) + ')'); }
+    ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = ga;
+  }
   function grainFill(ctx, x0, y0, x1, y1, o) {
     o = o || {}; const L = Math.hypot(x1 - x0, y1 - y0); if (!(L > 0.5)) return;
+    if (REAL) return realFill(ctx, x0, y0, x1, y1, o);
     const T = ctx.getTransform(), sc = Math.hypot(T.a, T.b), px = L * sc; if (px < 9) return;
     const ti = px < 80 ? 0 : px < 210 ? 1 : 2, th = TH[ti], k = L / th, kx = Math.max(0.6, Math.min(1.5, k * sc)) / sc, a = Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2;
     const m = new DOMMatrix([Math.cos(a) * kx, Math.sin(a) * kx, -Math.sin(a) * k, Math.cos(a) * k, x0, y0]), ga = ctx.globalAlpha;
@@ -100,7 +110,7 @@
      Art.soft = true păstrează trecerile line (creaturile desenate după imagini de referință). */
   /* valoare 0..1 tăiată în n trepte, cu margini abia netezite */
   function band(v, n) { v = clamp(v, 0, 1) * n; const i = Math.floor(v), q = v - i; return Math.min(1, (i + clamp((q - 0.5) * 9 + 0.5, 0, 1)) / n); }
-  const _pc = {};
+  const rawLin = CanvasRenderingContext2D.prototype.createLinearGradient, _pc = {};
   function parse(c) {
     if (_pc[c] !== undefined) return _pc[c]; let r = null;
     if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)) r = hex(c); else { const m = /^rgb\((\d+), ?(\d+), ?(\d+)\)$/.exec(c); if (m) r = [+m[1], +m[2], +m[3]]; }
@@ -109,7 +119,7 @@
   for (const kind of ['createLinearGradient', 'createRadialGradient']) {
     const P = CanvasRenderingContext2D.prototype, base = P[kind];
     P[kind] = function () {
-      const g = base.apply(this, arguments); if (window.Art.soft) return g;
+      const g = base.apply(this, arguments); if (REAL || window.Art.soft) return g;
       const len = kind === 'createLinearGradient' ? Math.hypot(arguments[2] - arguments[0], arguments[3] - arguments[1]) : arguments[5], add = g.addColorStop, soft = Math.min(0.2, 1.2 / Math.max(1, len)); let po = -1, pc = null;
       g.addColorStop = function (o, c) {
         const k = parse(c);
@@ -411,6 +421,7 @@
 
   /* chip mic: s = jumătatea distanței dintre ochi; mood: 'smile' | 'sleep' | 'wow' | 'strain' */
   function face(ctx, x, y, s, mood, ink, cheek) {
+    if (REAL) return;
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = ctx.strokeStyle = ink || '#2f2140'; ctx.lineWidth = 0.24; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const bl = mood !== 'wow' && (performance.now() / 1000 + x * 0.013) % 4.6 < 0.14;
     for (const d of [-1, 1]) {
@@ -451,7 +462,7 @@
     ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i / n * Math.PI, q = i % 2 ? r * 0.72 : r * (0.94 + 0.12 * Math.sin(i * 2.7)); ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
     ctx.closePath(); if (col) { ctx.fillStyle = col; ctx.fill(); grainFill(ctx, x - r, y - r, x + r, y + r, { dark: 0.2, light: 0.26 }); } if (ink) { ctx.strokeStyle = ink; ctx.lineWidth = lw || 2.4; ctx.lineJoin = 'round'; ctx.stroke(); }
   }
-  window.Art = { cut: cut, face: face, galaxy: galaxy, burst: burst, smoke: smoke, star: star, band: band,
+  window.Art = { REAL, cut: cut, face: face, galaxy: galaxy, burst: burst, smoke: smoke, star: star, band: band,
     WORLDS, world, inkOf, grainFill, flush,
     SCENE, scene, labelSize, LABEL_BG, ink, lineW,
     TAU, C, clamp, lerp, ease, damp, spring, noise1, noise2, wobble,

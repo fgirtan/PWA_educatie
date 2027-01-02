@@ -87,7 +87,7 @@ corn=sm(z,.40+.0*x,.50)*sm(x,-.35,-.22)*(np.abs(y)>.12);nas=sm(z,.335,.40)*sm(x,
 corn=np.clip(np.maximum(np.maximum(corn,nas),cioc),0,1)*hc
 ghi=sm(-np.hypot(x+.02,0),.18,.5)*hc*sm(z,-.6,-.2)
 umb=sm(v[:,2]-.25*np.abs(0),.55,1.55);umb=np.maximum(umb,hc*sm(z,-.35,.05))
-mat=dict(col=dict(burta=[.30,.215,.13],spate=[.16,.115,.072],pata=[.055,.042,.030],model=[.20,.085,.04],tint=[.09,.05,.035],corn1=[.20,.15,.095],corn2=[.075,.055,.04],gura=[.25,.06,.05]),solz=[21,70],rel=[.0036,.002,.010,.028],pete=1.6,kpete=.5,iris=[.30,.13,.03],rug=.52,khdr=.9,soare=4.6,exp=.1,cute=3.2,hdr='../../l/sky.hdr')
+mat=dict(col=dict(burta=[.30,.215,.13],spate=[.16,.115,.072],pata=[.055,.042,.030],model=[.20,.085,.04],tint=[.09,.05,.035],corn1=[.20,.15,.095],corn2=[.075,.055,.04],gura=[.25,.06,.05]),solz=[21,70],rel=[.0036,.002,.010,.028],pete=1.6,kpete=.5,iris=[.30,.13,.03],rug=.52,khdr=.9,soare=4.6,exp=.1,cute=3.2,hdr='/home/user/pwa_educatie/documentar/l/sky.hdr')
 import json
 oc=[[*(((np.array([.205,.240*q,.165])-c)@R.T+O)),*(R@np.array([.25,q,.05])),.050] for q in(1,-1)]
 np.savez('tri.npz',v=v,f=f,w=w.astype('f4'),b=N,ochi=oc,ung=np.array([[*(a-d*.035),*d,r*.95,r*1.55,.10] for a,d,r,_ in UNG]),ub=[u[3]+'ft' for u in UNG],corn=corn,gura=np.zeros(len(v)),tint=np.zeros(len(v)),umbra=umb,model=ghi*.8,fin=hc*.5,mat=json.dumps(mat),J=json.dumps(dict(JT,cap=[1.5,0,1.5],coada=[-1.45,0,1.5])))

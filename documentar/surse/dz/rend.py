@@ -8,7 +8,7 @@ o=mesh('corp',v,f)
 def at(n,x,t='FLOAT'):
     A=o.data.attributes.new(n,t,'POINT');A.data.foreach_set('value' if t=='FLOAT' else 'vector',np.asarray(x,'f4').ravel())
 at('rest',d['rest'] if 'rest' in d else v,'FLOAT_VECTOR')
-for k in('corn','gura','tint','umbra','model','fin'):at(k,d[k] if k in d else np.zeros(len(v)))
+for k in('corn','gura','tint','umbra','model','fin','pana','rnd'):at(k,d[k] if k in d else np.zeros(len(v)))
 m=bpy.data.materials.new('p');m.use_nodes=True;N=m.node_tree.nodes;L=m.node_tree.links;P=N['Principled BSDF'];o.data.materials.append(m)
 def nd(t,**k):
     n=N.new('ShaderNode'+t)
@@ -47,11 +47,11 @@ if sp.get('dungi'):
 else:c=mix(A('tint'),c,C['tint'])
 c=mix(ma('MULTIPLY',ma('SUBTRACT',1.,e1),.45),c,mix(.7,c,(.015,.01,.008)))
 c=mix(ma('MULTIPLY',ma('SUBTRACT',1.,e2),.28),c,mix(.7,c,(.015,.01,.008)))
-ho=mix(rmp(noise(14,6,.6,1.),.3,.7),C['corn1'],C['corn2']);c=mix(A('corn'),c,ho);c=mix(A('gura'),c,C['gura']);L.new(c,P.inputs['Base Color'])
+c=mix(ma('MULTIPLY',A('pana'),ma('MULTIPLY',A('rnd'),.55)),c,mix(.62,c,(.006,.004,.003)));ho=mix(rmp(noise(14,6,.6,1.),.3,.7),C['corn1'],C['corn2']);c=mix(A('corn'),c,ho);c=mix(A('gura'),c,C['gura']);L.new(c,P.inputs['Base Color'])
 rg=ma('ADD',ma('MULTIPLY',noise(20,4),.22),sp.get('rug',.50));rg=ma('SUBTRACT',rg,ma('MULTIPLY',A('corn'),.22));rg=ma('SUBTRACT',rg,ma('MULTIPLY',A('gura'),.3));L.new(rg,P.inputs['Roughness']);P.inputs['Specular IOR Level'].default_value=.45
 P.inputs['Subsurface Weight'].default_value=.06;P.inputs['Subsurface Radius'].default_value=(.05,.02,.01);P.inputs['Subsurface Scale'].default_value=.3
 # relief: solzi, cute
-pi=ma('SUBTRACT',1.,A('corn'));kf=ma('SUBTRACT',1.,ma('MULTIPLY',A('fin'),.75))
+pi=ma('SUBTRACT',1.,ma('MAXIMUM',A('corn'),A('pana')));kf=ma('SUBTRACT',1.,ma('MULTIPLY',A('fin'),.75))
 w=nd('TexWave',wave_type='BANDS',Scale=sp.get('cute',5.),Distortion=9.,Detail=4.);w.inputs['Detail Scale'].default_value=1.6;L.new(R,w.inputs['Vector'])
 H=ma('ADD',ma('MULTIPLY',ma('MULTIPLY',e1,sp['rel'][0]),kf),ma('MULTIPLY',e2,sp['rel'][1]));H=ma('ADD',H,ma('MULTIPLY',w.outputs['Fac'],sp['rel'][2]));H=ma('ADD',H,ma('MULTIPLY',noise(6,8,.65),sp['rel'][3]));H=ma('MULTIPLY',H,pi);H=ma('ADD',H,ma('MULTIPLY',ma('MULTIPLY',noise(26,5,.6,2.),.006),A('corn')))
 b=nd('Bump',Strength=1.,Distance=1.);L.new(H,b.inputs['Height']);L.new(b.outputs[0],P.inputs['Normal'])
@@ -99,10 +99,13 @@ else:cd.lens=70;k.location=Vector(cn)+u*(sz*70/36);cd.dof.use_dof=False
 k.rotation_euler=u.to_track_quat('Z','Y').to_euler()
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;n=w.node_tree;bg=n.nodes['Background'];E=n.nodes.new('ShaderNodeTexEnvironment');E.image=bpy.data.images.load(sp.get('hdr'));mp=n.nodes.new('ShaderNodeMapping');tc=n.nodes.new('ShaderNodeTexCoord');n.links.new(tc.outputs['Generated'],mp.inputs[0]);mp.inputs['Rotation'].default_value[2]=math.radians(sp.get('rothdr',0));n.links.new(mp.outputs[0],E.inputs[0]);n.links.new(E.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=sp.get('khdr',.8)
 s=bpy.data.lights.new('s','SUN');s.energy=sp.get('soare',3.6);s.angle=.03;s.color=(1,.93,.82);so=bpy.data.objects.new('s',s);side=Vector((u.x,u.y,0)).normalized();so.rotation_euler=((side*.42+Vector((.12,0,1.25))) if tr else (side*.75+Vector((.55,0,1.25)))).to_track_quat('Z','Y').to_euler();S.collection.objects.link(so)
+if sp.get('apa'):
+    s.color=(.72,.93,1.);s.energy=5.6;n.links.remove(bg.inputs[0].links[0]);bg.inputs[0].default_value=(.16,.36,.50,1);bg.inputs[1].default_value=1.35
 if not tr:
     bpy.ops.mesh.primitive_plane_add(size=400);g=bpy.context.object;M=simpl('sol',(.20,.15,.10),.95);n=M.node_tree;t=n.nodes.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=1.2;t.inputs['Detail'].default_value=12;t.inputs['Roughness'].default_value=.7;tc=n.nodes.new('ShaderNodeTexCoord');n.links.new(tc.outputs['Object'],t.inputs['Vector']);r=n.nodes.new('ShaderNodeValToRGB');r.color_ramp.elements[0].color=(.09,.07,.04,1);r.color_ramp.elements[1].color=(.34,.27,.17,1);r.color_ramp.elements[0].position=.35;r.color_ramp.elements[1].position=.65;n.links.new(t.outputs[0],r.inputs[0]);n.links.new(r.outputs[0],n.nodes['Principled BSDF'].inputs['Base Color']);b=n.nodes.new('ShaderNodeBump');b.inputs['Distance'].default_value=.12;n.links.new(t.outputs[0],b.inputs['Height']);n.links.new(b.outputs[0],n.nodes['Principled BSDF'].inputs['Normal']);g.data.materials.append(M)
 else:
-    S.render.film_transparent=True;bpy.ops.mesh.primitive_plane_add(size=200);bpy.context.object.is_shadow_catcher=True
+    S.render.film_transparent=True
+    if not (sp.get('apa') or sp.get('aer')):bpy.ops.mesh.primitive_plane_add(size=200);bpy.context.object.is_shadow_catcher=True
 S.render.engine='CYCLES';S.cycles.samples=int(a[8]);S.cycles.use_denoising=True;S.cycles.use_adaptive_sampling=True;S.render.resolution_x=W_;S.render.resolution_y=H_;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=sp.get('exp',0.);S.render.image_settings.file_format='PNG';S.render.filepath=a[2]
 if 'anim' not in a:bpy.ops.render.render(write_still=True)
 else:

@@ -10,7 +10,7 @@ def ik(h,t,a,b,fata):                    # genunchi in fata/spate
     d=t-h;D=min(np.hypot(d[0],d[2]),(a+b)*.998);c=(a*a+D*D-b*b)/(2*a*D);A=np.arccos(np.clip(c,-1,1));u=ang(d)
     an=u-A if fata else u+A;return h+a*np.array([np.cos(an),0,-np.sin(an)])
 def poza(d,sp,mod,f):
-    P=SP[sp];J=json.loads(str(d['J']));B=[str(x) for x in d['b']];T={};tw=2*np.pi*f
+    J=json.loads(str(d['J']));P=J.get('mers') or SP[sp];B=[str(x) for x in d['b']];T={};tw=2*np.pi*f
     merg=mod=='mers'
     bob=np.array([0,0,P['bob']*np.cos(2*tw)]) if merg else np.array([0,0,.012*np.sin(tw)])
     yaw=.02*np.sin(tw) if merg else 0;rol=0
@@ -48,9 +48,21 @@ def poza(d,sp,mod,f):
     return R,J,bob,tw
 def fa(bpy,S,o,PI,d,a,Vector):
     from mathutils import Matrix
-    sp=os.path.basename(a[1])[:-4];out=a[2];mod=a[a.index('anim')+1];fr=a[a.index('anim')+2];N=SP[sp]['N'] if mod=='mers' else 16
+    sp=os.path.basename(a[1])[:-4];out=a[2];mod=a[a.index('anim')+1];fr=a[a.index('anim')+2];J0=json.loads(str(d['J']));N=(J0.get('mers') or SP.get(sp) or J0)['N'] if mod=='mers' else (16 if sp in SP else 10)
     v=d['v'].astype(float);w=d['w'].astype(float);B=[str(x) for x in d['b']];base=[q.matrix_world.copy() for q,_ in PI]
+    if J0.get('fel'):N=J0.get('N',20)
+    cg={}
     for i in (range(N) if fr=='*' else [int(x) for x in fr.split(',')]):
+        if J0.get('fel'):
+            fD=deform(J0,2*np.pi*i/N);V=fD(v,{b:w[:,j] for j,b in enumerate(B)});o.data.vertices.foreach_set('co',V.astype('f4').ravel());o.data.update()
+            for (q,b),M in zip(PI,base):   # dintii, ochii si ghearele: fiecare varf trece prin aceeasi deformare
+                p0=np.array(M.translation)
+                if np.linalg.norm(p0)>1e-6:   # ochii: pozitie proprie, irisul e in coordonatele obiectului
+                    e=.02;Q=fD(np.array([p0,p0+[e,0,0],p0+[0,e,0],p0+[0,0,e]]),{x:np.full(4,float(x==b)) for x in B});A=np.stack([(Q[1]-Q[0])/e,(Q[2]-Q[0])/e,(Q[3]-Q[0])/e],1);q.matrix_world=Matrix(np.r_[np.c_[A,Q[0]-A@p0],[[0,0,0,1]]].tolist())@M;continue
+                if id(q) not in cg:cg[id(q)]=np.array([list(M@x.co) for x in q.data.vertices]);q.matrix_world=Matrix.Identity(4)
+                R0=cg[id(q)];c0=R0.mean(0);e=.02;Q=fD(np.array([c0,c0+[e,0,0],c0+[0,e,0],c0+[0,0,e]]),{x:np.full(4,float(x==b)) for x in B});A=np.stack([(Q[1]-Q[0])/e,(Q[2]-Q[0])/e,(Q[3]-Q[0])/e],1)
+                q.data.vertices.foreach_set('co',(Q[0]+(R0-c0)@A.T).astype('f4').ravel());q.data.update()
+            S.render.filepath=out.replace('#',f'{i:02d}');bpy.ops.render.render(write_still=True);continue
         T,J,bob,tw=poza(d,sp,mod,i/N);g=lambda b:T.get(b,T['tr'])
         V=np.zeros_like(v)
         for j,b in enumerate(B):
@@ -72,3 +84,16 @@ def fa(bpy,S,o,PI,d,a,Vector):
                 c_=np.array(J['cap'])+bob;z=f0(c_[None],np.array([1.]))[0]-c_;Y=Ry(A);X=Matrix(np.r_[np.c_[Y,c_+z-Y@c_],[[0,0,0,1]]].tolist())@X
             q.matrix_world=X@M
         S.render.filepath=out.replace('#',f'{i:02d}');bpy.ops.render.render(write_still=True)
+
+def deform(J,tw):     # inot si zbor: deformari netede pe tot corpul
+    f=J['fel'];x1=J['nas'];L=J['lung']
+    def inot(v,w):
+        s=np.clip((x1-v[:,0])/L,0,1.1);A=J['amp']*L*(.10+.05*(s<0)+.9*np.maximum(s-.12,0)**1.7);V=v.copy();V[:,1]+=A*np.sin(tw-J['und']*s)-J['amp']*L*.10*np.sin(tw);V[:,2]+=.006*L*np.sin(tw*1.+.5)
+        for b,(r,ph,am) in J.get('lop',{}).items():
+            if b not in w:continue
+            r=np.array(r);z=1 if b[1]=='l' else -1;a=am*np.sin(tw+ph)*z;c,s_=np.cos(a),np.sin(a);d=V-r;far=np.clip(np.abs(d[:,1:2])/ .5,0,1);tt=.30*np.cos(tw+ph)*am/.5*far[:,0];Q=np.stack([d[:,0]*np.cos(tt)+d[:,2]*np.sin(tt),d[:,1],-d[:,0]*np.sin(tt)+d[:,2]*np.cos(tt)],1);Q=np.stack([Q[:,0],Q[:,1]*c-Q[:,2]*s_,Q[:,1]*s_+Q[:,2]*c],1)+r;V=V+w[b][:,None]*(Q-V)
+        return V
+    def zbor(v,w):
+        y=np.abs(v[:,1]);z=np.sign(v[:,1]);y0=J['umar'];q=np.maximum(y-y0,0);am=J['amp'];V=v.copy();n=40;ymx=J['anv'];g=np.linspace(0,ymx,n);th=am*np.sin(tw-.9*g/ymx)*(.55+.6*g/ymx)+.10;cy=np.r_[0,np.cumsum(np.cos(th[:-1])*np.diff(g))];cz=np.r_[0,np.cumsum(np.sin(th[:-1])*np.diff(g))]
+        qi=np.interp(q,g,cy);zi=np.interp(q,g,cz);V[:,1]=z*(np.minimum(y,y0)+qi);V[:,2]+=zi-.10*am*np.sin(tw)*2.2;return V
+    return zbor if f=='zbor' else inot

@@ -1,0 +1,16 @@
+trilobite solzi Idle sub=0 misc=sarpe amp=.2 apa=1 b=.3 sz=90 az=60 el=24 dur=4
+anomalo piele Swim sub=0 misc=inot amp=.5 apa=1 r=.3 dur=2.6 az=62 el=14 oc=.455,.215,.11,.030
+ammonite solzi Swim sub=0 misc=sta amp=.4 apa=1 b=.2 sz=90 r=.35 dur=4
+ortho piele Swim sub=0 misc=inot amp=.15 apa=1 r=.35 dur=4 az=72
+jawless solzi Swim sub=0 misc=unda apa=1 b=.2 sz=70 r=.45 dur=2 oc=.38,.10,.05,.014
+placoderm piele Swim sub=0 misc=unda amp=.7 apa=1 b=.5 r=.5 dur=2.6 oc=.45,.14,.10,.022
+dimetro solzi Idle sub=0 misc=sta b=.5 sz=60 r=.6 dur=4 oc=.70,.07,.47,.016
+tetrapod solzi Idle sub=0 misc=sta b=.35 sz=60 r=.3 dur=4 oc=.68,.09,.27,.016
+dragonfly piele Fly sub=0 misc=zbor amp=.5 r=.25 dur=.5 az=50 el=20
+eurypterid solzi Idle sub=0 misc=sarpe amp=.3 apa=1 b=.3 sz=60 r=.35 az=60 el=22 dur=4
+archae blana Idle sub=0 misc=sta fur=.022 n=80000 fir=2 dur=3 oc=.235,.03,.495,.009 lung=np.where(z<.42,.25,1)
+ape blana Idle sub=0 misc=sta fur=.03 n=260000 fir=.8 k0=.3 dur=4 az=62 oc=.48,.045,1.03,.012 fara=(l>.045)&(y<.3) rf=.85 lung=np.where(x*0+y<.3,.5,1)
+mammoth blana Idle sub=0 misc=sta fur=.05 n=300000 fir=.9 k0=.3 dur=4 lung=np.where(y<.24,.25,np.where(z<.55,1,.75)) fara=l>.25 oc=.97,.2,1.76,.022
+tiger blana Idle sub=0 misc=sta n=260000 fir=.7 k0=.35 fur=.012 dur=4 oc=.895,.065,.91,.0125 iris=.55,.38,.06
+jaguar blana Idle sub=0 misc=sta n=260000 fir=.7 k0=.35 fur=.009 dur=4 oc=.895,.065,.91,.0125 iris=.55,.38,.06
+saber blana Idle sub=0 misc=sta n=260000 fir=.7 k0=.35 fur=.014 fara=(z<.72)&(y<.13)&(l>.3) dur=4 oc=.895,.065,.91,.0125 iris=.55,.38,.06

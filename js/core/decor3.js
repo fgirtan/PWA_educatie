@@ -1,0 +1,103 @@
+/* ============================================================
+   DECOR3 — natura realistă: dealuri, pajiști, nori, soare și plante modelate 3D și randate (documentar/vg)
+   Înlocuiește desenele lui Art.land / field / cloud / star / smoke și plantele din Creatures, cu aceleași apeluri.
+   Până se încarcă o imagine (sau cu ?clasic) rămâne desenul vechi. Sursele: documentar/surse/vg.
+   ============================================================ */
+(function () {
+  const A = window.Art, C = window.Creatures; if (!A || !A.REAL || !A.land) return;
+  const hexa = (q) => { const m = /rgb\w*\((\d+),\s*(\d+),\s*(\d+)/.exec(q); return m ? [+m[1], +m[2], +m[3]] : A.hex(q) || [128, 128, 128]; }, rgba = (q, a) => 'rgba(' + hexa(q).join(',') + ',' + a + ')', mix = (a, b, u) => { const p = hexa(a), q = hexa(b); return 'rgb(' + p.map((v, i) => Math.round(v + (q[i] - v) * u)).join(',') + ')'; };
+  const TAU = Math.PI * 2, TW = 1600, TH = 250, BASE = 240, IMG = {}; let tm = 0;
+  /* plantă: [lățime, înălțime imagine, sol x, sol y] */
+  const Q = {"acacia": [360, 226, 0.537, 0.988], "brad": [420, 735, 0.46, 0.988], "bradnins": [360, 527, 0.487, 0.986], "charnia": [300, 603, 0.5, 0.981], "cooksonia": [260, 173, 0.477, 0.976], "coral_mov": [300, 207, 0.508, 0.875], "coral_roz": [260, 181, 0.508, 0.876], "feriga": [420, 189, 0.489, 0.609], "floare_alb": [460, 627, 0.467, 0.988], "floare_galben": [460, 623, 0.467, 0.988], "floare_mov": [460, 623, 0.466, 0.988], "floare_rosu": [460, 625, 0.467, 0.988], "floare_roz": [460, 625, 0.466, 0.988], "kelp": [460, 776, 0.474, 0.986], "lepido": [360, 910, 0.547, 0.983], "muschi": [260, 128, 0.505, 0.626], "palmier": [420, 690, 0.326, 0.988], "stejar": [420, 394, 0.46, 0.977], "stroma": [260, 177, 0.474, 0.63]};
+  /* ce era pregătit cu desenul vechi se redesenează când sosesc imaginile */
+  const gata = () => { clearTimeout(tm); tm = setTimeout(() => { A.flush(); window.dispatchEvent(new Event('resize')); }, 120); };
+  function im(f, liv) {
+    const r = IMG[f] || (IMG[f] = {});
+    if (!r.cer) { r.cer = 1; const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => { }).then(() => { r.img = i; if (!liv) gata(); }); }; i.onerror = () => { r.nu = 1; }; i.src = 'documentar/vg/' + f + '.webp'; }
+    return r.img;
+  }
+  /* ---------- dealurile ---------- */
+  const SEZ = { toamna: 'toamna', iarna: 'iarna', vulcan: 'toamna' };
+  const TON = { primavara: [['source-atop', 'rgba(190,225,110,0.16)']], amurg: [['source-atop', 'rgba(58,52,104,0.5)']], furtuna: [['source-atop', 'rgba(44,56,74,0.6)']], lavanda: [['source-atop', 'rgba(150,118,190,0.2)']], vulcan: [['source-atop', 'rgba(104,86,112,0.45)']], litoral: [['source-atop', 'rgba(190,220,220,0.14)']] };
+  const land0 = A.land, field0 = A.field;
+  function placa(nm, wild, pal, res) {
+    const sz = SEZ[pal] || 'vara', f = 's_' + nm + '_' + (nm === 'ridge' ? 'wild' : wild ? 'wild' : 'sat') + '_' + (nm === 'ridge' && sz === 'toamna' ? 'vara' : sz), i = im(f); if (!i) return null;
+    return A.cached('l3' + f + (TON[pal] ? pal : ''), TW * res, TH * res, (c, w, h) => {
+      c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, w, h);
+      for (const [op, col] of TON[pal] || []) { c.globalCompositeOperation = op; c.fillStyle = col; c.fillRect(0, 0, w, h); }
+      /* ceața depărtării: baza fiecărui plan se pierde ușor în aer */
+      const q = { ridge: 0.5, fields: 0.16, near: 0 }[nm]; if (q) { const g = c.createLinearGradient(0, h * 0.3, 0, h); const cc = pal === 'furtuna' || pal === 'amurg' ? '80,88,120,' : '205,222,230,'; g.addColorStop(0, 'rgba(' + cc + '0)'); g.addColorStop(1, 'rgba(' + cc + q + ')'); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    });
+  }
+  A.land = function (ctx, x0, x1, gy, s, scroll, o) {
+    o = o || {}; const wild = o.kind === 'wild', T = ctx.getTransform(), res = Math.min(1.8, Math.max(0.25, Math.ceil(s * Math.hypot(T.a, T.b) * 4) / 4)), L = [];
+    for (const [nm, par] of [['ridge', 0.05], ['fields', 0.17], ['near', 0.45]]) { if (o.skip === nm || (o.only && o.only !== nm)) continue; L.push([placa(nm, wild, o.pal, res), par]); }
+    if (L.some((l) => !l[0])) return land0(ctx, x0, x1, gy, s, scroll, o);
+    for (const [p, par] of L) { const w = TW * s, off = (((scroll || 0) * par + (o.shift || 0) * s) % w + w) % w; for (let x = x0 - off; x < x1; x += w) if (x + w > x0) ctx.drawImage(p, x, gy - BASE * s, w + 0.6, TH * s); }
+  };
+  /* ---------- pajiștea ---------- */
+  A.field = function (ctx, x0, x1, gy, y1, s, scroll, o) {
+    o = o || {}; const t = hexa(o.top || '#7cab57'), cald = t[0] > t[1] + 8, i = im('s_pajiste_sat_' + (cald ? 'toamna' : 'vara')); if (!i) return field0(ctx, x0, x1, gy, y1, s, scroll, o);
+    const w = TW * s * 0.8, h = Math.max(1, w * i.height / i.width), off = ((scroll || 0) % w + w) % w; ctx.save(); ctx.beginPath(); ctx.rect(x0, gy, x1 - x0, y1 - gy); ctx.clip(); ctx.fillStyle = cald ? '#5d5526' : '#2f4a1c'; ctx.fillRect(x0, gy, x1 - x0, y1 - gy);
+    /* iarba din față e mai mare: rânduri suprapuse, tot mai apropiate */
+    for (let k = 0, y = gy; y < y1 && k < 4; y += h * (0.72 + k * 0.5), k++) { const ww = w * (1 + k * 0.7), hh = h * (1 + k * 0.7), of = off * (1 + k * 0.35) + k * 311 * s; for (let x = x0 - ((of % ww) + ww) % ww; x < x1; x += ww) if (k) ctx.drawImage(tivit(i, cald), x, y - hh * 0.1, ww + 0.6, hh); else ctx.drawImage(i, x, y, ww + 0.6, hh); }
+    if (o.top) { const g = ctx.createLinearGradient(0, gy, 0, gy + 260 * s); g.addColorStop(0, rgba(o.top, 0.3)); g.addColorStop(1, rgba(o.bot || o.top, 0.42)); ctx.fillStyle = g; ctx.fillRect(x0, gy, x1 - x0, y1 - gy); }
+    ctx.restore();
+  };
+  const tivit = (i, v) => A.cached('tiv' + v, i.width, i.height, (c, w, h) => { c.drawImage(i, 0, 0, w, h); const g = c.createLinearGradient(0, 0, 0, h * 0.22); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'destination-out'; c.fillStyle = g; c.fillRect(0, 0, w, h * 0.22); });
+  /* ---------- norii ---------- */
+  const cloud0 = A.cloud;
+  A.cloud = function (ctx, x, y, s, a, tint) {
+    if (!(s > 0.5)) return; const v = Math.abs(Math.round(s * 7.3)) % 3, i = im('nor' + v, 1); if (!i) return cloud0(ctx, x, y, s, a, tint);
+    const p = tint ? A.cached('n3' + v + tint, i.width, i.height, (c, w, h) => { c.drawImage(i, 0, 0, w, h); c.globalCompositeOperation = 'multiply'; c.fillStyle = tint; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0, w, h); }) : i;
+    const w = s * 3.05, h = w * i.height / i.width; ctx.save(); ctx.globalAlpha *= a === undefined ? 0.95 : a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(p, x - w / 2, y + 0.52 * s - h * 0.93, w, h); ctx.restore();
+  };
+  /* ---------- Soarele și stelele: miez orbitor, granulație, margine mai închisă, coroană ---------- */
+  function zgomot(n, sd) { return A.cached('zg' + n + sd, n, n, (c) => { const d = c.createImageData(n, n), g = 24, r = (x, y) => { const q = Math.sin(((x % g) + g) % g * 127.1 + ((y % g) + g) % g * 311.7 + sd) * 43758.5453; return q - Math.floor(q); };
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let d1 = 9, d2 = 9; const u = x / n * g, v = y / n * g, a = Math.floor(u), b = Math.floor(v); for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const q = Math.hypot(a + k + r(a + k, b + j) - u, b + j + r(a + k + 57, b + j + 13) - v); if (q < d1) { d2 = d1; d1 = q; } else if (q < d2) d2 = q; } const m = Math.min(1, (d2 - d1) * 2.6), w = 0.5 + 0.5 * Math.sin(x / n * TAU * 2 + Math.sin(y / n * TAU * 3) * 1.5), i = (y * n + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255 * (0.35 + 0.65 * m) * (0.75 + 0.25 * w); d.data[i + 3] = 255; } c.putImageData(d, 0, 0); }); }
+  const star0 = A.star;
+  A.star = function (ctx, cx, cy, R, t, cols, o) {
+    o = o || {}; if (!(R > 0.3)) return; const len = o.len === undefined ? 1 : o.len, k = (q, a) => rgba(q, a), px = R * Math.hypot(ctx.getTransform().a, ctx.getTransform().b);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const Rc = R * (1.7 + len * 1.5), pul = 1 + 0.03 * Math.sin(t * 1.3);
+    let g = ctx.createRadialGradient(cx, cy, R * 0.86, cx, cy, Rc * pul); g.addColorStop(0, k(cols[1], 0.75)); g.addColorStop(0.1, k(cols[2], 0.42)); g.addColorStop(0.4, k(cols[3], 0.13)); g.addColorStop(1, k(cols[3], 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rc * pul, 0, TAU); ctx.fill();
+    /* razele coroanei: fire subțiri care pâlpâie */
+    if (px > 14 && !o.face) { ctx.lineCap = 'round'; for (let i = 0; i < 90; i++) { const a = i / 90 * TAU + Math.sin(i * 7.7) * 0.08 + t * 0.01, l = R * (0.18 + len * 0.55 * (0.45 + 0.55 * Math.abs(Math.sin(i * 2.4 + t * 0.35)))), x = Math.cos(a), y = Math.sin(a), q = ctx.createLinearGradient(cx + x * R * 0.96, cy + y * R * 0.96, cx + x * (R + l), cy + y * (R + l)); q.addColorStop(0, k(cols[1], 0.1)); q.addColorStop(1, k(cols[3], 0)); ctx.strokeStyle = q; ctx.lineWidth = R * 0.075; ctx.beginPath(); ctx.moveTo(cx + x * R * 0.96, cy + y * R * 0.96); ctx.lineTo(cx + x * (R + l), cy + y * (R + l)); ctx.stroke(); } }
+    ctx.restore(); ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU);
+    /* Soarele de pe cer: orbitor, cu marginea topită în lumină */
+    if (o.face) { g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.12); g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, mix(cols[0], '#ffffff', 0.78)); g.addColorStop(0.86, mix(cols[0], '#ffffff', 0.35)); g.addColorStop(1, rgba(cols[1], 0)); ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, TAU); ctx.fillStyle = g; ctx.fill(); ctx.restore(); return; }
+    g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, mix(cols[0], '#ffffff', 0.55)); g.addColorStop(0.62, mix(cols[0], '#ffffff', 0.18)); g.addColorStop(0.88, cols[1]); g.addColorStop(1, cols[2]); ctx.fillStyle = g; ctx.fill();
+    if (px > 20 && !o.face) { ctx.clip(); const z = zgomot(256, 3), m = R * 2.3, d = (t * R * 0.012) % m; ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha *= 0.26; for (let x = -1; x < 2; x++) ctx.drawImage(z, cx - m / 2 + x * m + d, cy - m / 2, m + 0.5, m); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.55; ctx.drawImage(z, cx - m * 0.62 - d * 0.1, cy - m * 0.6, m * 1.25, m * 1.25); }
+    ctx.restore();
+  };
+  /* ---------- fumul: rotocoale moi ---------- */
+  A.smoke = function (ctx, x, y, r, col, rot) {
+    if (!(r > 0.4)) return; const p = A.cached('fum' + col, 160, 160, (c, n) => { let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 34; i++) { const a = R() * TAU, d = Math.sqrt(R()) * n * 0.27, q = n * (0.10 + R() * 0.13), X = n / 2 + Math.cos(a) * d, Y = n / 2 + Math.sin(a) * d, v = ((u) => mix(col, u > 0 ? '#ffffff' : '#000000', Math.abs(u)))((0.5 - Y / n) * 0.7 + (R() - 0.5) * 0.14), g = c.createRadialGradient(X - q * 0.25, Y - q * 0.3, 0, X, Y, q); g.addColorStop(0, rgba(v, 0.55)); g.addColorStop(0.5, rgba(v, 0.3)); g.addColorStop(1, rgba(v, 0)); c.fillStyle = g; c.fillRect(0, 0, n, n); } });
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(rot || 0) * 0.5); const w = r * 3.3; ctx.drawImage(p, -w / 2, -w / 2, w, w); ctx.restore();
+  };
+  /* ---------- plantele ---------- */
+  const has = (...l) => l[Math.abs(Math.round(l.pop())) % l.length];
+  const hue = (c) => { const q = hexa(c), m = Math.max(q[0], q[1], q[2]), n = Math.min(q[0], q[1], q[2]), d = m - n || 1; let h = m === q[0] ? (q[1] - q[2]) / d : m === q[1] ? 2 + (q[2] - q[0]) / d : 4 + (q[0] - q[1]) / d; return [(h * 60 + 360) % 360, d / (m || 1), m]; };
+  const fl = (c) => { const [h, s] = hue(c || '#ff7fb0'); return s < 0.18 ? 'alb' : h < 18 || h > 352 ? 'rosu' : h < 75 ? 'galben' : h > 235 && h < 300 ? 'mov' : 'roz'; };
+  /* [imaginea, înălțimea (unități), mișcarea la vânt] */
+  const PL = {
+    tree: (o) => { if (o.v === 'acacia') return ['acacia', 92, 0.01]; if (o.fruit) return ['mar', 92, 0.012]; const [h, s, m] = hue(o.color || '#4a9a3e'); if (o.color && (h > 300 || h < 8) && m > 190) return ['primavara', 94, 0.012]; if (o.color && h < 58) return ['toamna', 96, 0.012]; if (o.color && m > 215 && s < 0.2) return ['iarna', 94, 0.008]; return [has('stejar', 'copac2', o.seed || 0), 98, 0.012]; },
+    conifer: (o) => [o.snow ? 'bradnins' : has('brad', 'brad2', o.seed || 0), 106, 0.01],
+    palm: (o) => ({ treefern: ['ferigaarb', 118, 0.014], lepido: ['lepido', 126, 0.008], cycad: ['cicas', 78, 0.012] })[o.v] || [has('palmier', 'palmier2', o.seed || 0), 122, 0.018],
+    fern: () => ['feriga', 84, 0.02], grass: (o) => { if (o.v === 'grain') return ['grau', 96, 0.04]; const h = hue(o.color || '#6aa83a')[0]; return [h < 62 ? 'savana' : 'iarba', 88, 0.045]; },
+    flower: (o) => ['floare_' + fl(o.color), 100, 0.035], sprout: (o) => o.v === 'cooksonia' ? ['cooksonia', 74, 0.02] : ['muschi', 40, 0],
+    algae: () => ['kelp', 112, 0.07], coral: (o) => { const h = hue(o.color || '#ff7f6e')[0]; return ['coral_' + (h > 14 && h < 70 ? 'portocaliu' : h > 220 && h < 325 ? 'mov' : 'roz'), 74, 0]; }, stroma: () => ['stroma', 54, 0], charnia: () => ['charnia', 98, 0.03]
+  };
+  if (C) {
+    const noi = {};
+    for (const n in PL) { const vechi = C[n]; if (!vechi) continue;
+      noi[n] = C[n] = function (ctx, x, y, size, t, o) {
+        o = o || {}; const [f, H, v] = PL[n](o), q = Q[f], i = q && im('p_' + f, 1); if (!i) return vechi(ctx, x, y, size, t, o);
+        const h = H * size / 100 / q[3], w = h * q[0] / q[1], sg = o.face !== undefined ? o.face : o.flip ? -1 : 1; ctx.save(); ctx.translate(x, y); if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha; if (o.rot) ctx.rotate(o.rot * (sg < 0 ? -1 : 1)); ctx.scale(Math.abs(sg) < 0.06 ? 0.06 : sg, 1);
+        /* vântul: înclinare crescătoare spre vârf (fâșii), nu o rotire rigidă */
+        const am = v * (n === 'algae' ? 1 : o.wind === undefined ? 1 : o.wind), s0 = o.seed || 0, px = h * Math.hypot(ctx.getTransform().c, ctx.getTransform().d); ctx.imageSmoothingQuality = 'high';
+        if (am < 0.015 || px < 46) { ctx.transform(1, 0, -Math.sin((t || 0) * 1.1 + s0 * 1.7) * am, 1, 0, 0); ctx.drawImage(i, -w * q[2], -h * q[3], w, h); }
+        else { const N = Math.min(28, Math.max(8, Math.round(px / 9))), ih = i.height / N, dh = h / N; for (let k = 0; k < N; k++) { const u = 1 - (k + 0.5) / N, dx = h * am * (u * u * Math.sin((t || 0) * 1.25 + s0 * 1.7 - u * 2) + 0.25 * u * Math.sin((t || 0) * 2.3 + s0)); ctx.drawImage(i, 0, k * ih, i.width, Math.min(ih + 1, i.height - k * ih), -w * q[2] + dx, -h * q[3] + k * dh, w, dh + Math.min(1, dh / ih)); } }
+        ctx.restore();
+      }; }
+  }
+})();

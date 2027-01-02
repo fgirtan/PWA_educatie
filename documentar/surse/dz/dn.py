@@ -12,7 +12,7 @@ class G:
     def pts(s,a,b):
         g=np.meshgrid(*[s.lo[i]+s.h*np.arange(a[i],b[i]) for i in range(3)],indexing='ij');return np.stack([x.ravel() for x in g],1)
     def add(s,F,lo,hi,k,bone,sub=False):
-        m=.35;a,b=s.box(np.array(lo)-m,np.array(hi)+m)
+        m=max(.35,k*1.6);a,b=s.box(np.array(lo)-m,np.array(hi)+m)
         if (b<=a).any():return
         P=s.pts(a,b);d=F(P).astype('f4').reshape(b-a);sl=tuple(slice(i,j) for i,j in zip(a,b));o=s.f[sl]
         if sub:d=-d;h=np.clip(.5-.5*(o-d)/k,0,1) if False else np.clip(.5+.5*(d-o)/k,0,1);s.f[sl]=o*(1-h)+d*h+k*h*(1-h)

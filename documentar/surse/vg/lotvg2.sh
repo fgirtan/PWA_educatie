@@ -1,0 +1,1 @@
+for n in floare_roz floare_rosu floare_galben floare_mov floare_alb kelp coral_roz coral_portocaliu coral_mov stroma charnia muschi cooksonia; do ../proto/bv/bin/python planta.py $n 460 40 2>&1 | grep -E Error; done; echo gata2

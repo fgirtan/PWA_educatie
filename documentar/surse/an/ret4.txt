@@ -1,0 +1,29 @@
+lizard solzi Idle sub=0 misc=sta amp=.8 b=.4 sz=110 r=.55 dur=4 oc=.45,.07,.205,.013 el=10
+tortoise solzi Idle sub=0 misc=sta b=.3 sz=50 r=.55 dur=5 oc=.69,.075,.40,.012
+tuna piele Swim sub=0 misc=unda apa=1 r=.25 b=.08 dur=1.4 oc=.56,.09,.02,.018
+viper piele Swim sub=0 misc=unda apa=1 r=.2 b=.2 dur=2.4 oc=.53,.075,.065,.022 iris=.6,.7,.6
+snailfish piele Swim sub=0 misc=unda apa=1 r=.25 b=.06 sss=.4 dur=2.6 oc=.50,.16,.06,.014
+chick blana Idle sub=0 misc=sta fur=.05 n=240000 fir=.8 dur=2 oc=.20,.115,.64,.018 fara=(z<.17)|((y<.12)&(r<.82)&(g<.36))
+tad1 piele Swim sub=0 misc=unda amp=1.3 apa=1 r=.25 b=.1 dur=1.2 oc=.24,.12,.07,.020 az=70 el=12
+tad2 piele Swim sub=0 misc=unda amp=1.2 apa=1 r=.25 b=.1 dur=1.3 oc=.24,.12,.07,.020 az=70 el=12
+tad3 piele Swim sub=0 misc=unda amp=.7 apa=1 r=.2 b=.1 dur=1.6 oc=.24,.10,.11,.026 iris=.6,.42,.1 az=70 el=12
+bear blana Idle o=polar fur=.022 n=220000 fir=.75 k0=.45 fara=l<.006 cul=np.where(l<.004,0.01,0.78),np.where(l<.004,0.01,0.73),np.where(l<.004,0.01,0.62)
+fox blana Idle o=arctic fur=.026 n=220000 fir=.7 k0=.12 cul=np.where((l<.03)&(z>.5)&(y<.2),0.01,0.82),np.where((l<.03)&(z>.5)&(y<.2),0.01,0.82),np.where((l<.03)&(z>.5)&(y<.2),0.01,0.8)
+frog piele Idle o=frogrosu b=.3 r=.2 cul=np.where(r>g,r,g*1.5),np.where(r>g,g,g*.12),np.where(r>g,b,b*.1)
+reef-fish solzi Swim apa=1 r=.35 b=.2 sz=80
+cleaner-shrimp piele Idle apa=1 r=.25
+pigeon blana Fly fur=.014 n=70000 fir=2
+horse blana Walk o=horse_w fur=.006 n=180000 fir=.7 k0=.2 cul=r*.9,g*.62,b*.45
+elephant piele Walk o=elephant_w b=.5 sf=40 sss=.02 r=.85
+giraffe blana Walk o=giraffe_w fur=.004 n=150000 fir=.6
+deer blana Walk o=deer_w fur=.009 n=220000 fir=.75 k0=.3 fara=z>.86;z<.05;l<.03 cul=r*.55,g*.5,b*.6
+rat blana Walk o=rat_w fur=.014 n=200000 fir=.7 k0=.2 cul=r*2.2+.03,g*1.9+.02,b*1.7+.012
+bear blana Idle o=panda fur=.022 n=220000 fir=.75 k0=.45 cul=np.where((l<.004)|(z<.42)&((y<.5)|(y>.6)|(z<.3))|(y>.24)&(y<.40)&(z<.97)|(y>.14)&(y<.26)&(z>.90)|(y>.085)&(y<.15)&(z>.74)&(z<.84)&(abs(x-.5)>.08),0.012,0.76),np.where((l<.004)|(z<.42)&((y<.5)|(y>.6)|(z<.3))|(y>.24)&(y<.40)&(z<.97)|(y>.14)&(y<.26)&(z>.90)|(y>.085)&(y<.15)&(z>.74)&(z<.84)&(abs(x-.5)>.08),0.011,0.73),np.where((l<.004)|(z<.42)&((y<.5)|(y>.6)|(z<.3))|(y>.24)&(y<.40)&(z<.97)|(y>.14)&(y<.26)&(z>.90)|(y>.085)&(y<.15)&(z>.74)&(z<.84)&(abs(x-.5)>.08),0.011,0.66)
+penguin blana Idle o=penguinpui fur=.02 n=220000 fir=.8 k0=.1 cul=np.where((r>b*2)&(z>.5),0.03,.22+.55*(l>.3)*(z>.7)),np.where((r>b*2)&(z>.5),0.03,.22+.55*(l>.3)*(z>.7)),np.where((r>b*2)&(z>.5),0.03,.23+.54*(l>.3)*(z>.7))
+chrysalis piele Idle sub=0 misc=sta amp=.2 az=5 el=4 r=.25 b=.05 sss=.3 dur=4
+omida piele Idle sub=0 misc=sta amp=.3 az=68 el=24 r=.45 b=.1 dur=4
+oua piele Idle sub=0 misc=sta amp=.3 az=68 el=38 r=.45 b=.1 dur=4
+anemone piele Idle sub=0 misc=unda amp=.35 az=60 el=14 apa=1 r=.3 b=.06 sss=.3 dur=4
+lilypad piele Idle sub=0 misc=sta amp=.0 az=60 el=16 r=.25 b=.15
+nest piele Idle sub=0 misc=sta amp=0 az=60 el=28 r=.6 b=.05
+hatch piele Idle sub=0 misc=sta amp=.5 az=60 el=14 r=.6 b=.05 dur=2 oc=.135,.09,.56,.014

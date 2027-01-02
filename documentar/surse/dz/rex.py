@@ -57,5 +57,5 @@ def M(v,w):
     up=up*(1-.0*up);mo=hc*sm(-np.hypot(L[:,0]-.5,(L[:,2]-.42)*1.6),-.32,-.08)*.0;fin=np.clip(hc*.9+w.get('alL',0),0,1)
     gura=hc*(np.abs(L[:,2]-Lm(L[:,0]))<.012)*(L[:,0]>.27)*(np.abs(L[:,1])<np.interp(L[:,0],xs,ys)-.012)
     return dict(umbra=up,tint=sm(v[:,2]-np.interp(v[:,0],[-7,-3,0,2.5,4],[3.2,2.95,3.1,3.0,3.8]),-.05,.45)*(1-hc)+hc*.35*sm(L[:,2],.3,.5),gura=gura*.9,fin=fin,corn=np.zeros(len(v)),model=mo)
-mat=dict(col=dict(burta=[.46,.37,.25],spate=[.17,.095,.042],pata=[.10,.06,.032],model=[.2,.06,.03],tint=[.022,.014,.010],corn1=[.2,.15,.1],corn2=[.07,.05,.04],gura=[.05,.018,.014]),solz=[30,95],rel=[.0028,.0015,.008,.030],pete=1.3,kpete=.45,dungi=1.5,kdungi=.95,iris=[.34,.15,.03],rug=.50,cute=2.6,hdr='../../l/sky.hdr',khdr=.9,soare=4.6,exp=.1)
+mat=dict(col=dict(burta=[.46,.37,.25],spate=[.17,.095,.042],pata=[.10,.06,.032],model=[.2,.06,.03],tint=[.022,.014,.010],corn1=[.2,.15,.1],corn2=[.07,.05,.04],gura=[.05,.018,.014]),solz=[30,95],rel=[.0028,.0015,.008,.030],pete=1.3,kpete=.45,dungi=1.5,kdungi=.95,iris=[.34,.15,.03],rug=.50,cute=2.6,hdr='/home/user/pwa_educatie/documentar/l/sky.hdr',khdr=.9,soare=4.6,exp=.1)
 k.gata('rex',mat,oc,M,D,cap=[3.75,0,3.95],coada=[-.8,0,3.1])

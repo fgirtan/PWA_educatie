@@ -1,0 +1,19 @@
+rhino piele Idle sub=0 misc=sta b=.45 sf=45 r=.85 dur=4 oc=1.38,.2,1.05,.022
+bison blana Idle sub=0 misc=sta fur=.03 n=260000 fir=.8 k0=.3 lung=np.where(y<.48,1,.35) dur=4 oc=1.28,.17,.93,.022
+llama blana Idle sub=0 misc=sta fur=.035 n=260000 fir=.8 k0=.3 lung=np.where((z>.28)&(y>.12),1,.2) fara=z<.03 dur=4 oc=.80,.07,1.615,.015
+kangaroo blana Idle sub=0 misc=sta fur=.014 n=220000 fir=.7 dur=4 oc=.37,.06,1.315,.014
+koala blana Idle sub=0 misc=sta fur=.04 n=220000 fir=.9 dur=4 az=52 oc=.22,.075,.755,.015
+squirrel blana Idle sub=0 misc=sta fur=.022 n=260000 fir=.8 lung=np.where(y>.66,2.6,.55) dur=2.6 az=70 oc=.115,.05,.495,.0125
+monkey blana Idle sub=0 misc=sta fur=.022 n=240000 fir=.8 k0=.3 az=50 dur=3 oc=.17,.03,.557,.0105
+snake solzi Idle sub=0 misc=sarpe b=.5 sz=110 r=.35 az=78 el=12 amp=.5 dur=5 oc=.588,.02,.188,.009,.0588
+rattle solzi Idle sub=0 misc=sarpe b=.6 sz=90 r=.5 az=70 el=14 dur=5 oc=.226,.025,.488,.009
+cobra solzi Idle sub=0 misc=sarpe b=.5 sz=90 r=.4 az=50 el=12 dur=5 oc=.226,.025,.488,.009
+scorp piele Idle sub=0 misc=sarpe r=.25 az=62 el=18 amp=.6 dur=3 oc=.145,.02,.11,.007
+seal piele Idle sub=0 misc=sta r=.4 b=.2 dur=5 oc=.985,.11,.525,.02
+whale piele Swim sub=0 misc=inot apa=1 r=.4 dur=5 az=70 oc=.93,.33,-.075,.014
+spermwhale piele Swim sub=0 misc=inot apa=1 r=.5 b=.6 dur=5 az=74 oc=.84,.28,-.05,.013
+eagle blana Fly sub=0 misc=zbor fur=.012 n=80000 fir=2 az=50 el=12 dur=1.6 oc=.365,.035,.07,.009 iris=.6,.4,.03
+squid piele Swim sub=0 misc=inot amp=.25 apa=1 r=.25 b=.12 dur=2.4 az=66 el=24 oc=-.245,.095,.012,.034 iris=.62,.60,.48
+dumbo piele Swim sub=0 misc=puls apa=1 r=.3 b=.12 sss=.25 az=38 el=8 dur=3 oc=.06,.165,.045,.034 iris=.03,.035,.05 adanc=.75
+angler piele Swim sub=0 misc=unda amp=.5 apa=1 b=.6 dur=2.4 az=62 oc=.27,.17,.14,.018 iris=.45,.55,.4
+cucumber piele Idle sub=0 misc=sta amp=.5 apa=1 b=.6 dur=5

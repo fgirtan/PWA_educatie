@@ -1,0 +1,34 @@
+deer blana Idle fur=.009 n=220000 fir=.75 k0=.3 fara=z>.86;z<.05;l<.03 cul=r*.55,g*.5,b*.6
+bear blana Idle fur=.022 n=220000 fir=.75 k0=.45 fara=l<.004 cul=r*1.9+.03,g*1.7+.015,b*1.5+.005
+giraffe blana Idle fur=.004 n=150000 fir=.6
+fox blana Idle fur=.022 n=200000 fir=.7 k0=.12
+zebra blana Idle fur=.006 n=180000 fir=.7
+horse blana Idle fur=.006 n=180000 fir=.7 k0=.2 cul=r*.9,g*.62,b*.45
+camel blana Idle fur=.012 n=180000 fir=.7 k0=.2
+lion blana Idle fur=.05 n=260000 fir=.8 k0=.5 lung=np.where((z>.5)&(y<.36)&(l<.3),1,np.where(y>.93,.5,.16))
+cat blana Idle fur=.016 n=200000 fir=.7 k0=.12
+elephant piele Idle b=.5 sf=40 sss=.02 r=.85
+owl blana Idle fur=.02 n=90000 fir=2.2 k0=.1
+parrot blana Idle fur=.022 n=60000 fir=2.5 k0=.07
+penguin blana Idle fur=.008 n=180000 fir=.7 k0=.1
+crow blana Idle fur=.022 n=60000 fir=2.2
+mountain-hare blana Idle fur=.02 n=200000 fir=.7 k0=.15
+rat blana Idle fur=.014 n=200000 fir=.7 k0=.2
+wolf blana Idle fur=.022 n=220000 fir=.7 k0=.4
+frog piele Idle b=.3 r=.25 sz=40
+crocodile solzi Idle b=.6 sz=55 r=.5
+sea-turtle solzi Swim b=.3 sz=30 apa=1
+dolphin piele Swim r=.3 apa=1 k0=.3 cul=r*.5,g*.55,b*.62
+reef-shark piele Swim r=.4 apa=1 k0=.3 cul=r*.5,g*.5,b*.5
+octopus piele Idle r=.35 apa=1 b=.5
+jellyfish piele Swim r=.15 apa=1 sss=.5 alfa=.75
+clownfish solzi Swim apa=1 r=.35 b=.15 sz=80
+mantis-shrimp piele Idle apa=1 r=.3
+bat blana Fly fur=.015 n=120000
+chicken blana Idle fur=.02 n=90000 fir=2
+honeybee blana Fly fur=.03 n=60000
+butterfly piele Idle
+swallowtail-caterpillar piele Walk
+garden-orb-weaver blana Idle fur=.008
+koi solzi Swim apa=1 r=.3 b=.2 sz=90
+shore-crab piele Idle r=.4
