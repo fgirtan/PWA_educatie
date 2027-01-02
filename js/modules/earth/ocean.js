@@ -103,6 +103,14 @@
       }
       /* submersibil de cercetare (tip „Alvin”) */
       function drawSub(x, y, t, k) {
+        if (Art.piese && Art.piese('sub_corp', 'sub_sfera')) {
+          ctx.save(); ctx.translate(x, y); ctx.scale(k * 1.35, k * 1.35); const pr = Math.abs(Math.sin(t * 18)); ctx.fillStyle = 'rgba(40,48,56,0.85)'; ctx.beginPath(); ctx.ellipse(-41, -2, 1.6, 4.5 * pr + 0.6, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(196,232,244,0.5)'; ctx.beginPath(); ctx.arc(11, -7, 13, 0, 7); ctx.fill(); Art.piesa(ctx, 'sub_corp', 0, 0, 0, 0.2);
+          ctx.save(); ctx.beginPath(); ctx.rect(3.5, -30, 40, 29.8); ctx.clip(); window.People.head(ctx, 11.5, -5.5, 7.4, t, { age: 'child', hair: '#4a2530', look: [0.7, 0.3] }); ctx.restore(); Art.piesa(ctx, 'sub_sfera', 0, 0, 0, 0.2);
+          const g = ctx.createRadialGradient(7, -13, 1, 11, -7, 13); g.addColorStop(0, 'rgba(255,255,255,0.42)'); g.addColorStop(0.35, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(210,240,250,0.16)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(11, -7, 12.6, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(11, -7, 10.6, 3.5, 4.3); ctx.stroke();
+          if (depth > 60) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = clamp((depth - 60) / 200, 0, 1); for (const [lx, ly] of [[24, -22.5], [30, -19.5]]) { const q = ctx.createRadialGradient(lx, ly, 0, lx, ly, 8); q.addColorStop(0, 'rgba(255,244,210,' + 0.95 * a + ')'); q.addColorStop(0.25, 'rgba(255,236,180,' + 0.45 * a + ')'); q.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(lx, ly, 8, 0, 7); ctx.fill(); } ctx.restore(); }
+          ctx.restore(); return;
+        }
         ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
         /* elice */
         const pr = Math.sin(t * 18);
@@ -137,23 +145,39 @@
           const sk = ctx.createLinearGradient(0, 0, 0, Math.max(1, sy)); sk.addColorStop(0, Art.SCENE.day[0]); sk.addColorStop(1, Art.SCENE.day[1]); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, Math.max(0, sy + 2));
           if (sy > 60) { Art.star(ctx, api.freeW * 0.8, sy * 0.35, Math.min(26, sy * 0.15), t, ['#ffd65a', '#ffb340', '#ffa63d', '#f07a30'], { len: 0.8, face: true }); }
           const wy = (x) => sy + Math.sin(x * 0.03 + t * 1.2) * 2.5 + Math.sin(x * 0.011 - t * 0.7) * 2;
+          const vas = !!Art.piese && Art.piese('vas'), vx = api.freeW * 0.2, vk = clamp(U / 260, 0.9, 1.6) * 0.235;
+          if (Art.REAL && sy > 50) { const nk = clamp(U / 300, 0.6, 1.6); for (const [u, v, q] of [[0.12, 0.62, 30], [0.42, 0.5, 44], [0.62, 0.72, 24]]) Art.cloud(ctx, ((u * W + t * 3) % (W * 1.2)) - W * 0.1, sy * v, q * nk, 0.9); }
+          if (vas) { ctx.save(); ctx.translate(vx, wy(vx) + 2); ctx.rotate(Math.sin(t * 1.2) * 0.02); Art.piesa(ctx, 'vas', 0, -22 * vk, 0, vk); ctx.restore(); }
                     const sg = ctx.createLinearGradient(0, sy - 4, 0, sy + 60); sg.addColorStop(0, '#5ec0ea'); sg.addColorStop(1, rgb(waterColor(140))); ctx.fillStyle = sg;
           ctx.save(); ctx.beginPath(); ctx.moveTo(0, sy + 70); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, wy(x)); ctx.lineTo(W, sy + 70); ctx.closePath(); ctx.fill(); ctx.restore();
-          ctx.strokeStyle = 'rgba(240,250,255,0.85)'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, wy(x)); ctx.stroke();
+          if (Art.REAL) { const q = ctx.createLinearGradient(0, sy - 3, 0, sy + 26); q.addColorStop(0, 'rgba(214,246,255,0.55)'); q.addColorStop(0.3, 'rgba(140,214,240,0.28)'); q.addColorStop(1, 'rgba(80,170,215,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(0, sy + 28); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, wy(x)); ctx.lineTo(W, sy + 28); ctx.closePath(); ctx.fill(); }
+          ctx.strokeStyle = 'rgba(240,250,255,0.85)'; ctx.lineWidth = Art.REAL ? 1.2 : 2; ctx.beginPath(); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, wy(x)); ctx.stroke();
           /* barca de pe suprafață (de unde pornește scufundarea) */
           const bx = api.freeW * 0.2, by = wy(bx);
+          if (!vas) {
           ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.sin(t * 1.2) * 0.03);
           ctx.fillStyle = '#e8ecef'; ctx.fillRect(-10, -22, 26, 12); ctx.fillStyle = '#3a5a7a'; ctx.fillRect(-6, -19, 6, 4); ctx.fillRect(3, -19, 6, 4);
           ctx.beginPath(); ctx.moveTo(-36, -10); ctx.lineTo(40, -10); ctx.lineTo(30, 6); ctx.lineTo(-30, 6); ctx.closePath(); ctx.fillStyle = '#2a4a6a'; ctx.fill(); ctx.fillStyle = '#d24a2a'; ctx.fillRect(-33, -10, 72, 4);
           ctx.restore();
+          }
+        }
+        /* razele de soare care pătrund în apă: se sting până pe la 200 m */
+        if (Art.REAL && dTop < 260) {
+          const sus = Math.max(0, sy), jos = yOf(230), n = 9; if (jos > 0) { ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, sy + 3), W, H); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < n; i++) { const x0 = W * ((i + 0.5) / n) + Math.sin(t * 0.17 + i * 2.1) * W * 0.03, w0 = W * (0.012 + 0.014 * ((i * 7) % 5) / 4), L = (jos - sy) * (0.55 + 0.45 * ((i * 5) % 7) / 6), dx = (x0 / W - 0.8) * L * 0.75, a = 0.11 + 0.07 * Math.sin(t * 0.45 + i * 1.7); const g = ctx.createLinearGradient(0, sy, 0, sy + L); g.addColorStop(0, 'rgba(190,236,255,' + a + ')'); g.addColorStop(0.5, 'rgba(120,200,240,' + a * 0.4 + ')'); g.addColorStop(1, 'rgba(90,180,230,0)'); ctx.fillStyle = g; for (const q of [1, 0.55]) { ctx.beginPath(); ctx.moveTo(x0 - w0 * q, sy); ctx.lineTo(x0 + w0 * q, sy); ctx.lineTo(x0 + dx + w0 * 4.2 * q, sy + L); ctx.lineTo(x0 + dx - w0 * 4.2 * q, sy + L); ctx.closePath(); ctx.fill(); } }
+            ctx.restore(); }
         }
         /* fundul mării (Groapa Marianelor) */
         const fy = yOf(MAX + 80);
         if (fy < H) {
+          const fund = (x) => fy - 40 * Math.max(0, 1 - x / (W * 0.25)) - 40 * Math.max(0, (x - W * 0.75) / (W * 0.25)) + Math.sin(x * 0.07) * 4 + Math.sin(x * 0.013 + 2) * 7, fs = clamp(U / 300, 0.6, 1.5);
+          let real = false; if (Art.REAL && Art.strat) { ctx.save(); ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, fund(x)); ctx.lineTo(W, H); ctx.closePath(); ctx.clip(); real = Art.strat(ctx, 'nisip', 0, W, fy - 60, H, 0.75 * fs, { off: 300, ton: ['rgba(10,26,44,0.55)', 'rgba(4,10,20,0.45)'] }); ctx.restore(); }
+          if (real) for (let i = 0; i < 7; i++) { const x = W * ((i * 0.37 + 0.06) % 1), m = (26 + (i * 17) % 40) * fs, y = fund(x) + 8 + (i * 29) % 40; Art.groundShadow(ctx, x, y, m * 0.55, m * 0.09, 0.5); Art.ob(ctx, 'piatra' + (1 + i % 3), x, y + m * 0.06, m); }
+          else {
           const fg = ctx.createLinearGradient(0, fy - 30, 0, H); fg.addColorStop(0, '#4a4234'); fg.addColorStop(1, '#1a1712');
           ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, fy - 40);
           for (let x = 0; x <= W; x += 20) ctx.lineTo(x, fy - 40 * Math.max(0, 1 - x / (W * 0.25)) - 40 * Math.max(0, (x - W * 0.75) / (W * 0.25)) + Math.sin(x * 0.07) * 4);
-          ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+          ctx.lineTo(W, H); ctx.closePath(); ctx.fill(); }
         }
         /* „zăpadă marină” — fulgi rari de materie care cad spre fund (doar sub 200 m) */
         if (depth > 200) { ctx.fillStyle = 'rgba(220,230,240,' + (0.35 * clamp((depth - 200) / 400, 0, 1)).toFixed(2) + ')'; for (const s of snow) { const yy = (s[1] * H + t * 6 * s[2] + depth * 0.1) % H, xx = (s[0] * W + Math.sin(t * 0.3 + s[1] * 9) * 4); ctx.beginPath(); ctx.arc(xx, yy, s[2] * 0.8, 0, 7); ctx.fill(); } }

@@ -120,10 +120,8 @@
     /* cablul de frână și sonerie */
     ctx.strokeStyle = 'rgba(30,32,38,0.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(BAR[0] + 6, BAR[1] + 6); ctx.bezierCurveTo(BAR[0] + 26, BAR[1] + 50, HB[0] + 22, HB[1] - 6, HB[0] + 8, HB[1] + 22); ctx.stroke();
   }
-  /* bicicleta modelată 3D și randată pe piese (documentar/bi, sursa: documentar/surse/ob/bici.py): fiecare piesă are colțul, lățimea și înălțimea față de axul ei */
-  const BQ = {"brat":[-7.0,-8.6,13.9,63.2],"cadru":[-222.0,-279.5,395.5,203.0],"cauciuc":[-102.3,-102.3,204.6,204.5],"foaie34":[-37.0,-36.9,74.0,73.7],"foaie50":[-52.2,-52.1,104.4,104.2],"manivela":[-9.0,-7.7,68.0,15.4],"pedala":[-20.0,-6.7,40.0,13.4],"pin13":[-16.7,-17.0,33.7,33.9],"pin17":[-20.6,-20.8,41.4,41.6],"pin21":[-24.4,-24.6,49.1,49.2],"pin26":[-29.4,-29.2,58.8,58.4],"pin32":[-35.1,-35.1,70.2,70.2],"rotita":[-12.7,-13.1,25.9,26.2],"spite":[-86.1,-86.1,172.2,172.2]}, BI = {}; let bn = 0;
-  function bici() { if (!A.REAL) return false; if (!BI.cer) { BI.cer = 1; for (const n in BQ) { const i = new Image(); i.onload = () => { BI[n] = i; bn++; }; i.src = 'documentar/bi/' + n + '.webp'; } } return bn === Object.keys(BQ).length; }
-  function piesa(ctx, n, x, y, a, s) { const q = BQ[n]; ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); if (s) ctx.scale(s, s); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(BI[n], q[0], q[1], q[2], q[3]); ctx.restore(); }
+  /* bicicleta modelată 3D și randată pe piese (A.piesa, documentar/bi) */
+  const bici = () => !!A.piese && A.piese('cauciuc', 'spite', 'cadru', 'foaie34', 'foaie50', 'rotita', 'manivela', 'pedala', 'brat', 'pin32', 'pin26', 'pin21', 'pin17', 'pin13'), piesa = A.piesa;
   function roata3(ctx, p, ang, blur) {
     if (blur > 0.02) { ctx.fillStyle = 'rgba(190,196,204,' + 0.16 * blur + ')'; ctx.beginPath(); ctx.arc(p[0], p[1], 84, 0, TAU); ctx.fill(); }
     const g = ctx.globalAlpha; for (let i = 0; i < 1 + 2 * (blur > 0.15); i++) { ctx.globalAlpha = g * (blur > 0.15 ? 0.42 : 1); piesa(ctx, 'spite', p[0], p[1], ang - i * 0.05 * blur); } ctx.globalAlpha = g;

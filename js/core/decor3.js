@@ -13,7 +13,7 @@
   const gata = () => { clearTimeout(tm); tm = setTimeout(() => { A.flush(); window.dispatchEvent(new Event('resize')); }, 120); };
   function im(f, liv) {
     const r = IMG[f] || (IMG[f] = {});
-    if (!r.cer) { r.cer = 1; const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => { }).then(() => { r.img = i; A.vgN = (A.vgN || 0) + 1; if (!liv) gata(); }); }; i.onerror = () => { r.nu = 1; }; i.src = 'documentar/vg/' + f + '.webp'; }
+    if (!r.cer) { r.cer = 1; const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => { }).then(() => { r.img = i; A.vgN = (A.vgN || 0) + 1; if (!liv) gata(); }); }; i.onerror = () => { r.nu = 1; }; i.src = 'documentar/' + (f.indexOf('/') < 0 ? 'vg/' : '') + f + '.webp'; }
     return r.img;
   }
   /* ---------- dealurile ---------- */
@@ -63,6 +63,11 @@
     ctx.save(); ctx.imageSmoothingQuality = 'high'; for (let x = x0 - f; x < x1; x += w) if (x + w > x0) ctx.drawImage(i, 0, sy, i.width, sh, x, y0, w + 0.6, h);
     if (o.ton) { ctx.beginPath(); ctx.rect(x0, y0 + h * (o.oras ? 0 : 0.11), x1 - x0, h * (o.oras ? 1 : 0.78)); ctx.fillStyle = o.ton; ctx.fill(); } ctx.restore(); return true;
   };
+  /* ---------- obiecte tehnice modelate și randate pe piese (documentar/bi; sursa: surse/ob/bici.py) ----------
+     piesă: [colț x, colț y, lățime, înălțime] față de axul ei, în unitățile în care a fost modelată; A.piese(nume…) = true când sunt toate încărcate */
+  const BQ = {"brat": [-7.0, -8.6, 13.9, 63.2], "cadru": [-222.0, -279.5, 395.5, 203.0], "cauciuc": [-102.3, -102.3, 204.6, 204.5], "foaie34": [-37.0, -36.9, 74.0, 73.7], "foaie50": [-52.2, -52.1, 104.4, 104.2], "manivela": [-9.0, -7.7, 68.0, 15.4], "pedala": [-20.0, -6.7, 40.0, 13.4], "pin13": [-16.7, -17.0, 33.7, 33.9], "pin17": [-20.6, -20.8, 41.4, 41.6], "pin21": [-24.4, -24.6, 49.1, 49.2], "pin26": [-29.4, -29.2, 58.8, 58.4], "pin32": [-35.1, -35.1, 70.2, 70.2], "rotita": [-12.7, -13.1, 25.9, 26.2], "spite": [-86.1, -86.1, 172.2, 172.2], "sub_corp": [-218.0, -165.0, 411.3, 259.4], "sub_sfera": [-13.0, -103.0, 136.0, 136.0], "vas": [-387.0, -407.0, 796.7, 484.0]};
+  A.piese = function () { let ok = true; for (const n of arguments) if (!im('bi/' + n, 1)) ok = false; return ok; };
+  A.piesa = function (ctx, n, x, y, a, s) { const q = BQ[n], i = im('bi/' + n, 1); if (!i || !q) return false; ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); if (s) ctx.scale(s, s); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(i, q[0], q[1], q[2], q[3]); ctx.restore(); return true; };
   /* ---------- umbra de contact: miez închis chiar sub obiect + penumbră moale, aceeași peste tot ---------- */
   const um = () => A.cached('umb3', 256, 64, (c, w, h) => { c.translate(w / 2, h / 2); c.scale(1, h / w); const g = c.createRadialGradient(0, 0, 0, 0, 0, w / 2); [[0, 1], [0.35, 0.86], [0.6, 0.48], [0.8, 0.16], [1, 0]].forEach(([p, a]) => g.addColorStop(p, 'rgba(14,16,20,' + a + ')')); c.fillStyle = g; c.beginPath(); c.arc(0, 0, w / 2, 0, TAU); c.fill(); });
   A.umbra = function (ctx, x, y, rx, ry, a) { if (!(rx > 0)) return; const g = ctx.globalAlpha; a = a === undefined ? 0.3 : a; ctx.globalAlpha = g * Math.min(1, a * 1.15); ctx.drawImage(um(), x - rx * 1.12 + rx * 0.05, y - ry * 1.15, rx * 2.24, ry * 2.3); ctx.globalAlpha = g * Math.min(1, a * 0.95); ctx.drawImage(um(), x - rx * 0.86, y - ry * 0.62, rx * 1.72, ry * 1.24); ctx.globalAlpha = g; };

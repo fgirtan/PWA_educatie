@@ -141,7 +141,88 @@ def pedala():
         for z in(-.04,.04):cutie((.012,.18,.014),ALU(),(.036*s,0,z),bev=.003,seg=2)
 def brat():   # schimbatorul, de la (0,0) la (.0,-.5): forma se intinde
     N=mat((.06,.06,.065),.35,.6);extr([(-.05,.03),(-.035,-.47),(0,-.53),(.035,-.47),(.05,.03),(.0,.07)],.03,N,bev=.01);cil(.03,.05,CROM(),c=(0,0),y=-.01);cil(.025,.05,CROM(),c=(0,-.48),y=-.01)
-T=dict(cauciuc=cauciuc,spite=spite,cadru=cadru,foaie34=lambda:foaie(34),foaie50=lambda:foaie(50),rotita=rotita,manivela=manivela,pedala=pedala,brat=brat,**{f'pin{n}':(lambda n=n:pinion(n)) for n in(32,26,21,17,13)})
+
+def loft(S,m,k=40,cap=True):   # S: [(x,zc,ry,rz,putere)] sectiuni pe X
+    V=[];n=len(S);a=np.linspace(0,2*pi,k,endpoint=False)
+    for x,zc,ry,rz,p in S:
+        c,s=np.cos(a),np.sin(a);V+=[(x,ry*math.copysign(abs(c[j])**p,c[j]),zc+rz*math.copysign(abs(s[j])**p,s[j])) for j in range(k)]
+    F=[[i*k+j,i*k+(j+1)%k,(i+1)*k+(j+1)%k,(i+1)*k+j] for i in range(n-1) for j in range(k)]+([list(range(k)),list(range((n-1)*k,n*k))] if cap else []);return obj(V,F,m)
+def lsm(S,n=6):return [tuple(q) for q in smooth(S,n)]
+def sub_corp():   # submersibil de cercetare cu sfera de acril (px de desen / 20)
+    G=mat((.80,.40,.012),.32,coat=.8,bump=.03,sc=5);W=mat((.80,.80,.78),.35,coat=.5);N=NEGRU();A=ALU();D=mat((.10,.11,.12),.5,.6)
+    loft(lsm([(-1.95,.10,.05,.06,.9),(-1.80,.12,.24,.26,.9),(-1.4,.16,.48,.50,.8),(-.7,.20,.62,.66,.75),(0,.20,.66,.70,.75),(.22,.22,.64,.68,.8)]),G,56)
+    loft(lsm([(-1.3,.60,.10,.05,.8),(-1.1,.80,.24,.20,.75),(-.7,.92,.26,.24,.7),(-.25,.90,.24,.20,.75),(-.1,.72,.12,.08,.8)]),G,40)
+    for y in(-.45,.45):cutie((2.2,.20,.16),W,(-.55,y,-.52),bev=.07)
+    for x in(-1.35,-.55,.2):cutie((.07,.9,.34),D,(x,0,-.62),bev=.015)
+    for y in(-.52,.52):tub([(-1.65,y,-.78),(-1.5,y,-.86),(-.3,y,-.86),(.75,y,-.86),(.95,y,-.74)],.055,D,14)
+    inel(.66,.055,A,c=(.55,.35),k=96).rotation_euler=(0,0,0)
+    # sina sferei vazuta din lateral: inel pe planul YZ
+    for x in(.16,):
+        o=inel(.60,.05,A,k=96);o.rotation_euler=(0,0,pi/2);o.location=(x,0,.33)
+    
+    for q in(-1.22,-.86,-.50):
+        cil(.135,.05,A,c=(q,.30),y=-.62);cil(.10,.06,mat((.02,.05,.07),.04,coat=1),c=(q,.30),y=-.63)
+        for i in range(8):cil(.012,.07,D,c=(q+.118*math.cos(i*pi/4),.30+.118*math.sin(i*pi/4)),y=-.625,k=6,bev=.002)
+    # carme si elice de manevra
+    for z,h in((.62,.42),(-.28,-.34)):extr([(-1.75,z-.18*(h>0)+.1*(h<0)),(-1.38,z-.10*(h>0)+.05*(h<0)),(-1.52,z+h*.55),(-1.88,z+h*.62)],.05,mat((.70,.06,.02),.35,coat=.6),bev=.02)
+    o=strung([(.20,-.14),(.245,-.12),(.25,.05),(.22,.14),(.205,.13),(.20,-.14)],D,64,(-2.02,0,.10),(0,pi/2,0),s=False);cil(.01,.01,D);loft([(-2.1,.10,.03,.03,1),(-1.9,.10,.06,.06,1)],N,20)
+    strung([(.11,-.10),(.14,-.08),(.14,.06),(.115,.10),(.11,-.10)],D,48,(-.10,-.80,.72),(0,pi/2,0),s=False);cutie((.05,.24,.05),D,(-.10,-.70,.72),bev=.01);cil(.045,.05,N,c=(-.10,.72),y=-.8)
+    # brat, cos de probe, lumini, camera
+    tub([(.55,-.45,-.52),(.95,-.55,-.62),(1.22,-.58,-.80)],.045,A,14);bila(.075,D,(1.22,-.58,-.80),sub=3);tub([(1.22,-.58,-.80),(1.45,-.58,-.68),(1.66,-.58,-.55)],.038,A,14)
+    for s_ in(1,-1):tub([(1.66,-.58,-.55),(1.76,-.58,-.52+.10*s_),(1.90,-.58,-.50+.03*s_)],.022,D,10)
+    for i in range(6):tub([(.6+.13*i,-.3,-.72),(.6+.13*i,-.3,-.60),(.6+.13*i,-.3,-.50)],.012,A,6)
+    for z in(-.72,-.5):tub([(.6,-.3,z),(.9,-.3,z),(1.25,-.3,z)],.014,A,6)
+    for x,z in((.98,1.12),(1.28,.98)):tub([(.1,-.2,.98),(.5,-.2,1.10),(x,-.2,z+.04)],.022,D,8) if x<1 else None;L=strung([(.0001,-.10),(.07,-.09),(.085,.0),(.10,.06),(.09,.06),(.0001,.04)],D,40,(x+.10,-.25,z),(0,pi/2+.25,0));strung([(.0001,.045),(.09,.058)],mat((1,.95,.8),.1,emi=2.2),32,(x+.10,-.25,z),(0,pi/2+.25,0),s=False)
+    tub([(.1,-.2,.98),(.7,-.2,1.16),(1.3,-.2,1.02)],.022,D,8);tub([(-.5,0,1.1),(-.5,0,1.35),(-.52,0,1.6)],.010,N,6);bila(.03,mat((.9,.05,.02),.2,emi=1.5),(-.52,0,1.6),sub=3)
+    # scaunul si bordul din sfera
+    strung([(.0001,-.02),(.50,-.02),(.50,.02),(.0001,.02)],D,64,(.55,0,-.08),s=False);extr([(.12,-.05),(.34,-.08),(.30,.35),(.20,.62),(.12,.60)],.5,mat((.03,.035,.04),.7),(0,.1,0),bev=.06);cutie((.16,.5,.20),D,(.93,.05,.02),(0,-.4,0),bev=.03);cutie((.02,.35,.12),mat((.10,.55,.75),.2,emi=1.2),(.855,.02,.07),(0,-.4,0),bev=.01)
+def sub_sfera():
+    bila(.66,mat((.90,.97,1),.0,0,1,ior=1.12),(.55,0,.35),sub=6);bila(.63,mat((.90,.97,1),.0,0,1,ior=1.0),(.55,0,.35),sub=6)
+def vas():   # nava de cercetare cu cadru in A la pupa (px de desen / 10)
+    AL=mat((.05,.12,.24),.32,coat=.6,bump=.02,sc=3);W=mat((.80,.80,.78),.35,coat=.4);R=mat((.42,.05,.03),.5);N=NEGRU();D=mat((.16,.17,.18),.5,.5);GL=mat((.015,.03,.045),.05,coat=1);O=mat((.85,.30,.03),.4);PU=mat((.20,.23,.22),.7)
+    B=lsm([(-3.7,0,.86,0,0),(-3.2,0,1.0,0,0),(-1,0,1.06,0,0),(1.5,0,1.0,0,0),(2.9,0,.62,0,0),(3.7,0,.20,0,0),(4.05,0,.03,0,0)],8)
+    def punte(x):return .95+(.10 if x<-1 else .10+.62*max(0,(x+1)/5.0)**1.9)
+    V=[];lv=8
+    for x,_,b,_,_ in B:
+        t=punte(x);ev=max(0,(x-2.2)/1.85)
+        for i in range(lv+1):
+            u=i/lv;z=-.75+(t+.75)*u;q=min(1,(u/.42)**.5) if u<.42 else 1;xx=x-ev*.75*(1-u);w=b*(.55+.45*q)*(1-.35*ev*(1-u));V+=[(xx,-w,z),(xx,w,z)]
+    k=2*(lv+1);F=[]
+    for a in range(len(B)-1):
+        for i in range(lv):
+            for s_ in(0,1):F.append([a*k+2*i+s_,(a+1)*k+2*i+s_,(a+1)*k+2*i+2+s_,a*k+2*i+2+s_])
+        F.append([a*k+2*lv,(a+1)*k+2*lv,(a+1)*k+2*lv+1,a*k+2*lv+1])
+    F.append([2*i for i in range(lv+1)]+[2*i+1 for i in range(lv,-1,-1)]);h=obj(V,F,AL);me=h.data;me.materials.append(R);me.materials.append(W)
+    for p in me.polygons:
+        z=sum(me.vertices[v].co.z for v in p.vertices)/len(p.vertices);p.material_index=1 if z<-.35 else 0
+        if abs(p.normal.z)>.8:p.use_smooth=False
+    for s_ in(-1,1):tub([(x-max(0,(x-2.2)/1.85)*0,s_*(b+.015),punte(x)-.03) for x,_,b,_,_ in B[::4]+[B[-1]]],.035,W,8)
+    # suprastructura
+    def cab(x0,x1,z0,h,w,g=1,inc=.0):
+        cutie((x1-x0,w*2,h),W,((x0+x1)/2,0,z0+h/2),bev=.06)
+        n=int((x1-x0)/.34)
+        if g==1:
+            for i in range(n):cil(.085,.03,D,c=(x0+.25+i*.34,z0+h*.55),y=-w-.005);cil(.062,.04,GL,c=(x0+.25+i*.34,z0+h*.55),y=-w-.008)
+        else:cutie((x1-x0+.02,w*2+.02,.20),GL,((x0+x1)/2+.0,0,z0+h*.60),bev=.03);[cutie((.03,w*2+.04,.22),W,(x0+.08+i*.30,0,z0+h*.60),bev=.006) for i in range(int((x1-x0)/.30)+1)]
+    cab(-.55,2.35,1.0,.62,.80);cab(-.1,2.15,1.62,.55,.70);cab(.55,2.0,2.17,.56,.62,2);cutie((1.75,1.42,.05),W,(1.27,0,2.75),bev=.02)
+    strung([(.0001,0),(.22,0),(.20,.62),(.17,.66),(.0001,.66)],AL,40,(-.0,0,2.15),s=False);cutie((.42,.45,.10),W,(-.0,0,2.42),bev=.03)
+    tub([(1.2,0,2.75),(1.2,0,3.4),(1.2,0,4.05)],.035,W,10);cutie((.62,.09,.06),W,(1.3,0,3.30),bev=.02);strung([(.0001,0),(.16,.01),(.18,.10),(.12,.24),(.0001,.28)],W,40,(.72,0,2.78));tub([(.95,0,3.62),(1.2,0,3.62),(1.45,0,3.62)],.012,W,6)
+    for x in(-.2,.3,.85,1.4,1.95,2.3):tub([(x,-.79,1.62),(x,-.79,1.78),(x,-.79,1.93)],.012,W,6)
+    # cadrul in A de la pupa, macara, barca de salvare, geamandura
+    for y in(-.62,.62):tub([(-3.15,y,1.05),(-3.45,y*.95,1.9),(-3.75,y*.9,2.65)],.085,O,16)
+    cutie((.20,1.5,.20),O,(-3.75,0,2.65),bev=.04);tub([(-3.7,0,2.6),(-3.7,0,2.2),(-3.7,0,1.75)],.014,N,6);strung([(.0001,-.12),(.09,-.08),(.09,.06),(.03,.12),(.0001,.12)],O,24,(-3.7,0,1.68))
+    strung([(.0001,0),(.17,0),(.15,.5),(.0001,.5)],W,32,(-1.6,-.2,1.05),s=False);tub([(-1.6,-.2,1.5),(-2.1,-.2,2.15),(-2.75,-.2,2.5)],.07,O,14);cutie((.28,.3,.26),O,(-1.6,-.2,1.62),bev=.05)
+    loft(lsm([(-.62,1.78,.02,.03,1),(-.45,1.80,.14,.13,.9),(0,1.80,.17,.15,.85),(.32,1.80,.13,.13,.9),(.45,1.82,.02,.03,1)]),O,28).location=(.15,-.95,.10)
+    for x in(-2.9,-2.4,-2.0):strung([(.0001,0),(.13,.0),(.13,.3),(.0001,.3)],mat((.75,.72,.1),.5) if x<-2.5 else W,24,(x,-.55,1.04))
+    for i in range(18):
+        x=-3.5+i*.16
+        if x<-.7:tub([(x,-.98,1.03),(x,-.98,1.15),(x,-.98,1.27)],.010,W,6)
+    for z in(1.16,1.27):tub([(-3.5,-.98,z),(-2,-.98,z),(-.6,-.98,z)],.010,W,6)
+    for i in range(10):
+        x=2.3+i*.17;b=np.interp(x,[q[0] for q in B],[q[2] for q in B]);z=punte(x);tub([(x,-b+.03,z),(x,-b+.03,z+.13),(x,-b+.03,z+.26)],.010,W,6)
+    tub([(x,-np.interp(x,[q[0] for q in B],[q[2] for q in B])+.03,punte(x)+.26) for x in np.linspace(2.3,3.85,8)],.010,W,6)
+    for x in(3.2,):cil(.05,.03,N,c=(x,.95),y=-.50)
+T=dict(sub_corp=sub_corp,sub_sfera=sub_sfera,vas=vas,cauciuc=cauciuc,spite=spite,cadru=cadru,foaie34=lambda:foaie(34),foaie50=lambda:foaie(50),rotita=rotita,manivela=manivela,pedala=pedala,brat=brat,**{f'pin{n}':(lambda n=n:pinion(n)) for n in(32,26,21,17,13)})
 PX=float(__import__('os').environ.get('PX','2.4'))
 for n in NM:
     S=reset();T[n]();bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();V=[]
@@ -151,5 +232,5 @@ for n in NM:
     r=S.render;k=100*PX;r.resolution_x=int(round(w*k));r.resolution_y=int(round(h*k))
     wl=bpy.data.worlds.new('w');S.world=wl;wl.use_nodes=True;nt=wl.node_tree;bg=nt.nodes['Background'];tc=nt.nodes.new('ShaderNodeTexCoord');sp=nt.nodes.new('ShaderNodeSeparateXYZ');mr=nt.nodes.new('ShaderNodeMapRange');mr.inputs[1].default_value=-1;cr=nt.nodes.new('ShaderNodeValToRGB');E=cr.color_ramp.elements;E[0].position=.40;E[0].color=(.10,.12,.06,1);E[1].position=.95;E[1].color=(.50,.66,.95,1);e=E.new(.53);e.color=(.95,.93,.88,1);nt.links.new(tc.outputs['Generated'],sp.inputs[0]);nt.links.new(sp.outputs[2],mr.inputs[0]);nt.links.new(mr.outputs[0],cr.inputs[0]);nt.links.new(cr.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=.85
     l=bpy.data.lights.new('s','SUN');l.energy=3.6;l.angle=.06;l.color=(1,.95,.86);o=bpy.data.objects.new('s',l);o.rotation_euler=Vector((-4,-5,6)).to_track_quat('Z','Y').to_euler();S.collection.objects.link(o)
-    r.engine='CYCLES';S.cycles.samples=SM;S.cycles.use_denoising=True;r.film_transparent=True;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=-.08;r.image_settings.color_mode='RGBA';r.filepath=f'out/bi_{n}.png';bpy.ops.render.render(write_still=True)
+    r.engine='CYCLES';S.cycles.film_transparent_glass=True;S.cycles.transmission_bounces=10;S.cycles.samples=SM;S.cycles.use_denoising=True;r.film_transparent=True;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=-.08;r.image_settings.color_mode='RGBA';r.filepath=f'out/bi_{n}.png';bpy.ops.render.render(write_still=True)
     json.dump({'x':round(float(lo[0])*100,1),'y':round(float(-hi[2])*100,1),'w':round(float(w)*100,1),'h':round(float(h)*100,1)},open(f'out/bi_{n}.json','w'));print('gata',n,r.resolution_x,r.resolution_y)
