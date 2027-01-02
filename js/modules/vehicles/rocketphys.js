@@ -5,6 +5,7 @@
   /* balon: centrul în (0,0) după translate, gura în jos (+y); air = 0…1 */
   function balloon(ctx, x, y, rot, air, col) {
     const R = 60 * (0.4 + Math.max(0, air) * 0.6), limp = 1 - clamp(air * 1.6, 0, 1), sx = 1 - 0.22 * limp, lw = 3, INK = '#2f2140';
+    if (A.obImg && A.obImg('balon')) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, 1); A.ob(ctx, 'balon', 0, R * 1.08 + 13, 0, R * 2.1 + 13); if (limp > 0.05) { ctx.strokeStyle = 'rgba(90,8,14,' + 0.4 * limp + ')'; ctx.lineWidth = 1.3; ctx.beginPath(); for (let i = -2; i <= 2; i++) { ctx.moveTo(i * R * 0.08, R * 0.95); ctx.quadraticCurveTo(i * R * 0.26, R * 0.4, i * R * 0.24, -R * 0.15); } ctx.stroke(); } ctx.restore(); return R; }
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
     ctx.beginPath(); ctx.moveTo(0, R * 1.12);
     ctx.bezierCurveTo(-R * 0.3 * sx, R * 0.95, -R * 1.02 * sx, R * 0.55, -R * sx, -R * 0.08);

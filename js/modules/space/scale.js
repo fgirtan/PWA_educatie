@@ -11,7 +11,8 @@
     for (let yy = 0; yy < 600; yy += 2) for (let xx = 0; xx < 600; xx += 2) if (d[(yy * 600 + xx) * 4 + 3] > 20) { if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; }
     return (MEAS[name] = { h: Math.max(1, y1 - y0), w: Math.max(1, x1 - x0), base: y1 - 400 });
   }
-  const crt = (name, opt) => function (ctx, x, y, hpx, t) { const m = measure(name), s = 100 * hpx / m.h; A.groundShadow(ctx, x, y, hpx * m.w / m.h * 0.5, Math.max(1, hpx * 0.05), 0.22); window.Creatures.draw(name, ctx, x, y - m.base * s / 100, s, t, Object.assign({ speed: 0 }, opt)); };
+  const ob3 = (n, f, o) => function (ctx, x, y, h, t) { if (A.obImg && A.obImg(n) && h > 3) { ctx.imageSmoothingQuality = 'high'; A.ob(ctx, n, x, y, 0, h * ((o && o.k) || 1), o); } else f(ctx, x, y, h, t); };
+  const crt = (name, opt) => function (ctx, x, y, hpx, t) { if (window.CreatureH && window.Fauna3) { A.groundShadow(ctx, x, y, hpx * window.CreatureW(name, 1, opt) * 0.45, Math.max(1, hpx * 0.04), 0.22); window.CreatureH(name, ctx, x, y, hpx, t, opt || {}); return; } const m = measure(name), s = 100 * hpx / m.h; A.groundShadow(ctx, x, y, hpx * m.w / m.h * 0.5, Math.max(1, hpx * 0.05), 0.22); window.Creatures.draw(name, ctx, x, y - m.base * s / 100, s, t, Object.assign({ speed: 0 }, opt)); };
   /* elipsă cu volum (lumină din stânga-sus) */
   function ell(ctx, x, y, rx, ry, col, rot) {
     ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(1, ry / rx);
@@ -114,15 +115,22 @@
   }
   function sun(ctx, x, y, h) {
     const r = h / 2, cy = y - r; A.glow(ctx, x, cy, r * 1.35, '#ffb84a', 0.4);
-    if (r < 5) { ctx.fillStyle = '#ffd65a'; disc(ctx, x, cy, r); ctx.fill(); return; } A.star(ctx, x, cy, r, performance.now() / 1000, ['#ffd65a', '#ffb340', '#ffa63d', '#f07a30'], { len: 0.22, face: true });
+    if (r < 5) { ctx.fillStyle = '#ffd65a'; disc(ctx, x, cy, r); ctx.fill(); return; } if (A.ob && A.ob(ctx, 'sun', x, y, h, h)) return; A.star(ctx, x, cy, r, performance.now() / 1000, ['#ffd65a', '#ffb340', '#ffa63d', '#f07a30'], { len: 0.22, face: true });
   }
   function betelgeuse(ctx, x, y, h) {
+    if (h > 10 && A.obImg && A.obImg('sun')) { const q = A.cached('scale-betel2', 700, 700, (c) => { c.drawImage(A.obImg('sun'), 0, 0, 700, 700); c.globalCompositeOperation = 'source-atop'; c.globalCompositeOperation = 'multiply'; c.beginPath(); c.arc(350, 350, 349, 0, TAU); c.fillStyle = '#ff6a38'; c.fill(); const g = c.createRadialGradient(350, 350, 180, 350, 350, 350); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#a83a20'); c.fillStyle = g; c.beginPath(); c.arc(350, 350, 349, 0, TAU); c.fill(); }); A.glow(ctx, x, y - h / 2, h * 0.72, '#ff5a2a', 0.45); ctx.drawImage(q, x - h / 2, y - h, h, h); return; }
     const r = h / 2, cy = y - r; if (r < 5) { ctx.fillStyle = '#f07a3c'; disc(ctx, x, cy, r); ctx.fill(); return; }
     A.star(ctx, x, cy, r * 0.94, performance.now() / 1600, ['#f48a4a', '#e8653c', '#d84a30', '#a8325a'], { len: 0.16 }); A.face(ctx, x, cy, r * 0.17, 'sleep', '#5a1526', 'rgba(255,210,120,0.5)');
   }
   const PL = [[0.39, '#b0a698', 1], [0.72, '#e8c98a', 1.4], [1, '#5aa0ee', 1.5], [1.52, '#d8704a', 1.2], [5.2, '#d8b48c', 3], [9.58, '#e6d2a0', 2.6], [19.2, '#9fe0e6', 2], [30.07, '#5a7fe6', 2]];
   function solarSystem(ctx, x, y, h, t) {
     const r = h / 2, cy = y - r, k = r / 30.07;
+    if (A.obImg && A.obImg('saturn') && r > 30) {
+      const NP = ['mercury', 'venus', null, 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+      PL.forEach((p, i) => { const rr = p[0] * k; if (rr < 1.5) return; ctx.strokeStyle = 'rgba(190,210,255,' + (i > 3 ? 0.4 : 0.3) + ')'; ctx.lineWidth = 1; disc(ctx, x, cy, rr); ctx.stroke(); const a = i * 2.4 + t * 0.6 / Math.pow(p[0], 1.5), pr = Math.max(1.3, p[2] * r * (p[0] > 4 ? 0.026 : 0.005)), X = x + Math.cos(a) * rr, Y = cy + Math.sin(a) * rr;
+        if (pr > 2.5 && NP[i]) { const ring = (m) => { ctx.strokeStyle = 'rgba(226,206,160,0.85)'; ctx.lineWidth = pr * 0.3; ctx.beginPath(); ctx.ellipse(X, Y, pr * 1.8, pr * 0.5, -0.35, m, m + Math.PI); ctx.stroke(); }; if (i === 5) ring(Math.PI); A.ob(ctx, NP[i], X, Y, pr * 2, pr * 2, { ay: 0.5 }); if (i === 5) ring(0); } else { ctx.fillStyle = p[1]; disc(ctx, X, Y, pr); ctx.fill(); } });
+      A.glow(ctx, x, cy, r * 0.13, '#ffc24a', 0.8); A.ob(ctx, 'sun', x, cy, r * 0.09, r * 0.09, { ay: 0.5 }); return;
+    }
     if (r > 60) A.burst(ctx, x, cy, r * 0.03, '#ffc23d', 10, t * 0.3, '#f07a30', 1.2); else { ctx.fillStyle = '#ffc23d'; disc(ctx, x, cy, Math.max(1.2, r * 0.02)); ctx.fill(); }
     if (r > 40) PL.slice(4).reverse().forEach((p, i) => { disc(ctx, x, cy, p[0] * k); ctx.fillStyle = ['#1f2450', '#2a2f66', '#38407e', '#4a5296'][i]; ctx.fill(); A.grainFill(ctx, x - r, cy - r, x + r, cy + r, { dark: 0.2, light: 0.16 }); });
     if (r > 60) A.burst(ctx, x, cy, r * 0.055, '#ffc23d', 10, t * 0.3, '#f07a30', 1.4);
@@ -130,22 +138,22 @@
   }
   /* galaxia spirală, pictată o singură dată */
   const galaxyTex = () => A.cached('scale-galaxy3', 900, 900, (c, w) => { c.translate(w / 2, w / 2); A.galaxy(c, w / 2, ['#2f6fd6', '#a9ccff', '#ffc23d', '#fff3c8'], { arms: 4, ink: '#1a1230', dots: 60 }); });
-  function galaxy(ctx, x, y, h, t) { const r = h / 2, tex = galaxyTex(); ctx.save(); ctx.translate(x, y - r); ctx.rotate(t * 0.012); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(tex, -r, -r, h, h); ctx.restore(); if (r > 20) A.face(ctx, x, y - r - r * 0.03, r * 0.085, 'smile', INK, 'rgba(232,85,60,0.5)'); }
+  function galaxy(ctx, x, y, h, t) { const r = h / 2, tex = galaxyTex(); ctx.save(); ctx.translate(x, y - r); ctx.rotate(t * 0.012); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(tex, -r, -r, h, h); ctx.restore(); if (r > 20 && !A.REAL) A.face(ctx, x, y - r - r * 0.03, r * 0.085, 'smile', INK, 'rgba(232,85,60,0.5)'); }
 
   const OBJ = [
-    { n: 'Furnica', h: 0.005, w: 0.009, f: ant },
+    { n: 'Furnica', h: 0.005, w: 0.009, f: ob3('furnica', ant) },
     { n: 'Șoarecele', h: 0.05, w: 0.1, f: crt('mouse') },
     { n: 'Pisica', h: 0.25, w: 0.45, f: crt('cat', { v: 'house' }) },
     { n: 'Copilul', h: 1.15, w: 0.4, f: child },
     { n: 'Elefantul', h: 3.2, w: 5, f: crt('elephant') },
     { n: 'Girafa', h: 5.5, w: 3, f: crt('giraffe') },
-    { n: 'Casa', h: 9, w: 10, f: house },
-    { n: 'Turnul Eiffel', h: 330, w: 125, f: eiffel },
-    { n: 'Zgârie-norul cel mai înalt', h: 828, w: 120, f: burj },
-    { n: 'Muntele Everest', h: 8849, w: 25000, f: everest },
+    { n: 'Casa', h: 9, w: 10, f: ob3('casa', house, { k: 1.12 }) },
+    { n: 'Turnul Eiffel', h: 330, w: 125, f: ob3('eiffel', eiffel, { k: 1.02 }) },
+    { n: 'Zgârie-norul cel mai înalt', h: 828, w: 120, f: ob3('burj', burj) },
+    { n: 'Muntele Everest', h: 8849, w: 25000, f: (c, x, y, h, t) => { if (!(A.munte && A.obImg('munte_everest') && A.munte(c, 'everest', x, y + h * 0.05, h * 1.05) !== false)) everest(c, x, y, h, t); } },
     { n: 'Luna', h: 3.474e6, w: 3.474e6, f: function (ctx, x, y, h) { window.MoonFace ? window.MoonFace(ctx, x, y - h / 2, h / 2, 180) : A.sphere(ctx, x, y - h / 2, h / 2, '#ccc'); } },
     { n: 'Pământul', h: 1.2742e7, w: 1.2742e7, f: function (ctx, x, y, h, t) { if (window.EarthGlobe) window.EarthGlobe(ctx, x, y - h / 2, h / 2, t * 10, [-0.7, -0.5], 0, {}); else A.sphere(ctx, x, y - h / 2, h / 2, '#2a7ad0'); } },
-    { n: 'Jupiter', h: 1.398e8, w: 1.398e8, f: jupiter },
+    { n: 'Jupiter', h: 1.398e8, w: 1.398e8, f: ob3('jupiter', jupiter) },
     { n: 'Soarele', h: 1.3927e9, w: 1.3927e9, f: sun },
     { n: 'Steaua Betelgeuse', h: 1.06e12, w: 1.06e12, f: betelgeuse },
     { n: 'Sistemul Solar', h: 9e12, w: 9e12, f: solarSystem },

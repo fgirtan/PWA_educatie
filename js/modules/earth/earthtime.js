@@ -199,8 +199,9 @@
       const band = 0.55 + 0.45 * Math.max(Math.exp(-Math.pow((al - 55) / 14, 2)), Math.exp(-Math.pow(al / 8, 2)) * 0.8);
       for (let i = 0; i < w; i++) {
         const lon = (i + 0.5) / w * 360 - 180;
-        let v = pn(lon * 1.0, lat * 2.0, 0.035, 11) * 0.6 + pn(lon, lat * 2, 0.08, 31) * 0.3 + pn(lon, lat, 0.2, 53) * 0.15;
-        if (w > LOW) v += pn(lon, lat, 0.5, 71) * 0.06;            // detaliu fin doar pe hărțile mari
+        let v;
+        if (A.REAL) { const lr = lon * 0.0174533, cl = Math.cos(lat * 0.0174533), X = Math.cos(lr) * cl, Z = Math.sin(lr) * cl, Y = lat * 0.0174533, sn = (f, q) => 0.62 * N2(X * f + q, Y * f * 1.9 + Z * f * 0.5) + 0.62 * N2(Z * f + q + 31, Y * f * 1.9 - X * f * 0.45 + 17), w1 = sn(1.6, 4) * 1.1; v = sn(2.2 + w1 * 0.02, 11 + w1) * 0.6 + sn(5, 31 + w1) * 0.36 + sn(12, 53) * 0.22 + (w > LOW ? sn(30, 71) * 0.12 : 0); } else { v = pn(lon * 1.0, lat * 2.0, 0.035, 11) * 0.6 + pn(lon, lat * 2, 0.08, 31) * 0.3 + pn(lon, lat, 0.2, 53) * 0.15;
+        if (w > LOW) v += pn(lon, lat, 0.5, 71) * 0.06; }            // detaliu fin doar pe hărțile mari
         v = clamp((v + 0.06) * 2.6, 0, 1) * band;
         c.d[j * w + i] = Math.round(v * 255);
       }
@@ -270,10 +271,13 @@
           for (let i = 0; i < MW; i++) {
             const lon = (i + 0.5) / MW * 360 - 180, o = j * MW + i;
             let c, e = 0, sp = 0, nl = 0;
+            /* zgomot pe sferă: fără cusătură la meridianul 180° și fără ciupituri la poli */
+            const lr = lon * 0.0174533, SX = Math.cos(lr) * cl, SZ = Math.sin(lr) * cl, SY = lat * 0.0174533 * 0.9, sn = (f, q) => 0.62 * N2(SX * f + q, SY * f + SZ * f * 0.45) + 0.62 * N2(SZ * f + q + 31, SY * f - SX * f * 0.4 + 17);
             if (lk.lava) {
               const v = Math.abs(pn(lon, lat, 0.045, 3) + 0.45 * pn(lon, lat, 0.12, 9));
               const q = v / seamW, w = 1 - sstep(0.7, 1.25, q), cq = pn(lon, lat, 0.2, 5) * 0.5 + 0.5;
               /* plăci de crustă decupate, cu lava în benzi plate: crem, galben, portocaliu, roșu */
+              if (A.REAL) { const v = Math.abs(sn(2.8, 3) + 0.5 * sn(7.5, 9) + 0.18 * sn(19, 5)), q = v / (seamW * 0.5 + 0.02), cq = sn(11, 5) * 0.5 + 0.5, n3 = clamp(sn(34, 8) + 0.5, 0, 1); const g1 = Math.exp(-q * q * 2.6), g2 = Math.exp(-q * 1.5), k0 = 20 + 30 * cq + 22 * n3; c = [k0 + 190 * g2 + 60 * g1, k0 * 0.86 + 62 * g2 + 130 * g1, k0 * 0.8 + 8 * g2 + 46 * g1]; e = Math.round(clamp(g2 * 1.15 + g1 * 0.5 - 0.12, 0, 1) * lerp(150, 225, 1 - crust)); MR[o] = clamp(c[0], 0, 255); MG[o] = clamp(c[1], 0, 255); MB[o] = clamp(c[2], 0, 255); ME[o] = e; MS[o] = 0; MN[o] = 0; continue; }
               c = q < 0.1 ? [255, 243, 200] : q < 0.36 ? [255, 204, 80] : q < 0.68 ? [240, 138, 46] : q < 1.05 ? [226, 78, 52] : cq > 0.55 ? [124, 62, 84] : [92, 46, 74];
               e = q < 0.95 ? Math.round(lerp(8, 46, crust)) : 0;
               MR[o] = c[0]; MG[o] = c[1]; MB[o] = c[2]; ME[o] = e; MS[o] = 0; MN[o] = 0; continue;
@@ -288,6 +292,27 @@
             }
             let land = minE < 1 || (lat < -77 && m < 540);
             if (RE) { const k = Math.floor((90 - lat) / 180 * RE.h) * RE.w + Math.min(RE.w - 1, Math.floor((lon + 180) / 360 * RE.w)), bb = RE.b[k]; land = RE.m[k] > 0 || lat < -77; minE = land ? 1 - bb * 0.55 : 1 + (1 - Math.min(1, bb * 1.8)) * 0.75; mt = N2(lon * 0.11 + 9.1, lat * 0.11 + 4.3); }
+            if (A.REAL) {
+              const n1 = sn(3, 7), n2 = sn(12, 3), n3 = sn(42, 19), rl = clamp(0.5 + n2 * 0.9 + n3 * 0.45, 0, 1);
+              if (land) {
+                const el = clamp(1 - minE, 0, 1), mt2 = clamp((mt - 0.18) * 3.2, 0, 1) * clamp(el * 3, 0, 1);
+                let g = mixc([92, 74, 60], [158, 124, 92], rl);
+                if (hot) g = mixc([46, 40, 40], [96, 78, 68], rl); if (rust) g = mixc(g, mixc([142, 66, 36], [190, 104, 62], rl), rust);
+                if (lk.veg > 0) {
+                  const des = clamp(1 - Math.abs(al - 24) / 11, 0, 1) * clamp(0.55 + n1 * 2.4, 0, 1), trop = clamp(1 - al / 17, 0, 1), cold = clamp((al - 52) / 14, 0, 1);
+                  let v = mixc([66, 84, 42], [104, 112, 62], rl); v = mixc(v, mixc([30, 62, 28], [48, 82, 36], rl), trop); v = mixc(v, mixc([176, 142, 96], [212, 180, 130], rl), des); v = mixc(v, mixc([88, 92, 72], [126, 122, 100], rl), cold); g = mixc(g, v, lk.veg);
+                }
+                g = mixc(g, [104, 92, 80], mt2 * 0.6); if (lk.veg > 0 && mt2 > 0.5) g = mixc(g, [226, 230, 234], clamp((mt2 - 0.5) * 2, 0, 1) * clamp((al - 14) / 30, 0, 1) * clamp(0.3 + n3 * 3, 0, 1));
+                const sd = 1 + (sn(12, 3.14) - n2) * 2.0 + n3 * 0.16; c = [g[0] * sd, g[1] * sd, g[2] * sd];
+                if (hot && mt > 0.42 && n3 > 0.05) { c = [200, 74, 22]; e = 150; }
+                if (m < 0.1 && al > 8 && al < 60 && el > 0.05 && N2(lon * 0.4, lat * 0.4) > 0.22) nl = Math.round(clamp((N2(lon * 0.9 + 3, lat * 0.9) + 0.5) * 255, 60, 255));
+              } else {
+                const sh = clamp(1 - (minE - 1) / 0.55, 0, 1), k = sh * sh * sh; c = mixc([lk.deep[0] * 0.55, lk.deep[1] * 0.55, lk.deep[2] * 0.62], lk.shallow, k * 0.75 + clamp(n2 * 0.1, -0.03, 0.06) + 0.03); sp = 0.4;
+              }
+              const ce = capLat + 7 * sn(4, 40) + 2.5 * n3, ck = clamp((al - ce) / 3, 0, 1); if (ck > 0) { c = mixc(c, mixc([206, 220, 232], [246, 249, 252], rl), ck); e = 0; if (ck > 0.5) sp = 0; }
+              if (lk.snow) { const cr = Math.abs(N2(lon * 0.09 + 50, lat * 0.09)) + Math.abs(n3) * 0.05; c = land ? mixc([214, 224, 234], [248, 250, 253], rl) : mixc([92, 136, 170], mixc([200, 218, 232], [236, 243, 249], rl), clamp(cr * 16, 0, 1)); sp = 0; e = 0; }
+              MR[o] = clamp(c[0], 0, 255); MG[o] = clamp(c[1], 0, 255); MB[o] = clamp(c[2], 0, 255); ME[o] = e; MS[o] = sp; MN[o] = nl; continue;
+            }
             if (land) {
               const el = clamp(1 - minE, 0, 1), nq = N2(lon * 0.045 + 7, lat * 0.055), nz = clamp(nq * 16, -0.8, 0.8); mt = clamp((mt - 0.3) * 12, 0, 0.6);   /* trepte, ca bucăți de hârtie */
               let barren = mixc([150, 112, 110], [196, 146, 104], nz * 0.5 + 0.5);
@@ -363,7 +388,7 @@
       function renderGlobe(G, M, t) {
         const u32 = G.u32, lk = look, MW = M.w, MH = M.h, MR = M.R, MG = M.G, MB = M.B, ME = M.E, MS = M.S, MN = M.N;
         const CL = cloudMap(MW).row >= MH ? cloudMap(MW) : cloudMap(LOW), CW = CL.w, CD = CL.d, cs = CW / MW;
-        const spinF = spin / TAU, coff = Math.floor(((t * 2.2 / LOW) % 1) * CW), cK = lk.cloudK, cc = lk.cloudC;
+        const SM3 = A.REAL; const spinF = spin / TAU, coff = Math.floor(((t * 2.2 / LOW) % 1) * CW), cK = lk.cloudK, cc = lk.cloudC;
         const ar = A.hex(lk.atm), eK = LOW / MW;
         const idx = G.idx, LON = G.lon, LAT = G.lat, PX = G.px;
         for (let k = 0, n = G.n; k < n; k++) {
@@ -373,9 +398,9 @@
           let v = (LAT[k] * MH) | 0; if (v >= MH) v = MH - 1;
           const ti = v * MW + u;
           let r = MR[ti], g = MG[ti], b = MB[ti];
-          const lam = PX[q], dl = A.band((lam + 0.12) / 0.42, 3), day = dl * dl * (3 - 2 * dl);
+          const lam = PX[q], dl = SM3 ? clamp((lam + 0.10) / 0.55, 0, 1) : A.band((lam + 0.12) / 0.42, 3), day = dl * dl * (3 - 2 * dl);
           let ca = 0;
-          if (cK > 0) { let cu = ((u * cs) | 0) + coff; if (cu >= CW) cu -= CW; ca = CD[((v * cs) | 0) * CW + cu] / 255; ca = ca < 0.3 ? 0 : ca > 0.42 ? cK * 0.9 : (ca - 0.3) / 0.12 * cK * 0.9; r += (cc[0] - r) * ca; g += (cc[1] - g) * ca; b += (cc[2] - b) * ca; }
+          if (cK > 0) { let cu = ((u * cs) | 0) + coff; if (cu >= CW) cu -= CW; ca = CD[((v * cs) | 0) * CW + cu] / 255; ca = SM3 ? clamp((ca - 0.16) * 1.9, 0, 1) * cK : ca < 0.3 ? 0 : ca > 0.42 ? cK * 0.9 : (ca - 0.3) / 0.12 * cK * 0.9; r += (cc[0] - r) * ca; g += (cc[1] - g) * ca; b += (cc[2] - b) * ca; }
           const sh = 0.045 + 0.98 * day * (0.82 + 0.18 * lam);
           r *= sh; g *= sh; b *= sh;
           r += 4 * (1 - day); g += 7 * (1 - day); b += 16 * (1 - day);
@@ -496,7 +521,7 @@
         const mx = cx + R * md * 0.9, my = cy - R * md * 0.45, mR = R * mr;
         const drawMoon = () => {
           const hot = clamp((m - 4300) / 250, 0, 1);
-          
+          if (A.obImg && A.obImg('luna')) { if (hot > 0) A.glow(ctx, mx, my, mR * 1.5, '#ff7a30', 0.5 * hot); A.ob(ctx, 'luna', mx, my, mR * 2, mR * 2, { ay: 0.5 }); if (hot > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.arc(mx, my, mR, 0, TAU); ctx.fillStyle = 'rgba(210,70,15,' + 0.6 * hot + ')'; ctx.fill(); ctx.restore(); } return; }
           A.sphere(ctx, mx, my, mR, A.mix('#bdb6ad', '#c0502a', hot), { rimColor: '#ffffff', lx: -0.6, ly: -0.4 });
           ctx.save(); ctx.beginPath(); ctx.arc(mx, my, mR, 0, TAU); ctx.clip();
           for (const [ax, ay, ar] of [[0.25, 0.15, 0.3], [-0.3, 0.35, 0.18], [0.1, -0.4, 0.15], [-0.2, -0.1, 0.12], [0.45, -0.15, 0.1]]) {
@@ -526,8 +551,8 @@
         /* Theia, chiar înainte de impact */
         if (m > 4588) {
           const k = clamp((m - 4588) / 12, 0, 1), tr = R * 0.52, tx = Math.max(tr * 0.75, cx - R * (0.95 + 0.35 * k)), ty = Math.max(cy - U + tr * 0.9, cy - R * (0.55 + 0.25 * k));
-          A.sphere(ctx, tx, ty, tr, '#8a6a58', { lx: -0.5, ly: -0.5, rimColor: '#ffb070' }); A.face(ctx, tx, ty, tr * 0.2, 'wow', '#3a1a2a', 'rgba(232,85,60,0.5)');
-          A.label(ctx, 'Theia', tx, ty - tr - A.fs(U, 0.05, 14), { size: A.labelSize(U), bg: A.LABEL_BG, color: '#ffd9b0' });
+          if (A.obImg && A.obImg('mars')) { A.glow(ctx, tx, ty, tr * 1.5, '#ff9a50', 0.35); ctx.save(); ctx.translate(tx, ty); ctx.rotate(t * 0.05); A.ob(ctx, 'mars', 0, 0, tr * 2, tr * 2, { ay: 0.5 }); ctx.restore(); const g = ctx.createRadialGradient(tx + tr * 0.9, ty + tr * 0.5, 0, tx + tr * 0.9, ty + tr * 0.5, tr * 1.4); g.addColorStop(0, 'rgba(255,150,60,0.55)'); g.addColorStop(1, 'rgba(255,90,30,0)'); ctx.save(); ctx.beginPath(); ctx.arc(tx, ty, tr, 0, TAU); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(tx - tr, ty - tr, tr * 2, tr * 2); ctx.restore(); } else { A.sphere(ctx, tx, ty, tr, '#8a6a58', { lx: -0.5, ly: -0.5, rimColor: '#ffb070' }); A.face(ctx, tx, ty, tr * 0.2, 'wow', '#3a1a2a', 'rgba(232,85,60,0.5)'); }
+          A.label(ctx, 'Theia', tx, ty - tr - A.fs(U, 0.05, 14) < A.labelSize(U) * 2 ? ty + tr + A.fs(U, 0.05, 14) : ty - tr - A.fs(U, 0.05, 14), { size: A.labelSize(U), bg: A.LABEL_BG, color: '#ffd9b0' });
         }
         /* bombardamentul timpuriu: meteoriți cu dâre */
         if (m > 3900) for (let i = 0; i < 3; i++) {

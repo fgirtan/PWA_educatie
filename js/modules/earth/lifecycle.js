@@ -46,9 +46,11 @@
   /* toate vietățile: core/fauna.js */
   const Z = (k, o) => (ctx, t) => window.Fauna[k](ctx, 0, 0, 100, t, Object.assign({ lw: LW * 1.25 }, o));
   const lilypad = (ctx, x, y, r) => window.Fauna.lilypad(ctx, x, y, 100, 0, { r: r, lw: LW * 1.25 });
+  /* imaginea modelată 3D, centrată în (0, 0), w unități lățime; fără ea, desenul vechi */
+  const O3 = (n, w, y, old, ay) => (ctx, t, big) => { if (!(A.obImg && A.obImg(n))) return old(ctx, t, big); ctx.save(); if (n === 'crisalida') { ctx.translate(0, -50); ctx.rotate(Math.sin(t * 1.3) * 0.015); ctx.translate(0, 50); } A.ob(ctx, n, 0, y, w, 0, { ay: ay === undefined ? 0.5 : ay }); ctx.restore(); };
   const DRAWS = {
-    butterfly: [Z('leafeggs'), Z('caterpillar'), Z('chrysalis'), Z('butterfly')],
-    frog: [Z('spawn'), Z('tadpole', { st: 1 }), Z('tadpole', { st: 2 }), Z('tadpole', { st: 3 }), (ctx, t) => { lilypad(ctx, 0, 34, 74); window.Fauna.frog(ctx, 0, 38, 92, t, { lw: LW * 1.25 }); }],
+    butterfly: [O3('ou_frunza', 112, 0, Z('leafeggs')), O3('omida', 116, 0, Z('caterpillar')), O3('crisalida', 130, -6, Z('chrysalis')), Z('butterfly')],
+    frog: [O3('icre', 96, 0, Z('spawn')), Z('tadpole', { st: 1 }), Z('tadpole', { st: 2 }), Z('tadpole', { st: 3 }), (ctx, t) => { lilypad(ctx, 0, 34, 74); window.Fauna.frog(ctx, 0, 38, 92, t, { lw: LW * 1.25 }); }],
     chicken: [Z('nest'), Z('hatch'), Z('chick'), Z('hen')]
   };
   /* fundalul unui medalion */
@@ -56,10 +58,12 @@
 
   /* fundalurile pentru vederea mare (pictate o singură dată) */
   function sceneBig(kind, w, h) {
-    return A.cached('lifecycle-big-' + kind, w, h, (c) => {
+    if (A.REAL && A.obImg) { A.obImg('gard'); }
+    return A.cached('lifecycle-big-' + kind + (A.obImg && A.obImg('gard') ? '3' : ''), w, h, (c) => {
       const sky = c.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, A.SCENE.day[0]); sky.addColorStop(1, A.SCENE.day[1]);
       if (kind === 'butterfly') {
         c.fillStyle = sky; c.fillRect(0, 0, w, h);
+        if (A.REAL && A.land) { const k = w / 560; A.land(c, 0, w, h * 0.72, k, 120, { kind: 'wild', shift: 300, pal: 'primavara' }); A.field(c, 0, w, h * 0.72 - 1, h, k * 1.3, 0, {}); return; }
         const hill = (y0, amp, col, sd) => { c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 8) c.lineTo(x, y0 - amp * (0.5 + 0.5 * A.noise1(x * 0.006 + sd))); c.lineTo(w, h); c.closePath(); c.fillStyle = col; c.fill(); };
         hill(h * 0.6, h * 0.1, '#a9cbb4', 2); hill(h * 0.72, h * 0.08, '#8fc07a', 7);
         const g = c.createLinearGradient(0, h * 0.72, 0, h); g.addColorStop(0, '#7fb964'); g.addColorStop(1, '#4f9442'); c.fillStyle = g; c.fillRect(0, h * 0.76, w, h * 0.24);
@@ -78,6 +82,7 @@
         for (let i = 0; i < 5; i++) { const x = w * (0.06 + i * 0.22 + rnd(i, 14) * 0.06), top = h * (0.5 + rnd(i, 15) * 0.2); c.strokeStyle = i % 2 ? 'rgba(60,130,70,0.75)' : 'rgba(50,110,64,0.75)'; c.lineWidth = w * 0.012; c.beginPath(); c.moveTo(x, h * 0.92); c.bezierCurveTo(x - 14, h * 0.8, x + 14, h * 0.66, x - 4, top); c.stroke(); }
       } else {
         c.fillStyle = sky; c.fillRect(0, 0, w, h);
+        if (A.REAL && A.obImg && A.obImg('gard')) { const k = w / 560; A.land(c, 0, w, h * 0.5, k, 500, { kind: 'sat', shift: 300, pal: 'primavara' }); A.field(c, 0, w, h * 0.5 - 1, h, k * 1.3, 0, {}); for (let x = -w * 0.1; x < w; x += w * 0.5) A.ob(c, 'gard', x, h * 0.6, w * 0.5, 0, { ax: 0 }); c.save(); c.translate(0, h * 0.02); c.scale(w / 380, w / 380); straw(c, 60, h * 0.70 * 380 / w, 260, h * 0.18 * 380 / w, 110, 21); c.restore(); return; }
         c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 8) c.lineTo(x, h * 0.5 - h * 0.05 * A.noise1(x * 0.006 + 4)); c.lineTo(w, h); c.closePath(); c.fillStyle = '#9cc77c'; c.fill();
         /* gard de lemn */
         const fy = h * 0.4; for (const yy of [fy + h * 0.05, fy + h * 0.13]) { const g = c.createLinearGradient(0, yy, 0, yy + h * 0.028); g.addColorStop(0, '#c59a64'); g.addColorStop(1, '#8f6a3c'); c.fillStyle = g; c.fillRect(0, yy, w, h * 0.028); c.strokeStyle = '#6a4a26'; c.lineWidth = 1; c.strokeRect(-2, yy, w + 4, h * 0.028); }

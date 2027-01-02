@@ -8,7 +8,19 @@
   const glassPath = (ctx) => { ctx.beginPath(); ctx.moveTo(-112, 6); ctx.bezierCurveTo(-112, -46, -70, -66, -24, -63); ctx.lineTo(-24, 4); ctx.quadraticCurveTo(-70, 14, -112, 6); ctx.closePath(); };
 
   /* corpul elicopterului, din lateral (botul în stânga); se desenează în jurul butucului (0,-92) */
+  const H3 = () => A.obImg && A.obImg('heli_c') && A.obImg('heli_s');
   function fuselage(ctx, t, ph, tail, pow) {
+    if (H3()) {
+      const q = H3() && A.obImg('heli_c'), K = 42, k = K / 100.38, X = (px) => (px / 3 - 236) * k, Y = (py) => (py / 3 - 325.99) * k + 42, tx = 318, ty = Y(150);
+      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(q, X(0), Y(0), 1050 * k, 329 * k);
+      /* oamenii se văd prin geamurile ușilor */
+      const win = (x0, y0, x1, y1, fn) => { ctx.save(); A.roundRectPath(ctx, X(x0), Y(y0), X(x1) - X(x0), Y(y1) - Y(y0), 5); ctx.clip(); ctx.fillStyle = '#5b6a74'; ctx.fillRect(X(x0), Y(y0), 60, 60); fn((X(x0) + X(x1)) / 2, (Y(y0) + Y(y1)) / 2); const g = ctx.createLinearGradient(X(x0), Y(y0), X(x1), Y(y1)); g.addColorStop(0, 'rgba(200,228,240,0.34)'); g.addColorStop(0.45, 'rgba(20,40,52,0.16)'); g.addColorStop(1, 'rgba(10,24,34,0.4)'); ctx.fillStyle = g; ctx.fillRect(X(x0), Y(y0), 60, 60); ctx.restore(); };
+      win(521, 356, 766, 595, (x, y) => { ctx.fillStyle = '#26415c'; ctx.beginPath(); ctx.ellipse(x + 2, y + 21, 15, 14, 0, 0, TAU); ctx.fill(); window.People.head(ctx, x - 1, y - 1, 9.2, t, { age: 'adult', turn: 0.9, flip: true, hairStyle: 'short', hair: '#3a2a20', mouth: 'smile', seed: 4 }); ctx.strokeStyle = '#22262e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x - 1, y - 2, 9.6, Math.PI * 1.05, Math.PI * 1.8); ctx.stroke(); ctx.fillStyle = '#22262e'; ctx.beginPath(); ctx.ellipse(x + 4, y, 3, 4, 0, 0, TAU); ctx.fill(); });
+      win(803, 376, 1032, 595, (x, y) => { ctx.fillStyle = '#b8506e'; ctx.beginPath(); ctx.ellipse(x, y + 22, 13, 13, 0, 0, TAU); ctx.fill(); window.People.head(ctx, x - 1, y + 2, 8.2, t, { age: 'child', hair: '#a8562a', look: [-0.5, 0.4], seed: 9, mouth: 'smile', turn: 0.3, flip: true }); });
+      const sp = tail ? clamp(pow * 2, 0, 1) : 0; if (sp > 0) { const g = ctx.createRadialGradient(tx, ty, 4, tx, ty, 34); g.addColorStop(0, 'rgba(50,55,66,0.06)'); g.addColorStop(0.9, 'rgba(50,55,66,' + 0.26 * sp + ')'); g.addColorStop(1, 'rgba(50,55,66,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty, 34, 0, TAU); ctx.fill(); }
+      for (let g = tail ? 3 : 0; g >= 0; g--) for (let i = 0; i < 2; i++) { ctx.save(); ctx.translate(tx, ty); ctx.rotate(tail ? ph * 1.6 + i * Math.PI - g * 0.22 * sp : 0.5 + i * Math.PI); ctx.globalAlpha *= g ? 0.14 * sp : lerp(0.97, 0.5, sp); const b = ctx.createLinearGradient(0, -3.6, 0, 3.6); b.addColorStop(0, '#5a606b'); b.addColorStop(0.5, '#2f343f'); b.addColorStop(1, '#1b1e25'); ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(2, -2.2); ctx.lineTo(32, -3.6); ctx.lineTo(33, 3.2); ctx.lineTo(2, 2.2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#c9a13a'; ctx.fillRect(28, -3.3, 2.4, 6.4); ctx.restore(); }
+      A.sphere(ctx, tx, ty, 4.4, '#8a93a2', { rim: false }); return;
+    }
     /* coada: grindă conică dungată, derivă rotunjită, stabilizator */
     const boom = () => { ctx.beginPath(); ctx.moveTo(46, -36); ctx.lineTo(236, -19); ctx.quadraticCurveTo(244, -12, 238, -4); ctx.lineTo(56, 14); ctx.closePath(); };
     boom(); ctx.fillStyle = RED; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#fff3d6'; for (const x of [120, 158]) { ctx.beginPath(); ctx.moveTo(x, -40); ctx.lineTo(x + 18, -40); ctx.lineTo(x + 10, 20); ctx.lineTo(x - 8, 20); ctx.fill(); } boom(); A.grainFill(ctx, 120, -30, 126, 12, { dark: 0.36, light: 0.3 }); ctx.restore(); boom(); Fig.line(ctx, 2);
@@ -77,6 +89,7 @@
   }
   /* elicopterul văzut de sus (botul în stânga), pentru caseta mică */
   function topView(ctx, tail) {
+    if (H3()) { const k = 13 / 53.537; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(A.obImg('heli_s'), -126 * k, -78.18 * k, 560 * k, 156 * k); if (tail) A.arrow(ctx, 95, -10, 95, -36, { color: '#4ade80', width: 3 }); return; }
     ctx.strokeStyle = '#565e6c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-36, -22); ctx.lineTo(18, -22); ctx.moveTo(-36, 22); ctx.lineTo(18, 22); ctx.moveTo(-22, -22); ctx.lineTo(-22, 22); ctx.moveTo(8, -22); ctx.lineTo(8, 22); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(10, -6); ctx.lineTo(78, -2.6); ctx.lineTo(78, 2.6); ctx.lineTo(10, 6); ctx.closePath(); const bg = ctx.createLinearGradient(0, -6, 0, 6); bg.addColorStop(0, sh(RED, 0.25)); bg.addColorStop(1, sh(RED, -0.35)); ctx.fillStyle = bg; ctx.fill(); outline(ctx, RED, 1.2);
     A.roundRectPath(ctx, 58, -13, 9, 26, 3); ctx.fillStyle = sh(RED, -0.1); ctx.fill(); outline(ctx, RED, 1.2);

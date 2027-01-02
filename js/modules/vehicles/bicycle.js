@@ -125,6 +125,7 @@
     const r = hd.r, a = Math.atan2(top.x - hd.x, -(top.y - hd.y));
     ctx.save(); ctx.translate(hd.x, hd.y);
     ctx.rotate(a);
+    if (A.obImg && A.obImg('casca')) { ctx.rotate(-a * 0.55); ctx.strokeStyle = 'rgba(28,30,36,0.9)'; ctx.lineWidth = Math.max(1, r * 0.07); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 0.3); ctx.quadraticCurveTo(-r * 0.42, r * 0.5, -r * 0.05, r * 0.86); ctx.moveTo(r * 0.1, -r * 0.3); ctx.quadraticCurveTo(-r * 0.1, r * 0.3, -r * 0.34, r * 0.34); ctx.stroke(); A.ob(ctx, 'casca', -r * 0.10, r * 0.20, r * 3.3, 0, { ax: 0.43, ay: 0.89 }); ctx.restore(); return; }
     /* curelușa, pe lângă ureche, spre bărbie */
     ctx.strokeStyle = 'rgba(40,44,52,0.85)'; ctx.lineWidth = Math.max(1, r * 0.055); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 0.46, -r * 0.1); ctx.quadraticCurveTo(-r * 0.42, r * 0.5, -r * 0.08, r * 0.84); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-r * 1.13, r * 0.02); ctx.bezierCurveTo(-r * 1.25, -r * 0.9, -r * 0.5, -r * 1.36, r * 0.15, -r * 1.3); ctx.bezierCurveTo(r * 0.75, -r * 1.24, r * 1.12, -r * 0.82, r * 1.2, -r * 0.42);

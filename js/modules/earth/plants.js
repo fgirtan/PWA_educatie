@@ -24,7 +24,8 @@
   }
   /* frunză ovală cu vârf, pețiol și nervuri; pornește din (x, y) în direcția ang */
   function leaf(ctx, x, y, ang, L, col) {
-    if (L < 1.5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const p = L * 0.14, w = L * 0.3;
+    if (L < 1.5) return; if (A.obImg && A.obImg('frunza_t')) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (Math.cos(ang) < 0) ctx.scale(1, -1); A.ob(ctx, 'frunza_t', -L * 0.02, 0, L * 1.45, 0, { ax: 0, ay: 0.66 }); ctx.restore(); return; }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const p = L * 0.14, w = L * 0.3;
     ctx.strokeStyle = sh(col, -0.3); ctx.lineWidth = Math.max(1.2, L * 0.045); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(p + 1, 0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(p, 0); ctx.bezierCurveTo(p + L * 0.16, -w * 1.25, L * 0.68, -w * 1.05, L, 0); ctx.bezierCurveTo(L * 0.68, w * 1.05, p + L * 0.16, w * 1.25, p, 0);
     ctx.fillStyle = col; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = sh(col, -0.2); ctx.fillRect(0, 0, L, w * 1.4); ctx.restore(); A.grainFill(ctx, 0, -w, L * 0.3, w, { dark: 0.22, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = Math.min(2.2, L * 0.07); ctx.lineJoin = 'round'; ctx.stroke();
@@ -36,6 +37,7 @@
   /* sămânță: se umflă, apoi crapă */
   function seed(ctx, x, y, s, crack, a) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(0.35); ctx.globalAlpha = a;
+    if (A.obImg && A.obImg('samanta')) { A.ob(ctx, 'samanta', 0, 0, 33 * s, 0, { ay: 0.5 }); if (crack > 0) { ctx.strokeStyle = 'rgba(50,28,10,' + crack + ')'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-4 * s, -9 * s); ctx.lineTo(-1 * s, -3 * s); ctx.lineTo(-4 * s, 2 * s); ctx.lineTo(-2 * s, 10 * s * crack); ctx.stroke(); } ctx.restore(); return; }
     ctx.beginPath(); ctx.moveTo(-15 * s, 0); ctx.bezierCurveTo(-13 * s, -11 * s, 9 * s, -10 * s, 15 * s, -1 * s); ctx.bezierCurveTo(9 * s, 10 * s, -13 * s, 10 * s, -15 * s, 0);
     ctx.fillStyle = '#eab86e'; ctx.fill(); A.grainFill(ctx, -12 * s, -10 * s, 10 * s, 12 * s, { dark: 0.3, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
     if (a > 0.6) A.face(ctx, 2 * s, -1 * s, 3.4 * s, crack > 0.4 ? 'wow' : 'sleep', INK, 'rgba(232,85,60,0.55)');
@@ -46,6 +48,7 @@
   function flower(ctx, x, y, bud, open, wilt, t) {
     if (bud <= 0) return; ctx.save(); ctx.translate(x, y + wilt * 7); ctx.scale(1, 1 - wilt * 0.35);
     const R = 38 * (0.25 + 0.75 * open) * (1 - wilt * 0.55), pc = mix('#f6d42c', '#a88a44', wilt);
+    if (A.obImg && A.obImg('floare_t')) { const r = (open < 0.05 ? 9 * bud : 12 + 34 * open) * (1 - wilt * 0.45); ctx.rotate(Math.sin(t * 0.8) * 0.03); ctx.globalAlpha *= 1 - wilt * wilt * 0.9; if (wilt > 0.02) ctx.scale(1, 1 - wilt * 0.3); A.ob(ctx, 'floare_t', 0, 0, r * 2, 0, { ay: 0.5 }); ctx.restore(); return; }
     ctx.fillStyle = '#4f9a46'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
     for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.3, r = (11 + 6 * open) * bud; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, -3 * bud); ctx.quadraticCurveTo(r * 0.6, -4 * bud, r, 0); ctx.quadraticCurveTo(r * 0.6, 4 * bud, 0, 3 * bud); ctx.fill(); ctx.stroke(); ctx.restore(); }
     if (wilt < 0.98) {
@@ -60,6 +63,7 @@
   }
   /* fructul: crește verde, apoi se coace și se înroșește */
   function tomato(ctx, x, y, r, ripe) {
+    if (A.obImg && A.obImg('rosie') && A.obImg('rosie_v')) { ctx.strokeStyle = '#4f8a3c'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - r - 10); ctx.lineTo(x, y - r * 0.7); ctx.stroke(); const g = ctx.globalAlpha; A.ob(ctx, 'rosie_v', x, y + r, 0, r * 2.2); ctx.globalAlpha = g * ripe; if (ripe > 0.01) A.ob(ctx, 'rosie', x, y + r, 0, r * 2.2); ctx.globalAlpha = g; return; }
     const col = mix('#86bf4c', '#e03a2c', ripe);
     ctx.fillStyle = '#4f9a46'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - r - 8); ctx.lineTo(x, y - r * 0.86); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(x, y, r * 1.08, r, 0, 0, TAU); ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, x - r, y - r, x + r * 0.7, y + r, { dark: 0.32, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke(); if (r > 14) A.face(ctx, x, y + r * 0.12, r * 0.26, ripe > 0.7 ? 'smile' : 'sleep', INK, 'rgba(255,190,120,0.55)');
@@ -69,6 +73,7 @@
   }
   /* fructul tăiat: pulpă, camere cu zeamă și semințe */
   function tomatoCut(ctx, x, y, R) {
+    if (R > 2 && A.obImg && A.obImg('rosie_s')) { ctx.beginPath(); ctx.arc(x, y, R * 1.16, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill(); A.ob(ctx, 'rosie_s', x, y, R * 2.1, 0, { ay: 0.5 }); return; }
     ctx.beginPath(); ctx.arc(x, y, R * 1.16, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
     ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fillStyle = '#d83a2c'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.beginPath(); ctx.arc(x, y, R * 0.88, 0, TAU); ctx.fillStyle = '#f08e74'; ctx.fill();
@@ -101,9 +106,11 @@ A.star(ctx, x, y, r, performance.now() / 1000, [mix('#b9b6a4', '#ffd65a', k), mi
     A.cloud(c, 250, 110, 38, 0.8); A.cloud(c, 640, 70, 28, 0.7);
     A.land(c, b.x0, b.x1, GY + 4, 0.8, 0, { kind: 'sat', shift: 940, pal: 'primavara' });
     /* gardul grădinii, strâns din șipci văruite, cu floarea-soarelui după el */
+    const G3 = A.obImg && A.obImg('gard') && A.obImg('floare_soare');
+    if (G3) { for (let x = Math.ceil(b.x0 / 190) * 190 + 40, i = 0; x < b.x1; x += 190, i++) A.ob(c, 'floare_soare', x, GY + 6, 0, 172 + (i * 37) % 44, { flip: i % 2 }); for (let x = Math.floor(b.x0 / 232) * 232; x < b.x1; x += 231) A.ob(c, 'gard', x, GY + 2, 232, 0, { ax: 0 }); } else {
     for (let x = Math.ceil(b.x0 / 190) * 190 + 40, i = 0; x < b.x1; x += 190, i++) { const h = 128 + (i * 37) % 34; c.strokeStyle = '#4f8a4a'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, GY); c.quadraticCurveTo(x + 5, GY - h * 0.5, x, GY - h); c.stroke(); for (let k = 0; k < 14; k++) { c.save(); c.translate(x, GY - h); c.rotate(k / 14 * TAU); c.beginPath(); c.ellipse(15, 0, 9, 3.6, 0, 0, TAU); c.fillStyle = k % 2 ? '#f2b22c' : '#e59a1f'; c.fill(); c.restore(); } c.beginPath(); c.arc(x, GY - h, 9, 0, TAU); c.fillStyle = '#6a3d22'; c.fill(); }
     c.fillStyle = '#d9d3bd'; c.fillRect(b.x0, GY - 62, b.x1 - b.x0, 7); c.fillRect(b.x0, GY - 24, b.x1 - b.x0, 7);
-    for (let x = Math.ceil(b.x0 / 27) * 27, i = 0; x < b.x1; x += 27, i++) { const h = 82 + (i * 13 % 7); c.beginPath(); c.moveTo(x, GY); c.lineTo(x, GY - h + 9); c.lineTo(x + 8, GY - h); c.lineTo(x + 16, GY - h + 9); c.lineTo(x + 16, GY); c.closePath(); c.fillStyle = i % 3 ? '#f4efdd' : '#e9e2cb'; c.fill(); A.grainFill(c, x, 0, x + 24, 0, { dark: 0.16, light: 0 }); }
+    for (let x = Math.ceil(b.x0 / 27) * 27, i = 0; x < b.x1; x += 27, i++) { const h = 82 + (i * 13 % 7); c.beginPath(); c.moveTo(x, GY); c.lineTo(x, GY - h + 9); c.lineTo(x + 8, GY - h); c.lineTo(x + 16, GY - h + 9); c.lineTo(x + 16, GY); c.closePath(); c.fillStyle = i % 3 ? '#f4efdd' : '#e9e2cb'; c.fill(); A.grainFill(c, x, 0, x + 24, 0, { dark: 0.16, light: 0 }); } }
     /* straturile solului */
     const wav = (y, a, f, sd) => (x) => y + a * A.noise1(x * f + sd);
     const layer = (f, cols, y0, y1) => { c.beginPath(); c.moveTo(b.x0, b.y1 + 2); for (let x = b.x0; x <= b.x1 + 10; x += 10) c.lineTo(x, f(x)); c.lineTo(b.x1 + 10, b.y1 + 2); c.closePath(); const g = c.createLinearGradient(0, y0, 0, y1); cols.forEach((q, i) => g.addColorStop(i / (cols.length - 1), q)); c.fillStyle = g; c.fill(); };
@@ -186,7 +193,7 @@ A.star(ctx, x, y, r, performance.now() / 1000, [mix('#b9b6a4', '#ffd65a', k), mi
       }
       let V = null, bg = null, bgKey = '';
       function background() {
-        const dpr = Math.min(2, api.DPR || window.devicePixelRatio || 1), key = [api.W, api.H, dpr, V.k.toFixed(4), Math.round(V.ox), Math.round(V.oy)].join('|');
+        const dpr = Math.min(2, api.DPR || window.devicePixelRatio || 1), key = [api.W, api.H, dpr, V.k.toFixed(4), Math.round(V.ox), Math.round(V.oy), A.obN || 0].join('|');
         if (key === bgKey && bg) return bg;
         if (!bg) bg = document.createElement('canvas');
         bg.width = Math.max(1, Math.round(api.W * dpr)); bg.height = Math.max(1, Math.round(api.H * dpr));

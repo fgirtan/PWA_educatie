@@ -174,6 +174,7 @@
   }
   /* solul Lunii cu adâncime: orizont curbat, dealuri, cratere, pietre (pre-randat; lumina vine din stânga) */
   function moonSurface(ctx, W, y, H, U) {
+    const q = A.obImg && A.obImg('luna_sol'); if (q) { const gy = y + U * 0.1, h = Math.max(W * q.height / q.width, (H - gy) / 0.55, U * 0.9), w = h * q.width / q.height; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(q, (W - w) / 2, gy - h * 0.45, w, h); return; }
     const hh = Math.max(40, Math.ceil(H - y + U * 0.2)), top = U * 0.2;
     const tex = A.cached('mt-surf-' + Math.round(U), W * 2, hh * 2, (c) => {
       c.scale(2, 2); const r = rng(77), hz = (x) => top + Math.pow((x - W / 2) / W, 2) * U * 0.16;
@@ -206,6 +207,7 @@
   }
   /* capsula care se întoarce (baza lată = scutul termic, în jos); heat = cât de încins e scutul */
   function capsule(ctx, x, y, cw, heat, tilt) {
+    if (A.obImg && A.obImg('capsula')) { ctx.save(); ctx.translate(x, y); ctx.rotate(tilt || 0); A.ob(ctx, 'capsula', 0, cw * 0.1, cw * 2.1, 0); if (heat) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, cw * 0.1, 0, 0, cw * 0.1, cw * 1.2); g.addColorStop(0, 'rgba(255,150,60,' + 0.75 * heat + ')'); g.addColorStop(1, 'rgba(255,90,30,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -cw * 0.05, cw * 1.1, cw * 0.45, 0, 0, TAU); ctx.fill(); } ctx.restore(); return; }
     ctx.save(); ctx.translate(x, y); ctx.rotate(tilt || 0); const ch = cw * 1.12;
     ctx.beginPath(); ctx.moveTo(-cw, -cw * 0.12); ctx.quadraticCurveTo(0, cw * 0.3, cw, -cw * 0.12); ctx.closePath(); ctx.fillStyle = A.mix('#4a3a30', '#ffb060', heat); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-cw, -cw * 0.12); ctx.lineTo(-cw * 0.26, -ch + cw * 0.06); ctx.quadraticCurveTo(0, -ch - cw * 0.1, cw * 0.26, -ch + cw * 0.06); ctx.lineTo(cw, -cw * 0.12); ctx.quadraticCurveTo(0, cw * 0.06, -cw, -cw * 0.12); ctx.closePath();
@@ -258,18 +260,20 @@
       function site(cx, gy, RH, t, arms) {
         const W = api.W, H = api.H, py = gy + RH * 0.06, lw = Math.max(1, RH * 0.006), hz = py - RH * 0.1;
         /* oceanul și malul îndepărtat */
+        const r3 = A.obImg && A.obImg('turn_l') && A.obImg('hala') && A.obImg('brat_l');
         let g = ctx.createLinearGradient(0, hz, 0, py); g.addColorStop(0, '#8fbfe0'); g.addColorStop(1, '#4f8fc4'); ctx.fillStyle = g; ctx.fillRect(0, hz, W, py - hz + 2);
         ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(0, hz, W, 1.5);
         ctx.fillStyle = '#7f9c86'; ctx.beginPath(); ctx.moveTo(0, py - RH * 0.035); for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, py - RH * (0.04 + 0.012 * A.noise1(x * 0.02 + 3))); ctx.lineTo(W, py); ctx.lineTo(0, py); ctx.fill();
         /* hala de asamblare, în depărtare */
+        if (r3) A.ob(ctx, 'hala', cx - RH * 0.8, py - RH * 0.015, RH * 0.36, 0); else {
         const vx = cx - RH * 0.95, vw = RH * 0.2, vh = RH * 0.22; ctx.beginPath(); ctx.rect(vx, py - RH * 0.03 - vh, vw, vh); g = ctx.createLinearGradient(vx, 0, vx + vw, 0); g.addColorStop(0, '#dfe5ea'); g.addColorStop(1, '#a9b4c0'); ctx.fillStyle = g; ctx.fill();
         ctx.fillStyle = 'rgba(70,84,104,0.5)'; for (let i = 0; i < 3; i++) ctx.fillRect(vx + vw * (0.12 + i * 0.3), py - RH * 0.03 - vh * 0.82, vw * 0.16, vh * 0.82);
-        ctx.fillStyle = '#b9c2cc'; ctx.fillRect(vx + vw, py - RH * 0.03 - vh * 0.4, vw * 0.5, vh * 0.4);
+        ctx.fillStyle = '#b9c2cc'; ctx.fillRect(vx + vw, py - RH * 0.03 - vh * 0.4, vw * 0.5, vh * 0.4); }
         /* câmpia */
         g = ctx.createLinearGradient(0, py, 0, Math.max(py + 10, H)); g.addColorStop(0, '#8caa66'); g.addColorStop(0.4, '#6f9254'); g.addColorStop(1, '#4f7442'); ctx.fillStyle = g; ctx.fillRect(0, py - 1, W, H - py + 2);
         A.field(ctx, 0, W, py - 1, H, RH / 420, 0, { top: '#9db06a', bot: '#5d7a4c' });
         /* palmieri și tufe: coasta Floridei */
-        const palm = (x, y, h, d) => { ctx.strokeStyle = '#6a4f38'; ctx.lineWidth = h * 0.055; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + d * h * 0.02, y - h * 0.5, x + d * h * 0.14, y - h); ctx.stroke(); const tx = x + d * h * 0.14, ty = y - h; ctx.fillStyle = '#3f7350'; for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.02 + i * 0.16) + Math.sin(t * 0.9 + x + i) * 0.03, l = h * 0.46, ex = tx + Math.cos(a) * l, ey = ty + Math.sin(a) * l * 0.55 + l * 0.34; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.cos(a) * l * 0.55, ty + Math.sin(a) * l * 0.9 - l * 0.1, ex, ey); ctx.quadraticCurveTo(tx + Math.cos(a) * l * 0.5, ty + Math.sin(a) * l * 0.5 + l * 0.1, tx, ty); ctx.fill(); } };
+        const palm = (x, y, h, d) => { if (A.REAL && window.Creatures) { window.Creatures.draw('palm', ctx, x, y, h, t, { seed: d + 2 }); return; } ctx.strokeStyle = '#6a4f38'; ctx.lineWidth = h * 0.055; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + d * h * 0.02, y - h * 0.5, x + d * h * 0.14, y - h); ctx.stroke(); const tx = x + d * h * 0.14, ty = y - h; ctx.fillStyle = '#3f7350'; for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.02 + i * 0.16) + Math.sin(t * 0.9 + x + i) * 0.03, l = h * 0.46, ex = tx + Math.cos(a) * l, ey = ty + Math.sin(a) * l * 0.55 + l * 0.34; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.cos(a) * l * 0.55, ty + Math.sin(a) * l * 0.9 - l * 0.1, ex, ey); ctx.quadraticCurveTo(tx + Math.cos(a) * l * 0.5, ty + Math.sin(a) * l * 0.5 + l * 0.1, tx, ty); ctx.fill(); } };
         for (const [dx, k, d] of [[-1.5, 0.3, 1], [-1.36, 0.23, -1], [0.92, 0.25, 1], [1.04, 0.33, -1], [1.52, 0.27, 1], [-2.2, 0.28, -1], [2.1, 0.3, 1]]) palm(cx + dx * RH, py + RH * 0.02, RH * k, d);
         /* drumul șenilatei și platforma de beton cu șanțul de flăcări */
         ctx.fillStyle = '#c9bfa6'; ctx.beginPath(); ctx.moveTo(cx - RH * 0.16, py); ctx.lineTo(cx + RH * 0.16, py); ctx.lineTo(cx + RH * 0.5, H + 4); ctx.lineTo(cx - RH * 0.5, H + 4); ctx.fill();
@@ -277,6 +281,7 @@
         ctx.fillStyle = '#3a3f4a'; ctx.beginPath(); ctx.moveTo(cx - RH * 0.1, py + RH * 0.07); ctx.lineTo(cx - RH * 0.08, py + RH * 0.012); ctx.lineTo(cx + RH * 0.08, py + RH * 0.012); ctx.lineTo(cx + RH * 0.1, py + RH * 0.07); ctx.fill();
         /* turnul: doi stâlpi, grinzi, contravântuiri, platforme */
         const tx = cx + RH * 0.19, tw = RH * 0.09, n = 13, lh = RH * 0.082, top = py - n * lh;
+        if (r3) { for (let i = 0; i < 4; i++) { const ay = py - RH * (0.22 + i * 0.24), x1 = lerp(cx + RH * (i > 2 ? 0.05 : 0.085), tx - tw * 0.1, arms); if (tx + tw * 0.3 - x1 > 2) A.ob(ctx, 'brat_l', x1, ay + lh * 0.42, tx + tw * 0.3 - x1, lh * 0.5, { ax: 0 }); } A.ob(ctx, 'turn_l', tx + tw * 0.5, py, 0, RH * 1.3, { ax: 0.55 }); } else {
         ctx.fillStyle = 'rgba(40,20,14,0.14)'; ctx.fillRect(tx + tw * 0.2, top, tw * 0.8, n * lh);                      // fața din spate
         ctx.lineCap = 'round'; ctx.strokeStyle = '#8a2a1c'; ctx.lineWidth = lw; ctx.beginPath(); for (let i = 0; i < n; i++) { const y1 = py - i * lh; ctx.moveTo(tx + tw * 0.25, y1); ctx.lineTo(tx + tw * 1.02, y1 - lh); } ctx.stroke();
         ctx.strokeStyle = '#c8442e'; ctx.lineWidth = lw * 1.3; ctx.beginPath(); for (let i = 0; i < n; i++) { const y1 = py - i * lh; ctx.moveTo(tx, y1); ctx.lineTo(tx + tw, y1 - lh); ctx.moveTo(tx + tw, y1); ctx.lineTo(tx, y1 - lh); } ctx.stroke();
@@ -288,6 +293,7 @@
         ctx.fillStyle = '#5b6272'; ctx.fillRect(tx + tw * 1.4, top - lh * 0.55, tw * 0.5, lh * 0.4);
         /* brațele care țin racheta (se retrag la decolare) */
         for (let i = 0; i < 4; i++) { const ay = py - RH * (0.22 + i * 0.24), x1 = lerp(cx + RH * (i > 2 ? 0.05 : 0.085), tx - tw * 0.1, arms); ctx.strokeStyle = '#5b6272'; ctx.lineWidth = lw * 1.4; ctx.beginPath(); ctx.moveTo(tx, ay); ctx.lineTo(x1, ay); ctx.moveTo(tx, ay + lh * 0.3); ctx.lineTo(x1, ay + lh * 0.3); ctx.stroke(); ctx.lineWidth = lw * 0.9; ctx.beginPath(); const m = 3; for (let k = 0; k < m; k++) { const a0 = lerp(tx, x1, k / m), a1 = lerp(tx, x1, (k + 1) / m); ctx.moveTo(a0, ay + lh * 0.3); ctx.lineTo(a1, ay); } ctx.stroke(); if (arms < 0.5) { ctx.fillStyle = '#8e96a4'; ctx.fillRect(x1 - lw * 1.5, ay - lw, lw * 3, lh * 0.3 + lw * 2); } }
+        }
         /* masa de lansare de sub rachetă */
         ctx.beginPath(); ctx.rect(cx - RH * 0.17, gy + RH * 0.012, RH * 0.46, RH * 0.05); g = ctx.createLinearGradient(0, gy, 0, gy + RH * 0.062); g.addColorStop(0, '#aab1bc'); g.addColorStop(1, '#6a7180'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#4e5566'; ctx.lineWidth = lw; ctx.stroke();
         ctx.fillStyle = '#2a2e38'; ctx.fillRect(cx - RH * 0.085, gy + RH * 0.012, RH * 0.17, RH * 0.02);
@@ -295,6 +301,7 @@
       /* marginea curbată a Pământului, văzută de sus */
       function earthLimb(cx, topY) {
         const W = api.W, H = api.H, R = Math.max(W, H) * 1.5, cy = topY + R;
+        const q = A.obImg && A.obImg('orizont'); if (q) { const m = 0.14, h = Math.max(W * q.height / q.width, (H - topY + 20) / (1 - m)), w = h * q.width / q.height; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(q, cx - w / 2, topY - h * m, w, h); return; }
         const at = ctx.createRadialGradient(cx, cy, R * 0.985, cx, cy, R * 1.03); at.addColorStop(0, 'rgba(130,195,255,0.65)'); at.addColorStop(1, 'rgba(130,195,255,0)'); ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cx, cy, R * 1.03, 0, TAU); ctx.fill();
         ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
         const g = ctx.createLinearGradient(0, topY, 0, H + 40); g.addColorStop(0, '#5aa4e4'); g.addColorStop(0.25, '#2f76c4'); g.addColorStop(1, '#17508f'); ctx.fillStyle = g; ctx.fillRect(0, topY - 4, W, H - topY + 60);
@@ -304,7 +311,7 @@
       }
       /* marea, cu valuri în perspectivă */
       function ocean(hy, t) {
-        const W = api.W, H = api.H; const g = ctx.createLinearGradient(0, hy, 0, H); g.addColorStop(0, '#6ab0dc'); g.addColorStop(0.12, '#2f84c4'); g.addColorStop(1, '#144a80'); ctx.fillStyle = g; ctx.fillRect(0, hy, W, H - hy);
+        const W = api.W, H = api.H; if (A.mare && A.mare(ctx, W, hy, H, t)) return; const g = ctx.createLinearGradient(0, hy, 0, H); g.addColorStop(0, '#6ab0dc'); g.addColorStop(0.12, '#2f84c4'); g.addColorStop(1, '#144a80'); ctx.fillStyle = g; ctx.fillRect(0, hy, W, H - hy);
         ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(0, hy, W, 1.5); ctx.lineCap = 'round';
         for (let j = 0; j < 9; j++) { const u = (j + 0.5) / 9, y = hy + Math.pow(u, 1.7) * (H - hy), amp = 1 + u * 5, wl = 40 + u * 120; ctx.strokeStyle = 'rgba(255,255,255,' + (0.14 + 0.2 * u) + ')'; ctx.lineWidth = 1 + u * 1.6; ctx.beginPath(); for (let x = -wl + ((t * (8 + u * 26) + j * 57) % wl); x < W + wl; x += wl) { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + wl * 0.22, y - amp * 1.6, x + wl * 0.44, y); } ctx.stroke(); }
       }
@@ -410,7 +417,7 @@
               A.glow(ctx, cx, cy0 + cw * 0.1, cw * 2.6, '#ff9a4a', 0.5);
             } else {
               const pr = U * 0.22, open = A.ease.out(clamp((k - 0.4) / 0.08, 0, 1)), sink = landed ? (k - 0.9) / 0.1 : 0;
-              for (const i of [-1, 1, 0]) parachute(ctx, cx + i * pr * 0.95 * open, cy0 - U * (0.55 + (i === 0 ? 0.06 : 0)) + sink * U * 0.2, pr * 0.6 * (0.3 + 0.7 * open), i === 0 ? '#f08a3a' : '#e8642e', cx, cy0 - cw * 1.15, 1 - sink * 0.85);
+              if (A.obImg && A.obImg('parasute')) { const pw = pr * 3.4 * (0.25 + 0.75 * open); ctx.save(); ctx.globalAlpha = 1 - sink * 0.85; ctx.translate(cx, cy0 - cw * 1.12); ctx.rotate(Math.sin(t * 0.9) * 0.02 * (1 - sink)); ctx.scale(1, (0.6 + 0.4 * open) * (1 - sink * 0.45)); A.ob(ctx, 'parasute', 0, 0, pw, 0); ctx.restore(); } else for (const i of [-1, 1, 0]) parachute(ctx, cx + i * pr * 0.95 * open, cy0 - U * (0.55 + (i === 0 ? 0.06 : 0)) + sink * U * 0.2, pr * 0.6 * (0.3 + 0.7 * open), i === 0 ? '#f08a3a' : '#e8642e', cx, cy0 - cw * 1.15, 1 - sink * 0.85);
             }
             capsule(ctx, cx, cy0, cw, reentry ? 0.9 : 0, landed ? Math.sin(t * 1.7) * 0.05 : 0);
             if (sea && fall > 0.93) {

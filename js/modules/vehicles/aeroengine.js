@@ -56,7 +56,12 @@
       function drawJet(dt, t) {
         const g = geo(), on = thr > 0.02, n1 = on ? 0.2 + 0.8 * thr : 0;
         ph += dt * n1 * 26;
-        A.scene(ctx, api.W, api.H, 'lab'); { const w = g.R * 0.16, y = 54; for (const f of [0.3, 0.6]) { ctx.fillStyle = '#3a474d'; ctx.fillRect(g.X(f) - w, y, w * 2, g.cy - g.R * 1.05 - y); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(g.X(f) - w, y, w * 0.5, g.cy - g.R * 1.05 - y); } ctx.fillStyle = '#f2b822'; ctx.fillRect(g.X(0.24), g.cy - g.R * 1.22, g.L * 0.42, g.R * 0.13); }
+        A.scene(ctx, api.W, api.H, 'lab'); { const w = g.R * 0.16, y = 54; for (const f of [0.3, 0.6]) { ctx.fillStyle = '#3a474d'; ctx.fillRect(g.X(f) - w, y, w * 2, g.cy - g.R * 1.05 - y); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(g.X(f) - w, y, w * 0.5, g.cy - g.R * 1.05 - y); } if (!A.REAL) { ctx.fillStyle = '#f2b822'; ctx.fillRect(g.X(0.24), g.cy - g.R * 1.22, g.L * 0.42, g.R * 0.13); } }
+        const M3 = A.obImg && [0, 1, 2, 3, 4, 5].every((i) => A.obImg('motor' + i));
+        if (M3) {
+          const q = A.obImg('motor' + (((Math.floor(ph * 1.1) % 6) + 6) % 6)), s = g.L / 10 / (104.5088 * q.width / 1050); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(q, g.X(0) - 10.294 / 1050 * q.width * s, g.cy - 339.688 / 1050 * q.width * s, q.width * s, q.height * s);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; const h = ctx.createLinearGradient(g.X(0.44), 0, g.X(0.97), 0); h.addColorStop(0, 'rgba(255,120,30,0)'); h.addColorStop(0.16, 'rgba(255,130,40,' + 0.42 * n1 + ')'); h.addColorStop(0.5, 'rgba(255,90,25,' + 0.24 * n1 + ')'); h.addColorStop(1, 'rgba(255,80,20,' + 0.1 * n1 + ')'); ctx.fillStyle = h; ctx.beginPath(); for (let f = 0.44; f <= 0.96; f += 0.02) ctx.lineTo(g.X(f), g.cy - Rc(f) * g.R); for (let f = 0.96; f >= 0.44; f -= 0.02) ctx.lineTo(g.X(f), g.cy + Rc(f) * g.R); ctx.closePath(); ctx.fill(); ctx.restore();
+        } else {
         /* contur nacelă (tăietură longitudinală) */
         const prof = (fn, f0, f1, s) => { for (let f = f0; f <= f1 + 1e-6; f += 0.01) ctx.lineTo(g.X(f), g.cy + s * fn(f) * g.R); };
         // fundal canal ocolitor (bypass)
@@ -78,9 +83,10 @@
         bladeRow(g, 0.115, 0.17, Ro(0.115) - 0.03, '#d0d8e4', 8, g.L * 0.022, ph * 0.6);
         for (let i = 0; i < 9; i++) { const f = 0.165 + i * 0.03; bladeRow(g, f, 0.11, Rc(f) - 0.01, i < 4 ? '#9ab4d8' : '#8aa4c8', 7, g.L * 0.009, ph * (1 + i * 0.05) + i); }
         for (let i = 0; i < 5; i++) { const f = 0.585 + i * 0.03; bladeRow(g, f, 0.11, Rc(f) - 0.01, i < 2 ? '#f0b050' : '#d89848', 7, g.L * 0.011, ph * 1.2 + i * 0.7); }
+        }
         // camera de ardere: căptușeală și flăcări
         for (const s of [-1, 1]) {
-          ctx.strokeStyle = 'rgba(220,200,180,0.7)'; ctx.lineWidth = 2; ctx.strokeRect(g.X(0.435), g.cy + s * 0.15 * g.R - (s < 0 ? 0.16 * g.R : 0), g.X(0.55) - g.X(0.435), 0.16 * g.R);
+          if (!M3) { ctx.strokeStyle = 'rgba(220,200,180,0.7)'; ctx.lineWidth = 2; } if (!M3) ctx.strokeRect(g.X(0.435), g.cy + s * 0.15 * g.R - (s < 0 ? 0.16 * g.R : 0), g.X(0.55) - g.X(0.435), 0.16 * g.R);
           if (on) for (let k = 0; k < 7; k++) { const fx = g.X(0.45 + k * 0.014), fy = g.cy + s * 0.23 * g.R, fl = (0.5 + 0.5 * thr) * (0.75 + 0.25 * Math.sin(t * 17 + k * 1.7)); const fg = ctx.createRadialGradient(fx, fy, 0, fx + g.L * 0.012, fy, g.R * 0.11 * fl * 1.3); fg.addColorStop(0, 'rgba(255,255,210,0.95)'); fg.addColorStop(0.4, 'rgba(255,170,50,0.85)'); fg.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(fx + g.L * 0.01, fy, g.R * 0.13 * fl, g.R * 0.06 * fl, 0, 0, 6.3); ctx.fill(); }
         }
         // jet de evacuare
