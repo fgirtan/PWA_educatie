@@ -166,6 +166,102 @@
       } }
   ];
 
+  /* ---------- scenele cu avioane modelate 3D la scară (Art.vh) ---------- */
+  const A = window.Art;
+  if (A.REAL && A.vh) {
+    const TAU = Math.PI * 2, scr = (k, t, sp) => t * sp * k;
+    /* pământul văzut din zbor: păduri, ogoare și pajiște care rămân în urmă */
+    function tara(c, W, Hh, k, t, gy, sp, o) { o = o || {}; A.land(c, 0, W, gy + 8 * k, k * 0.24, scr(k, t, sp) * 1.6, { kind: o.kind || 'sat', pal: o.pal || 'vara', shift: o.shift || 300 }); A.field(c, 0, W, gy + 7 * k, Hh + 40 * k, k * 0.34, scr(k, t, sp), { top: o.top, bot: o.bot }); }
+    function cer(c, W, Hh, k, t, gy, a, b, sp, n, al) { H.sky(c, W, Hh, a, b); H.clouds(c, W, k, t, sp || 10, 8 * k, gy - 62 * k, n || 5, al); }
+    const umbra = (c, x, y, rx, ry, a) => { c.save(); c.translate(x, y); c.scale(rx, ry); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(10,14,10,' + a + ')'); g.addColorStop(1, 'rgba(10,14,10,0)'); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore(); };
+    const public_ = ['pub_a', 'pub_b', 'pub_c', 'pub_d', 'pub_e'], INALT = { pub_a: 2.1, pub_b: 2, pub_c: 1.35, pub_d: 1.95, pub_e: 1.75 };
+    const omul = (c, n, x, y, m, t, o) => { umbra(c, x, y, 0.5 * m, 0.11 * m, 0.4); A.vh(c, n, x, y + Math.sin(t * 1.7 + x * 0.01) * 0.006 * m, m, o); };
+    /* globul văzut de sus, cu aer albastru la orizont */
+    function glob(c, W, Hh, y, k, a, b) { const g = c.createLinearGradient(0, y - 20 * k, 0, Hh); c.save(); c.beginPath(); c.ellipse(W / 2, y + W * 1.5, W * 1.7, W * 1.5, 0, Math.PI, 0); c.lineTo(W * 2, Hh + 60 * k); c.lineTo(-W, Hh + 60 * k); c.closePath(); g.addColorStop(0, a); g.addColorStop(1, b); c.shadowColor = 'rgba(150,205,255,0.95)'; c.shadowBlur = 26 * k; c.fillStyle = g; c.fill(); c.shadowBlur = 0; c.clip(); for (let i = 0; i < 16; i++) Art.cloud(c, (i * 83 % 100) / 100 * W * 1.1 - 0.05 * W, y + (12 + (i * 37) % 52) * k, (5 + i % 4 * 3) * k, 0.55); c.restore(); }
+    const norijos = (c, W, k, t, y, sp, n) => { for (let i = 0; i < (n || 15); i++) { const r = i % 3, span = W + 150 * k, x = (((i * 61 * k - t * sp * (0.6 + r * 0.35) * k) % span) + span) % span - 75 * k; Art.cloud(c, x, y + r * 11 * k, (21 + (i % 4) * 4) * k, 0.97); } };
+    const zbor = (c, n, x, y, w, t, am, o) => A.vh(c, n, x, y + Math.sin(t * 1.15) * am, 0, Object.assign({ w: w, t: t, rot: Math.sin(t * 1.15 + 0.7) * 0.016 }, o));
+    /* cheiul din fața caselor */
+    const strada = (c, W, Hh, k, y) => { const g = c.createLinearGradient(0, y - 1 * k, 0, y + 30 * k); g.addColorStop(0, '#a79b86'); g.addColorStop(1, '#7d725f'); c.fillStyle = g; c.fillRect(0, y - 1 * k, W, Hh + 60 * k - y); c.fillStyle = 'rgba(40,30,20,.3)'; c.fillRect(0, y - 1 * k, W, 0.8 * k); };
+    const SC = [
+      /* 1783 Montgolfier */ (c, W, Hh, k, t, gy, cx) => {
+        cer(c, W, Hh, k, t, gy, '#5f97d6', '#f5e3c2', 4, 5); const g = c.createLinearGradient(0, gy - 30 * k, 0, gy + 20 * k); g.addColorStop(0, 'rgba(250,232,200,0)'); g.addColorStop(1, 'rgba(250,232,200,.75)'); c.fillStyle = g; c.fillRect(0, gy - 30 * k, W, 60 * k);
+        const q = A.obImg('v_paris'), ph = 62 * k, pw = q ? ph * q.width / q.height : 0; if (q) { const x0 = cx - pw * 0.56, yb = gy + 42 * k, q2 = A.obImg('v_strada'); if (q2) { const h2 = pw / q2.width * q2.height; for (const d of [-1, 1]) c.drawImage(q2, x0 + d * pw * 0.995, yb - h2, pw, h2); } c.drawImage(q, x0, yb - ph, pw, ph); strada(c, W, Hh, k, yb); }
+        const x = cx - 34 * k + Math.sin(t * 0.13) * 30 * k, y = gy + 2 * k + Math.sin(t * 0.5) * 4 * k; A.vh(c, 'balon', x, y, 0, { w: 76 * k, rot: Math.sin(t * 0.4) * 0.012 }); A.palpaie(c, x, y - 13 * k, 15 * k, t, 0.75);
+        c.strokeStyle = 'rgba(40,40,50,0.75)'; c.lineWidth = Math.max(1, 0.7 * k); for (let i = 0; i < 5; i++) { const bx = ((i * 9 * k + t * 7 * k) % (W + 80 * k)) - 20 * k + (i % 2) * 5 * k, by = gy - (88 - i * 5) * k, f = Math.sin(t * 6 + i) * 2 * k; c.beginPath(); c.moveTo(bx - 4 * k, by + f); c.quadraticCurveTo(bx - 2 * k, by - 2 * k, bx, by); c.quadraticCurveTo(bx + 2 * k, by - 2 * k, bx + 4 * k, by + f); c.stroke(); }
+      },
+      /* 1891 Lilienthal */ (c, W, Hh, k, t, gy, cx) => {
+        cer(c, W, Hh, k, t, gy, '#5292dc', '#e6f1f8', 3); A.land(c, 0, W, gy + 10 * k, k * 0.24, 0, { kind: 'wild', pal: 'vara', shift: 620 });
+        /* dealul de pe care se lansa */
+        c.save(); c.beginPath(); c.moveTo(-20 * k, gy - 34 * k); c.bezierCurveTo(cx - 128 * k, gy - 36 * k, cx - 104 * k, gy + 4 * k, cx - 50 * k, gy + 10 * k); c.lineTo(W + 20 * k, gy + 10 * k); c.lineTo(W + 20 * k, Hh + 60 * k); c.lineTo(-20 * k, Hh + 60 * k); c.closePath(); c.clip(); A.field(c, -20 * k, W + 20 * k, gy - 42 * k, Hh + 60 * k, k * 0.34, 200); const g = c.createLinearGradient(cx - 150 * k, gy - 30 * k, cx - 40 * k, gy + 40 * k); g.addColorStop(0, 'rgba(255,240,180,.16)'); g.addColorStop(1, 'rgba(10,30,10,.22)'); c.fillStyle = g; c.fillRect(-20 * k, gy - 42 * k, W, Hh); c.restore();
+        omul(c, 'pub_a', cx - 128 * k, gy - 24 * k, 12 * k, t); omul(c, 'pub_c', cx - 114 * k, gy - 16 * k, 12 * k, t);
+        const x = cx + 14 * k + Math.sin(t * 0.3) * 34 * k, y = gy - 24 * k + Math.sin(t * 0.6) * 4 * k; umbra(c, x + 10 * k, gy + 24 * k, 46 * k, 5 * k, 0.3); A.vh(c, 'lilienthal', x, y, 0, { w: 132 * k, rot: -0.03 + Math.sin(t * 0.6) * 0.035 });
+      },
+      /* 1903 Wright */ (c, W, Hh, k, t, gy, cx) => {
+        cer(c, W, Hh, k, t, gy, '#5b93d2', '#dfeaf2', 14); H.ground(c, W, Hh, gy - 6 * k, '#4f86ad', '#6d9dba'); c.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 9; i++) c.fillRect(((i * 53 - t * 2) % 320 + 320) % 320 * k - 20 * k, gy - (1 - (i % 3) * 1.1) * k, 22 * k, 0.5 * k);
+        A.strat(c, 'nisip', 0, W, gy + 1 * k, Hh + 40 * k, k * 0.3, { off: t * 42, ton: ['rgba(240,222,180,.45)', 'rgba(220,190,140,.3)'] });
+        const y = gy - 20 * k + Math.sin(t * 1.6) * 3 * k; umbra(c, cx, gy + 21 * k, 86 * k, 6 * k, 0.36); A.vh(c, 'flyer2', cx, y, 0, { w: 176 * k, t, rot: Math.sin(t * 1.6) * 0.022 });
+        const a = Math.floor(t * 3) % 2, wx = cx - 122 * k + Math.sin(t * 0.35) * 8 * k; umbra(c, wx, gy + 31 * k, 8 * k, 1.8 * k, 0.45); A.ob(c, 'x_wilbur' + a, wx, gy + 32 * k, 0, 25 * k);
+      },
+      /* 1906 Vuia */ (c, W, Hh, k, t, gy, cx) => {
+        cer(c, W, Hh, k, t, gy, '#5b9ade', '#e3eff6', 8); tara(c, W, Hh, k, t, gy, 10, { shift: 560 });
+        const hop = Math.max(0, Math.sin(t * 0.7)) * 15 * k, m = A.vhm('vuia', 142 * k); umbra(c, cx, gy + 26 * k, 62 * k, 6.5 * k, 0.5 - hop / (60 * k)); A.vh(c, 'vuia', cx, gy + 25 * k - hop, m, { t, rot: -hop / (900 * k) });
+        omul(c, 'pub_a', cx + 104 * k, gy + 20 * k, 13 * k, t); omul(c, 'pub_e', cx + 120 * k, gy + 22 * k, 13 * k, t);
+      },
+      /* 1910 Vlaicu */ (c, W, Hh, k, t, gy, cx) => {
+        cer(c, W, Hh, k, t, gy, '#4f94de', '#dfeef8', 14); tara(c, W, Hh, k, t, gy, 16, { shift: 120 });
+        for (let i = 0; i < 12; i++) { const sp = W + 60 * k, x = (((i * 31 * k + (i * i % 7) * 4 * k - t * 16 * k) % sp) + sp) % sp - 30 * k; omul(c, public_[i % 3], x, gy + (20 + (i * 5) % 9) * k, 10.5 * k, t); }
+        zbor(c, 'vlaicu', cx, gy - 27 * k, 176 * k, t, 3.5 * k);
+      },
+      /* 1910 Coandă, la Grand Palais */ (c, W, Hh, k, t, gy, cx) => {
+        const q = A.obImg('v_salon'); if (q) { const f = 0.795, s = Math.max(W / q.width, gy / (f * q.height), (Hh - gy) / ((1 - f) * q.height)) * 1.02; c.drawImage(q, (W - q.width * s) / 2, gy - 2 * k - f * q.height * s, q.width * s, q.height * s); } else H.sky(c, W, Hh, '#c8d8e0', '#b09a78');
+        const y = gy + 22 * k; c.save(); c.fillStyle = '#5b1512'; c.beginPath(); c.ellipse(cx, y - 1 * k, 104 * k, 8.5 * k, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.ellipse(cx, y - 2.4 * k, 102 * k, 7.4 * k, 0, 0, 7); c.fill(); c.restore(); umbra(c, cx, y - 1 * k, 88 * k, 5 * k, 0.55);
+        omul(c, 'pub_e', cx - 64 * k, gy + 8 * k, 12 * k, t); A.vh(c, 'coanda', cx + 8 * k, y, 0, { w: 178 * k });
+        /* aerul tras în bot de ventilator */
+        c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; const m = A.vhm('coanda', 178 * k), nx = cx + 8 * k + 4.3 * m, ny = y - 1.15 * m; for (let i = 0; i < 9; i++) { const u = (t * 0.7 + i / 9) % 1, a = (i * 2.4) % 1.5 - 0.75, d = (1 - u) * 26 * k; c.strokeStyle = 'rgba(190,225,255,' + 0.5 * Math.sin(u * Math.PI) + ')'; c.lineWidth = 0.9 * k; c.beginPath(); c.moveTo(nx + d + 5 * k, ny + a * d * 0.7); c.lineTo(nx + d * 0.72, ny + a * d * 0.45); c.stroke(); } c.restore();
+        omul(c, 'pub_d', cx - 106 * k, gy + 32 * k, 14 * k, t); omul(c, 'pub_b', cx + 106 * k, gy + 33 * k, 14 * k, t, { flip: true }); omul(c, 'pub_c', cx + 118 * k, gy + 34 * k, 14 * k, t);
+      },
+      /* 1927 Lindbergh */ (c, W, Hh, k, t, gy, cx) => {
+        H.sky(c, W, Hh, '#081230', '#34406e'); stars(c, W, gy - 14 * k, 130, 7); H.clouds(c, W, k, t, 9, gy - 34 * k, gy - 14 * k, 5, 0.22);
+        const mx = cx + 92 * k, my = gy - 74 * k; const g = c.createRadialGradient(mx, my, 0, mx, my, 60 * k); g.addColorStop(0, 'rgba(220,228,255,.34)'); g.addColorStop(1, 'rgba(220,228,255,0)'); c.fillStyle = g; c.fillRect(mx - 60 * k, my - 60 * k, 120 * k, 120 * k); A.ob(c, 'luna', mx, my + 9 * k, 18 * k, 0);
+        if (!A.mare(c, W, gy - 4 * k, Hh + 40 * k, t)) sea(c, W, Hh, gy - 4 * k, k, t, 30, '#1a2a50', '#0a142a'); c.fillStyle = 'rgba(6,12,40,.66)'; c.fillRect(0, gy - 4 * k, W, Hh); c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const y = gy - 2 * k + i * 1.9 * k, w = (3 + i * 0.55) * k * (0.6 + 0.4 * Math.sin(t * 2 + i * 2.3)); c.fillStyle = 'rgba(200,214,255,' + (0.30 - i * 0.008) + ')'; c.fillRect(mx - w + Math.sin(i * 5 + t) * 2 * k, y, w * 2, 0.7 * k); } c.restore();
+        zbor(c, 'spirit', cx - 10 * k, gy - 38 * k, 166 * k, t, 3 * k);
+      },
+      /* 1936 DC-3 */ (c, W, Hh, k, t, gy, cx) => { cer(c, W, Hh, k, t, gy, '#3a84d8', '#d3e7f7', 26, 6); tara(c, W, Hh, k, t, gy, 24, { shift: 900 }); umbra(c, cx - 10 * k, gy + 26 * k, 60 * k, 3.6 * k, 0.25); zbor(c, 'dc3', cx, gy - 34 * k, 200 * k, t, 3 * k); },
+      /* 1939 He 178 */ (c, W, Hh, k, t, gy, cx) => {
+        cer(c, W, Hh, k, t, gy, '#4c8cd6', '#dbe9f4', 46, 6); tara(c, W, Hh, k, t, gy, 44, { kind: 'wild', shift: 200 }); const y = gy - 32 * k, m = A.vhm('heinkel', 158 * k), X = cx + Math.sin(t * 0.9) * 2 * k, yy = y + Math.sin(t * 1.15) * 3 * k;
+        c.save(); c.translate(X - 3.3 * m, yy - 2.05 * m); c.rotate(0.06); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const u = (t * 2.2 + i / 14) % 1, r = (2.4 + u * 4) * k, g = c.createRadialGradient(-u * 40 * k, 0, 0, -u * 40 * k, 0, r); g.addColorStop(0, 'rgba(255,' + Math.round(190 - u * 90) + ',90,' + 0.4 * (1 - u) + ')'); g.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = g; c.fillRect(-u * 40 * k - r, -r, 2 * r, 2 * r); } c.restore();
+        A.vh(c, 'heinkel', X, yy, m, { rot: Math.sin(t * 1.15 + 0.7) * 0.016 });
+      },
+      /* 1947 X-1 */ (c, W, Hh, k, t, gy, cx) => {
+        H.sky(c, W, Hh, '#0b1c58', '#7cb2ea'); stars(c, W, gy * 0.4, 16, 5); glob(c, W, Hh, gy + 8 * k, k, '#9a7f5c', '#6d5a44'); H.clouds(c, W, k, t, 70, gy - 8 * k, gy + 8 * k, 6, 0.7);
+        const m = A.vhm('x1', 176 * k), x = cx + 2 * k, y = gy - 32 * k + Math.sin(t * 1.5) * 2 * k, nx = x + 4.1 * m, ny = y - 0.78 * m;
+        /* conul de șoc */
+        c.save(); c.globalCompositeOperation = 'lighter'; for (const d of [-1, 1]) { const g = c.createLinearGradient(nx, ny, nx - 130 * k, ny + d * 66 * k); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(nx, ny); c.lineTo(nx - 150 * k, ny + d * 78 * k); c.lineTo(nx - 158 * k, ny + d * 74 * k); c.closePath(); c.fill(); }
+        for (let i = 0; i < 4; i++) { const q = [[-4.6, -1.62], [-4.6, -1.38], [-4.52, -1.66], [-4.52, -1.42]][i], fx = x + q[0] * 0.88 * m, fy = y + q[1] * m - 0.38 * m, L = (34 + 4 * Math.sin(t * 31 + i * 2)) * k, g = c.createLinearGradient(fx, 0, fx - L, 0); g.addColorStop(0, 'rgba(255,244,205,.95)'); g.addColorStop(0.25, 'rgba(255,170,70,.7)'); g.addColorStop(1, 'rgba(255,80,20,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(fx, fy - 1.5 * k); c.quadraticCurveTo(fx - L * 0.5, fy - 2.8 * k, fx - L, fy); c.quadraticCurveTo(fx - L * 0.5, fy + 2.8 * k, fx, fy + 1.5 * k); c.fill(); } c.restore();
+        H.speedLines(c, cx - 100 * k, y - 8 * k, 50 * k, k, t, 6, 'rgba(255,255,255,0.28)'); A.vh(c, 'x1', x, y, m, {});
+      },
+      /* 1969 747 */ (c, W, Hh, k, t, gy, cx) => { H.sky(c, W, Hh, '#2264c4', '#c4e1f7'); norijos(c, W, k, t, gy - 2 * k, 22, 15); zbor(c, 'jumbo', cx, gy - 44 * k, 216 * k, t, 3 * k); norijos(c, W, k, t, gy + 24 * k, 52, 12); },
+      /* 1976 Concorde */ (c, W, Hh, k, t, gy, cx) => { H.sky(c, W, Hh, '#050d30', '#5f9ade'); stars(c, W, gy * 0.5, 40, 9); glob(c, W, Hh, gy + 4 * k, k, '#2f6fa8', '#123f6c'); H.speedLines(c, cx - 96 * k, gy - 44 * k, 50 * k, k, t, 5, 'rgba(255,255,255,0.22)'); zbor(c, 'concorde', cx, gy - 46 * k, 214 * k, t, 2 * k); },
+      /* 2005 A380 */ (c, W, Hh, k, t, gy, cx) => {
+        cer(c, W, Hh, k, t, gy, '#4f92da', '#e3eff8', 4, 5); A.land(c, 0, W, gy + 2 * k, k * 0.2, 0, { kind: 'wild', only: 'ridge' }); const m = A.vhm('a380', 226 * k); A.vh(c, 'aerogara', cx - 8 * k, gy + 6 * k, m * 0.72);
+        H.ground(c, W, Hh + 40 * k, gy + 5 * k, '#9a9fa4', '#6f757b'); c.strokeStyle = 'rgba(60,64,70,.35)'; c.lineWidth = Math.max(0.6, 0.35 * k); c.beginPath(); for (let i = -9; i < 10; i++) { c.moveTo(cx + i * 22 * k, gy + 5 * k); c.lineTo(cx + i * 52 * k, Hh + 40 * k); } for (const y of [10, 18, 30]) { c.moveTo(0, gy + y * k); c.lineTo(W, gy + y * k); } c.stroke(); c.fillStyle = '#e6c23c'; c.fillRect(0, gy + 26 * k, W, 0.9 * k);
+        const y = gy + 20 * k; umbra(c, cx, y - 1 * k, 104 * k, 7 * k, 0.5); A.vh(c, 'a380', cx, y, m, {});
+        /* oameni și autobuz la aceeași scară, ca să vezi cât de mare e */
+        const bx = cx - 62 * k + (Math.sin(t * 0.16) * 24) * k; umbra(c, bx, y + 7 * k, 20 * k, 2 * k, 0.4); A.ob(c, 'v_autobuz', bx, y + 7.4 * k, 12.2 * m, 0, { flip: Math.cos(t * 0.16) < 0 });
+        for (let i = 0; i < 6; i++) { const a = (Math.floor(t * 2.4 + i) % 2), dr = i % 2, x = cx + (10 + i * 9) * k + (dr ? 1 : -1) * ((t * 1.6 + i * 3) % 14) * k; A.vh(c, (dr ? 'cal' : 'piet') + a, x, y + (4 + (i % 3) * 2) * k, m, {}); }
+      },
+      /* 2016 Solar Impulse 2 */ (c, W, Hh, k, t, gy, cx) => {
+        H.sky(c, W, Hh, '#2f4488', '#ffc48c'); const sx = cx - 84 * k, sy = gy - 16 * k, g = c.createRadialGradient(sx, sy, 0, sx, sy, 120 * k); g.addColorStop(0, 'rgba(255,244,214,1)'); g.addColorStop(0.06, 'rgba(255,232,180,1)'); g.addColorStop(0.12, 'rgba(255,205,130,.6)'); g.addColorStop(1, 'rgba(255,170,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, Hh); H.clouds(c, W, k, t, 6, 10 * k, gy - 30 * k, 6, 0.55);
+        if (!A.mare(c, W, gy - 6 * k, Hh + 40 * k, t)) sea(c, W, Hh, gy - 6 * k, k, t, 10, '#c88a6a', '#4a3a5a'); c.save(); const m2 = c.createLinearGradient(0, gy - 6 * k, 0, Hh); m2.addColorStop(0, 'rgba(255,170,110,.62)'); m2.addColorStop(1, 'rgba(70,40,90,.5)'); c.fillStyle = m2; c.fillRect(0, gy - 6 * k, W, Hh); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 24; i++) { const w = (4 + i * 0.8) * k * (0.6 + 0.4 * Math.sin(t * 1.7 + i * 2.1)); c.fillStyle = 'rgba(255,214,150,' + (0.42 - i * 0.013) + ')'; c.fillRect(sx - w, gy - 5 * k + i * 1.9 * k, w * 2, 0.7 * k); } c.restore();
+        const y = gy - 50 * k; zbor(c, 'solar', cx + 4 * k, y, 236 * k, t * 0.8, 2.5 * k, { t });
+        /* lumina care cade pe celule */
+        c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { const u = (t * 0.28 + i / 12) % 1, X = cx + (-80 + i * 15) * k, yy = y - 5.5 * k - (i - 5.33) * 4.15 * k; c.fillStyle = 'rgba(255,236,150,' + 0.9 * Math.sin(u * Math.PI) + ')'; c.beginPath(); c.arc(X - (1 - u) * 26 * k, yy - (1 - u) * 16 * k, 1.1 * k, 0, TAU); c.fill(); } c.restore();
+      }
+    ];
+    SC.forEach((f, i) => { items[i].draw = f; });
+    const ZM = { 0: [1, 0.55], 1: [1.15, 0.55], 2: [1.05, 0.6], 3: [1.15, 0.62], 4: [1.1, 0.5], 5: [1.05, 0.68], 6: [1.15, 0.5], 7: [1, 0.5], 8: [1.2, 0.5], 9: [1.1, 0.5], 10: [0.95, 0.45], 11: [0.95, 0.45], 12: [0.95, 0.65], 13: [0.95, 0.5] }; for (const i in ZM) { items[i].zoom = ZM[i][0]; items[i].thumbY = ZM[i][1]; items[i].cam = 1.25; }
+  }
+
   Evo.module({ id: 'planeevo', cam: 1.32, title: 'Evoluția avioanelor', sub: 'De la balonul cu aer cald la avionul solar',
     intro: 'Cum au ajuns oamenii să zboare? Apasă <b>Următor ›</b> sau <b>Derulează</b>: de la balonul fraților Montgolfier, la românii <b>Traian Vuia</b>, <b>Aurel Vlaicu</b> și <b>Henri Coandă</b>, până la avioanele uriașe și cele solare. Bara de jos compară vitezele.',
     hold: 8, thumb: 5, items });

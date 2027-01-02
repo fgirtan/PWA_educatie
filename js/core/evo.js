@@ -68,7 +68,7 @@
         const W = api.freeW, top = api.cy - halfH + 6, bottom = api.cy + halfH - 6;
         const x0 = 14, w = W - x0 - 14;
         const r = clamp((w / N) * 0.36, 10, 24), step = (w - 2 * r) / Math.max(1, N - 1), fy = Art.fs(api.unit, 0.034, 11);
-        const showYears = step > fy * (I[0].tag ? 4.4 : 3.2), my = top + r + 4, tlB = my + r + (showYears ? fy * 1.6 : 4) + 10;
+        const showYears = step > fy * (I[0].tag ? 4.4 : 3.2), my = top + r + 4, tlB = my + r + fy * 1.6 + 10;
         const wide = W >= 820, areaH = bottom - tlB, need = needH(w);
         let sc, cd;
         if (wide) {

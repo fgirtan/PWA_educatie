@@ -109,7 +109,7 @@
           for (const c of C) for (const s of c.s) { const p = P(s[0], s[1]), r = s[2] * 1.3 * (0.9 + 0.1 * Math.sin(t * 3 + s[0] * 40)), col = s[3] || '#ffffff'; A.glow(ctx, p[0], p[1], r * 5, col, 0.35); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill(); }
           /* orizontul cu dealuri și copaci */
           const hy = api.cy + U * 0.8; horizon(ctx, api.W, H, hy, U, api.freeW, t);
-          A.text(ctx, 'N ↑ (spre Steaua Polară)', L + (W - L) * 0.49, hy + 22, { size: A.fs(U, 0.032, 10), color: 'rgba(255,255,255,0.5)' });
+          A.label(ctx, 'N ↑ (spre Steaua Polară)', L + (W - L) * 0.49, Math.max(hy + 22, Math.min(api.cy + U * 0.985, H - 16)), { size: A.fs(U, 0.032, 10), color: 'rgba(255,255,255,0.8)', bg: 'rgba(8,12,28,0.6)', border: false });
         }
       };
     }
