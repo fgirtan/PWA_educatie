@@ -8,12 +8,12 @@
   const hexa = (q) => { const m = /rgb\w*\((\d+),\s*(\d+),\s*(\d+)/.exec(q); return m ? [+m[1], +m[2], +m[3]] : A.hex(q) || [128, 128, 128]; }, rgba = (q, a) => 'rgba(' + hexa(q).join(',') + ',' + a + ')', mix = (a, b, u) => { const p = hexa(a), q = hexa(b); return 'rgb(' + p.map((v, i) => Math.round(v + (q[i] - v) * u)).join(',') + ')'; };
   const TAU = Math.PI * 2, TW = 1600, TH = 250, BASE = 240, IMG = {}; let tm = 0;
   /* plantă: [lățime, înălțime imagine, sol x, sol y] */
-  const Q = {"acacia": [520, 326, 0.537, 0.988], "brad": [520, 910, 0.46, 0.988], "brad2": [520, 1082, 0.462, 0.989], "bradnins": [360, 527, 0.487, 0.986], "charnia": [460, 924, 0.5, 0.981], "cicas": [520, 415, 0.51, 0.979], "cooksonia": [460, 307, 0.477, 0.976], "copac2": [520, 439, 0.604, 0.983], "coral_mov": [460, 290, 0.508, 0.956], "coral_portocaliu": [460, 301, 0.518, 0.958], "coral_roz": [460, 291, 0.508, 0.964], "feriga": [520, 234, 0.489, 0.609], "ferigaarb": [520, 663, 0.525, 0.988], "floare_alb": [460, 627, 0.467, 0.988], "floare_galben": [460, 623, 0.467, 0.988], "floare_mov": [460, 623, 0.466, 0.988], "floare_rosu": [460, 625, 0.467, 0.988], "floare_roz": [460, 625, 0.466, 0.988], "kelp": [460, 776, 0.474, 0.986], "lepido": [360, 910, 0.547, 0.983], "mesteacan": [520, 491, 0.527, 0.99], "muschi": [460, 181, 0.506, 0.848], "palmier": [520, 854, 0.326, 0.988], "palmier2": [520, 706, 0.404, 0.988], "plop": [520, 1058, 0.529, 0.987], "stejar": [520, 476, 0.466, 0.976], "stroma": [460, 205, 0.474, 0.956]};
+  const Q = {"acacia": [520, 326, 0.537, 0.988], "brad": [520, 910, 0.46, 0.988], "brad2": [520, 1082, 0.462, 0.989], "bradnins": [520, 762, 0.487, 0.986], "charnia": [460, 924, 0.5, 0.981], "cicas": [520, 415, 0.51, 0.979], "cooksonia": [460, 307, 0.477, 0.976], "copac2": [520, 439, 0.604, 0.983], "coral_mov": [460, 290, 0.508, 0.956], "coral_portocaliu": [460, 301, 0.518, 0.958], "coral_roz": [460, 291, 0.508, 0.964], "feriga": [520, 234, 0.489, 0.609], "ferigaarb": [520, 663, 0.525, 0.988], "floare_alb": [460, 627, 0.467, 0.988], "floare_galben": [460, 623, 0.467, 0.988], "floare_mov": [460, 623, 0.466, 0.988], "floare_rosu": [460, 625, 0.467, 0.988], "floare_roz": [460, 625, 0.466, 0.988], "grau": [520, 624, 0.543, 0.98], "iarba": [520, 315, 0.492, 0.974], "iarna": [520, 494, 0.462, 0.975], "kelp": [460, 776, 0.474, 0.986], "lepido": [437, 1100, 0.547, 0.988], "mar": [520, 483, 0.541, 0.981], "mesteacan": [520, 491, 0.527, 0.99], "muschi": [460, 181, 0.506, 0.848], "palmier": [520, 854, 0.326, 0.988], "palmier2": [520, 706, 0.404, 0.988], "plop": [520, 1058, 0.529, 0.987], "primavara": [520, 480, 0.461, 0.976], "savana": [520, 318, 0.511, 0.976], "stejar": [520, 476, 0.466, 0.976], "stroma": [460, 205, 0.474, 0.956], "toamna": [520, 478, 0.463, 0.976]};
   /* ce era pregătit cu desenul vechi se redesenează când sosesc imaginile */
   const gata = () => { clearTimeout(tm); tm = setTimeout(() => { A.flush(); window.dispatchEvent(new Event('resize')); }, 120); };
   function im(f, liv) {
     const r = IMG[f] || (IMG[f] = {});
-    if (!r.cer) { r.cer = 1; const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => { }).then(() => { r.img = i; if (!liv) gata(); }); }; i.onerror = () => { r.nu = 1; }; i.src = 'documentar/vg/' + f + '.webp'; }
+    if (!r.cer) { r.cer = 1; const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode() : Promise.resolve()).catch(() => { }).then(() => { r.img = i; A.vgN = (A.vgN || 0) + 1; if (!liv) gata(); }); }; i.onerror = () => { r.nu = 1; }; i.src = 'documentar/vg/' + f + '.webp'; }
     return r.img;
   }
   /* ---------- dealurile ---------- */
@@ -45,6 +45,16 @@
     ctx.restore();
   };
   const tivit = (i, v) => A.cached('tiv' + v, i.width, i.height, (c, w, h) => { c.drawImage(i, 0, 0, w, h); const g = c.createLinearGradient(0, 0, 0, h * 0.22); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'destination-out'; c.fillStyle = g; c.fillRect(0, 0, w, h * 0.22); });
+  /* ---------- soluri întregi: nisip, gheață, savană, fundul mării ---------- */
+  A.vgN = A.vgN || 0;
+  /* fâșia n (1600 unități pe lat) cu marginea de sus la y, repetată între x0 și x1; înălțimea cerută se acoperă cu rânduri; ton = culoare deasupra. false dacă nu e încărcată */
+  A.strat = function (ctx, n, x0, x1, y, y1, s, o) {
+    o = o || {}; const i0 = im('s_pajiste_' + n + '_vara'); if (!i0) return false;
+    const i = o.ton ? A.cached('st' + n + o.ton.join(), i0.width, i0.height, (c, w, h) => { c.drawImage(i0, 0, 0, w, h); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, o.ton[0]); g.addColorStop(1, o.ton[1]); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, w, h); }) : i0;
+    const w = TW * s, h = w * i.height / i.width, of = (((o.off || 0) * s) % w + w) % w;
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; for (let k = 0, yy = y; yy < y1 && k < 4; yy += h * (k ? 1.05 : 0.8), k++) { const m = k ? 1.35 : 1; for (let x = x0 - ((of + k * 437 * s) % (w * m)); x < x1; x += w * m) ctx.drawImage(k ? tivit(i, n + (o.ton ? o.ton.join() : '')) : i, x, yy - (k ? h * 0.1 : 0), w * m + 0.6, h * m); }
+    ctx.restore(); return true;
+  };
   /* ---------- norii ---------- */
   const cloud0 = A.cloud;
   A.cloud = function (ctx, x, y, s, a, tint) {

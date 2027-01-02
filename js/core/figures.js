@@ -22,10 +22,28 @@
     c.save(); c.translate(x, -r); c.rotate(ang); c.fillStyle = INK; for (let k = 0; k < 5; k++) { c.rotate(TAU / 5); c.beginPath(); c.ellipse(0, -r * 0.34, r * 0.1, r * 0.07, 0, 0, TAU); c.fill(); }
     c.beginPath(); c.arc(0, 0, r * 0.17, 0, TAU); c.fillStyle = '#ffc23d'; c.fill(); line(c, r * 0.04); c.restore();
   }
+  /* mașina modelată 3D (documentar/surse/ob/masina.py): 104 unități = 1 metru; interiorul și oamenii stau în spatele geamurilor fumurii */
+  function masina3(c, col, o, t, wr, xr, xf) {
+    const q = A.hex(col) || [200, 60, 40], n = q[1] > q[0] ? 'auto_verde' : 'auto_rosu';
+    /* umbra de sub podea, pasajele roților */
+    c.fillStyle = '#07080a'; c.beginPath(); c.moveTo(-190, -40); c.lineTo(190, -40); c.lineTo(176, -19); c.lineTo(-176, -19); c.fill();
+    /* interiorul: plafon, scaune, volan, călătorii */
+    const g = c.createLinearGradient(0, -150, 0, -90); g.addColorStop(0, '#1a1d22'); g.addColorStop(1, '#3a3d44'); c.fillStyle = g; c.beginPath(); c.moveTo(-136, -98); c.lineTo(-100, -136); c.lineTo(-30, -149); c.lineTo(40, -147); c.lineTo(104, -96); c.closePath(); c.fill(); c.save(); c.clip();
+    for (const [x, a] of [[-98, -0.2], [4, -0.16]]) { c.save(); c.translate(x, -90); c.rotate(a); const s = c.createLinearGradient(-9, 0, 9, 0); s.addColorStop(0, '#23262c'); s.addColorStop(0.5, '#5a5f69'); s.addColorStop(1, '#24272d'); c.fillStyle = s; A.roundRectPath(c, -9, -38, 17, 44, 7); c.fill(); A.roundRectPath(c, -6, -52, 12, 15, 5); c.fill(); c.restore(); }
+    for (const [x, y, r, sh, po] of [[-68, -112, 12.5, '#d8a63a', { age: 'child', hair: '#4a2530', seed: 2, look: [0.6, -0.1] }], [34, -117, 13.5, '#3f6fb0', { age: 'adult', hair: '#5a3220', seed: 5, look: [0.8, 0] }]]) { const b = c.createLinearGradient(x - 14, 0, x + 14, 0); b.addColorStop(0, A.shade(sh, -0.45)); b.addColorStop(0.5, sh); b.addColorStop(1, A.shade(sh, -0.5)); c.fillStyle = b; c.beginPath(); c.ellipse(x, y + r * 2.1, r * 1.05, r * 1.15, 0, 0, TAU); c.fill(); window.People.head(c, x, y, r, t, po); }
+    c.strokeStyle = '#0c0d10'; c.lineWidth = 3; c.beginPath(); c.moveTo(66, -112); c.lineTo(75, -94); c.stroke(); c.restore();
+    /* bagajele de pe acoperiș, prinse pe bare */
+    if (o.rack) { c.strokeStyle = '#2a2d33'; c.lineWidth = 3; c.beginPath(); c.moveTo(-74, -150); c.lineTo(28, -157); c.stroke(); for (const [x, y, w, h, k] of [[-66, -182, 52, 28, '#7a4a26'], [-10, -178, 38, 22, '#2f5f63']]) { const b = c.createLinearGradient(0, y, 0, y + h); b.addColorStop(0, A.shade(k, 0.28)); b.addColorStop(0.25, k); b.addColorStop(1, A.shade(k, -0.55)); c.fillStyle = b; A.roundRectPath(c, x, y, w, h, 4); c.fill(); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x + w * 0.22, y, 3, h); c.fillRect(x + w * 0.74, y, 3, h); c.fillRect(x, y + h * 0.48, w, 1); c.fillStyle = 'rgba(235,225,200,0.5)'; c.fillRect(x + w * 0.22, y + h * 0.3, 3, 3); c.fillRect(x + w * 0.74, y + h * 0.3, 3, 3); } }
+    A.ob(c, n, 0, -0.8 * 104, 4.6 * 104, 0, { ay: 0.5 });
+    if (o.braking) { const b = c.createRadialGradient(-214, -88, 0, -214, -88, 46); b.addColorStop(0, 'rgba(255,60,40,0.95)'); b.addColorStop(0.3, 'rgba(255,40,30,0.45)'); b.addColorStop(1, 'rgba(255,40,30,0)'); c.fillStyle = b; c.fillRect(-262, -136, 96, 96); }
+    if (o.cut) { c.save(); c.beginPath(); c.moveTo(-210, -24); c.lineTo(-222, -60); c.lineTo(-222, -100); c.lineTo(222, -100); c.lineTo(226, -45); c.lineTo(212, -22); c.closePath(); for (const x of [xr, xf]) { c.moveTo(x + 41, -wr); c.arc(x, -wr, 41, 0, TAU, true); } c.clip('evenodd'); o.cut(c); c.restore(); }
+    for (const x of [xr, xf]) A.ob(c, 'auto_roata', x, -wr, 0.66 * 104, 0, { ay: 0.5, rot: o.wheelA || 0 });
+  }
   /* mașina de familie: caroserie rotunjită; roțile stau la x = -132 și 134, raza 34 */
   const BODY = [[-212, -20], [-225, -46], [-212, -82], [-176, -98], [-130, -104], [-96, -140], [-24, -154], [46, -142], [84, -104], [146, -97], [198, -84], [224, -54], [216, -20]];
   function car(c, col, o) {
-    o = o || {}; const wr = 34, xr = -132, xf = 134, t = performance.now() / 1000, dk = A.shade(col, -0.28), lw = o.lw ? Math.max(1.4, o.lw * 1.2) : 2.4, body = () => { c.beginPath(); A.smoothPath(c, BODY, true, 0.35); };
+    o = o || {}; const wr = 34, xr = -132, xf = 134, t = performance.now() / 1000, viu = A.obImg && A.obImg('auto_rosu') && A.obImg('auto_verde') && A.obImg('auto_roata'), dk = A.shade(col, -0.28), lw = o.lw ? Math.max(1.4, o.lw * 1.2) : 2.4, body = () => { c.beginPath(); A.smoothPath(c, BODY, true, 0.35); };
+    if (viu) { masina3(c, col, o, t, wr, xr, xf); return { xr: xr, xf: xf, wr: wr }; }
     /* bagajele de pe acoperiș */
     if (o.rack) { box(c, -82, -182, 52, 28, 5, '#c98f56', 2); box(c, -24, -176, 40, 22, 5, '#3f9a94', 2); c.strokeStyle = '#ffe2a6'; c.lineWidth = 3; c.beginPath(); c.moveTo(-68, -181); c.lineTo(-68, -155); c.moveTo(-44, -181); c.lineTo(-44, -155); c.stroke(); c.beginPath(); c.moveTo(-92, -152); c.lineTo(28, -152); line(c, 4); }
     /* barele de protecție */

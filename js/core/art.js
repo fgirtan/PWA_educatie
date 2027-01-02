@@ -91,7 +91,7 @@
   const REAL = !/[?&]clasic\b/.test(location.search);
   /* volum lin pe drumul curent: lumină spre (x0,y0), umbră spre (x1,y1) */
   function realFill(ctx, x0, y0, x1, y1, o) {
-    const ga = ctx.globalAlpha, d = o.dark === 0 ? 0 : o.dark || 0.3, l = o.light === 0 ? 0 : o.light || 0.26, g = rawLin.call(ctx, x0, y0, x1, y1), c = o.skin ? '110,40,20' : '10,12,24';
+    const ga = ctx.globalAlpha, d = o.dark === 0 ? 0 : o.dark || 0.3, l = o.light === 0 ? 0 : o.light || 0.26, g = ctx instanceof CanvasRenderingContext2D ? rawLin.call(ctx, x0, y0, x1, y1) : ctx.createLinearGradient(x0, y0, x1, y1), c = o.skin ? '110,40,20' : '10,12,24';
     if (l) { g.addColorStop(0, 'rgba(255,250,236,' + (l * 0.9).toFixed(3) + ')'); g.addColorStop(0.18, 'rgba(255,250,236,' + (l * 0.5).toFixed(3) + ')'); g.addColorStop(0.42, 'rgba(255,250,236,0)'); }
     if (d) { g.addColorStop(l ? 0.421 : 0, 'rgba(' + c + ',0)'); g.addColorStop(0.72, 'rgba(' + c + ',' + (d * 0.42).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c + ',' + (d * 1.05).toFixed(3) + ')'); }
     ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = ga;
