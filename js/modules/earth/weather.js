@@ -89,6 +89,25 @@
 
           /* câmpul */
           const field = () => { ctx.beginPath(); ctx.moveTo(xa, yb); for (let x = xa; x <= xb + 20; x += 20) ctx.lineTo(x, gy(x)); ctx.lineTo(xb + 20, yb); ctx.closePath(); };
+          const carare = A.vg && A.vg('x_carare'), balta = A.vg && A.vg('x_balta'), ud = A.vg && A.vg('x_ud'), iarna3 = A.vg && A.vg('s_pajiste_sat_iarna');
+          if (carare && balta && ud && iarna3) {
+            /* pajiște randată; iarna și furtuna o schimbă treptat; firele se apleacă odată cu vântul */
+            const leg = Math.sin(swayP * 1.7) * 1.6 * S.wind;
+            field(); ctx.save(); ctx.clip(); A.field(ctx, xa, xb, 462, yb, 0.95, 300 - leg);
+            ctx.drawImage(carare, 180, 476, 260, 424);
+            if (snowG > 0.02) { ctx.save(); ctx.globalAlpha = Math.min(1, snowG * 1.1); const w = 1200, h = w * iarna3.height / iarna3.width; for (let k = 0, y = 462; y < yb && k < 5; y += h * 0.62, k++) for (let x = xa - (k * 311) % w; x < xb; x += w) ctx.drawImage(iarna3, x, y, w + 0.6, h); ctx.restore(); ctx.save(); ctx.globalAlpha = snowG * 0.16; ctx.drawImage(carare, 180, 476, 260, 424); ctx.restore(); }
+            if (wet > 0.03) for (const [bx, by, bw] of [[452, 532, 52], [118, 552, 40], [700, 564, 62], [880, 526, 34], [590, 640, 84], [180, 690, 96]]) {
+              if (by - 20 > yb) continue; const bh = bw * 0.27, a0 = Math.min(1, wet * 1.1) * (1 - snowG); ctx.save(); ctx.globalAlpha = a0; ctx.drawImage(ud, bx - bw * 1.3, by - bh * 1.3, bw * 2.6, bh * 2.6);
+              /* oglinda apei: cerul de deasupra, cu o dungă de lumină */
+              const q = A.cached('balta' + Math.round(dark * 8) + '_' + Math.round(flash * 3), 480, 130, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, M(M('#3f5348', '#1f2a2a', dark), '#dfe6ff', flash * 0.5)); g.addColorStop(0.42, M(M('#8fb0c8', '#4a5462', dark), '#ffffff', flash * 0.6)); g.addColorStop(1, M(M('#c4dbe8', '#77828f', dark), '#ffffff', flash * 0.6)); c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in'; c.drawImage(balta, 0, 0, w, h); });
+              ctx.drawImage(q, bx - bw * 1.3, by - bh * 1.3, bw * 2.6, bh * 2.6);
+              if (S.rain > 0.3) { ctx.lineWidth = px(0.8); for (let j = 0; j < 3; j++) { const u = (t * 1.25 + j * 0.37 + bx * 0.13) % 1, sd = Math.floor(t * 1.25 + j * 0.37 + bx * 0.13) * 12.9898 + j * 7, rx = (Math.sin(sd) * 43758.5 % 1) * bw * 0.5, ry = (Math.sin(sd * 1.7) * 24634.6 % 1) * bh * 0.3, r = (2 + u * 11) * Math.sqrt(bw / 50); ctx.globalAlpha = a0 * (1 - u) * 0.75; ctx.strokeStyle = '#eef6ff'; ctx.beginPath(); ctx.ellipse(bx + rx, by + ry, r, r * 0.27, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(20,30,40,0.5)'; ctx.beginPath(); ctx.ellipse(bx + rx, by + ry + px(1), r * 0.92, r * 0.25, 0, 0, TAU); ctx.stroke(); } }
+              ctx.restore();
+            }
+            /* umbra norilor și a furtunii pe câmp */
+            if (dark > 0.02) { ctx.fillStyle = 'rgba(22,30,44,' + dark * 0.34 * (1 - flash * 0.8) + ')'; ctx.fillRect(xa, 440, XW, yb - 440); }
+            ctx.restore();
+          } else {
           field(); const fg = ctx.createLinearGradient(0, 472, 0, Math.max(yb, 640)); fg.addColorStop(0, sn(dk('#7ab85a'))); fg.addColorStop(0.5, sn(dk('#5c9d48'))); fg.addColorStop(1, M(dk('#427a38'), '#c3d0de', snowG)); ctx.fillStyle = fg; ctx.fill();
           ctx.save(); ctx.clip();
           /* cărarea spre casă */
@@ -100,6 +119,7 @@
           /* bălți când plouă */
           if (wet > 0.03) for (const [bx, by, bw] of [[452, 528, 46], [118, 548, 34], [700, 560, 54], [880, 522, 30]]) { ctx.save(); ctx.globalAlpha = wet * 0.85; const pg = ctx.createLinearGradient(0, by - 8, 0, by + 8); pg.addColorStop(0, M('#9cc2e2', '#59616f', dark)); pg.addColorStop(1, M('#6f9cc4', '#3c4452', dark)); ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(bx, by, bw, bw * 0.2, 0, 0, TAU); ctx.fill(); if (S.rain > 0.3) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = px(1); for (let j = 0; j < 2; j++) { const u = (t * 1.3 + j * 0.5 + bx) % 1; ctx.globalAlpha = wet * (1 - u) * 0.8; ctx.beginPath(); ctx.ellipse(bx + (j ? 12 : -14), by, 4 + u * 12, (4 + u * 12) * 0.22, 0, 0, TAU); ctx.stroke(); } } ctx.restore(); }
           ctx.restore();
+          }
 
           /* ---------- casa (văzută ușor din lateral) ---------- */
           const litK = sstep(0.3, 0.5, dark), wallF = dk('#fff3d6', 0.45), wallS = dk('#e6cfa2', 0.45), roofC = dk('#e8553c', 0.45), HI = '#2f2140', HL = 2.6;
@@ -134,9 +154,9 @@
 
           /* ---------- copacii (se leagănă după vânt) ---------- */
           const sway = Math.sin(swayP * 2.1) * 0.07 * S.wind + S.wind * 0.03;
-          const tree = (name, x, h, sd, sw) => { const y = gy(x) + 3; A.groundShadow(ctx, x + 8, y, h * 0.36, 7, 0.2 * (1 - dark * 0.5)); ctx.save(); ctx.translate(x, y); ctx.rotate(sw); window.CreatureH(name, ctx, 0, 0, h, t, { seed: sd }); ctx.restore(); };
+          const tree = (name, x, h, sd, sw) => { const y = gy(x) + 3; A.groundShadow(ctx, x + 8, y, h * 0.36, 7, 0.2 * (1 - dark * 0.5)); ctx.save(); ctx.translate(x, y); ctx.rotate(sw); window.CreatureH(name, ctx, 0, 0, h, t, { seed: sd }); if (iarna3 && snowG > 0.02) { ctx.globalAlpha = Math.min(1, snowG * 1.1); window.CreatureH(name, ctx, 0, 0, h * (name === 'conifer' ? 1.02 : 1), t, name === 'conifer' ? { snow: true, seed: sd } : { color: '#e8eef2', seed: sd }); } ctx.restore(); };
           tree('conifer', 706, 118, 2, sway * 0.6); tree('tree', 566, 172, 0, sway); tree('conifer', 912, 96, 5, sway * 0.6);
-          if (snowG > 0.02) { ctx.save(); ctx.globalAlpha = snowG * 0.92; ctx.fillStyle = '#f6f9fc'; for (const [ex, ey, rx, ry] of [[566, 322, 46, 13], [538, 350, 26, 9], [598, 348, 28, 9], [706, 372, 12, 5], [706, 398, 20, 6], [706, 428, 28, 7], [912, 392, 10, 4], [912, 414, 17, 5], [912, 438, 23, 6]]) { ctx.beginPath(); ctx.ellipse(ex, ey, rx, ry, 0, Math.PI, TAU); ctx.fill(); } ctx.restore(); }
+          if (!iarna3 && snowG > 0.02) { ctx.save(); ctx.globalAlpha = snowG * 0.92; ctx.fillStyle = '#f6f9fc'; for (const [ex, ey, rx, ry] of [[566, 322, 46, 13], [538, 350, 26, 9], [598, 348, 28, 9], [706, 372, 12, 5], [706, 398, 20, 6], [706, 428, 28, 7], [912, 392, 10, 4], [912, 414, 17, 5], [912, 438, 23, 6]]) { ctx.beginPath(); ctx.ellipse(ex, ey, rx, ry, 0, Math.PI, TAU); ctx.fill(); } ctx.restore(); }
           /* întunericul furtunii se așază și peste casă și copaci */
           if (dark > 0.02) { const og = ctx.createLinearGradient(0, 240, 0, 350), oa = dark * 0.36 * (1 - flash * 0.8); og.addColorStop(0, 'rgba(24,30,44,0)'); og.addColorStop(1, 'rgba(24,30,44,' + oa + ')'); ctx.fillStyle = og; ctx.fillRect(xa, 240, XW, yb - 240); }
           /* aerul cald care urcă (doar când e senin) */

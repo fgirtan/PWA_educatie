@@ -191,7 +191,7 @@ defineModule({
       ctx.strokeStyle = 'rgba(140,190,255,0.55)'; ctx.lineWidth = Math.max(1, r * 0.06);
       ctx.beginPath(); ctx.arc(x, y, r * 1.01, Math.PI * 0.75, Math.PI * 1.75); ctx.stroke();       // atmosfera, pe partea luminată
     }
-    function drawSun(x, y, r) { Art.star(ctx, x, y, r, performance.now() / 1000, ['#ffd65a', '#ffb340', '#ffa63d', '#e8642c'], { len: 0.6, face: true }); }
+    function drawSun(x, y, r) { Art.star(ctx, x, y, r, performance.now() / 1000, ['#ffd65a', '#ffb340', '#ffa63d', '#e8642c'], { len: 0.6, face: !Art.REAL }); }
     /* un copil astronaut care plutește și face cu mâna */
     function drawAstronaut(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.3 + 0.1 * Math.sin(t * 0.6)); window.Astronaut(ctx, 0, 48 * s, 60 * s, t, false, { pose: { age: 'child', pose: 'wave', shadow: false } }); ctx.restore(); }
     /* fereastră de „zoom” din pânza cosmică spre Calea Lactee, Soare și Pământ */

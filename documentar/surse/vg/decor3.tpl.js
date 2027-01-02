@@ -55,6 +55,8 @@
     ctx.save(); ctx.imageSmoothingQuality = 'high'; for (let k = 0, yy = y; yy < y1 && k < 4; yy += h * (k ? 1.05 : 0.8), k++) { const m = k ? 1.35 : 1; for (let x = x0 - ((of + k * 437 * s) % (w * m)); x < x1; x += w * m) ctx.drawImage(k ? tivit(i, n + (o.ton ? o.ton.join() : '')) : i, x, yy - (k ? h * 0.1 : 0), w * m + 0.6, h * m); }
     ctx.restore(); return true;
   };
+  /* imagine din documentar/vg după nume (sau null până se încarcă) */
+  A.vg = (n) => im(n) || null;
   /* ---------- șoseaua: asfalt randat, acostament de pietriș, linii vopsite ---------- */
   /* se întinde între y0 și y1 (cu tot cu acostament); off = cât a mers drumul, în unitățile lui ctx; o.linii:false = fără linii; o.oras = fără acostament. false dacă nu e încărcată.
      o.per = distanța dintre două linii întrerupte; implicit se ține proporția imaginii */
@@ -91,6 +93,17 @@
   const star0 = A.star;
   A.star = function (ctx, cx, cy, R, t, cols, o) {
     o = o || {}; if (!(R > 0.3)) return; const len = o.len === undefined ? 1 : o.len, k = (q, a) => rgba(q, a), px = R * Math.hypot(ctx.getTransform().a, ctx.getTransform().b);
+    const ste = im('x_stea', 1), cor = im('x_corona', 1);
+    if (ste && cor && !o.face && px > 7) {
+      /* stea văzută de aproape: halou, coroană randată (două straturi care se rotesc invers), fața cu granule și erupții, marginea mai roșie */
+      const tenta = (q) => A.cached('cor' + q, 450, 450, (c, w, h) => { c.drawImage(cor, 0, 0, w, h); c.globalCompositeOperation = 'source-in'; c.fillStyle = q; c.fillRect(0, 0, w, h); });
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingQuality = 'high'; const H0 = R * (2.3 + len * 1.6), g = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, H0); g.addColorStop(0, k(cols[2], 0.34)); g.addColorStop(0.25, k(cols[3], 0.15)); g.addColorStop(1, k(cols[3], 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, H0, 0, TAU); ctx.fill();
+      const e = 0.55 + len * 0.75, al = ctx.globalAlpha; for (const [q, sp, m, a] of [[cols[2], 0.02, 1, 0.75], [cols[1], -0.013, 0.93, 0.55]]) { const d = R * 2 / 0.72 * m * (1 + 0.012 * Math.sin(t * 0.7 + m * 9)); ctx.save(); ctx.globalAlpha = al * Math.min(1, a * e); ctx.translate(cx, cy); ctx.rotate(t * sp + m * 5); ctx.drawImage(tenta(mix(q, '#ffffff', 0.15)), -d / 2, -d / 2, d, d); ctx.restore(); }
+      ctx.restore();
+      const fata = A.cached('fata' + cols.join(), 512, 512, (c, w) => { const r = w / 2; c.beginPath(); c.arc(r, r, r - 1, 0, TAU); let q = c.createRadialGradient(r, r, 0, r, r, r); q.addColorStop(0, mix(cols[0], '#ffffff', 0.2)); q.addColorStop(0.55, mix(cols[1], cols[0], 0.5)); q.addColorStop(0.86, cols[2]); q.addColorStop(1, mix(cols[2], cols[3], 0.75)); c.fillStyle = q; c.fill(); c.globalCompositeOperation = 'overlay'; c.drawImage(ste, 0, 0, w, w); c.globalAlpha = 0.85; c.drawImage(ste, 0, 0, w, w); c.globalAlpha = 1; c.globalCompositeOperation = 'lighter'; q = c.createRadialGradient(r, r, r * 0.93, r, r, r); q.addColorStop(0, k(cols[1], 0)); q.addColorStop(1, k(cols[1], 0.5)); c.fillStyle = q; c.beginPath(); c.arc(r, r, r - 1, 0, TAU); c.fill(); });
+      ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(cx, cy); ctx.rotate(t * 0.012); ctx.drawImage(fata, -R, -R, R * 2, R * 2); ctx.rotate(-t * 0.03 + 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.16 + 0.05 * Math.sin(t * 0.6); ctx.beginPath(); ctx.arc(0, 0, R * 0.985, 0, TAU); ctx.clip(); ctx.drawImage(fata, -R, -R, R * 2, R * 2); ctx.restore();
+      return;
+    }
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const Rc = R * (1.7 + len * 1.5), pul = 1 + 0.03 * Math.sin(t * 1.3);
     let g = ctx.createRadialGradient(cx, cy, R * 0.86, cx, cy, Rc * pul); g.addColorStop(0, k(cols[1], 0.75)); g.addColorStop(0.1, k(cols[2], 0.42)); g.addColorStop(0.4, k(cols[3], 0.13)); g.addColorStop(1, k(cols[3], 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rc * pul, 0, TAU); ctx.fill();
     /* razele coroanei: fire subțiri care pâlpâie */
@@ -101,6 +114,12 @@
     g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, mix(cols[0], '#ffffff', 0.55)); g.addColorStop(0.62, mix(cols[0], '#ffffff', 0.18)); g.addColorStop(0.88, cols[1]); g.addColorStop(1, cols[2]); ctx.fillStyle = g; ctx.fill();
     if (px > 20 && !o.face) { ctx.clip(); const z = zgomot(256, 3), m = R * 2.3, d = (t * R * 0.012) % m; ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha *= 0.26; for (let x = -1; x < 2; x++) ctx.drawImage(z, cx - m / 2 + x * m + d, cy - m / 2, m + 0.5, m); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.55; ctx.drawImage(z, cx - m * 0.62 - d * 0.1, cy - m * 0.6, m * 1.25, m * 1.25); }
     ctx.restore();
+  };
+  /* ---------- cerul instelat: Calea Lactee, aceeași în toate scenele din spațiu; o nuanță după modul ---------- */
+  A.cerSpatiu = function (c, W, H, id) {
+    const i = im('x_cer'); if (!i) return false; const m = Math.max(W / i.width, H / i.height), w = i.width * m, h = i.height * m; c.save(); c.imageSmoothingQuality = 'high'; c.drawImage(i, (W - w) / 2, (H - h) / 2, w, h);
+    const n = { explosions: 'rgba(120,40,110,0.20)', gravity: 'rgba(20,90,110,0.18)', blackhole: 'rgba(60,30,20,0.2)' }[id]; if (n) { c.globalCompositeOperation = 'screen'; c.fillStyle = n.replace(/[\d.]+\)$/, (q) => (q.slice(0, -1) * 0.45) + ')'); c.fillRect(0, 0, W, H); }
+    c.restore(); A.vignette(c, W, H, 0.3); return true;
   };
   /* ---------- fumul: rotocoale moi ---------- */
   A.smoke = function (ctx, x, y, r, col, rot) {

@@ -43,7 +43,7 @@ defineModule({
       glow(x, y, r * (big ? 1.5 : 2.2), rgb, 0.22);
       ctx.globalCompositeOperation = 'source-over';
       const cols = (n) => { const p = PAL[n]; return [p[1], Art.mix(p[1], p[2], 0.7), p[2], p[3]]; };
-      Art.star(ctx, x, y, r, t, cols(name), { len: big ? 0.3 : 0.55, face: r > 9 });
+      Art.star(ctx, x, y, r, t, cols(name), { len: big ? 0.3 : 0.55, face: r > 9 && !Art.REAL });
       if (o.mix && o.mix[1] > 0.01) { ctx.globalAlpha = a * o.mix[1]; Art.star(ctx, x, y, r, t, cols(o.mix[0]), { len: big ? 0.3 : 0.55 }); }
       ctx.restore();
     }

@@ -93,10 +93,21 @@ defineModule({
         ctx.stroke();
       }
     }
+    const PLAN = {mercury: [123, 124, 125], venus: [149, 78, 14], mars: [138, 97, 54], jupiter: [152, 147, 140], uranus: [45, 138, 167], neptune: [45, 101, 172], luna: [110, 110, 106]};
+    const inel = (o, r) => { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(0.45); for (const [q, w, c] of [[1.55, 0.2, 'rgba(206,188,152,0.55)'], [1.8, 0.22, 'rgba(232,216,180,0.85)'], [2.12, 0.16, 'rgba(214,198,164,0.7)']]) { ctx.strokeStyle = c; ctx.lineWidth = r * w * 0.55; ctx.beginPath(); ctx.ellipse(0, 0, r * q, r * q * 0.3, 0, 0, Math.PI); ctx.stroke(); } ctx.restore(); };
     function drawPlanet(o, cx, cy) {
       const r = pr(o), dx = o.x - cx, dy = o.y - cy, d = Math.hypot(dx, dy) || 1;
       const lx = -dx / d * 0.45, ly = -dy / d * 0.45;      // lumina vine dinspre stea
       if (o.ring) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(0.45); ctx.strokeStyle = Art.rgba(Art.shade(o.col, 0.3), 0.55); ctx.lineWidth = r * 0.28; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.9, r * 0.55, 0, Math.PI, TAU); ctx.stroke(); ctx.restore(); }
+      /* fotografii ale planetelor adevărate, luminate dinspre stea; planeta se alege după culoarea urmei */
+      if (Art.REAL && Art.obImg) {
+        if (!o.pl) { const c = Art.hex(o.col) || [150, 150, 150], n = (q) => { const m = Math.hypot(q[0], q[1], q[2]) || 1; return q.map((v) => v / m); }, a = n(c); let b = 9; for (const k in PLAN) { const e = n(PLAN[k]), d2 = Math.hypot(a[0] - e[0], a[1] - e[1], a[2] - e[2]); if (d2 < b) { b = d2; o.pl = k; } } if (o.ring) o.pl = 'saturn'; }
+        if (Art.obImg(o.pl)) {
+          ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(0.3); Art.ob(ctx, o.pl, 0, 0, r * 2, r * 2, { ay: 0.5 }); ctx.restore();
+          const g = ctx.createLinearGradient(o.x - dx / d * r, o.y - dy / d * r, o.x + dx / d * r, o.y + dy / d * r); g.addColorStop(0, 'rgba(255,240,214,0.16)'); g.addColorStop(0.36, 'rgba(6,8,18,0.05)'); g.addColorStop(0.62, 'rgba(4,6,14,0.72)'); g.addColorStop(1, 'rgba(3,4,10,0.95)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, r * 1.012, 0, TAU); ctx.fill();
+          if (o.ring) inel(o, r); return;
+        }
+      }
       Art.sphere(ctx, o.x, o.y, r, o.col, { lx: lx, ly: ly, rimColor: o.col });
       /* fiecare planetă are fața ei: dungi, continente, cratere sau gheață la poli */
       ctx.save(); ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, TAU); ctx.clip(); ctx.translate(o.x, o.y); ctx.rotate(0.3); ctx.scale(r, r);
@@ -114,6 +125,7 @@ defineModule({
     function drawStar(cx, cy, R, t) {
       /* lumina stelei (reținută) + coroana: un singur strat moale */
       Art.glow(ctx, cx, cy, R * 3.4, '#ffb347', 0.3 + flash * 0.2);
+      if (Art.REAL && Art.vg && Art.vg('x_stea') && Art.vg('x_corona')) { Art.star(ctx, cx, cy, R, t, ['#fff0b8', '#ffc95a', '#ff9a3c', '#e8642c'], { len: 0.55 }); return; }
       if (Art.REAL && Art.ob && Art.ob(ctx, 'sun', cx, cy, R * 2.5, R * 2.5, { ay: 0.5, rot: t * 0.03 })) return;
       /* coroana: două rânduri de flăcări tăiate din hârtie, care se rotesc invers */
       for (const [n, q, col, sp] of [[14, 1.62, '#e8642c', 0.05], [11, 1.38, '#ffa63d', -0.07]]) {

@@ -126,6 +126,7 @@
   A.paintStage = (f, c, W, H) => {
     const L = { W, H, h: H, fw: W, u: Math.min(W, H) };
     if (!A.REAL) { f(c, L); return; }
+    for (const id of ['explosions', 'gravity', 'moon', 'blackhole']) if (f === S[id] && A.cerSpatiu && A.cerSpatiu(c, W, H, id)) return;
     if (f === S.blood || f === S.immune && A.stageMod === 'lupta') { clinic(c, L); return; }
     const s = document.createElement('canvas'); s.width = Math.round(W); s.height = Math.round(H); f(s.getContext('2d'), L); neclar(c, s, W, H, 64);
     /* lumină dintr-o parte și margini mai închise */
