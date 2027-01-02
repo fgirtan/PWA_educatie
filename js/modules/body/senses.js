@@ -32,7 +32,7 @@
     });
     c.restore();
   }
-  function oPizza(c) {
+  function oPizza(c) { if (A.ob(c, 'pizza', 0, 50, 0, 100)) return;
     c.save(); c.rotate(-0.25);
     c.beginPath(); c.moveTo(-40, -20); c.quadraticCurveTo(0, -46, 40, -20); c.lineTo(34, -10); c.quadraticCurveTo(0, -30, -34, -10); c.closePath(); V(c, '#d2944a', 0, -46, 0, -8, 1.5);
     c.beginPath(); c.moveTo(-34, -10); c.quadraticCurveTo(0, -30, 34, -10); c.lineTo(3, 42); c.quadraticCurveTo(0, 46, -3, 42); c.closePath(); V(c, '#f7c544', -30, -30, 20, 40, 1.5, 0.3, 0.2);
@@ -41,7 +41,7 @@
     for (const [x, y, a] of [[-2, 2, 0.5], [8, 22, -0.6], [-16, 6, 1.2]]) { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, 4.5, 2.2, 0, 0, TAU); c.fillStyle = '#3f8a34'; c.fill(); c.restore(); }
     c.restore();
   }
-  function oCheese(c) {
+  function oCheese(c) { if (A.ob(c, 'branza', 0, 30, 88)) return;
     c.beginPath(); c.moveTo(-40, -2); c.lineTo(36, -14); c.lineTo(36, 22); c.lineTo(-40, 30); c.closePath(); V(c, '#f2c23c', 0, -14, 0, 32, 1.5, 0.15, 0.25);
     c.beginPath(); c.moveTo(-40, -2); c.lineTo(10, -34); c.lineTo(36, -14); c.closePath(); V(c, '#ffe27a', -30, -34, 30, -2, 1.5, 0.3, 0.1);
     for (const [x, y, rx, ry] of [[-18, 14, 7, 6], [8, 6, 5, 4.5], [22, 14, 4, 3.5], [-4, 22, 3, 2.5], [8, -18, 5, 3]]) {
@@ -49,7 +49,7 @@
       c.beginPath(); c.ellipse(x + rx * 0.15, y + ry * 0.2, rx * 0.75, ry * 0.7, 0, 0, TAU); c.fillStyle = '#e2b030'; c.fill();
     }
   }
-  function oLemon(c) {
+  function oLemon(c) { if (A.ob(c, 'lamaie', 0, 34, 84)) return;
     c.save(); c.rotate(-0.3);
     sp(c, [[-45, 2], [-34, -15], [-10, -27], [16, -26], [34, -13], [46, -2], [36, 11], [16, 26], [-10, 28], [-32, 18]], true);
     const g = c.createRadialGradient(-10, -12, 4, 0, 0, 48); g.addColorStop(0, '#fff7a0'); g.addColorStop(0.5, '#f6d822'); g.addColorStop(1, '#c79c0e'); c.fillStyle = g; c.fill(); c.strokeStyle = A.ink('#e0b818'); c.lineWidth = 1.6; c.stroke();
@@ -58,7 +58,7 @@
     c.save(); c.translate(-44, 0); c.rotate(-2.2); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(10, -9, 22, 0); c.quadraticCurveTo(10, 7, 0, 0); V(c, '#4aa83a', 0, -8, 0, 7, 1.2); c.restore();
     c.restore();
   }
-  function oLolli(c) {
+  function oLolli(c) { if (A.ob(c, 'acadea', 0, 58, 0, 96)) return;
     line2(c, [[4, 14], [16, 58]], 5, '#f4f1ea', 2.5);
     A.sphere(c, 0, -8, 30, '#ff6aa8', { rim: false, gloss: false });
     c.save(); c.beginPath(); c.arc(0, -8, 29, 0, TAU); c.clip(); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath();
@@ -66,7 +66,7 @@
     c.strokeStyle = A.ink('#ff6aa8'); c.lineWidth = 1.6; c.beginPath(); c.arc(0, -8, 30, 0, TAU); c.stroke();
     c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.ellipse(-11, -20, 9, 5, -0.6, 0, TAU); c.fill();
   }
-  function oPretzel(c) {
+  function oPretzel(c) { if (A.ob(c, 'covrig', 0, 36, 78)) return;
     c.save(); c.lineCap = 'round'; const col = '#c8843a';
     c.beginPath(); c.ellipse(0, 0, 28, 24, 0, 0, TAU); c.strokeStyle = A.ink(col); c.lineWidth = 21; c.stroke(); c.strokeStyle = col; c.lineWidth = 17.5; c.stroke();
     c.strokeStyle = 'rgba(110,60,20,0.35)'; c.lineWidth = 5; c.beginPath(); c.ellipse(1.5, 3, 28, 24, 0, 0.3, 2.6); c.stroke();
@@ -88,7 +88,7 @@
     for (let i = -1; i <= 1; i++) { const ph = t * 1.6 + i * 2; c.beginPath(); c.moveTo(i * 10, y0 - 6); c.bezierCurveTo(i * 10 + Math.sin(ph) * 7, y0 - 16, i * 10 - Math.sin(ph) * 7, y0 - 26, i * 10 + Math.sin(ph + 1) * 4, y0 - 38); c.stroke(); }
     c.restore();
   }
-  function oTomato(c) {
+  function oTomato(c) { if (A.ob(c, 'rosie', 0, 38, 82)) return;
     c.save(); c.scale(1.08, 0.95); A.sphere(c, 0, 4, 34, '#e23a2a', { rim: false }); c.strokeStyle = A.ink('#e23a2a'); c.lineWidth = 1.6; c.beginPath(); c.arc(0, 4, 34, 0, TAU); c.stroke();
     c.strokeStyle = 'rgba(120,10,10,0.22)'; c.lineWidth = 2; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 5, -26); c.quadraticCurveTo(s * 24, -6, s * 16, 30); c.stroke(); }
     c.restore();
@@ -112,7 +112,7 @@
     c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-8, 18); c.lineTo(2, 4); c.lineTo(12, 10); c.moveTo(2, 4); c.lineTo(6, -8); c.stroke();
     c.restore();
   }
-  function oCactus(c) {
+  function oCactus(c) { if (A.ob(c, 'cactus', 4, 50, 0, 100)) return;
     c.save(); c.lineCap = 'round';
     const sp1 = (x, y, a, l) => { c.strokeStyle = '#f4ecd0'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); };
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, x = 4 + Math.cos(a) * 29, y = Math.sin(a) * 35; sp1(x, y, a - 0.25, 11); sp1(x, y, a + 0.25, 11); if (Math.cos(a) < -0.8) sp1(x, y, a, 15); }

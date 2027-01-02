@@ -116,5 +116,19 @@
   A.DAY = Object.assign({ car: ['#e2945e', '#f9e0ac'], emotor: ['#7cc3b8', '#f3f0cf'], train: ['#7d9cc0', '#f8d3b4'], phone: ['#5d8fc4', '#f6d6c4'] }, DAY);
   A.skyFill = (c, id, W, gy, H) => { const d = A.DAY[id] || A.SCENE.day, g = c.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, d[0]); g.addColorStop(1, d[1]); c.beginPath(); c.rect(0, 0, W, H); c.fillStyle = g; c.fill(); A.grainFill(c, 0, gy, 0, -gy * 0.3, { dark: 0.1, light: 0 }); };
   A.stageFor = (id, kind) => { if (kind === 'day') return id === 'lifecycle' ? S.lifecycle : A.DAY[id] && id in DAY ? (c, L) => A.skyFill(c, id, L.W, L.H, L.H) : null; if (kind === 'space' && !/^(bigbang|explosions|gravity|blackhole|moon)$/.test(id)) return null; return S[id] || null; };
-  A.paintStage = (f, c, W, H) => { f(c, { W, H, h: H, fw: W, u: Math.min(W, H) }); };
+  /* profunzime de câmp: decorul rămâne în spate, neclar ca într-o fotografie, iar subiectul iese în față. Micșorare și mărire în trepte (merge în orice browser) */
+  function neclar(c, sursa, W, H, tinta) {
+    const pas = (i, w, h) => { const q = document.createElement('canvas'); q.width = Math.max(1, Math.round(w)); q.height = Math.max(1, Math.round(h)); const x = q.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, q.width, q.height); return q; };
+    let i = sursa; while (i.width / 2 > tinta) i = pas(i, i.width / 2, i.height / 2); for (let k = 0; k < 3; k++) i = pas(pas(i, i.width * 0.62, i.height * 0.62), i.width, i.height); while (i.width < W) i = pas(i, i.width * 1.7, i.height * 1.7);
+    c.save(); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, W, H); c.restore();
+  }
+  const clinic = (c, L) => { const { W, H } = L; const g = c.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.72); g.addColorStop(0, '#27465a'); g.addColorStop(0.5, '#122636'); g.addColorStop(1, '#060d16'); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+  A.paintStage = (f, c, W, H) => {
+    const L = { W, H, h: H, fw: W, u: Math.min(W, H) };
+    if (!A.REAL) { f(c, L); return; }
+    if (f === S.blood || f === S.immune && A.stageMod === 'lupta') { clinic(c, L); return; }
+    const s = document.createElement('canvas'); s.width = Math.round(W); s.height = Math.round(H); f(s.getContext('2d'), L); neclar(c, s, W, H, 64);
+    /* lumină dintr-o parte și margini mai închise */
+    c.save(); let g = c.createRadialGradient(W * 0.3, -H * 0.1, 0, W * 0.3, -H * 0.1, Math.hypot(W, H)); g.addColorStop(0, 'rgba(255,246,226,0.30)'); g.addColorStop(0.55, 'rgba(255,246,226,0)'); g.addColorStop(1, 'rgba(10,14,28,0.34)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); A.vignette(c, W, H, 0.26);
+  };
 })();

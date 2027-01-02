@@ -14,6 +14,7 @@
   }
   /* kind: 'bact' (bacterie verde), 'virus' (violet cu țepi), 'worm' (viermișor), 'egg' (ou de vierme), 'good' (microb prietenos) */
   function germ(c, x, y, r, t, kind, seed, o) {
+    if (Art.micro) { const q = { virus: ['virus', 1.05], hepa: ['virus2', 1.05], worm: ['vierme', 1], egg: ['ou', 0.95], good: ['bacil2', 1.25], bact: ['bacil', 1.15] }[kind] || ['bacil', 1.15]; if (Art.micro(c, q[0], x, y, r * q[1], t, { seed: seed, a: o && o.alpha, rot: o && o.rot })) return; if (kind === 'hepa') kind = 'virus'; }
     o = o || {}; seed = seed || 0; c.save(); c.translate(x, y); if (o.alpha !== undefined) c.globalAlpha = o.alpha; const wob = Math.sin(t * 3 + seed * 2.1);
     if (kind === 'virus') {
       window.Fig.germ(c, 0, 0, r, t + seed, '#9a55cf');
@@ -47,6 +48,12 @@
   /* o mână mare de desen animat (palma spre noi); dir = 1 degetele în sus */
   function hand(c, x, y, s, rot, o) {
     o = o || {}; c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(s, s);
+    if (Art.ob && Art.obImg('m_palma')) {
+      c.beginPath(); c.moveTo(-17, 40); c.lineTo(-23, 66); c.lineTo(23, 66); c.lineTo(17, 40); c.closePath(); const g = c.createLinearGradient(-22, 0, 22, 0), q = o.sleeve || '#e05a5a'; g.addColorStop(0, S(q, -0.35)); g.addColorStop(0.35, S(q, 0.12)); g.addColorStop(1, S(q, -0.4));
+      Art.ob(c, 'm_palma', 2, 46, 0, 104, { flip: o.flip }); c.fillStyle = g; c.fill();
+      if (o.dirty) { const m = Art.cached('palma-murdara', 240, 322, (d, w, h) => { let sd = 5; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 46; i++) { const a = R() * 6.283, X = w * (0.2 + R() * 0.62), Y = h * (0.06 + R() * 0.84), q = w * (0.02 + R() * 0.09), g2 = d.createRadialGradient(X, Y, 0, X, Y, q); g2.addColorStop(0, 'rgba(72,52,30,' + (0.25 + R() * 0.4) + ')'); g2.addColorStop(1, 'rgba(72,52,30,0)'); d.fillStyle = g2; d.beginPath(); d.ellipse(X, Y, q, q * (0.5 + R() * 0.5), a, 0, TAU); d.fill(); } d.globalCompositeOperation = 'destination-in'; d.drawImage(Art.obImg('m_palma'), 0, 0, w, h); }); const w = 104 * 704 / 945; c.save(); c.translate(2, 46); if (o.flip) c.scale(-1, 1); c.drawImage(m, -w / 2, -104, w, 104); c.restore(); }
+      c.restore(); return;
+    }
     const skin = o.skin || '#f0c09a', dk = S(skin, -0.35);
     c.beginPath(); c.moveTo(-30, 10); c.lineTo(-28, 60); c.lineTo(22, 60); c.lineTo(26, 10); c.closePath(); c.fillStyle = o.sleeve || '#e05a5a'; c.fill();
     c.fillStyle = skin; c.strokeStyle = dk; c.lineWidth = 2.2; c.lineJoin = 'round';

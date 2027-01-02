@@ -144,10 +144,21 @@
     }
     ctx.restore();
   }
+  /* harta adevărată: imagine NASA din satelit (uscat cu transparență + fundul oceanelor); până se încarcă rămâne harta desenată */
+  const SAT = {}; let satOn = 0;
+  function sat() {
+    if (!A.REAL) return false; if (!satOn) { satOn = 1; let n = 0;
+      for (const k of ['uscat', 'ocean']) { const im = new Image(); im.onload = () => { SAT[k] = im; if (++n === 2) { satOn = 2; for (const q in _sp) delete _sp[q]; A.flush(); } }; im.src = 'documentar/p/harta_' + k + '.webp'; } }
+    return satOn === 2;
+  }
   const qs = (s) => Math.max(0.5, Math.min(2.4, Math.round(s * 5) / 5));
   /* uscatul (fundal transparent) — s = pixeli pe unitate de desen */
   function land(s, old) {
-    s = qs(s);
+    s = qs(s); const real = sat();
+    if (real) return A.cached('wm-landR' + (old ? 'o' : '') + s, MW * s, MH * s, (c, w, h) => {
+      c.imageSmoothingQuality = 'high'; c.drawImage(SAT.uscat, 0, 0, w, h);
+      if (old) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(150,112,62,0.62)'; c.fillRect(0, 0, w, h); c.globalAlpha = 0.45; c.globalCompositeOperation = 'source-atop'; c.drawImage(biomeImg(true), 0, 0, w, h); }
+    });
     return A.cached('wm-land' + (old ? 'o' : '') + s, MW * s, MH * s, (c, w, h) => {
       c.scale(s, s); c.save(); pathKeys(c, ALL); c.clip();
       c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(biomeImg(old), 0, 0, MW, MH);
@@ -165,15 +176,17 @@
   }
   /* oceanul: adâncimi (mai deschis lângă țărm), rețea de meridiane și paralele */
   function ocean(s, plain) {
-    s = qs(s);
-    return A.cached('wm-ocean' + (plain ? 'p' : '') + s, MW * s, MH * s, (c, w, h) => {
+    s = qs(s); const real = sat();
+    return A.cached((real ? 'wm-oceanR' : 'wm-ocean') + (plain ? 'p' : '') + s, MW * s, MH * s, (c, w, h) => {
       c.scale(s, s);
       const g = c.createLinearGradient(0, 0, 0, MH); g.addColorStop(0, '#2c6aa6'); g.addColorStop(0.2, '#2470b4'); g.addColorStop(0.5, '#2a7cc2'); g.addColorStop(0.8, '#2470b4'); g.addColorStop(1, '#2b659f'); c.fillStyle = g; c.fillRect(0, 0, MW, MH);
-      const dep = A.cached('wm-depth', 720, 340, (d, dw, dh) => { const im = d.createImageData(dw, dh), f = (x0, y0) => { const x = x0 / 4, y = y0 / 4; return A.noise2(x * 0.045 + 3, y * 0.06 + 7) * 0.7 + A.noise2(x * 0.11 + 20, y * 0.13) * 0.3; }; for (let j = 0; j < dh; j++) for (let i = 0; i < dw; i++) { const u = i / dw, n = lerp(f(i, j), f(i - dw, j), u * u * (3 - 2 * u)), q = (j * dw + i) * 4; im.data[q] = 8; im.data[q + 1] = 30; im.data[q + 2] = 80; im.data[q + 3] = A.band(clamp((55 + n * 190) / 150, 0, 1), 3) * 105; } d.putImageData(im, 0, 0); });
+      if (real) { c.imageSmoothingQuality = 'high'; c.drawImage(SAT.ocean, 0, 0, MW, MH); }
+      else { const dep = A.cached('wm-depth', 720, 340, (d, dw, dh) => { const im = d.createImageData(dw, dh), f = (x0, y0) => { const x = x0 / 4, y = y0 / 4; return A.noise2(x * 0.045 + 3, y * 0.06 + 7) * 0.7 + A.noise2(x * 0.11 + 20, y * 0.13) * 0.3; }; for (let j = 0; j < dh; j++) for (let i = 0; i < dw; i++) { const u = i / dw, n = lerp(f(i, j), f(i - dw, j), u * u * (3 - 2 * u)), q = (j * dw + i) * 4; im.data[q] = 8; im.data[q + 1] = 30; im.data[q + 2] = 80; im.data[q + 3] = A.band(clamp((55 + n * 190) / 150, 0, 1), 3) * 105; } d.putImageData(im, 0, 0); });
       c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(dep, 0, 0, MW, MH);
       if (!plain) {
         c.lineJoin = 'round'; c.lineCap = 'round';
         for (const [lw, a] of [[20, 0.2], [9, 0.3]]) { c.strokeStyle = 'rgba(120,200,235,' + a + ')'; c.lineWidth = lw; c.beginPath(); for (const off of [-MW, 0, MW]) for (const k of ALL) trace(c, WORLD[k].p, (lo, la) => { const p = P(lo, la); return [p[0] + off, p[1]]; }); c.stroke(); }
+      }
       }
       c.strokeStyle = 'rgba(255,255,255,0.09)'; c.lineWidth = 0.7;
       for (let lo = -150; lo <= 150; lo += 30) { const a = P(lo, 85), b = P(lo, -85); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
@@ -189,7 +202,7 @@
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const k of GROUPS[key]) { const f = tf(k); for (const q of WORLD[k].p) { const p = f(q[0], q[1]); x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); } }
     x0 = Math.floor(x0 - 4); y0 = Math.max(-2, Math.floor(y0 - 4)); x1 = Math.ceil(x1 + 4); y1 = Math.min(MH + 2, Math.ceil(y1 + 4));
     const c = document.createElement('canvas'); c.width = Math.round((x1 - x0) * s); c.height = Math.round((y1 - y0) * s); const g = c.getContext('2d');
-    g.scale(s, s); g.translate(-x0, -y0); g.save(); g.beginPath(); for (const k of GROUPS[key]) trace(g, WORLD[k].p, tf(k)); g.lineWidth = 1.2; g.lineJoin = 'round'; g.stroke(); g.fill(); g.globalCompositeOperation = 'source-in'; const L = land(s, old); g.drawImage(L, 0, 0, MW, MH); g.restore();
+    g.scale(s, s); g.translate(-x0, -y0); g.save(); g.beginPath(); for (const k of GROUPS[key]) trace(g, WORLD[k].p, tf(k)); g.lineWidth = satOn === 2 ? 4.5 : 1.2; g.lineJoin = 'round'; g.stroke(); g.fill(); g.globalCompositeOperation = 'source-in'; const L = land(s, old); g.drawImage(L, 0, 0, MW, MH); g.restore();
     if (x1 > MW) { g.save(); g.beginPath(); g.rect(MW, y0, x1 - MW, y1 - y0); g.clip(); g.drawImage(L, MW, 0, MW, MH); g.restore(); }
     return (_sp[id] = { img: c, x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
   }

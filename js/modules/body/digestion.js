@@ -16,7 +16,7 @@
   }
   /* mărul desenat (nu emoji): corp roșu cu volum, codiță, frunză */
   /* mâncarea e personajul care călătorește: înghițitura are față, iar expresia spune ce i se întâmplă */
-  function face(ctx, x, y, s, k) {
+  function face(ctx, x, y, s, k) { if (Art.REAL) return;
     ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#3a1020'; ctx.lineWidth = Math.max(1, s * 0.3); ctx.lineCap = 'round';
     for (const q of [-1, 1]) { ctx.beginPath(); if (k === 'ametit') { ctx.moveTo(x + q * s - s * 0.35, y - s * 0.3); ctx.lineTo(x + q * s + s * 0.35, y + s * 0.3); ctx.moveTo(x + q * s + s * 0.35, y - s * 0.3); ctx.lineTo(x + q * s - s * 0.35, y + s * 0.3); ctx.stroke(); } else { ctx.ellipse(x + q * s, y, s * 0.3, s * 0.42, 0, 0, Math.PI * 2); ctx.fill(); } }
     ctx.beginPath(); if (k === 'uimit') { ctx.ellipse(x, y + s * 1.1, s * 0.34, s * 0.44, 0, 0, Math.PI * 2); ctx.fill(); } else if (k === 'ametit') { ctx.moveTo(x - s * 0.7, y + s * 1.1); ctx.quadraticCurveTo(x - s * 0.3, y + s * 0.7, x, y + s * 1.1); ctx.quadraticCurveTo(x + s * 0.3, y + s * 1.5, x + s * 0.7, y + s * 1.1); ctx.stroke(); } else { ctx.arc(x, y + s * 0.5, s * 0.65, 0.3, Math.PI - 0.3); ctx.stroke(); } ctx.restore();

@@ -53,14 +53,14 @@
   }
 
   /* fețișoară: fiecare aliment are altă expresie (somnoros, vesel, uimit) */
-  function face(c, x, y, s, k, col) {
+  function face(c, x, y, s, k, col) { if (Art.REAL) return;
     c.save(); c.strokeStyle = c.fillStyle = col || INK; c.lineWidth = Math.max(1, s * 0.3); c.lineCap = 'round';
     for (const q of [-1, 1]) { c.beginPath(); if (k === 'z') { c.arc(x + q * s, y - s * 0.1, s * 0.4, 0.3, Math.PI - 0.3); c.stroke(); } else { c.ellipse(x + q * s, y, s * 0.28, s * 0.38, 0, 0, TAU); c.fill(); } }
     c.beginPath(); if (k === 'o') { c.ellipse(x, y + s * 0.95, s * 0.28, s * 0.36, 0, 0, TAU); c.fill(); } else { c.arc(x, y + s * 0.45, s * 0.55, 0.3, Math.PI - 0.3); c.stroke(); } c.restore();
   }
   /* ---------- alimentele (baza în (0,0) = suprafața raftului) ---------- */
   function milk(c) {
-    shadow(c, 0, 0, 20);
+    shadow(c, 0, 0, 20); if (A.ob(c, 'lapte', 0, 1, 0, 84)) return;
     c.beginPath(); c.moveTo(-15, -2); c.quadraticCurveTo(-15, 0, -12, 0); c.lineTo(12, 0); c.quadraticCurveTo(15, 0, 15, -2); c.lineTo(15, -50); c.bezierCurveTo(15, -60, 7, -60, 7, -68); c.lineTo(7, -76); c.lineTo(-7, -76); c.lineTo(-7, -68); c.bezierCurveTo(-7, -60, -15, -60, -15, -50); c.closePath();
     c.save(); c.clip(); c.fillStyle = 'rgba(214,232,244,0.75)'; c.fillRect(-16, -80, 32, 82);
     c.fillStyle = '#fffaf0'; c.fillRect(-16, -65, 32, 66);
@@ -69,19 +69,19 @@
     rr(c, -8.5, -83, 17, 8, 2.5); vol(c, '#3d7fd6', 0, -83, 0, -75);
   }
   function cheese(c) {
-    shadow(c, 0, 0, 40);
+    shadow(c, 0, 0, 40); if (A.ob(c, 'branza', 0, 1, 78)) return;
     poly(c, [[-38, 0], [38, 0], [38, -24], [-38, -24]]); vol(c, '#f2c23c', 0, -24, 0, 2, { hi: 0.1, lo: 0.25 });
     poly(c, [[-38, -24], [38, -24], [22, -37], [-8, -37]]); vol(c, '#fbe07a', 0, -37, 0, -24, { hi: 0.25, lo: 0.05 });
     c.fillStyle = '#d99e22'; for (const [x, y, r] of [[-27, -14, 5.5], [-20, -5, 3], [19, -16, 4.6], [28, -6, 4]]) { c.beginPath(); c.ellipse(x, y, r, r * 0.85, 0, 0, TAU); c.fill(); }
     face(c, -3, -15, 6, '');
   }
   function eggs(c) {
-    shadow(c, 0, 0, 34);
+    shadow(c, 0, 0, 34); if (A.ob(c, 'oua', 0, 1, 64)) return;
     for (const x of [-14, 14]) { c.beginPath(); c.ellipse(x, -22, 11.5, 15, 0, 0, TAU); vol(c, x < 0 ? '#fff3d6' : '#f2c79a', x - 10, -36, x + 8, -8); face(c, x, -25, 4, x < 0 ? '' : 'z'); }
     c.beginPath(); c.moveTo(-31, 0); c.lineTo(-29, -13); c.quadraticCurveTo(-14, -6, 0, -13); c.quadraticCurveTo(14, -6, 29, -13); c.lineTo(31, 0); c.closePath(); vol(c, '#3f9a94', 0, -14, 0, 1, { hi: 0.15, lo: 0.2 });
   }
   function jar(c) {
-    shadow(c, 0, 0, 22);
+    shadow(c, 0, 0, 22); if (A.ob(c, 'gem', 0, 1, 0, 53)) return;
     rr(c, -17, -44, 34, 44, 6); c.save(); c.clip(); c.fillStyle = 'rgba(214,232,244,0.7)'; c.fillRect(-18, -46, 36, 48);
     c.fillStyle = '#c4304a'; c.fillRect(-18, -36, 36, 38);
     c.fillStyle = '#fbf6ea'; c.fillRect(-18, -29, 36, 17); c.restore();
@@ -89,7 +89,7 @@
     rr(c, -18.5, -52, 37, 9, 2.5); vol(c, '#d9a93c', 0, -52, 0, -43);
   }
   function apple(c) {
-    shadow(c, 0, 0, 26);
+    shadow(c, 0, 0, 26); if (A.ob(c, 'mar', 0, 1, 0, 54)) return;
     c.beginPath(); c.moveTo(0, -40); c.bezierCurveTo(-10, -47, -26, -42, -25, -24); c.bezierCurveTo(-24, -8, -12, 1, -3, -1); c.quadraticCurveTo(0, 0, 3, -1); c.bezierCurveTo(12, 1, 24, -8, 25, -24); c.bezierCurveTo(26, -42, 10, -47, 0, -40); c.closePath();
     vol(c, '#e8453c', -18, -40, 16, 2); face(c, 1, -23, 6.5, '');
     c.fillStyle = 'rgba(255,255,255,0.45)'; c.beginPath(); c.ellipse(-12, -32, 3.2, 6.5, 0.5, 0, TAU); c.fill();
@@ -97,7 +97,7 @@
     c.beginPath(); c.moveTo(4, -46); c.quadraticCurveTo(14, -55, 22, -48); c.quadraticCurveTo(12, -42, 4, -46); vol(c, '#5aa83e', 4, -54, 20, -42, { lw: 1 });
   }
   function melon(c) {
-    shadow(c, 0, 0, 34);
+    shadow(c, 0, 0, 34); if (A.ob(c, 'pepene', 0, 1, 80)) return;
     const R = 38, cy = -38;
     c.beginPath(); c.arc(0, cy, R, 0, Math.PI); c.closePath(); vol(c, '#2f8a3c', 0, cy, 0, 0, { hi: 0.2, lo: 0.3 });
     c.beginPath(); c.arc(0, cy, R - 4.5, 0, Math.PI); c.closePath(); c.fillStyle = '#eef6d8'; c.fill();
@@ -106,7 +106,7 @@
     face(c, 0, cy + 8, 6, 'o', '#3a1420');
   }
   function juice(c) {
-    shadow(c, 2, 0, 24);
+    shadow(c, 2, 0, 24); if (A.ob(c, 'suc', 2, 1, 0, 72)) return;
     poly(c, [[16, 0], [24, -5], [24, -55], [16, -52]]); vol(c, '#d77d1e', 16, 0, 25, 0, { hi: 0, lo: 0.3 });
     poly(c, [[-16, -52], [16, -52], [24, -55], [-8, -55]]); vol(c, '#ffd27a', 0, -56, 0, -52, { hi: 0.2, lo: 0 });
     rr(c, -16, -52, 32, 52, 1.5); vol(c, '#f59a2c', -16, 0, 16, 0, { hi: 0.25, lo: 0.15 });
@@ -115,14 +115,14 @@
     c.strokeStyle = '#f3f5f8'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(6, -53); c.lineTo(9, -66); c.lineTo(16, -70); c.stroke(); c.strokeStyle = '#e2434e'; c.lineWidth = 1; c.beginPath(); c.moveTo(7, -57); c.lineTo(8.6, -64); c.stroke();
   }
   function icecream(c) {
-    shadow(c, 0, 0, 22);
+    shadow(c, 0, 0, 22); if (A.ob(c, 'inghetata', 0, 1, 0, 68)) return;
     for (const [x, y, r, col] of [[-9, -38, 13, '#f48aa8'], [9, -38, 13, '#fff0c4'], [0, -51, 13, '#a8653a']]) { c.beginPath(); c.arc(x, y, r, 0, TAU); vol(c, col, x - r, y - r, x + r, y + r); } face(c, 0, -53, 4.6, 'o', '#fff3d6');
     poly(c, [[-15, 0], [15, 0], [21, -32], [-21, -32]]); vol(c, '#f7f3ea', -21, 0, 21, 0, { hi: 0.1, lo: 0.2 });
     c.save(); poly(c, [[-15, 0], [15, 0], [21, -32], [-21, -32]]); c.clip(); c.fillStyle = '#e8627e'; for (let i = -3; i <= 3; i += 2) { poly(c, [[i * 5 - 2.4, 0], [i * 5 + 2.4, 0], [i * 7 + 3.3, -32], [i * 7 - 3.3, -32]]); c.fill(); } c.restore();
     rr(c, -23, -35, 46, 5, 2); vol(c, '#fbf8f0', 0, -35, 0, -30, { hi: 0.1, lo: 0.15 });
   }
   function carrot(c) {
-    shadow(c, 4, 0, 44);
+    shadow(c, 4, 0, 44); if (A.ob(c, 'morcov', -9, 2, 114, 0, { flip: true })) return;
     c.lineCap = 'round'; for (const [lc, lw] of [[INK, 7.5], ['#57a04a', 4]]) for (const [x, y, q] of [[-66, -22, -6], [-70, -12, 0], [-64, -3, 6]]) { c.strokeStyle = lc; c.lineWidth = lw; c.beginPath(); c.moveTo(-40, -11); c.quadraticCurveTo(-52, -11 + q, x, y); c.stroke(); }
     c.beginPath(); c.moveTo(-40, -19); c.bezierCurveTo(-10, -22, 26, -14, 46, -8); c.quadraticCurveTo(50, -7, 46, -5); c.bezierCurveTo(24, -1, -12, 0, -40, -3); c.quadraticCurveTo(-45, -11, -40, -19); c.closePath();
     vol(c, '#f08a2a', 0, -21, 0, 0, { hi: 0.3, lo: 0.3 });

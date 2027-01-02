@@ -12,10 +12,10 @@
   /* lumânare (subiectul din experimentul cu lentila); baza în (0,0), vârful flăcării la (0,-h) */
   function candle(ctx, h, t, alpha) {
     ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
-    const bw = h * 0.17, bh = h * 0.66;
-    const IK = '#2a1420', l = Math.max(1.4, h * 0.02); A.cut(ctx, (c) => c.ellipse(0, 0, bw * 1.7, bw * 0.5, 0, 0, TAU), '#3f9a94', { box: [-bw * 1.7, -bw, bw, bw], line: IK, lw: l });
+     const bw = h * 0.17, bh = h * 0.66;
+    const IK = '#2a1420', l = Math.max(1.4, h * 0.02), ob = A.ob(ctx, 'lumanare', 0, bw * 0.35, bw * 3.1, bh + h * 0.07); if (!ob) { A.cut(ctx, (c) => c.ellipse(0, 0, bw * 1.7, bw * 0.5, 0, 0, TAU), '#3f9a94', { box: [-bw * 1.7, -bw, bw, bw], line: IK, lw: l });
     A.cut(ctx, [[-bw * 0.62, 0], [-bw * 0.62, -bh], [bw * 0.62, -bh], [bw * 0.62, 0]], '#fff3d6', { t: 0.06, line: IK, lw: l }); A.cut(ctx, [[-bw * 0.62, -bh], [bw * 0.62, -bh], [bw * 0.62, -bh * 0.7], [bw * 0.3, -bh * 0.58], [bw * 0.1, -bh * 0.8], [-bw * 0.3, -bh * 0.72], [-bw * 0.62, -bh * 0.84]], '#ffffff', { t: 0.4, line: IK, lw: l * 0.7 });
-    ctx.strokeStyle = IK; ctx.lineWidth = l * 1.3; ctx.beginPath(); ctx.moveTo(0, -bh); ctx.lineTo(0, -bh - h * 0.06); ctx.stroke();
+    ctx.strokeStyle = IK; ctx.lineWidth = l * 1.3; ctx.beginPath(); ctx.moveTo(0, -bh); ctx.lineTo(0, -bh - h * 0.06); ctx.stroke(); }
     const fl = (h - bh) * 0.95, sw = Math.sin(t * 7) * fl * 0.06;
     A.glow(ctx, 0, -h + fl * 0.45, fl * 1.1, '#ffb347', 0.35 * (alpha === undefined ? 1 : alpha));
     ctx.beginPath(); ctx.moveTo(0, -bh - h * 0.02); ctx.bezierCurveTo(-fl * 0.32, -bh - fl * 0.25, -fl * 0.12, -h + fl * 0.2, sw, -h); ctx.bezierCurveTo(fl * 0.14, -h + fl * 0.2, fl * 0.32, -bh - fl * 0.25, 0, -bh - h * 0.02);

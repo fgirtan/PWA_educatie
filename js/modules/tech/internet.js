@@ -9,7 +9,7 @@
   function paper(ctx, col, x0, y0, x1, y1, lw) { ctx.fillStyle = col; ctx.fill(); A.grainFill(ctx, x0, y0, x1, y1, { dark: 0.36, light: 0.3 }); ctx.strokeStyle = INK; ctx.lineWidth = lw || 2.2; ctx.lineJoin = 'round'; ctx.stroke(); }
   function fillH(ctx, x0, x1, col) { paper(ctx, col, x0, 0, x1, 0, Math.abs(x1 - x0) < 16 ? 1.8 : 2.2); }
   function fillV(ctx, y0, y1, col) { paper(ctx, col, 0, y0, 0, y1, Math.abs(y1 - y0) < 12 ? 1.8 : 2.2); }
-  function face(ctx, x, y, s, o) {
+  function face(ctx, x, y, s, o) { if (Art.REAL) return;
     o = o || {}; ctx.save(); ctx.strokeStyle = ctx.fillStyle = o.col || INK; ctx.lineWidth = Math.max(1.2, s * 0.28); ctx.lineCap = 'round';
     for (const q of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + q * s, y, s * 0.28, s * 0.4, 0, 0, TAU); ctx.fill(); }
     ctx.beginPath(); if (o.open) { ctx.ellipse(x, y + s * 0.9, s * 0.34, s * 0.4, 0, 0, TAU); ctx.fill(); } else { ctx.arc(x, y + s * 0.4, s * 0.6, 0.3, Math.PI - 0.3); ctx.stroke(); } ctx.restore();
@@ -121,7 +121,7 @@
     ctx.fillStyle = '#d93a3a'; ctx.beginPath(); ctx.arc(x, top - 12, 3, 0, TAU); ctx.fill();
   }
   function satellite(ctx, x, y, t) {
-    ctx.save(); ctx.translate(x, y + Math.sin(t * 0.6) * 3); ctx.rotate(-0.18 + Math.sin(t * 0.4) * 0.03);
+    ctx.save(); ctx.translate(x, y + Math.sin(t * 0.6) * 3); ctx.rotate(-0.18 + Math.sin(t * 0.4) * 0.03); if (A.ob(ctx, 'sat', 0, 4, 136, 0, { ay: 0.5 })) { ctx.restore(); return; }
     for (const s of [-1, 1]) {
       ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(s * 13, 0); ctx.lineTo(s * 22, 0); ctx.stroke();
       const px = s > 0 ? 22 : -68; ctx.beginPath(); ctx.rect(px, -13, 46, 26); paper(ctx, '#2f6fd6', px, -13, px + 30, 16, 2.6);

@@ -44,7 +44,7 @@
   }
   const INK = '#2b2440';
   /* ochi + zâmbet, pentru piesele din trusă */
-  function face(ctx, x, y, s, o) {
+  function face(ctx, x, y, s, o) { if (Art.REAL) return;
     o = o || {}; ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = ctx.fillStyle = o.col || INK; ctx.lineWidth = s * 0.28;
     for (const q of [-1, 1]) { ctx.beginPath(); if (o.dead) { ctx.moveTo(x + q * s - s * 0.35, y - s * 0.35); ctx.lineTo(x + q * s + s * 0.35, y + s * 0.35); ctx.moveTo(x + q * s + s * 0.35, y - s * 0.35); ctx.lineTo(x + q * s - s * 0.35, y + s * 0.35); ctx.stroke(); } else if (o.sleep) { ctx.arc(x + q * s, y - s * 0.1, s * 0.4, 0.3, Math.PI - 0.3); ctx.stroke(); } else { ctx.ellipse(x + q * s, y, s * 0.3, s * 0.4, 0, 0, TAU); ctx.fill(); } }
     ctx.beginPath(); if (o.dead) { ctx.arc(x, y + s * 1.5, s * 0.5, Math.PI + 0.3, -0.3); ctx.stroke(); } else if (o.open) { ctx.ellipse(x, y + s * 0.95, s * 0.42, s * 0.3 + s * 0.3 * o.open, 0, 0, TAU); ctx.fill(); } else { ctx.arc(x, y + s * 0.5, s * 0.6, 0.35, Math.PI - 0.35); ctx.stroke(); }
@@ -143,7 +143,7 @@
       }
       function bulb(c, ratio, t) {
         const lit = !c.burnt && ratio > 0.02, k = c.glow;   // k = strălucire netezită
-        if (lit) { A.glow(ctx, 0, -6, 46 * (0.5 + ratio * 0.6), '#ffcf6a', clamp(k * 0.55, 0, 0.7)); }
+        if (lit) { A.glow(ctx, 0, -6, 46 * (0.5 + ratio * 0.6), '#ffcf6a', clamp(k * 0.55, 0, 0.7)); } if (A.ob(ctx, 'bec', 0, 30, 0, 56)) { const u = clamp(k * 1.5, 0, 1); if (lit) A.ob(ctx, 'bec1', 0, 30, 0, 56, { a: u }); if (c.burnt) { ctx.fillStyle = 'rgba(18,14,16,0.55)'; ctx.beginPath(); ctx.arc(0, -8, 16, 0, TAU); ctx.fill(); } else if (lit) A.glow(ctx, 0, -7, 30, '#fff0c0', clamp(k * 0.5, 0, 0.8)); return; }
         const glass = () => { ctx.beginPath(); ctx.moveTo(-8, 12); ctx.bezierCurveTo(-8, 5, -18, 3, -18, -6); ctx.arc(0, -6, 18, Math.PI, 0); ctx.bezierCurveTo(18, 3, 8, 5, 8, 12); ctx.closePath(); };
         /* soclul filetat */
         A.cylinder(ctx, -8.5, 11, 17, 15, '#c3c9d3', true);

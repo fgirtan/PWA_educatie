@@ -31,15 +31,15 @@
       const ctx = api.ctx;
       let visc = 0.6, gas = 0.6, press = 0, erupt = 0, parts = [], ash = [], lava = [], bombs = [], shake = 0, flow = 0, ptime = 0, dark = 0, needle = 0, mag = 1, peak = 1, cond = 0;
       const r1 = api.row('Tipul magmei');
-      api.slider(r1, { label: 'Vâscozitate', min: 0, max: 1, step: 0.01, value: visc, fmt: (v) => v < 0.35 ? 'fluidă' : v < 0.7 ? 'medie' : 'groasă', onInput: (v) => { visc = v; typeSay(); } });
-      api.slider(r1, { label: 'Gaze în magmă', min: 0, max: 1, step: 0.01, value: gas, fmt: (v) => v < 0.35 ? 'puține' : v < 0.7 ? 'medii' : 'multe', onInput: (v) => { gas = v; typeSay(); } });
+      const sV = api.slider(r1, { label: 'Vâscozitate', min: 0, max: 1, step: 0.01, value: visc, fmt: (v) => v < 0.35 ? 'fluidă' : v < 0.7 ? 'medie' : 'groasă', onInput: (v) => { visc = v; typeSay(); } });
+      const sG = api.slider(r1, { label: 'Gaze în magmă', min: 0, max: 1, step: 0.01, value: gas, fmt: (v) => v < 0.35 ? 'puține' : v < 0.7 ? 'medii' : 'multe', onInput: (v) => { gas = v; typeSay(); } });
       const r2 = api.row('');
       const bE = api.button(r2, '🔥 Pornește erupția', () => { if (!erupt) { press = Math.max(press, 0.02); ptime = 1; } api.say('Magma se adună în cameră. Presiunea crește…', 5000); });
       api.button(r2, '🌊 Hawaii', () => preset(0.1, 0.15, 'Hawaii (Kilauea): lavă fluidă care curge în râuri — erupție „blândă”, efuzivă.'));
       api.button(r2, '🏔️ Vezuviu', () => preset(0.75, 0.8, 'Vezuviu (79 d.Hr.): magmă groasă și plină de gaze — explozie cu nor de cenușă care a îngropat Pompeii.'));
       api.button(r2, '💥 Krakatoa', () => preset(0.95, 1, 'Krakatoa (1883): una din cele mai puternice explozii din istorie; s-a auzit la 4.800 km distanță.'));
       const sl = api.slider(r2, { label: 'Presiunea din cameră', min: 0, max: 1, step: 0.01, value: 0, fmt: (v) => Math.round(v * 100) + '%', onInput: (v) => { press = v; ptime = 0; } });
-      function preset(v, g, txt) { visc = v; gas = g; api.say(txt, 9000); }
+      function preset(v, g, txt) { visc = v; gas = g; sV.set(v); sG.set(g); api.say(txt, 9000); }
       function explosive() { return visc * 0.5 + gas * 0.5; }
       function typeSay() { api.say(explosive() > 0.55 ? '<b>Magmă groasă + gaze</b> = gazele nu pot scăpa și se adună ca într-o sticlă de suc scuturată… la erupție — <b>explozie</b>!' : '<b>Magmă fluidă</b>: gazele scapă ușor, deci lava curge liniștit pe pantă — erupție <b>efuzivă</b>.', 6000); }
       api.say('Alege tipul de magmă și apasă <b>Pornește erupția</b>. Vezi cum crește presiunea în camera magmatică!', 8000);
@@ -69,6 +69,52 @@
       /* tremur natural: unde netede cu frecvențe diferite (nu zgomot aleator la fiecare cadru) */
       const nz = (t, k, ph) => 0.5 * Math.sin(t * 6.7 * k + ph) + 0.3 * Math.sin(t * 11.9 * k + ph * 2.3 + 1.7) + 0.2 * Math.sin(t * 19.3 * k + ph * 0.6 + 0.4);
       const G = api.scena('erupe');
+      /* filmele randate: secțiunea (magma urcă), erupția văzută de afară și râul de lavă; „Model 3D” = vulcanul pe care îl rotești */
+      const FL = {}; for (const n of ['trezire', 'sectiune', 'eruptie', 'lava']) FL[n] = A.film(n); api.onCleanup(() => { for (const n in FL) FL[n].stop(); });
+      let vedere = 'auto', dinCer = 0, tEr = 0, scanteie = 0; const amest = { trezire: 0, sectiune: 1, eruptie: 0, lava: 0 }, bv = {};
+      const r0 = api.row('Cum privești');
+      [['auto', '🎬 Urmărește erupția'], ['sectiune', '🔍 Înăuntrul vulcanului'], ['afara', '🏔️ De afară'], ['model', '🧊 Model 3D']].forEach(([k, n]) => { bv[k] = api.button(r0, n, () => { vedere = k; for (const q in bv) bv[q].classList.toggle('on', q === k); }); });
+      bv.auto.classList.add('on');
+      /* întoarce true dacă filmul s-a ocupat de imagine */
+      function film(dt, t, U, ex) {
+        if (vedere === 'model' || FL.sectiune.nu) return false; if (!FL.sectiune.gata) { ctx.fillStyle = '#131b2c'; ctx.fillRect(-9999, -9999, 29999, 29999); A.text(ctx, 'Se încarcă…', api.cx, api.cy, { size: 22 }); return true; }
+        tEr = erupt ? tEr + dt : 0; const groasa = ex > 0.55, calda = flow > 0.15 && !erupt;
+        let tinta = 'sectiune'; if (vedere === 'afara') tinta = erupt ? (!groasa && tEr > 7 ? 'lava' : 'eruptie') : calda ? 'lava' : 'trezire';
+        else if (vedere === 'auto' && erupt && tEr > 1.4) tinta = !groasa && tEr > 9 ? 'lava' : 'eruptie'; else if (vedere === 'auto' && calda) tinta = 'lava';
+        if (!FL[tinta].gata) tinta = 'sectiune';
+        for (const k in amest) { const v = k === tinta ? 1 : 0; amest[k] += clamp(v - amest[k], -dt / 0.9, dt / 0.9); }
+        const W = api.freeW, Hh = Math.max(api.freeH, api.H), sk = erupt ? (groasa ? 5 : 1.5) * (0.35 + shake) + press * 2 : ptime ? press * 3.5 : 0, qx = nz(t, 1.2, 0.9) * sk, qy = nz(t, 1.5, 3.1) * sk * 0.7;
+        const putere = erupt ? (groasa ? 1.35 : 0.8) : 0.5 + press * 1.2, P = {};
+        for (const k of ['sectiune', 'trezire', 'eruptie', 'lava']) { if (amest[k] < 0.01) continue;
+          const port = W < Hh, o = { sectiune: { fx: 0.665, fy: 0.5, tot: !port, zoom: port ? 1 : 1.05, viteza: putere }, trezire: { fx: 0.6, fy: 0.5, zoom: 1.05, viteza: 0.5 + press }, eruptie: { fx: 0.52, fy: 0.42, zoom: groasa ? 1.16 : 1.3, viteza: groasa ? 1.25 : 0.7 }, lava: { fx: 0.58, fy: 0.55, zoom: 1.06, viteza: 0.55 + (1 - visc) * 0.6 } }[k];
+          o.a = amest[k] * amest[k] * (3 - 2 * amest[k]); if (k === tinta && Object.keys(amest).every((q) => q === k || amest[q] < 0.01)) o.a = 1; P[k] = FL[k].desen(ctx, qx - 8, qy - 8, W + 16, Hh + 16, o); }
+        const S3 = P.sectiune;
+        /* presiunea: magma se încinge, lumina pulsează în cameră, în coș și deasupra craterului; camera golită se răcește */
+        if (S3 && amest.sectiune > 0.02) {
+          const [x, y, w, h] = S3, px = (u) => x + u * w, py = (v) => y + v * h, k = amest.sectiune, puls = 0.85 + 0.15 * Math.sin(t * (2 + press * 7));
+          if (mag < 0.97) { const g = ctx.createRadialGradient(px(0.666), py(0.77), 0, px(0.666), py(0.77), w * 0.13); g.addColorStop(0, 'rgba(18,8,6,' + 0.8 * (1 - mag) * k + ')'); g.addColorStop(1, 'rgba(18,8,6,0)'); ctx.fillStyle = g; ctx.fillRect(px(0.5), py(0.6), w * 0.33, h * 0.36); }
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const luci = (u, v, r, a) => { const g = ctx.createRadialGradient(px(u), py(v), 0, px(u), py(v), r * w); g.addColorStop(0, 'rgba(255,170,60,' + a * k + ')'); g.addColorStop(0.35, 'rgba(255,90,20,' + a * 0.45 * k + ')'); g.addColorStop(1, 'rgba(255,60,10,0)'); ctx.fillStyle = g; ctx.fillRect(px(u) - r * w, py(v) - r * w, 2 * r * w, 2 * r * w); };
+          luci(0.666, 0.77, 0.17, (0.08 + 0.62 * press) * puls); if (cond > 0.1) { const v = lerp(0.62, 0.12, cond); luci(0.667, v, 0.045 + 0.03 * press, 0.35 + 0.5 * press); }
+          if (erupt || press > 0.55) luci(0.667, 0.08, 0.12, erupt ? 0.9 * puls : (press - 0.5) * 1.1);
+          /* gazele: bule care urcă prin coș, mai multe când e mult gaz */
+          const nb = Math.round(3 + gas * 16); for (let i = 0; i < nb; i++) { const u = (t * (0.10 + 0.16 * gas + 0.5 * (erupt ? 1 : press)) + i * 0.381) % 1, v = lerp(0.80, 0.13, u); if (v < lerp(0.66, 0.10, Math.max(cond, 0.35))) continue; const bx = px(0.667 + Math.sin(i * 7.3 + t * 2) * 0.0035), r = w * (0.0011 + 0.0016 * ((i * 0.37) % 1)) * (1 + u); ctx.fillStyle = 'rgba(255,236,180,' + 0.75 * k + ')'; ctx.beginPath(); ctx.arc(bx, py(v), r, 0, TAU); ctx.fill(); }
+          ctx.restore();
+          if (erupt) { /* ce iese din crater în secțiune: jet de lavă și nor de cenușă */
+            scanteie += dt; const s = w / 1920, n = groasa ? 7 : 4; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * (groasa ? 1.0 : 0.5), v = (groasa ? 620 : 330) * (0.5 + Math.random()) * s; jet.push({ x: px(0.667), y: py(0.11), vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, s: s, m: Math.random() }); }
+          }
+        } else if (jet.length) jet.length = 0;
+        for (let i = jet.length - 1; i >= 0; i--) { const p = jet[i]; p.vy += 620 * p.s * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * 0.6; if (p.l <= 0) { jet.splice(i, 1); continue; } }
+        if (jet.length) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = amest.sectiune; ctx.lineCap = 'round'; for (const p of jet) { const r = (1.2 + p.m * 3.2) * p.s * 2, c = p.l > 0.7 ? '255,225,150' : p.l > 0.4 ? '255,140,40' : '200,50,15'; ctx.strokeStyle = 'rgba(' + c + ',' + Math.min(1, p.l * 1.6) + ')'; ctx.lineWidth = r; ctx.beginPath(); ctx.moveTo(p.x - p.vx * 0.028, p.y - p.vy * 0.028); ctx.lineTo(p.x, p.y); ctx.stroke(); } ctx.restore(); }
+        /* explozia văzută de afară: cenușa întunecă cerul */
+        if (P.eruptie && groasa) { const g = ctx.createLinearGradient(0, 0, 0, Hh * 0.7); g.addColorStop(0, 'rgba(22,20,24,' + 0.55 * dark * amest.eruptie + ')'); g.addColorStop(1, 'rgba(22,20,24,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, Hh); }
+        const fs = A.labelSize(U), lb = (tx, f, u, v, lx, ly, k) => { if (!f || k < 0.5) return; const x = f[0] + u * f[2], y = f[1] + v * f[3]; if (x < 0 || x > W || y < 0) return; ctx.save(); ctx.globalAlpha = (k - 0.5) * 2; A.label(ctx, tx, clamp(x + lx * U, 60, W - tx.length * fs * 0.62 - 10), clamp(y + ly * U, fs * 1.4, Hh - fs * 1.4), { size: fs, bg: A.LABEL_BG, align: 'left', tx: x, ty: y }); ctx.restore(); };
+        lb('cameră magmatică', S3, 0.71, 0.80, 0.28, -0.12, amest.sectiune); lb('coș', S3, 0.668, 0.42, 0.3, -0.05, amest.sectiune); lb('crater', S3, 0.66, 0.115, -0.5, 0.06, amest.sectiune); lb('straturi vechi de lavă și cenușă', S3, 0.56, 0.36, -0.95, -0.2, W > Hh ? amest.sectiune : 0);
+        lb('crater', P.trezire, 0.60, 0.44, 0.3, -0.12, amest.trezire); lb('râu de lavă', P.eruptie, 0.59, 0.56, 0.3, 0.05, amest.eruptie); lb(groasa ? 'cenușă și gaze' : 'fântână de lavă', P.eruptie, groasa ? 0.42 : 0.47, groasa ? 0.12 : 0.34, 0.36, 0.0, amest.eruptie); lb('coajă întărită', P.lava, 0.60, 0.40, -0.4, -0.3, amest.lava); lb('lavă topită', P.lava, 0.74, 0.70, 0.25, 0.14, amest.lava);
+        manometru(U); return true;
+      }
+      const jet = [];
+      const $gl = (on) => { const g = document.getElementById('mod-gl'); if (g && g.style.visibility !== (on ? '' : 'hidden')) g.style.visibility = on ? '' : 'hidden'; }; api.onCleanup(() => $gl(true));
       function manometru(U) {
         /* manometru */
         const mr = Math.max(30, U * 0.11), mx = mr + 18, my = api.cy - U * 0.3;
@@ -105,6 +151,7 @@
         shake = Math.max(0, shake - dt * 0.9);
         dark = A.damp(dark, erupt && ex > 0.55 ? 1 : Math.min(0.6, ash.length / 80), 0.8, dt);
         needle = A.damp(needle, press, 6, dt);
+        if (film(dt, t, U, ex)) { parts.length = ash.length = bombs.length = lava.length = 0; $gl(false); return; } $gl(true);
         if (G.desen(dt, (c) => { c.stare({ visc: visc, gas: gas, press: press, er: erupt, wait: ptime }); return { pas: 0, v: [0.74, 0.13, 19.5, 0, 0.9, 0] }; })) {
           parts.length = ash.length = bombs.length = lava.length = 0;
           if (G.ok) { G.eticheta('cameră magmatică', [1.1, -1.75, 1.1], 0.42, -0.2, { align: 'left' }); G.eticheta('coș', [0.1, 0.9, 0.1], 0.5, 0.2, { align: 'left' }); G.eticheta('crater', [0, 2.6, 0], -0.5, 0.1); manometru(U); }

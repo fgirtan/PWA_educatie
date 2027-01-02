@@ -46,6 +46,7 @@
     });
   }
   function rbc(ctx, x, y, r, a, col, alpha) {
+    if (A.micro && A.micro(ctx, 'rbc', x, y, r, 0, { rasucit: a * 1.3, rot: a, a: alpha })) return;
     const sq = 0.42 + 0.58 * Math.abs(Math.cos(a * 1.3)), sp = rbcSprite(col);
     ctx.save(); ctx.translate(x, y); if (alpha !== undefined) ctx.globalAlpha = alpha;
     /* grosimea discului, vizibilă când e întors pe o parte */
@@ -58,12 +59,14 @@
   function wbcCell(ctx, x, y, r, t, seed) { window.Fig.wbc(ctx, x, y, r * 0.9, t + (seed || 0)); }
   /* trombocit: bucățică mică, galbenă, neregulată */
   function platelet(ctx, x, y, r, t, seed) {
+    if (A.micro && A.micro(ctx, 'tromb', x, y, r * 1.05, t, { seed: seed })) return;
     A.blob(ctx, x, y, r, t * 0.6 + seed, { amp: 0.28, points: 6, seed: seed, sx: 1.2, sy: 0.85 });
     ctx.fillStyle = '#ffd24a'; ctx.fill(); ctx.strokeStyle = '#a8761a'; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.25, r * 0.3, r * 0.16, -0.5, 0, TAU); ctx.fill();
   }
   /* microb: bacterie rotunjită, cu perișori care se unduiesc */
   function germ(ctx, x, y, r, t, alpha) {
+    if (A.micro && A.micro(ctx, 'bacil', x, y, r, t, { a: alpha })) return;
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
     ctx.strokeStyle = '#3d8f46'; ctx.lineWidth = r * 0.14; ctx.lineCap = 'round';
     for (let k = 0; k < 11; k++) { const a = k / 11 * TAU, w = Math.sin(t * 3 + k * 1.7) * 0.25; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.75); ctx.quadraticCurveTo(Math.cos(a + w * 0.5) * r * 1.3, Math.sin(a + w * 0.5) * r * 1.1, Math.cos(a + w) * r * 1.6, Math.sin(a + w) * r * 1.35); ctx.stroke(); }
@@ -131,7 +134,7 @@
 
       /* drumurile sângelui (în coordonatele desenului 1000×600): a = artera de la inimă, v = vena înapoi spre inimă */
       const H = [508, 238];
-      const loops = [
+      const loops0 = [
         { w: 9.5, a: [[510, 220], [514, 190], [512, 160], [514, 128], [520, 92], [516, 84], [510, 74]], v: [[490, 78], [486, 92], [490, 128], [492, 160], [494, 195], [498, 224]] },                       // capul
         { w: 9.5, a: [[510, 220], [516, 190], [540, 172], [572, 176], [592, 215], [603, 275], [615, 345], [621, 388]], v: [[612, 390], [607, 345], [592, 278], [580, 222], [560, 190], [530, 190], [502, 224]] }, // brațul din dreapta
         { w: 9.5, a: [[510, 220], [506, 188], [470, 172], [428, 176], [408, 215], [397, 275], [385, 345], [379, 388]], v: [[388, 390], [393, 345], [408, 278], [420, 222], [440, 192], [470, 192], [498, 224]] }, // brațul din stânga
@@ -139,7 +142,19 @@
         { w: 12, a: [[506, 252], [503, 300], [503, 340], [470, 372], [452, 420], [453, 470], [458, 530], [457, 566]], v: [[469, 568], [469, 530], [465, 470], [465, 420], [480, 374], [495, 342], [494, 300], [497, 254]] }, // piciorul din stânga
         { w: 7, lung: true, a: [[502, 222], [482, 206], [460, 200], [446, 222], [452, 248]], v: [[466, 242], [476, 224], [492, 228], [504, 234]] },                                                      // plămânul din stânga
         { w: 7, lung: true, a: [[512, 222], [532, 206], [554, 200], [566, 222], [558, 248]], v: [[546, 242], [538, 224], [526, 230], [514, 236]] }                                                       // plămânul din dreapta
-      ].map((l) => {
+      ];
+      /* vasele adevărate (modelul anatomic 3D): aceleași drumuri, puse pe arterele și venele din imagine */
+      const LV = [
+        { a: [[.022, 1.303], [.013, 1.378], [.022, 1.48], [.035, 1.564], [.006, 1.648]], v: [[-.028, 1.64], [-.030, 1.564], [-.019, 1.48], [-.009, 1.387], [-.006, 1.312]] },
+        { a: [[.022, 1.303], [.013, 1.378], [.078, 1.406], [.153, 1.378], [.194, 1.266], [.2275, 1.126], [.265, .958], [.278, .8275], [.283, .762]], v: [[.290, .80], [.2555, .939], [.1996, 1.126], [.168, 1.275], [.1287, 1.378], [.069, 1.412], [.004, 1.40], [-.006, 1.312]] },
+        { a: [[.022, 1.303], [.013, 1.378], [-.078, 1.406], [-.153, 1.378], [-.194, 1.266], [-.2275, 1.126], [-.265, .958], [-.278, .8275], [-.283, .762]], v: [[-.290, .80], [-.2555, .939], [-.1996, 1.126], [-.168, 1.275], [-.1287, 1.378], [-.069, 1.412], [-.012, 1.39], [-.006, 1.312]] },
+        { a: [[.022, 1.303], [.011, 1.2], [.0085, 1.06], [.004, 1.023], [.041, .939], [.054, .8275], [.0466, .641], [.065, .529], [.093, .38], [.080, .175], [.106, .035]], v: [[.088, .119], [.065, .343], [.037, .548], [.030, .79], [.022, .958], [-.009, 1.023], [-.011, 1.2], [-.008, 1.29]] },
+        { a: [[.022, 1.303], [.011, 1.2], [.0085, 1.06], [.0, 1.023], [-.041, .939], [-.054, .8275], [-.0466, .641], [-.065, .529], [-.093, .38], [-.080, .175], [-.106, .035]], v: [[-.088, .119], [-.065, .343], [-.037, .548], [-.030, .79], [-.022, .958], [-.012, 1.023], [-.011, 1.2], [-.008, 1.29]] },
+        { a: [[.01, 1.31], [-.02, 1.345], [-.06, 1.365], [-.085, 1.33], [-.09, 1.28]], v: [[-.066, 1.27], [-.045, 1.305], [-.01, 1.315], [.02, 1.32]] },
+        { a: [[.01, 1.31], [.04, 1.35], [.072, 1.37], [.095, 1.33], [.10, 1.28]], v: [[.078, 1.27], [.06, 1.31], [.03, 1.32], [.02, 1.32]] }];
+      const KM = 330, mx = (p) => [500 + p[0] * KM, 594 - p[1] * KM], real = !!(A.REAL && A.obImg);
+      if (real) { loops0.forEach((l, i) => { l.a = LV[i].a.map(mx); l.v = LV[i].v.map(mx); }); H[0] = 506.5; H[1] = 162; }
+      const loops = loops0.map((l) => {
         const S = A.pathSampler(l.a.concat(l.v), false, 30), Sa = A.pathSampler(l.a, false, 30);
         const split = clamp((Sa.len + 5) / S.len, 0.2, 0.8), tip = l.lung ? 3 : 2.4;
         return { lung: l.lung, S: S, split: split, ra: ribbon(S, 0, split, l.w, tip), rv: ribbon(S, split, 1, tip, l.w * 0.95) };
@@ -166,15 +181,16 @@
         ctx.restore();
       }
       function drawMap(dt, t, v, pulse, bps) {
-        const ls = v.ls, N = v.N;
+        const ls = v.ls, N = v.N, viu = real && A.obImg('c_vase') && A.obImg('c_inima');
+        if (viu) { A.ob(ctx, 'c_vase', 500, 594 + 0.02 * KM, 0.72 * KM, 0); } else
         body(ctx);
         /* plămânii, doar sugerați */
-        for (const sg of [-1, 1]) { const pts = LUNG.map((p) => [500 + sg * (22 + p[0] * 168), 226 + p[1] * 138]); ctx.beginPath(); A.smoothPath(ctx, pts, true); const g = ctx.createLinearGradient(430, 170, 570, 280); g.addColorStop(0, 'rgba(240,160,178,0.6)'); g.addColorStop(1, 'rgba(190,100,125,0.5)'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(255,196,208,0.55)'; ctx.lineWidth = 1.4; ctx.stroke(); }
+        if (!viu) for (const sg of [-1, 1]) { const pts = LUNG.map((p) => [500 + sg * (22 + p[0] * 168), 226 + p[1] * 138]); ctx.beginPath(); A.smoothPath(ctx, pts, true); const g = ctx.createLinearGradient(430, 170, 570, 280); g.addColorStop(0, 'rgba(240,160,178,0.6)'); g.addColorStop(1, 'rgba(190,100,125,0.5)'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(255,196,208,0.55)'; ctx.lineWidth = 1.4; ctx.stroke(); }
         /* venele (albastru) dedesubt, arterele (roșu) deasupra; în plămâni e invers */
-        for (const l of loops) vesselPaint(l.lung ? l.ra : l.rv, BLUE);
-        for (const l of loops) vesselPaint(l.lung ? l.rv : l.ra, RED);
+        if (!viu) for (const l of loops) vesselPaint(l.lung ? l.ra : l.rv, BLUE);
+        if (!viu) for (const l of loops) vesselPaint(l.lung ? l.rv : l.ra, RED);
         /* globulele care curg */
-        const sr = dotSprite(RED), sb = dotSprite(BLUE), R = 4;
+        const sr = dotSprite(RED), sb = dotSprite(BLUE), R = viu ? 2.7 : 4;
         for (const c of cells) {
           c.u += dt * bps * 0.12 * c.s * (1 + pulse * 0.7); if (c.u > 1) { c.u -= 1; c.l = Math.floor(Math.random() * loops.length); }
           const L2 = loops[c.l], p = L2.S.at(c.u), k = clamp((c.u - L2.split) / 0.06 + 0.5, 0, 1), a = clamp(Math.min(c.u, 1 - c.u) / 0.04, 0, 1);
@@ -182,8 +198,8 @@
           ctx.globalAlpha = a; if (k < 1) ctx.drawImage(first, p.x - R, p.y - R, R * 2, R * 2); if (k > 0) { ctx.globalAlpha = a * k; ctx.drawImage(second, p.x - R, p.y - R, R * 2, R * 2); }
         }
         ctx.globalAlpha = 1;
-        window.People.head(ctx, 500, 74, 60, t, { age: 'child', hair: '#4a2530', skin: SKIN, smile: 0.9 });
-        drawHeart(pulse);
+        if (!viu) window.People.head(ctx, 500, 74, 60, t, { age: 'child', hair: '#4a2530', skin: SKIN, smile: 0.9 });
+        if (viu) { const q = 0.18 * KM * (1 + pulse * 0.1); A.ob(ctx, 'c_inima', 500 + 0.02 * KM, 594 - 1.31 * KM, q, 0, { ay: 0.5 }); } else drawHeart(pulse);
         const lab = (s, x, y, o) => A.label(ctx, s, x, y, Object.assign({ size: ls, bg: A.LABEL_BG }, o || {}));
         const legend = (s, x, y, col, tc) => { const b = lab('      ' + s, x, y, { color: tc }); ctx.drawImage(dotSprite(col), b.x + ls * 0.35, y - ls * 0.6, ls * 1.2, ls * 1.2); };
         if (N) {
@@ -193,7 +209,7 @@
           heartIcon(ctx, 500 - w1 / 2 - ls * 0.2, 672, ls * 0.5, RED); A.text(ctx, s1, 500 + ls * 0.6, 672, { size: ls });
           A.text(ctx, 'ai ~5 litri de sânge (cât 2 sticle mari de apă)', 500, 672 + ls * 1.5, { size: ls * 0.86, color: 'rgba(255,255,255,0.8)' });
         } else {
-          lab('Inima — pompa', 230, 268, { tx: H[0] - 20, ty: H[1] + 4 }); lab('Plămânii: sângele ia oxigen', 210, 150, { tx: 452, ty: 196 });
+          lab('Inima — pompa', 230, 268, { tx: H[0] - 20, ty: H[1] + 4 }); lab('Plămânii: sângele ia oxigen', 210, 150, real ? { tx: 476, ty: 158 } : { tx: 452, ty: 196 });
           legend('cu oxigen', 830, 250, RED, '#ffb0b8'); legend('fără oxigen', 830, 250 + ls * 2.2, BLUE, '#b8c4ff');
           const s1 = Math.round(hr * 60 * 24).toLocaleString('ro-RO') + ' de bătăi pe zi'; ctx.font = A.font(ls); const w1 = ctx.measureText(s1).width;
           heartIcon(ctx, 830 - w1 / 2 - ls * 0.2, 384, ls * 0.5, RED); A.text(ctx, s1, 830 + ls * 0.6, 384, { size: ls });
@@ -261,7 +277,7 @@
       return {
         frame: function (dt, t) {
           A.scene(ctx, api.W, api.H, 'body');
-          const v = mode === 'map' ? mkView(api, [0, 0, 1000, 600], [215, -70, 570, 800]) : mkView(api, [0, 0, 1000, 600], [225, -78, 550, 815]);
+          const v = mode === 'map' ? mkView(api, real ? [110, 0, 780, 606] : [0, 0, 1000, 600], [215, -70, 570, 800]) : mkView(api, [0, 0, 1000, 600], [225, -78, 550, 815]);
           ctx.save(); v.apply(ctx);
           const bps = hr / 60; beat += dt * bps; const pulse = Math.pow(Math.max(0, Math.sin(beat * TAU)), 6);
           if (mode === 'map') drawMap(dt, t, v, pulse, bps); else drawVessel(dt, t, v, pulse);

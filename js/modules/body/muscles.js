@@ -39,7 +39,7 @@
     ctx.restore();
   }
   /* fața mușchiului: f = 0 doarme/se relaxează, 1 = trage din greu */
-  function face(ctx, x, y, s, f) {
+  function face(ctx, x, y, s, f) { if (Art.REAL) return;
     ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#3a1020'; ctx.lineWidth = Math.max(1.4, s * 0.3); ctx.lineCap = 'round';
     for (const q of [-1, 1]) { ctx.beginPath(); if (f > 0.5) { ctx.moveTo(x + q * s * 1.45, y - s * 0.45); ctx.lineTo(x + q * s * 0.6, y); ctx.lineTo(x + q * s * 1.45, y + s * 0.4); } else ctx.arc(x + q * s, y, s * 0.42, 0.25, Math.PI - 0.25); ctx.stroke(); }
     if (f > 0.5) { A.roundRectPath(ctx, x - s * 0.75, y + s * 0.7, s * 1.5, s * 0.75, s * 0.2); ctx.fillStyle = '#fff8e6'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - s * 0.25, y + s * 0.7); ctx.lineTo(x - s * 0.25, y + s * 1.45); ctx.moveTo(x + s * 0.25, y + s * 0.7); ctx.lineTo(x + s * 0.25, y + s * 1.45); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x, y + s * 0.5, s * 0.55, 0.3, Math.PI - 0.3); ctx.stroke(); }

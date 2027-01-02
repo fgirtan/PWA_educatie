@@ -462,6 +462,19 @@
     ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i / n * Math.PI, q = i % 2 ? r * 0.72 : r * (0.94 + 0.12 * Math.sin(i * 2.7)); ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
     ctx.closePath(); if (col) { ctx.fillStyle = col; ctx.fill(); grainFill(ctx, x - r, y - r, x + r, y + r, { dark: 0.2, light: 0.26 }); } if (ink) { ctx.strokeStyle = ink; ctx.lineWidth = lw || 2.4; ctx.lineJoin = 'round'; ctx.stroke(); }
   }
+  /* fără contur de tuș: linia neagră din jurul unei forme pline devine o margine umbrită, ca la un obiect rotunjit, luminat din față */
+  if (REAL) {
+    const P = CanvasRenderingContext2D.prototype, bp = P.beginPath, fi = P.fill, st = P.stroke, dk = new Map();
+    const inchis = (c) => { let v = dk.get(c); if (v === undefined) { const h = typeof c === 'string' && hex(c), m = typeof c === 'string' && !h && /rgba?\((\d+), ?(\d+), ?(\d+)(?:, ?([\d.]+))?/.exec(c), q = h || (m && (m[4] === undefined || +m[4] > 0.4) ? [+m[1], +m[2], +m[3]] : null); v = q ? 0.3 * q[0] + 0.59 * q[1] + 0.11 * q[2] < 84 : false; if (dk.size > 900) dk.clear(); dk.set(c, v); } return v; };
+    P.beginPath = function () { this.__plin = 0; return bp.call(this); };
+    P.fill = function () { this.__plin = arguments.length && typeof arguments[0] === 'object' ? 0 : 1; return fi.apply(this, arguments); };
+    P.stroke = function () {
+      if (arguments.length || !this.__plin || !inchis(this.strokeStyle)) return st.apply(this, arguments);
+      const a = this.globalAlpha, w = this.lineWidth, c = this.strokeStyle; this.save(); this.clip(); this.lineJoin = 'round';
+      for (const [k, q] of [[7, 0.07], [3.6, 0.1], [1.5, 0.2]]) { this.globalAlpha = a * q; this.lineWidth = w * k; st.call(this); }
+      this.restore(); this.globalAlpha = a; this.lineWidth = w; this.strokeStyle = c;
+    };
+  }
   window.Art = { REAL, cut: cut, face: face, galaxy: galaxy, burst: burst, smoke: smoke, star: star, band: band,
     WORLDS, world, inkOf, grainFill, flush,
     SCENE, scene, labelSize, LABEL_BG, ink, lineW,

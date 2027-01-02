@@ -16,6 +16,7 @@
   const wbc = window.Fig.wbc;
   /* anticorp: cleștișor în formă de Y */
   function antibody(ctx, x, y, s, a, col) {
+    if (A.ob && A.ob(ctx, 'anticorp', x, y, 0, s * 2.1, { ay: 0.5, rot: a })) return;
     col = col || '#ffd84a'; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const path = () => { ctx.beginPath(); ctx.moveTo(0, s); ctx.lineTo(0, 0); ctx.lineTo(-s * 0.7, -s * 0.8); ctx.moveTo(0, 0); ctx.lineTo(s * 0.7, -s * 0.8); };
     path(); ctx.strokeStyle = A.shade(col, -0.5); ctx.lineWidth = s * 0.42; ctx.stroke();
@@ -75,6 +76,11 @@
   /* o mână cu palma spre noi: s = -1 mâna din stânga, +1 cea din dreapta (degetul mare e spre exterior) */
   const SKIN = '#f2c09a';
   function hand(ctx, cx, cy, s) {
+    if (A.ob && A.obImg('m_palma')) {
+      A.ob(ctx, 'm_palma', cx + s * 6, cy + 176, 0, 384, { flip: s < 0 });
+      const g = ctx.createLinearGradient(cx - 66, 0, cx + 66, 0); g.addColorStop(0, '#1f5f5c'); g.addColorStop(0.35, '#4fb0a8'); g.addColorStop(1, '#1b5552'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - 64, cy + 168); ctx.quadraticCurveTo(cx, cy + 180, cx + 64, cy + 168); ctx.lineTo(cx + 72, cy + 236); ctx.quadraticCurveTo(cx, cy + 250, cx - 72, cy + 236); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 2; for (let i = -6; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(cx + i * 9.6, cy + 178 - Math.abs(i)); ctx.lineTo(cx + i * 10.8, cy + 242 - Math.abs(i)); ctx.stroke(); } return;
+    }
     const P = (x, y) => [cx + s * x, cy + y], ink = '#4a2c3a', LW = 3.6;
     const lit = () => SKIN, skin = (x0, y0, x1, y1) => A.grainFill(ctx, x0, y0, x1, y1, { skin: true, dark: 0.5, light: 0.3 });
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -159,7 +165,7 @@
             { const p0 = v.inv(0, 0), p1 = v.inv(api.W, api.H), XL = Math.min(0, p0[0]) - 10, XR = Math.max(1000, p1[0]) + 10, YT = Math.min(0, p0[1]) - 10, YB = Math.max(600, p1[1]) + 10;
               const g0 = ctx.createRadialGradient(500, 300, 50, 500, 300, Math.max(560, (XR - XL) * 0.6)); g0.addColorStop(0, '#5a1a2a'); g0.addColorStop(1, '#250812'); ctx.fillStyle = g0; ctx.fillRect(XL, YT, XR - XL, YB - YT);
               const sp = rbcBg(), sw = XR - XL + 80, shh = YB - YT; ctx.save(); ctx.globalAlpha = 0.42;
-              for (let i = 0; i < 44; i++) { const x = XL - 40 + ((i * 113 + t * 22) % sw + sw) % sw, y = YT + (i * 71.3) % shh + Math.sin(t * 0.5 + i) * 6, a = i * 1.3 + t * 0.25 * ((i % 3) - 1), sq = 0.45 + 0.55 * Math.abs(Math.cos(a * 1.3)), r = 15 + (i % 4) * 2; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1, sq); ctx.drawImage(sp, -r, -r, r * 2, r * 2); ctx.restore(); }
+              for (let i = 0; i < 44; i++) { const x = XL - 40 + ((i * 113 + t * 22) % sw + sw) % sw, y = YT + (i * 71.3) % shh + Math.sin(t * 0.5 + i) * 6, a = i * 1.3 + t * 0.25 * ((i % 3) - 1), sq = 0.45 + 0.55 * Math.abs(Math.cos(a * 1.3)), r = 15 + (i % 4) * 2; if (A.micro && A.micro(ctx, 'rbc', x, y, r, 0, { rasucit: a * 1.3, rot: a })) continue; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1, sq); ctx.drawImage(sp, -r, -r, r * 2, r * 2); ctx.restore(); }
               ctx.restore(); }
             const live = fg.filter((g) => !g.dead);
             if (med > 0) med -= dt;
